@@ -80,7 +80,7 @@ cuBLAS is the production baseline, not a universal upper bound for every shape. 
 | WMMA (Tensor Core)| A meaningful fraction of the matched cuBLAS result|
 | cuBLAS | Production baseline for the selected shape and algorithm (100%)|
 
-A reproducible result needs the GPU, matrix shape, precision, warm-up, timing method, cuBLAS algorithm, and measured TFLOP/s. The cuBLAS ratio belongs beside those values; results reported for `sm_90` and `sm_120` must remain separate. Nsight Compute can then identify whether the remaining limit is memory throughput, Tensor Core utilization, or occupancy.
+A reproducible result needs the GPU, matrix shape, precision, warm-up, timing method, cuBLAS algorithm, and measured TFLOP/s. The cuBLAS ratio belongs beside those values; results reported for different GPU generations must remain separate. Nsight Compute can then identify whether the remaining limit is memory throughput, Tensor Core utilization, or occupancy.
 
 ## 6. From WMMA to Blackwell `tcgen05`
 
