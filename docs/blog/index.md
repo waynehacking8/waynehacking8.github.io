@@ -17,8 +17,26 @@ measurement or source that backs it sits right beside it.
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="agent-harness-design-frame/" data-tags="Agents,Security">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-frame.png" alt="Five steps for a harness design question, shown on a flight booking agent" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">Designing an agent harness: a frame for open questions</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-red">Security</span></span>
+<span class="pb-post-excerpt">Scope and a done check, the parts of a harness, failure modes, controls by layer, then evals, applied to tool use, a weaker model and guardrails.</span>
+<span class="pb-post-date">2026-12-08</span>
+</span>
+</a>
+<a class="pb-post-card" href="poteto-seven-layers/" data-tags="Agents,Architecture">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-seven-layers.png" alt="Seven layers a rule for a coding agent can live in, and the loops that move rules between them" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">poteto's seven layers: where a rule for a coding agent should live</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">Why most text written for coding agents is a liability, where each rule belongs instead, and what her pruning method did to my own instruction files.</span>
+<span class="pb-post-date">2026-12-08</span>
+</span>
+</a>
 <a class="pb-post-card" href="mflashkv-ssd-sparse-kv/" data-tags="Serving,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv-window.png" alt="Decode timeline with and without a two-layer lookahead for SSD-backed sparse KV" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv-window.png" alt="Decode timeline with and without a two-layer lookahead for SSD-backed sparse KV" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">MFlashKV: two-layer lookahead and KV on remote SSDs</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
