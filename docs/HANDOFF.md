@@ -15,7 +15,8 @@ Not published: `exclude_docs` in mkdocs.yml keeps this file out of the site.
 - MathJax (blog math pages) loads from jsDelivr with an SRI sha384; bumping the version means recomputing the hash from the npm tarball.
 
 - 2026-12-08: added the MFlashKV post (blog/mflashkv-ssd-sparse-kv.md). Its hero PNG comes from `tools/figs/mflashkv_window.py` (SVG, then a 1200x630 browser screenshot; see tools/figs/README.md). The same commit dropped the TensorRT-LLM#16276 pick, which closed unmerged on 2026-12-03 and had failed every hourly deploy since.
-- 2026-12-08 (later): rewrote the MFlashKV post around design trade-offs with few numbers, comparisons with prior work at the end of each section, and five in-body figures (four paper figures from `tools/figs/crop_paper_figs.py`, one README screenshot under `docs/assets/blog/mflashkv/`). Uncommitted, waiting for Wayne's review.
+- 2026-12-08 (later): rewrote the MFlashKV post around design trade-offs with few numbers, comparisons with prior work at the end of each section, and five in-body figures (four paper figures from `tools/figs/crop_paper_figs.py`, one README screenshot under `docs/assets/blog/mflashkv/`). Shipped (e0ff692, b512bff), plus a site-wide fix so figure captions sit flush under the image (8e83c90, extra.css key bumped in 8ae7808).
+- 2026-12-08: removed the vLLM FlashInfer async race post (blog/vllm-flashinfer-async-race.md), its card, nav entry and chart image at Wayne's request (72e3123).
 - Local build: the system python3 (3.9) cannot install requirements.txt (backrefs 8.2.1); make the scratchpad venv from a Python 3.12, for example a micromamba env.
 
 ## Traps
