@@ -9,12 +9,13 @@ from pathlib import Path
 
 W, H = 1200, 630
 BG = "#faf1dc"
-INK = "#191919"
-MUTED = "#666666"
+INK = "#3a2c1c"      # site ink
+MUTED = "#6b5840"    # site muted ink
 COMPUTE_FILL = "#eadfc3"
 COMPUTE_EDGE = "#b8a47a"
-SELECT = "#257de0"   # indexer and cache planning
-READ = "#f47230"     # SSD read
+# Site palette only: ink for selection, the link rust for the read.
+SELECT = "#3a2c1c"   # indexer and cache planning
+READ = "#8f4512"     # SSD read
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 ATTN, MOE, IDX, RD = 108, 168, 100, 200

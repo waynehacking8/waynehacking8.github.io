@@ -1,48 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 <rect width="1200" height="630" fill="#faf1dc"/>
-<text x="30" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="600" text-anchor="start" dominant-baseline="middle">No lookahead</text>
+<text x="30" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="600" text-anchor="start" dominant-baseline="middle">No lookahead</text>
 <rect x="196" y="120" width="106" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="250.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−2</text>
+<text x="250.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−2</text>
 <rect x="304" y="120" width="166" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="388.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−2</text>
+<text x="388.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−2</text>
 <rect x="472" y="120" width="106" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="526.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−1</text>
+<text x="526.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−1</text>
 <rect x="580" y="120" width="166" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="664.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−1</text>
-<rect x="748" y="120" width="98" height="64" rx="4" fill="#257de0"/>
+<text x="664.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−1</text>
+<rect x="748" y="120" width="98" height="64" rx="4" fill="#3a2c1c"/>
 <text x="798.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" dominant-baseline="middle">Index ℓ</text>
-<rect x="848" y="120" width="198" height="64" rx="4" fill="#f47230"/>
+<rect x="848" y="120" width="198" height="64" rx="4" fill="#8f4512"/>
 <text x="948.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" dominant-baseline="middle">SSD read</text>
 <rect x="1048" y="120" width="106" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="1102.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ</text>
-<text x="30" y="339.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="600" text-anchor="start" dominant-baseline="middle">Two-layer</text>
-<text x="30" y="367.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="600" text-anchor="start" dominant-baseline="middle">lookahead</text>
+<text x="1102.0" y="152.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ</text>
+<text x="30" y="339.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="600" text-anchor="start" dominant-baseline="middle">Two-layer</text>
+<text x="30" y="367.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="600" text-anchor="start" dominant-baseline="middle">lookahead</text>
 <rect x="196" y="320" width="106" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="250.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−2</text>
+<text x="250.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−2</text>
 <rect x="304" y="320" width="166" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="388.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−2</text>
+<text x="388.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−2</text>
 <rect x="472" y="320" width="106" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="526.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−1</text>
+<text x="526.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ−1</text>
 <rect x="580" y="320" width="166" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="664.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−1</text>
+<text x="664.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">MoE ℓ−1</text>
 <rect x="748" y="320" width="106" height="64" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="802.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#191919" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ</text>
-<rect x="304" y="398" width="146" height="64" rx="4" fill="#257de0"/>
+<text x="802.0" y="352.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#3a2c1c" font-weight="400" text-anchor="middle" dominant-baseline="middle">Attn ℓ</text>
+<rect x="304" y="398" width="146" height="64" rx="4" fill="#3a2c1c"/>
 <text x="378.0" y="430.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" dominant-baseline="middle">Index ℓ</text>
-<rect x="452" y="398" width="294" height="64" rx="4" fill="#f47230"/>
+<rect x="452" y="398" width="294" height="64" rx="4" fill="#8f4512"/>
 <text x="600.0" y="430.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" fill="#ffffff" font-weight="600" text-anchor="middle" dominant-baseline="middle">SSD read</text>
-<text x="304" y="490" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#666666" font-weight="400" text-anchor="start" dominant-baseline="middle">indexer beside MoE ℓ−2, SSD read during layer ℓ−1</text>
-<path d="M304 304 V294 H746 V304" fill="none" stroke="#666666" stroke-width="1.5"/>
-<text x="526.0" y="276" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="middle">window A<tspan baseline-shift="sub" font-size="16">ℓ</tspan> = MoE ℓ−2 + layer ℓ−1</text>
-<path d="M854 352.0 H1154" stroke="#666666" stroke-width="1.5" stroke-dasharray="5 5"/>
-<text x="1006.0" y="332.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#666666" font-weight="400" text-anchor="middle" dominant-baseline="middle">time saved</text>
-<path d="M196 566 H1176" stroke="#666666" stroke-width="1.5"/>
-<path d="M1176 566 l-10 -6 v12 z" fill="#666666"/>
-<text x="196" y="594" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#666666" font-weight="400" text-anchor="start" dominant-baseline="middle">time in one decode step (schematic)</text>
+<text x="304" y="490" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#6b5840" font-weight="400" text-anchor="start" dominant-baseline="middle">indexer beside MoE ℓ−2, SSD read during layer ℓ−1</text>
+<path d="M304 304 V294 H746 V304" fill="none" stroke="#6b5840" stroke-width="1.5"/>
+<text x="526.0" y="276" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#6b5840" font-weight="400" text-anchor="middle" dominant-baseline="middle">window A<tspan baseline-shift="sub" font-size="16">ℓ</tspan> = MoE ℓ−2 + layer ℓ−1</text>
+<path d="M854 352.0 H1154" stroke="#6b5840" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="1006.0" y="332.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" fill="#6b5840" font-weight="400" text-anchor="middle" dominant-baseline="middle">time saved</text>
+<path d="M196 566 H1176" stroke="#6b5840" stroke-width="1.5"/>
+<path d="M1176 566 l-10 -6 v12 z" fill="#6b5840"/>
+<text x="196" y="594" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#6b5840" font-weight="400" text-anchor="start" dominant-baseline="middle">time in one decode step (schematic)</text>
 <rect x="30" y="30" width="24" height="24" rx="4" fill="#eadfc3" stroke="#b8a47a" stroke-width="1.5"/>
-<text x="66" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" fill="#191919" font-weight="400" text-anchor="start" dominant-baseline="middle">Model compute</text>
-<rect x="360" y="30" width="24" height="24" rx="4" fill="#257de0"/>
-<text x="396" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" fill="#191919" font-weight="400" text-anchor="start" dominant-baseline="middle">Indexer and cache planning</text>
-<rect x="690" y="30" width="24" height="24" rx="4" fill="#f47230"/>
-<text x="726" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" fill="#191919" font-weight="400" text-anchor="start" dominant-baseline="middle">SSD read</text>
+<text x="66" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" fill="#3a2c1c" font-weight="400" text-anchor="start" dominant-baseline="middle">Model compute</text>
+<rect x="360" y="30" width="24" height="24" rx="4" fill="#3a2c1c"/>
+<text x="396" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" fill="#3a2c1c" font-weight="400" text-anchor="start" dominant-baseline="middle">Indexer and cache planning</text>
+<rect x="690" y="30" width="24" height="24" rx="4" fill="#8f4512"/>
+<text x="726" y="42" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" fill="#3a2c1c" font-weight="400" text-anchor="start" dominant-baseline="middle">SSD read</text>
 </svg>

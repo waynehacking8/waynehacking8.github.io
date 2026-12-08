@@ -14,18 +14,18 @@ nav:
   - Patches: patches.md
   - Blog:
       - blog/index.md
-      - MFlashKV · lookahead KV on SSDs: blog/mflashkv-ssd-sparse-kv.md
-      - Prime, Hermes, OpenClaw agent runtimes: blog/agent-harness-boundaries.md
-      - Inkling 975B · 5:1 attention: blog/inkling-975b-architecture.md
-      - Kimi K3 · KDA, AttnRes, MoE: blog/kimi-k3-architecture.md
-      - TensorRT-LLM vs vLLM: blog/notes-trtllm-triton-serving.md
-      - Tensor-parallel & the NVLink wall: blog/nccl-nvlink-bandwidth.md
-      - The 0% RAG result failed the harder test: blog/rag-groundedness-guardrail.md
-      - FedAvg, DP-SGD & secure aggregation: blog/notes-federated-learning-dp.md
-      - Naive GEMM to WMMA: blog/notes-cuda-tensor-core-gemm.md
-      - Meta-Reinforcement Learning: blog/meta-rl.md
-      - Intro to CUDA Programming: blog/pp-intro.md
-      - A pentest is not a scanner: blog/pentest-intro.md
+      - blog/mflashkv-ssd-sparse-kv.md
+      - blog/agent-harness-boundaries.md
+      - blog/inkling-975b-architecture.md
+      - blog/kimi-k3-architecture.md
+      - blog/notes-trtllm-triton-serving.md
+      - blog/nccl-nvlink-bandwidth.md
+      - blog/rag-groundedness-guardrail.md
+      - blog/notes-federated-learning-dp.md
+      - blog/notes-cuda-tensor-core-gemm.md
+      - blog/meta-rl.md
+      - blog/pp-intro.md
+      - blog/pentest-intro.md
 
 theme:
   name: material
@@ -55,7 +55,7 @@ theme:
 # 10 minutes and browsers honor it, so an unversioned URL shows stale CSS
 extra_css:
   - https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap
-  - stylesheets/extra.css?v=20261208.1
+  - stylesheets/extra.css?v=20261208.2
 
 # same 10-minute GitHub Pages cache applies to JS — bump this ?v= on every
 # pb-filter.js change, exactly as for extra.css above. Without it a shipped
