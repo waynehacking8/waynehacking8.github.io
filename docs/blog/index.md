@@ -22,7 +22,7 @@ measurement or source that backs it sits right beside it.
 <span class="pb-post-body">
 <span class="pb-post-title">MFlashKV: two-layer lookahead and KV on remote SSDs</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
-<span class="pb-post-excerpt">MiniMax serves sparse attention KV from a remote SSD pool at all-HBM speed. How it works, and how it relates to SparDA, Janus and Pre-gated MoE.</span>
+<span class="pb-post-excerpt">How MiniMax serves sparse attention KV from a remote SSD pool by choosing each layer's reads two layers early, and how that compares with SparDA, Janus and Pre-gated MoE.</span>
 <span class="pb-post-date">2026-12-08</span>
 </span>
 </a>
