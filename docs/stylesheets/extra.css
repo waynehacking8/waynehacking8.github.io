@@ -1232,3 +1232,10 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
   .pb-zoom-scroll { align-items: flex-start; justify-content: flex-start; }
   .pb-zoom-scroll img { max-width: none; width: max(100%, 900px); max-height: none; margin: auto 0; }
 }
+/* Article figures: the caption sits flush under the image. Material's
+   figcaption margin otherwise leaves a band of frame colour between the
+   image and the caption rule, which reads as a cropped image. */
+.md-typeset .pb-article-hero figcaption { margin: 0; max-width: none; }
+/* Leading whitespace inside the inline-block source span collapses, so the
+   dot needs its own gap from the title. */
+.pb-cap-dot { margin-inline-start: 0.3em; }
