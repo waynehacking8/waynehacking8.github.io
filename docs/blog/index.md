@@ -26,15 +26,6 @@ measurement or source that backs it sits right beside it.
 <span class="pb-post-date">2026-12-08</span>
 </span>
 </a>
-<a class="pb-post-card" href="vllm-flashinfer-async-race/" data-tags="Serving,CUDA">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/vllm-61239-faults.png" alt="vllm#61239 illegal memory accesses per build" width="1200" height="630" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Wayne</span></span>
-<span class="pb-post-body">
-<span class="pb-post-title">Which patch cleared the FlashInfer fault on my card</span>
-<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">CUDA</span></span>
-<span class="pb-post-excerpt">Five vLLM builds, 30 servers each, on one Blackwell workstation GPU: main faulted 8 times without #64165 and never with it.</span>
-<span class="pb-post-date">2026-11-16</span>
-</span>
-</a>
 <a class="pb-post-card" href="agent-harness-boundaries/" data-tags="Architecture,Agents,Security">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-runtime/overview.png" alt="Agent runtime architectures of Prime, Hermes and OpenClaw compared" width="1300" height="680" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
