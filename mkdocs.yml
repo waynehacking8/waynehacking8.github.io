@@ -14,6 +14,7 @@ nav:
   - Patches: patches.md
   - Blog:
       - blog/index.md
+      - MFlashKV · lookahead KV on SSDs: blog/mflashkv-ssd-sparse-kv.md
       - Which patch cleared the FlashInfer fault: blog/vllm-flashinfer-async-race.md
       - Prime, Hermes, OpenClaw agent runtimes: blog/agent-harness-boundaries.md
       - Inkling 975B · 5:1 attention: blog/inkling-975b-architecture.md

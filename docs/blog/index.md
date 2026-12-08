@@ -17,8 +17,17 @@ measurement or source that backs it sits right beside it.
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="mflashkv-ssd-sparse-kv/" data-tags="Serving,Architecture">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv-window.png" alt="Decode timeline with and without a two-layer lookahead for SSD-backed sparse KV" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">MFlashKV: two-layer lookahead and KV on remote SSDs</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">MiniMax serves sparse attention KV from a remote SSD pool at all-HBM speed. How it works, and how it relates to SparDA, Janus and Pre-gated MoE.</span>
+<span class="pb-post-date">2026-12-08</span>
+</span>
+</a>
 <a class="pb-post-card" href="vllm-flashinfer-async-race/" data-tags="Serving,CUDA">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/vllm-61239-faults.png" alt="vllm#61239 illegal memory accesses per build" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/vllm-61239-faults.png" alt="vllm#61239 illegal memory accesses per build" width="1200" height="630" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Which patch cleared the FlashInfer fault on my card</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">CUDA</span></span>

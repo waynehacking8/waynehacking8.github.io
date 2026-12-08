@@ -65,5 +65,4 @@ picks:
   https://github.com/pytorch/pytorch/pull/187216: "`nccl.broadcast` was dropping its `root` argument"
   https://github.com/pytorch/ao/pull/4480: PT2E/X86 plain-linear annotation fallback for reused `nn.Linear`
   https://github.com/NVIDIA/TensorRT-LLM/pull/15934: Gate MoE BF16 to FP8 conversion on compiler support
-  https://github.com/NVIDIA/TensorRT-LLM/pull/16276: Detect the MTP routed-expert layout separately
   https://github.com/sgl-project/sglang/pull/45520: Supported MoE runner for ModelOpt NVFP4 on SM110/SM120
