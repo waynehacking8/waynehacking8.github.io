@@ -14,6 +14,9 @@ Not published: `exclude_docs` in mkdocs.yml keeps this file out of the site.
 - Every upstream count on the site is live, from the same fetch: Patches page, About (`<!-- upstream:merged -->` in docs/index.md), llms.txt (rewritten in `on_post_build`, since it is a static file), the JSON-LD description (`config.extra.upstream.merged` in overrides/main.html), and the CV. For the CV, CI runs `python hooks/patches.py cv/stats.tex` before LaTeX; cv.tex does `\input{stats}` and uses `\upstreammerged`, `\upstreamwhere`, `\upstreamgroups`. The committed cv/stats.tex is only a snapshot for local LaTeX builds. Do not type a count into any page again. Cross-check: `gh api -X GET search/issues -f q='is:pr author:waynehacking8 is:merged -user:waynehacking8 -repo:is-a-dev/register -repo:chihmingyang/cs2680'` plus the landed PyTorch PR.
 - MathJax (blog math pages) loads from jsDelivr with an SRI sha384; bumping the version means recomputing the hash from the npm tarball.
 
+- 2026-12-08: added the MFlashKV post (blog/mflashkv-ssd-sparse-kv.md). Its hero PNG comes from `tools/figs/mflashkv_window.py` (SVG, then a 1200x630 browser screenshot; see tools/figs/README.md). The same commit dropped the TensorRT-LLM#16276 pick, which closed unmerged on 2026-12-03 and had failed every hourly deploy since.
+- Local build: the system python3 (3.9) cannot install requirements.txt (backrefs 8.2.1); make the scratchpad venv from a Python 3.12, for example a micromamba env.
+
 ## Traps
 
 - No custom response headers on GitHub Pages: HSTS, CSP and frame headers are missing and cannot be added here. Scanners will flag them.
