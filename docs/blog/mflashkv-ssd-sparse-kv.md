@@ -26,7 +26,7 @@ I care less about the headline throughput than about the design choices. Each on
 
 The paper is "MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving", written by MiniMax with Peking University and the University of Chinese Academy of Sciences.[^paper]
 
-The target workload is agent sessions. A coding agent reasons, calls a tool, appends the output and goes again, so the KV history only grows, and a session waiting on a tool still holds all of it. Sparse attention makes each step cheap because the indexer picks a small set of KV blocks to read. The picked blocks change every step, though, so the full history still has to live somewhere the GPU can reach.
+The target workload is agent sessions. A coding agent reasons, calls a tool, appends the output and goes again, so the KV history only grows, and a session waiting on a tool still holds all of it. Sparse attention makes each step cheap. A small indexer in each layer scores the history and picks the top-k KV blocks, and attention reads only those. The picked blocks change every step, though, so the full history still has to live somewhere the GPU can reach.
 
 MFlashKV puts the full history on a cross-node NVMe SSD pool and keeps only hot blocks in HBM. There is no host DRAM tier in between. SSDs give capacity, a low cost per GB, and a shared pool that lets any decode GPU pick up any session. The price is read latency: an SSD read is much slower than DRAM, and a read that crosses the network to a remote SSD is slower again.
 
@@ -51,18 +51,18 @@ Janus works on any existing checkpoint. On M4, though, the early hidden state is
 
 ## Two-layer lookahead
 
-Layer L's indexer takes layer L−2's pre-MoE residual as input, detached from the gradient, and passes it through layer L's own normalization and index projection. Attention uses the result as is. There is no second selection pass.
+Layer ℓ's indexer takes layer ℓ−2's hidden state from just before its MoE block as input, detached from the gradient, and passes it through layer ℓ's own normalization and index projection. Attention uses the result as is. There is no second selection pass.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/mflashkv/schedule.png" width="1329" height="331" alt="Schedule of an offloaded layer: indexer l runs on layer l-2's pre-MoE state beside the MoE block, the KV fetch issues after it and finishes just before layer l's attention, covering layer l-1" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 2.</strong> The indexer for layer l runs beside layer l−2's MoE, and the fetch spans layer l−1.<span class="pb-cap-src">Source: MFlashKV paper, Figure 8.</span></figcaption>
+  <figcaption><strong>Figure 2.</strong> The indexer for layer ℓ runs beside layer ℓ−2's MoE, and the fetch spans layer ℓ−1.<span class="pb-cap-src">Source: MFlashKV paper, Figure 8.</span></figcaption>
 </figure>
 
-That gives the read two windows. The indexer and the cache planner run alongside layer L−2's MoE, which under expert parallelism is where the all-to-all leaves the GPU idle anyway. The SSD read then overlaps the whole of layer L−1 and completes before layer L's attention starts. The paper writes the budget as
+That gives the read two windows. The indexer and the cache planner run alongside layer ℓ−2's MoE, where under expert parallelism the all-to-all leaves the GPU idle anyway. The SSD read then overlaps the whole of layer ℓ−1 and completes before layer ℓ's attention starts. The paper writes the budget as
 
 $$A_\ell = T^{\text{MoE}}_{\ell-2} + T^{\text{layer}}_{\ell-1}$$
 
-The tap point is a trade-off. An earlier hidden state gives the read more time, but it is further from the target layer and selects less accurately. A later one squeezes selection and read into the same layer. Taking it before L−2's MoE lines the selection up with the MoE communication gap and leaves all of L−1 for the read. MiniMax adapted an intermediate M4 checkpoint to this input through continued training, so the indexer learns to select well from the earlier state.
+Where to take the hidden state from is a trade-off. An earlier hidden state gives the read more time, but it is further from the target layer and selects less accurately. A later one squeezes selection and read into the same layer. Taking it just before ℓ−2's MoE puts the selection inside that all-to-all idle time and leaves all of ℓ−1 for the read. MiniMax adapted an intermediate M4 checkpoint to this input through continued training, so the indexer learns to select well from the earlier state.
 
 Training a model to decide early what it will read has been done before. Pre-gated MoE trained the gate in one block to pick the next block's experts, so they could be copied from CPU memory in time.[^pregated] NVIDIA's SparDA adds a trained forecast projection to a frozen model to predict the next layer's KV blocks and prefetch them from CPU memory.[^sparda] The MFlashKV paper cites neither. MiniMax's own sparse attention paper, MSA2, does cite SparDA.[^msa2]
 
@@ -70,7 +70,7 @@ SparDA reads from CPU memory and looks one layer ahead. MFlashKV reads from a re
 
 ## Index compression and KV layout
 
-Two more model changes come from MSA2. The first compresses the index keys so that every active session's index fits in HBM, and so that one scan of the index fits inside the MoE window.
+Two more model changes come from MSA2. The first compresses the index keys so that every active session's index fits in HBM, and so that one scan of the index fits inside the MoE block it runs beside.
 
 The second changes the KV layout so that one selected block is exactly one SSD page, and every miss becomes one aligned read. With a per-token layout, fetching a small piece of KV still moves a whole page, and most of the bandwidth is wasted.
 
@@ -80,7 +80,7 @@ Together these make the size and count of every read predictable. The cost is th
 
 Each GPU keeps one LRU pool of KV blocks in HBM, shared across layers and requests. The reason is that selections repeat heavily: most blocks picked in one step are picked again in the next, so the working set is small and changes slowly.
 
-At the end of prefill, the blocks selected by the last tokens go straight into the decode GPU's cache. Decode starts with hot blocks in place and does not have to fill a cold cache first.
+Prefill also warms the cache. At the end of prefill, the blocks selected by the last tokens go straight into the decode GPU's cache. Decode starts with hot blocks in place and does not have to fill a cold cache first.
 
 HiSparse gives each request a fixed cache partition per layer. Layers do not interfere with each other, but when layers differ in how hot they are, hot layers run short while cold layers sit on space they do not use. A shared pool hands that space to whichever layer needs it. The price is global eviction and pinning blocks that are still in flight.
 
@@ -112,7 +112,7 @@ The API is small. An `IoLink` owns one NVMe queue pair, and an `IoBatch` describ
 
 There are two backends, CUDA and Ascend, and they share the same descriptor layout. The target-side kernel module takes exclusive ownership of the SSD controller, and the README warns that the write example overwrites raw blocks.
 
-The indexer, the lookahead model, the cache planner and the training recipe are not in the repo. What MiniMax released is the transport layer. Plugging it into a serving framework means building selection and cache management yourself. DeepSeek's DeepInfer sits at the other end: a complete inference framework you can deploy as is, and its deployment notes say decode is not bound by cache capacity, so it does no decode-time offload at all.[^deepinfer]
+The indexer, the lookahead model, the cache planner and the training recipe are not in the repo. What MiniMax released is the transport layer. Plugging it into a serving framework means building selection and cache management yourself. DeepSeek's DeepInfer is the opposite case. It is a complete inference framework you can deploy as is, and its deployment notes say decode is not bound by cache capacity, so it does no decode-time offload at all.[^deepinfer]
 
 ## What the results show
 
