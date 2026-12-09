@@ -71,6 +71,9 @@
     var newMain = doc.querySelector(".pb-main");
     var curMain = document.querySelector(".pb-main");
     if (!newMain || !curMain) return false;
+    // Mermaid diagrams render only on a full page load (Material runs them on its own
+    // document$ stream, which a .pb-main swap never triggers), so load those pages fully.
+    if (newMain.querySelector("pre.mermaid")) return false;
     disconnectArticleToc();
     normalizeMediaUrls(newMain, url);
     if (window.MathJax && typeof window.MathJax.typesetClear === "function") {

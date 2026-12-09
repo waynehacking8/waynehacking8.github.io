@@ -18,7 +18,7 @@ class PostCopyRules(unittest.TestCase):
         bad = []
         for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/*.md"))):
             with open(p, encoding="utf-8") as fh:
-                bad += [f"{os.path.basename(p)}:{n}: {rule}: {hit!r}" for n, rule, hit in post_copy.findings(fh.read())]
+                bad += [f"{os.path.basename(p)}:{n}: {rule}: {hit!r}" for n, rule, hit in post_copy.findings(fh.read(), post_copy.skip_for(p))]
         self.assertEqual(bad, [], "\n".join(bad))
 
     def test_each_rule_fires(self):
@@ -32,6 +32,12 @@ class PostCopyRules(unittest.TestCase):
         for rule, line in cases.items():
             with self.subTest(rule=rule):
                 self.assertIn(rule, [r for _, r, _ in post_copy.findings(line)])
+
+    def test_verbatim_notes_keep_chinese_only(self):
+        self.assertEqual(post_copy.skip_for("docs/blog/poteto-seven-layers.md"), {post_copy.CHINESE})
+        self.assertEqual(post_copy.skip_for("docs/blog/other.md"), set())
+        hits = [r for _, r, _ in post_copy.findings("中譯 — x", post_copy.skip_for("poteto-seven-layers.md"))]
+        self.assertEqual(hits, ["dash punctuation"])
 
     def test_hyphens_and_plain_text_pass(self):
         ok = "TensorRT-LLM on a Blackwell workstation, 2026-12-08, pass^k and sm_90 kernels"

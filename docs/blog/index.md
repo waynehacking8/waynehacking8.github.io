@@ -18,20 +18,20 @@ measurement or source that backs it sits right beside it.
 
 <div class="pb-posts">
 <a class="pb-post-card" href="agent-harness-design-frame/" data-tags="Agents,Security">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-frame.png" alt="Five steps for a harness design question, shown on a flight booking agent" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png" width="2000" height="819" alt="The answer frame for agent harness interview questions" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">Designing an agent harness: a frame for open questions</span>
+<span class="pb-post-title">Agent harness interview prep</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-red">Security</span></span>
-<span class="pb-post-excerpt">Scope and a done check, the parts of a harness, failure modes, controls by layer, then evals, applied to tool use, a weaker model and guardrails.</span>
+<span class="pb-post-excerpt">An answer frame, what a harness is made of, evals and tool use, a new and weaker model, guardrails, and whether to build or buy a software factory.</span>
 <span class="pb-post-date">2026-12-08</span>
 </span>
 </a>
 <a class="pb-post-card" href="poteto-seven-layers/" data-tags="Agents,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-seven-layers.png" alt="Seven layers a rule for a coding agent can live in, and the loops that move rules between them" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.png" width="2000" height="1327" alt="poteto's framework: what you bring, the seven layer stack, the loops and the task flow" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">poteto's seven layers: where a rule for a coding agent should live</span>
+<span class="pb-post-title">poteto's method: pstack and agent-facing text</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
-<span class="pb-post-excerpt">Why most text written for coding agents is a liability, where each rule belongs instead, and what her pruning method did to my own instruction files.</span>
+<span class="pb-post-excerpt">Lauren Tan's pstack in four parts: what you bring, the seven layer stack, the loops that move rules, and the task flow, with a glossary.</span>
 <span class="pb-post-date">2026-12-08</span>
 </span>
 </a>

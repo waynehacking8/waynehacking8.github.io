@@ -1353,3 +1353,10 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 /* mobile table of contents: a ruled row, not a box */
 .md-typeset details.pb-article-toc--mobile,
 .md-typeset .pb-article-toc--mobile { border-width: 1px 0; border-radius: 0; background: none; }
+
+/* Posts copied verbatim from Obsidian notes (tools/vault_to_post.py) keep the vault's
+   inline styles, which use Obsidian's theme variables; map them to the site palette. */
+.md-typeset {
+  --text-muted: var(--md-default-fg-color--light);
+  --text-faint: var(--md-default-fg-color--lighter);
+}

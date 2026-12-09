@@ -3,9 +3,12 @@
 Rules (docs/HANDOFF.md, Traps): posts are English only (2026-11-16), no dash punctuation and no
 emoji in anything published, never name the workstation GPU model (say "Blackwell workstation"),
 and no material from the private CS329Z course wiki.
+Exception: posts copied verbatim from Wayne's vault notes (tools/vault_to_post.py) keep the notes'
+Chinese translations, at his request on 2026-12-09; VERBATIM lists them.
 Usage: python3 tools/post_copy.py [file.md ...]   (default: docs/blog/*.md); exit 1 on a finding.
 """
 import glob
+import os
 import re
 import sys
 
@@ -16,22 +19,31 @@ RULES = [
     ("workstation GPU model (say Blackwell workstation)", re.compile(r"sm_?12\d\b|\bsm12x\b|pro ?6000|max-q|96 ?gb", re.I)),
     ("private CS329Z wiki", re.compile(r"cs329z-learning-notes|bohr109", re.I)),
 ]
+CHINESE = RULES[2][0]
+VERBATIM = {"poteto-seven-layers.md", "agent-harness-design-frame.md"}
 
 
-def findings(text: str):
+def findings(text: str, skip=()):
     """Yield (line number, rule, matched text) for every rule broken in text."""
     for n, line in enumerate(text.splitlines(), 1):
         for name, pat in RULES:
+            if name in skip:
+                continue
             m = pat.search(line)
             if m:
                 yield n, name, m.group(0)
+
+
+def skip_for(path):
+    """Rules a post is exempt from."""
+    return {CHINESE} if os.path.basename(path) in VERBATIM else set()
 
 
 def main(paths) -> int:
     bad = 0
     for p in paths or sorted(glob.glob("docs/blog/*.md")):
         with open(p, encoding="utf-8") as fh:
-            for n, name, hit in findings(fh.read()):
+            for n, name, hit in findings(fh.read(), skip_for(p)):
                 print(f"{p}:{n}: {name}: {hit!r}")
                 bad += 1
     return 1 if bad else 0
