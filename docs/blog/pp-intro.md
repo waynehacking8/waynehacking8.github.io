@@ -46,45 +46,50 @@ A typical CUDA program runs like this:
 #### 1.2.1 Function Type Qualifiers
 CUDA provides three function type qualifiers:
 
-1. **__global__**
-   - Runs on the device
-   - Callable from the host or the device
-   - Must return `void`
-   ```cpp
-   __global__ void kernelFunction(float* data)
-   {
-       // device code
-   }
-   ```
+1. **`__global__`**
+    - Runs on the device
+    - Callable from the host or the device
+    - Must return `void`
 
-2. **__device__**
-   - Runs on the device
-   - Callable from the device only
-   ```cpp
-   __device__ float deviceFunction(float x)
-   {
-       return x * x;
-   }
-   ```
+    ```cpp
+    __global__ void kernelFunction(float* data)
+    {
+        // device code
+    }
+    ```
 
-3. **__host__**
-   - Runs on the host
-   - Callable from the host only
-   ```cpp
-   __host__ void hostFunction(float* data)
-   {
-       // host code
-   }
-   ```
+2. **`__device__`**
+    - Runs on the device
+    - Callable from the device only
+
+    ```cpp
+    __device__ float deviceFunction(float x)
+    {
+        return x * x;
+    }
+    ```
+
+3. **`__host__`**
+    - Runs on the host
+    - Callable from the host only
+
+    ```cpp
+    __host__ void hostFunction(float* data)
+    {
+        // host code
+    }
+    ```
 
 #### 1.2.2 Kernel Launch Syntax
 
 A kernel is launched like this:
+
 ```cpp
 kernelFunction<<<gridDim, blockDim, sharedMemBytes, stream>>>(parameters);
 ```
 
 Parameters:
+
 - `gridDim`: grid dimensions, the number of blocks
 - `blockDim`: block dimensions, the number of threads per block
 - `sharedMemBytes`: dynamic shared memory size (optional)
@@ -112,6 +117,7 @@ nvcc -arch=sm_70        # target architecture
 ```
 
 Notes on the important options:
+
 - `-arch`: the GPU architecture version
 - `-code`: the GPU code version actually generated
 - `-Xptxas`: pass options to the PTX assembler
@@ -122,11 +128,13 @@ Notes on the important options:
 ### 2.1 Memory Types
 
 #### 2.1.1 Global Memory
+
 - The largest memory space
 - Accessible by all threads
 - Higher access latency
 
 Allocation and use:
+
 ```cpp
 // the traditional way
 float *d_data;
@@ -139,11 +147,13 @@ cudaMallocManaged(&u_data, size);
 ```
 
 #### 2.1.2 Shared Memory
+
 - Shared by the threads in a block
 - Access speed close to registers
 - Limited capacity
 
 Declaration and use:
+
 ```cpp
 __global__ void sharedMemKernel()
 {
@@ -155,11 +165,13 @@ __global__ void sharedMemKernel()
 ```
 
 #### 2.1.3 Register Memory
+
 - Private to each thread
 - The fastest memory type
 - Limited in number
 
 Example:
+
 ```cpp
 __global__ void registerKernel()
 {
@@ -201,6 +213,7 @@ void optimizedPrefetch(float* data, size_t size)
 Adjacent threads should read adjacent addresses:
 
 1. **Coalesced access**
+
 ```cpp
 __global__ void coalescedAccess(float* data)
 {
@@ -210,6 +223,7 @@ __global__ void coalescedAccess(float* data)
 ```
 
 2. **Avoid divergent access**
+
 ```cpp
 __global__ void strideAccess(float* data, int stride)
 {
@@ -420,21 +434,22 @@ nsys profile --trace=cuda --force-overwrite true \
 The nsys report contains this key information:
 
 1. **CUDA API statistics**
-   - Kernel launch time
-   - Memory operation time
-   - API call frequency
+    - Kernel launch time
+    - Memory operation time
+    - API call frequency
 
 2. **CUDA kernel statistics**
-   - Kernel execution time
-   - Performance metrics per kernel
-   - Hardware resource utilization
+    - Kernel execution time
+    - Performance metrics per kernel
+    - Hardware resource utilization
 
 3. **Memory operation statistics**
-   - Memory transfer size
-   - Number of page faults
-   - Data migration time
+    - Memory transfer size
+    - Number of page faults
+    - Data migration time
 
 Example report:
+
 ```plaintext
  Time(%)  Total Time (ns)  Num Calls    Avg (ns)   Med (ns)    Min (ns)    Max (ns)   StdDev (ns)
  -------  ---------------  ---------  -----------  ----------  ----------  -----------  -----------
@@ -555,6 +570,7 @@ __global__ void optimizedComputeKernel(float* data, int N)
 ### 5.1 CUDA Stream Basics
 
 #### 5.1.1 Creating and Managing Streams
+
 ```cpp
 // create several streams
 cudaStream_t streams[4];
