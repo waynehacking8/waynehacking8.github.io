@@ -1,0 +1,172 @@
+// Readability audit for every page in the site's sitemap, at desktop and phone width.
+// Runs in ego-browser (Ego Lite). The script cannot read argv or env, so substitute
+// the base URL when piping it in:
+//   sed 's#__BASE__#http://localhost:8765#' tools/readability_audit.mjs | ego-browser nodejs
+//   sed 's#__BASE__#https://wayne.is-a.dev#' tools/readability_audit.mjs | ego-browser nodejs
+// Prints one JSON array: [{ width, path, issues: { check: [samples] } }]. Empty array = clean.
+const BASE = "__BASE__";
+const WIDTHS = [1470, 390];
+
+const task = await taskSpace("blog readability audit");
+const page = task.page("p1");
+
+const sitemap = await (await fetch(`${BASE}/sitemap.xml?nc=${Date.now()}`)).text();
+const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+
+const report = [];
+for (const width of WIDTHS) {
+  await page.cdp("Emulation.setDeviceMetricsOverride", {
+    width, height: 900, deviceScaleFactor: 1, mobile: width < 600,
+  });
+  for (const path of paths) {
+    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
+    await new Promise((r) => setTimeout(r, 1500));
+    const issues = await page.evaluate(async () => {
+      const out = {};
+      const add = (k, v) => { (out[k] ||= []).push(v); };
+      const root = document.querySelector(".md-content") || document.body;
+      const visible = (el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
+      };
+      const inCodeBlock = (el) => !!el.closest("pre, .highlight, svg, .mermaid");
+      const snip = (t) => t.replace(/\s+/g, " ").trim().slice(0, 70);
+      // Rendered line count of an element's text, from the line boxes of its text.
+      const linesOf = (el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const tops = [...range.getClientRects()].filter((x) => x.width > 1 && x.height > 4).map((x) => Math.round(x.bottom));
+        return new Set(tops).size;
+      };
+
+      // 1. English words split across two lines (Concurrenc|y).
+      // 2. Leaked Markdown syntax in rendered prose.
+      const leak = /(\]\(https?:|\]\(\.{0,2}\/|\*\*\S|\S\*\*|(^|\s)__\w|```|\[\[|\]\]|!\[|^#{1,6}\s|^\s*[-*+]\s+\S.*\n\s*[-*+]\s|\|\s*-{3,})/;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walker.nextNode());) {
+        const el = n.parentElement;
+        if (!el || inCodeBlock(el) || !visible(el)) continue;
+        if (!el.closest("code") && leak.test(n.data)) add("leakedMarkdown", snip(n.data));
+        const re = /[A-Za-z0-9][A-Za-z0-9_']*[A-Za-z0-9]/g;
+        for (let m; (m = re.exec(n.data));) {
+          const range = document.createRange();
+          range.setStart(n, m.index);
+          range.setEnd(n, m.index + m[0].length);
+          const tops = new Set([...range.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+          if (tops.size > 1) {
+            // A long identifier in inline code may wrap in prose on a phone; a word may not.
+            const code = !!el.closest("code");
+            if (!code || m[0].length < 20 || el.closest("td, th")) add(code ? "brokenCodeWord" : "brokenWord", m[0]);
+          }
+        }
+      }
+
+      // 3. Text smaller than 12px. 4. Contrast under 4.5:1 (WCAG AA body text).
+      const lum = (c) => {
+        const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((x) => {
+          x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+      };
+      const alpha = (c) => { const p = c.match(/[\d.]+/g); return p.length > 3 ? Number(p[3]) : 1; };
+      const bgOf = (el) => {
+        for (let e = el; e; e = e.parentElement) {
+          const b = getComputedStyle(e).backgroundColor;
+          if (alpha(b) > 0.5) return b;
+        }
+        return "rgb(255,255,255)";
+      };
+      const seen = new Set();
+      for (const el of root.querySelectorAll("p, li, td, th, a, span, code, b, strong, em, h1, h2, h3, h4, h5, figcaption, summary, .admonition-title")) {
+        if (inCodeBlock(el) || !visible(el)) continue;
+        const own = [...el.childNodes].some((c) => c.nodeType === 3 && c.data.trim());
+        if (!own) continue;
+        const s = getComputedStyle(el);
+        const fs = parseFloat(s.fontSize);
+        if (fs > 0 && fs < 12) add("smallText", `${fs}px ${snip(el.textContent)}`);
+        if (alpha(s.color) > 0.5) {
+          const a = lum(s.color), b = lum(bgOf(el));
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          const key = `${s.color}|${bgOf(el)}`;
+          if (ratio < 4.5 && !seen.has(key)) { seen.add(key); add("lowContrast", `${ratio.toFixed(2)} ${snip(el.textContent)}`); }
+        }
+      }
+
+      // 5. Line too long to read, 6. line-height too tight, 7. wall of text.
+      for (const el of root.querySelectorAll("article p, article li")) {
+        if (el.closest("td, th, nav, .pb-post-card") || el.querySelector("img, pre, table") || !visible(el)) continue;
+        const s = getComputedStyle(el);
+        const fs = parseFloat(s.fontSize);
+        const lh = parseFloat(s.lineHeight) || fs * 1.2;
+        const text = el.textContent.trim();
+        if (!text) continue;
+        const lines = linesOf(el);
+        if (lines < 2) continue;
+        if (lh / fs < 1.4 && Number(s.fontWeight) < 600) add("tightLineHeight", `${(lh / fs).toFixed(2)} ${snip(text)}`);
+        const latin = (text.match(/[\x20-\x7e]/g) || []).length / text.length > 0.8;
+        const perLine = text.length / lines;
+        if (latin && perLine > 95) add("lineTooLong", `${Math.round(perLine)} chars/line ${snip(text)}`);
+        if (!latin && perLine > 50) add("lineTooLong", `${Math.round(perLine)} CJK chars/line ${snip(text)}`);
+        if (el.tagName === "P" && lines > 14) add("wallOfText", `${lines} lines ${snip(text)}`);
+      }
+
+      // 8. Table cells so narrow that text stacks a few characters per line.
+      // 9. Content spilling out of a cell. 10. Table needs sideways scrolling.
+      for (const td of root.querySelectorAll("td, th")) {
+        // On a phone a data-pb-stack table hides its header row (each cell carries its label).
+        if (!visible(td) || (td.closest("thead") && td.closest("table[data-pb-stack]") && window.innerWidth <= 640)) continue;
+        const fs = parseFloat(getComputedStyle(td).fontSize);
+        const inner = td.clientWidth - parseFloat(getComputedStyle(td).paddingLeft) - parseFloat(getComputedStyle(td).paddingRight);
+        if (inner / fs < 5 && td.textContent.trim().length > 12) add("narrowCell", `${(inner / fs).toFixed(1)}em ${snip(td.textContent)}`);
+        if (td.scrollWidth > td.clientWidth + 2) add("cellOverflow", snip(td.textContent));
+      }
+      for (const t of root.querySelectorAll("table")) {
+        const wrap = t.closest(".md-typeset__scrollwrap") || t.parentElement;
+        if (t.getBoundingClientRect().width > wrap.getBoundingClientRect().width + 2) add("tableScrolls", snip(t.querySelector("th, td")?.textContent || ""));
+      }
+
+      // 11. Code block needs sideways scrolling (expected on a phone; flagged on desktop).
+      if (window.innerWidth > 900) {
+        for (const pre of root.querySelectorAll("pre > code")) {
+          if (pre.scrollWidth > pre.clientWidth + 2) {
+            const longest = Math.max(...pre.textContent.split("\n").map((l) => l.length));
+            add("codeScrolls", `${longest} cols ${snip(pre.textContent)}`);
+          }
+        }
+      }
+
+      // 12. Broken image (lazy images are fetched, not trusted to have loaded),
+      // 13. text-bearing figure shrunk so far its text cannot be read in place.
+      for (const img of root.querySelectorAll("img")) {
+        const src = img.currentSrc || img.src;
+        if (!img.complete || img.naturalWidth === 0) {
+          const ok = await fetch(src, { method: "HEAD" }).then((r) => r.ok, () => false);
+          if (!ok) add("brokenImage", img.getAttribute("src"));
+          continue;
+        }
+        if (!visible(img) || img.closest(".pb-post-card, .md-sidebar, header") || /\.svg(\?|$)/.test(src)) continue;
+        const shown = img.getBoundingClientRect().width;
+        if (img.naturalWidth > 300 && shown / img.naturalWidth < 0.3) add("imageShrunk", `${Math.round(shown)}/${img.naturalWidth}px ${img.getAttribute("src")}`);
+      }
+
+      // 14. Page scrolls sideways. 15. Heading level skipped.
+      if (document.documentElement.scrollWidth > window.innerWidth + 1) add("pageScrollsSideways", `${document.documentElement.scrollWidth}px`);
+      let last = 1;
+      for (const h of root.querySelectorAll("article h1, article h2, article h3, article h4, article h5")) {
+        const lvl = Number(h.tagName[1]);
+        if (lvl > last + 1) add("headingSkip", `h${last}->h${lvl} ${snip(h.textContent)}`);
+        last = lvl;
+      }
+
+      // 16. Table cell content not vertically centred against its row.
+      for (const td of root.querySelectorAll("td")) {
+        if (visible(td) && getComputedStyle(td).display === "table-cell" && getComputedStyle(td).verticalAlign !== "middle") { add("cellNotCentred", snip(td.textContent)); break; }
+      }
+      return out;
+    });
+    if (Object.keys(issues).length) report.push({ width, path, issues });
+  }
+}
+await page.cdp("Emulation.clearDeviceMetricsOverride", {});
+console.log(JSON.stringify(report, null, 1));

@@ -1386,3 +1386,44 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 .md-typeset table:not([class]) td[rowspan],
 .md-typeset table:not([class]) td.pb-group { vertical-align: middle; text-align: center; font-weight: 600; }
 .md-typeset table:not([class]) tr.pb-group-start > td { border-top: 2px solid var(--text-faint); }
+/* Tables copied verbatim from notes carry inline table-layout:fixed with narrow
+   percentage columns. Fixed layout ignores word width, so Material's
+   overflow-wrap:break-word splits English words mid-word ("Concurrenc|y").
+   Auto layout keeps every column at least as wide as its longest word. */
+.md-typeset table:not([class]) { table-layout: auto !important; }
+/* Material gives inline code word-break:break-word, which lets a table column
+   shrink below its longest identifier and split it ("interrog|ate"). */
+.md-typeset :is(td, th) code { word-break: normal; overflow-wrap: break-word; }
+/* Image credits on blog cards were 10px. */
+.pb-image-credit { font-size: .6rem; }
+/* Phone: text-heavy tables (labelled by labelTables in pb-filter.js) become one
+   card per row, each cell under its column header, instead of a grid squeezed
+   to a few characters per column. A merged group cell heads its group. */
+@media (max-width: 40em) {
+  .md-content .md-typeset table[data-pb-stack] { display: block; border-bottom: 0; font-size: .85rem; }
+  .md-content .md-typeset table[data-pb-stack] thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .md-content .md-typeset table[data-pb-stack] :is(tbody, tr) { display: block; }
+  .md-content .md-typeset table[data-pb-stack] tr { padding: .5em 0; border-top: 0 !important; border-bottom: 1px solid var(--pb-line); }
+  .md-content .md-typeset table[data-pb-stack] tr > td {
+    display: block; width: auto; padding: .2em 0; border: 0;
+    text-align: left !important; vertical-align: baseline;
+  }
+  .md-content .md-typeset table[data-pb-stack] tr > td[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: .1em;
+    color: var(--pb-muted); font: 600 .68rem/1.4 var(--pb-ui-font);
+  }
+  .md-content .md-typeset table[data-pb-stack] tr > td:is([rowspan]:not([rowspan="1"]), .pb-group) {
+    margin: .3em 0 .5em; padding: .45em .6em;
+    border-left: 3px solid var(--pb-ink); background: color-mix(in srgb, var(--pb-ink) 5%, transparent);
+  }
+}
+/* Image credits under the blog cards were 10px. */
+.pb-image-sources, .pb-image-sources summary { font-size: .6rem; }
+/* Tables with six or more columns overflowed the desktop column by a few pixels. */
+.md-content .md-typeset table:not([class]):has(th:nth-child(6)) :is(th, td) { padding: .5em .45em; }
+@media (max-width: 40em) {
+  /* The first cell names the row; make it the card's heading. */
+  .md-content .md-typeset table[data-pb-stack] tr > td:first-child { font-weight: 600; }
+}

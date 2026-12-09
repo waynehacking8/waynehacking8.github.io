@@ -285,12 +285,73 @@
     articleTocMedia.addEventListener("change", initArticleToc);
   }
 
+  /* On a phone, a table with three or more text-heavy columns squeezes each
+     column to a few characters per line, and a wider table runs off screen.
+     Label every cell with its column header here; the CSS (max-width: 40em)
+     then stacks a data-pb-stack table as one card per row, each cell under its
+     label. Small numeric tables that fit keep the grid. */
+  function labelTables(root) {
+    root.querySelectorAll(".md-typeset table:not([class])").forEach(function (table) {
+      if (!table.hasAttribute("data-pb-labelled")) {
+        table.setAttribute("data-pb-labelled", "");
+        var headRow = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+        if (!headRow) return;
+        var labels = [];
+        Array.prototype.forEach.call(headRow.cells, function (th) {
+          for (var k = 0; k < (th.colSpan || 1); k++) labels.push(th.textContent.replace(/\s+/g, " ").trim());
+        });
+        if (labels.length < 2) return;
+        var longest = 0;
+        var taken = [];  // taken[row][col]: grid slot already filled by a rowspan from above
+        Array.prototype.forEach.call(table.tBodies, function (body) {
+          Array.prototype.forEach.call(body.rows, function (tr, r) {
+            taken[r] = taken[r] || [];
+            var col = 0;
+            Array.prototype.forEach.call(tr.cells, function (td) {
+              while (taken[r][col]) col++;
+              if (labels[col]) td.setAttribute("data-label", labels[col]);
+              longest = Math.max(longest, td.textContent.trim().length);
+              for (var dr = 0; dr < (td.rowSpan || 1); dr++) {
+                taken[r + dr] = taken[r + dr] || [];
+                for (var dc = 0; dc < (td.colSpan || 1); dc++) taken[r + dr][col + dc] = true;
+              }
+              col += td.colSpan || 1;
+            });
+          });
+        });
+        if (labels.length >= 3 && longest >= 30) table.setAttribute("data-pb-stack", "");
+      }
+      // Any labelled table that does not fit its column stacks too.
+      if (table.hasAttribute("data-pb-stack") || !table.querySelector("td[data-label]")) return;
+      var wrap = table.closest(".md-typeset__scrollwrap") || table.parentElement;
+      if (table.getBoundingClientRect().width > wrap.clientWidth + 1) table.setAttribute("data-pb-stack", "");
+    });
+  }
+
+  /* A long path or identifier in inline code may break only after a slash or
+     underscore, never in the middle of a word ("claude|md-ablation"). */
+  function breakLongCode(root) {
+    root.querySelectorAll(".md-typeset :not(pre) > code").forEach(function (code) {
+      if (code.hasAttribute("data-pb-wbr") || code.children.length || code.textContent.length < 24) return;
+      code.setAttribute("data-pb-wbr", "");
+      var parts = code.textContent.split(/(?<=[\/_])/);
+      if (parts.length < 2) return;
+      code.textContent = "";
+      parts.forEach(function (part, i) {
+        if (i) code.appendChild(document.createElement("wbr"));
+        code.appendChild(document.createTextNode(part));
+      });
+    });
+  }
+
   function init() {
     initRouter();
     initStrip();
     initArticleTocMedia();
     initArticleToc();
     renderMath(document.querySelector(".pb-main"));
+    breakLongCode(document);
+    labelTables(document);
     document.querySelectorAll("nav.md-code__nav").forEach(function (nav, index) {
       nav.setAttribute("aria-label", "Code block " + (index + 1) + " actions");
     });
@@ -343,6 +404,11 @@
   }
   /* document$ re-emits on every instant-navigation page swap;
      plain DOMContentLoaded only fires on the first full load */
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { labelTables(document); }, 200);
+  });
   if (typeof document$ !== "undefined") {
     document$.subscribe(init);
   } else if (document.readyState === "loading") {
