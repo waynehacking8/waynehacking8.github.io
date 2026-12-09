@@ -71,7 +71,7 @@ His own reading of why it went badly: the role was staff level, and he could not
 ## The answer frame
 *答題框架：先收斂，再設計*
 
-![fig_harness_answer_frame](/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png)
+![fig_harness_answer_frame](/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png){ .pb-diagram }
 *我畫的答題框架，以訂機票為例。原始檔 `agent_harness_media/fig_harness_answer_frame.py`*
 
 **Source:** agent threat modeling | [poteto's seven layers](../poteto-seven-layers/#part-2-the-stack)

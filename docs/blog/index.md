@@ -18,7 +18,7 @@ measurement or source that backs it sits right beside it.
 
 <div class="pb-posts">
 <a class="pb-post-card" href="agent-harness-design-frame/" data-tags="Agents,Security">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png" width="2000" height="819" alt="The answer frame for agent harness interview questions" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png" width="2000" height="819" class="pb-diagram" alt="The answer frame for agent harness interview questions" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Agent harness interview prep</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-red">Security</span></span>
@@ -27,7 +27,7 @@ measurement or source that backs it sits right beside it.
 </span>
 </a>
 <a class="pb-post-card" href="poteto-seven-layers/" data-tags="Agents,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.png" width="2000" height="1327" alt="poteto's framework: what you bring, the seven layer stack, the loops and the task flow" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.png" width="2000" height="1327" class="pb-diagram" alt="poteto's framework: what you bring, the seven layer stack, the loops and the task flow" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">poteto's method: pstack and agent-facing text</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>

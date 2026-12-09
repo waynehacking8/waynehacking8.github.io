@@ -6,9 +6,14 @@ script only converts Obsidian syntax that MkDocs cannot render:
 1. Callouts (`> [!note] title`, `> [!info]- title`, nested ones) become admonitions
    (`!!! note "title"`, collapsible `???`).
 2. Embeds (`![[path|300]]`) become images; the files are copied to docs/assets/blog/<slug>/.
+   Figures named fig_* get the pb-diagram class (white mat, see docs/stylesheets/extra.css).
 3. Wikilinks to a note that is also a post become links to that post (with the heading anchor);
    wikilinks to anything else (raw/ copies, course pages) become their label as plain text.
-4. The vault front matter is replaced with the blog front matter given on the command line.
+4. A table whose first column repeats the same value on consecutive rows (a Group column)
+   becomes an HTML table with that cell merged (rowspan), at his request on 2026-12-09.
+   Cell text is unchanged; each cell's inline Markdown (code, bold, links) is rendered to HTML
+   here, since md_in_html leaves a table's cells unparsed.
+5. The vault front matter is replaced with the blog front matter given on the command line.
 
 Every other line is copied byte for byte. Usage:
   python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image FILE \
@@ -20,6 +25,7 @@ import re
 import shutil
 import sys
 
+import markdown
 from markdown.extensions.toc import slugify
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,6 +39,75 @@ def split_front_matter(text):
         end = text.index("\n---\n", 4)
         return text[end + 5:]
     return text
+
+
+TABLE_SEP = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
+
+
+def split_row(row):
+    """Split a Markdown table row into cells; an escaped pipe stays inside its cell."""
+    cells, cur, i, row = [], "", 0, row.strip()
+    row = row[1:] if row.startswith("|") else row
+    row = row[:-1] if row.endswith("|") and not row.endswith("\\|") else row
+    while i < len(row):
+        if row[i] == "\\" and i + 1 < len(row) and row[i + 1] == "|":
+            cur += "|"
+            i += 2
+            continue
+        if row[i] == "|":
+            cells.append(cur.strip())
+            cur = ""
+        else:
+            cur += row[i]
+        i += 1
+    cells.append(cur.strip())
+    return cells
+
+
+def grouped_table(header, rows, indent):
+    """HTML for a table whose first-column runs are merged into one cell each."""
+    def cell(tag, text, extra=""):
+        inner = markdown.markdown(text)
+        inner = inner[3:-4] if inner.startswith("<p>") and inner.endswith("</p>") else inner
+        return f"<{tag}{extra}>{inner}</{tag}>"
+    out = ["<table>", "<thead><tr>" + "".join(cell("th", h) for h in header) + "</tr></thead>", "<tbody>"]
+    i = 0
+    while i < len(rows):
+        j = i
+        while j + 1 < len(rows) and rows[j + 1][0] == rows[i][0]:
+            j += 1
+        for k in range(i, j + 1):
+            tds = [cell("td", c) for c in rows[k][1:]]
+            if k == i:
+                span = f' rowspan="{j - i + 1}"' if j > i else ""
+                tds.insert(0, cell("td", rows[k][0], ' class="pb-group"' + span))
+            cls = ' class="pb-group-start"' if k == i and i > 0 else ""
+            out.append(f"<tr{cls}>" + "".join(tds) + "</tr>")
+        i = j + 1
+    out += ["</tbody>", "</table>"]
+    return [indent + line for line in out]
+
+
+def merge_group_tables(lines):
+    """Rewrite tables with a repeated first column as grouped HTML tables; leave the rest."""
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        indent = line[: len(line) - len(line.lstrip())]
+        if line.lstrip().startswith("|") and i + 1 < len(lines) and TABLE_SEP.match(lines[i + 1].strip()):
+            j = i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                j += 1
+            header, rows = split_row(line), [split_row(r) for r in lines[i + 2:j]]
+            if any(a[0] and a[0] == b[0] for a, b in zip(rows, rows[1:])):
+                out += grouped_table(header, rows, indent)
+            else:
+                out += lines[i:j]
+            i = j
+            continue
+        out.append(line)
+        i += 1
+    return out
 
 
 def convert_callouts(lines):
@@ -88,7 +163,10 @@ def main():
         path, width = m.group(1), m.group(2)
         url = asset(path)
         alt = os.path.splitext(os.path.basename(path))[0]
-        attr = f'{{ width="{width}" }}' if width else ""
+        # Our own draw.io figures (fig_*) are exported with a 6 px border, which shrinks to about
+        # 4 px in the text column; the pb-diagram class gives them a white mat (extra.css).
+        attrs = ([".pb-diagram"] if alt.startswith("fig_") else []) + ([f'width="{width}"'] if width else [])
+        attr = "{ " + " ".join(attrs) + " }" if attrs else ""
         return f"![{alt}]({url}){attr}"
 
     def wikilink(m):
@@ -112,7 +190,7 @@ def main():
         if not in_fence:
             line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
         lines.append(line)
-    lines = convert_callouts(lines)
+    lines = merge_group_tables(convert_callouts(lines))
 
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')

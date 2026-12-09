@@ -1358,5 +1358,31 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
    inline styles, which use Obsidian's theme variables; map them to the site palette. */
 .md-typeset {
   --text-muted: var(--md-default-fg-color--light);
-  --text-faint: var(--md-default-fg-color--lighter);
+  --text-faint: var(--md-default-fg-color--light);  /* only the group rules of vault tables use it */
 }
+
+/* Our draw.io figures (fig_*, class added by tools/vault_to_post.py) are white PNGs cropped
+   with a 6 px border. Scaled into the text column that border is about 4 px, so the outer
+   boxes touch the image edge. Give them a white mat and a 1px rule instead. */
+.md-typeset img.pb-diagram {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: clamp(0.75rem, 3.5%, 1.75rem);
+  background: #fff;
+  border: 1px solid var(--pb-line);
+}
+.pb-post-image.pb-image-contain img.pb-diagram {
+  padding: 1rem;
+  background: #fff;
+}
+.pb-zoom-scroll img.pb-diagram {
+  box-sizing: border-box;
+  padding: clamp(0.75rem, 2.5vw, 2rem);
+}
+
+/* Grouped tables from tools/vault_to_post.py: the merged first-column cell sits in the middle
+   of its group, and the same rule as the vault's own grouped tables marks the next group. */
+.md-typeset table:not([class]) td[rowspan],
+.md-typeset table:not([class]) td.pb-group { vertical-align: middle; text-align: center; font-weight: 600; }
+.md-typeset table:not([class]) tr.pb-group-start > td { border-top: 2px solid var(--text-faint); }

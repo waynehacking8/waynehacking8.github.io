@@ -242,7 +242,7 @@ She calls it "a big (not exhaustive) list of things i extracted from my AIE talk
 ## The framework
 *總架構：四個部分、七層、三個迴圈*
 
-![fig_poteto_framework](/assets/blog/poteto-seven-layers/fig_poteto_framework.png)
+![fig_poteto_framework](/assets/blog/poteto-seven-layers/fig_poteto_framework.png){ .pb-diagram }
 *我畫的總架構圖：七層出自她的演講（下面第 12 條），四個部分和每個 skill 放在哪裡是我的整理。圖的原始檔 `poteto_media/fig_poteto_framework.py`*
 
 **Source:** X posts table | X post, 2026-12-03 | no-prose | pstack guide
@@ -808,32 +808,35 @@ The overnight contract has the goal, the finish condition, permissions and an es
 
     「原則不是拿來呼叫的，是用名字來駕駛的。」agent 要說出原則改變了哪個決定：「引用原則卻沒有決定，代表只說了名字、沒有套用。」
 
-| Group | Principle | When it applies (pstack) | Part (my mapping) | 中譯 |
-|---|---|---|---|---|
-| Core | Laziness Protocol | Refactoring, sizing a diff, or tempted to add abstractions | 4 build | 偏向刪除，用最小的改動解決問題 |
-| Core | Foundational Thinking | Before writing logic | 2 · L1 | 先選對核心資料結構，後面的程式自然明顯 |
-| Core | Redesign from First Principles | Integrating a new requirement | 2 · L1 | 當作它第一天就存在那樣重新設計 |
-| Core | Attack the Premise | Two or more fixes sharing one premise failed the same gate | 4 debug | 把共同前提寫下來直接測，再寫下一個修法 |
-| Core | Subtract Before You Add | Sequencing an addition, refactor or rewrite | 2 · L1 | 先移除死碼，再往上蓋 |
-| Core | Minimize Reader Load | Code that's hard to trace | 2 · L1 | 數層數和讀者要記的隱藏狀態，砍掉單一呼叫者的包裝 |
-| Core | Outcome-Oriented Execution | Planned rewrites and migrations | 2 · L1 | 朝目標架構收斂，不留拋棄式相容狀態 |
-| Core | Experience First | Product, UX or scope tradeoffs | 1 | 選使用者體驗，不選實作方便；少而精 |
-| Core | Exhaust the Design Space | No precedent in the codebase | 4 design | 做 2 到 3 個競爭原型並排比較 |
-| Core | Build the Lever | Any non-trivial work | 2 · L6 | 寫出做這件事或證明它的工具（codemod、腳本、產生器），讓 reviewer 能重跑 |
-| Architecture | Model the Domain | Stateful logic, heavy branching | 2 · L1 | 用一個結構（state machine、型別模型、表）取代散落的條件判斷 |
-| Architecture | Boundary Discipline | Wiring validation, errors, adapters | 2 · L5 | 在系統邊界檢查，內部信任型別，商業邏輯保持純函式 |
-| Architecture | Type System Discipline | Designing types or signatures | 2 · L2 | 讓非法狀態無法表示，在邊界 parse 外部資料 |
-| Architecture | Make Operations Idempotent | Steps that run amid crashes and retries | 2 · L5 | 不管跑了一半幾次，都收斂到同一結果 |
-| Architecture | Migrate Callers Then Delete Legacy APIs | New API while old callers exist | 2 · L1 | 同一波遷移完並刪掉舊 API |
-| Architecture | Separate Before Serializing Shared State | Concurrent actors may write the same thing | 2 · L1 | 先消除共享，再考慮協調 |
-| Verification | Prove It Works | Before declaring done | 2 · L6 | 驗證真實產物，不是代理指標或「能編譯」 |
-| Verification | Fix Root Causes | Debugging | 4 debug | 追到第一個出錯的地方修；guard 只在狀態合法時才算修法 |
-| Verification | Sequence Work into Verifiable Units | Multi-step work, stacking commits and PRs | 2 · L6 | 拆成每個都結束在檢查的小單位 |
-| Verification | Test Behavior, Not Implementation | Writing, changing or keeping a test | 2 · L3 | 斷言使用者看得到的行為；行為壞了會失敗，只改內部不會 |
-| Verification | Explain the Number | Before you measure or trust a number | 2 · L6 | 找出限制它的因素，排除量錯東西 |
-| Delegation | Guard the Context Window | Context filling up | 4 delegation | 大量讀取交給 subagent，主對話只留結論 |
-| Delegation | Never Block on the Human | Tempted to ask about reversible work | 4 delegation | 直接做，把結果拿給人看 |
-| Meta | Encode Lessons in Structure | Writing the same instruction a second time | 3 `/correct` | 寫成 lint、metadata、runtime 檢查或腳本；「指示本身是症狀」 |
+<table>
+<thead><tr><th>Group</th><th>Principle</th><th>When it applies (pstack)</th><th>Part (my mapping)</th><th>中譯</th></tr></thead>
+<tbody>
+<tr><td class="pb-group" rowspan="10">Core</td><td>Laziness Protocol</td><td>Refactoring, sizing a diff, or tempted to add abstractions</td><td>4 build</td><td>偏向刪除，用最小的改動解決問題</td></tr>
+<tr><td>Foundational Thinking</td><td>Before writing logic</td><td>2 · L1</td><td>先選對核心資料結構，後面的程式自然明顯</td></tr>
+<tr><td>Redesign from First Principles</td><td>Integrating a new requirement</td><td>2 · L1</td><td>當作它第一天就存在那樣重新設計</td></tr>
+<tr><td>Attack the Premise</td><td>Two or more fixes sharing one premise failed the same gate</td><td>4 debug</td><td>把共同前提寫下來直接測，再寫下一個修法</td></tr>
+<tr><td>Subtract Before You Add</td><td>Sequencing an addition, refactor or rewrite</td><td>2 · L1</td><td>先移除死碼，再往上蓋</td></tr>
+<tr><td>Minimize Reader Load</td><td>Code that's hard to trace</td><td>2 · L1</td><td>數層數和讀者要記的隱藏狀態，砍掉單一呼叫者的包裝</td></tr>
+<tr><td>Outcome-Oriented Execution</td><td>Planned rewrites and migrations</td><td>2 · L1</td><td>朝目標架構收斂，不留拋棄式相容狀態</td></tr>
+<tr><td>Experience First</td><td>Product, UX or scope tradeoffs</td><td>1</td><td>選使用者體驗，不選實作方便；少而精</td></tr>
+<tr><td>Exhaust the Design Space</td><td>No precedent in the codebase</td><td>4 design</td><td>做 2 到 3 個競爭原型並排比較</td></tr>
+<tr><td>Build the Lever</td><td>Any non-trivial work</td><td>2 · L6</td><td>寫出做這件事或證明它的工具（codemod、腳本、產生器），讓 reviewer 能重跑</td></tr>
+<tr class="pb-group-start"><td class="pb-group" rowspan="6">Architecture</td><td>Model the Domain</td><td>Stateful logic, heavy branching</td><td>2 · L1</td><td>用一個結構（state machine、型別模型、表）取代散落的條件判斷</td></tr>
+<tr><td>Boundary Discipline</td><td>Wiring validation, errors, adapters</td><td>2 · L5</td><td>在系統邊界檢查，內部信任型別，商業邏輯保持純函式</td></tr>
+<tr><td>Type System Discipline</td><td>Designing types or signatures</td><td>2 · L2</td><td>讓非法狀態無法表示，在邊界 parse 外部資料</td></tr>
+<tr><td>Make Operations Idempotent</td><td>Steps that run amid crashes and retries</td><td>2 · L5</td><td>不管跑了一半幾次，都收斂到同一結果</td></tr>
+<tr><td>Migrate Callers Then Delete Legacy APIs</td><td>New API while old callers exist</td><td>2 · L1</td><td>同一波遷移完並刪掉舊 API</td></tr>
+<tr><td>Separate Before Serializing Shared State</td><td>Concurrent actors may write the same thing</td><td>2 · L1</td><td>先消除共享，再考慮協調</td></tr>
+<tr class="pb-group-start"><td class="pb-group" rowspan="5">Verification</td><td>Prove It Works</td><td>Before declaring done</td><td>2 · L6</td><td>驗證真實產物，不是代理指標或「能編譯」</td></tr>
+<tr><td>Fix Root Causes</td><td>Debugging</td><td>4 debug</td><td>追到第一個出錯的地方修；guard 只在狀態合法時才算修法</td></tr>
+<tr><td>Sequence Work into Verifiable Units</td><td>Multi-step work, stacking commits and PRs</td><td>2 · L6</td><td>拆成每個都結束在檢查的小單位</td></tr>
+<tr><td>Test Behavior, Not Implementation</td><td>Writing, changing or keeping a test</td><td>2 · L3</td><td>斷言使用者看得到的行為；行為壞了會失敗，只改內部不會</td></tr>
+<tr><td>Explain the Number</td><td>Before you measure or trust a number</td><td>2 · L6</td><td>找出限制它的因素，排除量錯東西</td></tr>
+<tr class="pb-group-start"><td class="pb-group" rowspan="2">Delegation</td><td>Guard the Context Window</td><td>Context filling up</td><td>4 delegation</td><td>大量讀取交給 subagent，主對話只留結論</td></tr>
+<tr><td>Never Block on the Human</td><td>Tempted to ask about reversible work</td><td>4 delegation</td><td>直接做，把結果拿給人看</td></tr>
+<tr class="pb-group-start"><td class="pb-group">Meta</td><td>Encode Lessons in Structure</td><td>Writing the same instruction a second time</td><td>3 <code>/correct</code></td><td>寫成 lint、metadata、runtime 檢查或腳本；「指示本身是症狀」</td></tr>
+</tbody>
+</table>
 
 
 The Part column places each principle in the framework (L1 to L6 are the layers of Part 2).
