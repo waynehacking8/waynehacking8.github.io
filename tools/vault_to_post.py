@@ -13,7 +13,11 @@ script only converts Obsidian syntax that MkDocs cannot render:
    becomes an HTML table with that cell merged (rowspan), at his request on 2026-12-09.
    Cell text is unchanged; each cell's inline Markdown (code, bold, links) is rendered to HTML
    here, since md_in_html leaves a table's cells unparsed.
-5. The vault front matter is replaced with the blog front matter given on the command line.
+5. Lists follow Obsidian's (CommonMark) rules, which Python-Markdown reads differently: a list
+   right under a line of text gets the blank line Python-Markdown needs, and nested items are
+   re-indented to 4 spaces per level (Obsidian accepts 2 or 3). The same goes for a table
+   right under text.
+6. The vault front matter is replaced with the blog front matter given on the command line.
 
 Every other line is copied byte for byte. Usage:
   python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image FILE \
@@ -110,8 +114,48 @@ def merge_group_tables(lines):
     return out
 
 
+LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)])( +)(.*)$")
+
+
+def fix_lists(lines):
+    """Make CommonMark lists read the same under Python-Markdown (see point 5 above)."""
+    out, stack, fence = [], [], False  # stack: content column of each open list item
+    for line in lines:
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        if fence or line.lstrip().startswith("```"):
+            out.append(line)
+            continue
+        m = LIST_ITEM.match(line)
+        prev = out[-1] if out else ""
+        if m:
+            indent = len(m.group(1))
+            while stack and indent < stack[-1][0]:
+                stack.pop()
+            if not stack and prev.strip() and not LIST_ITEM.match(prev):
+                out.append("")
+            level = len(stack)
+            stack.append((indent + len(m.group(2)) + len(m.group(3)), level))
+            out.append(" " * (4 * level) + m.group(2) + " " + m.group(4))
+            continue
+        if not line.strip():
+            out.append(line)
+            continue
+        indent = len(line) - len(line.lstrip())
+        if stack and indent >= stack[-1][0]:
+            out.append(" " * (4 * (stack[-1][1] + 1)) + line.lstrip())  # continuation of an item
+            continue
+        if stack and not prev.strip():
+            stack = []  # text after a blank line at a lower indent ends the list
+        if line.lstrip().startswith("|") and prev.strip() and not prev.lstrip().startswith("|"):
+            out.append("")
+        out.append(line)
+    return out
+
+
 def convert_callouts(lines):
     """Turn Obsidian callout blocks into admonitions; recurse for nested callouts."""
+    lines = fix_lists(lines)
     out, i = [], 0
     while i < len(lines):
         line = lines[i]

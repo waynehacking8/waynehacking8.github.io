@@ -1176,7 +1176,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   border-bottom: 1px solid var(--pb-ink);
 }
 .md-content .md-typeset table:not([class]) :is(th, td) { padding: .55em .8em; }
-.md-content .md-typeset table:not([class]) td { border-top: 1px solid var(--pb-line); background: none; }
+.md-content .md-typeset table:not([class]) td { border-top: 1px solid var(--pb-line); background: none; vertical-align: middle; }  /* Material's top alignment left short cells stranded beside wrapped ones */
 .md-content .md-typeset table:not([class]) tr:first-child td { border-top: 0; }
 .md-content .md-typeset .md-typeset__table { display: block; width: 100%; margin: 1.4rem 0; }
 .md-content .md-typeset .md-typeset__scrollwrap { margin: 0; }

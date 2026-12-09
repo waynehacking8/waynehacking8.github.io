@@ -263,6 +263,7 @@ Everything she has posted and packaged fits one system with four parts. The post
 !!! note "中譯"
 
     她發過的貼文和 pstack 裡的東西，可以收成一個四部分的系統。下面折疊的貼文清單，每條都標了屬於哪一部分。
+
     1. **你帶來什麼。** prompt 要有目標、完成檢查、對的詞。你叫不出名字的東西，就要求不到。
     2. **七層堆疊。** 每個改動都經過七層檢查，從 codebase 形狀到最後的 agent 判斷。規則放得越高，越不需要有人讀它。人工 review 不在排名裡。
     3. **三個迴圈。** `/correct` 把反覆出現的錯往上層修，`/no-prose` 修剪第 7 層的文字，Eval playbook 決定哪些文字留下。
@@ -294,6 +295,7 @@ Everything she has posted and packaged fits one system with four parts. The post
     !!! note "中譯"
 
         她的貼文，每條一句，越後面越新：
+
         1. 修正的價值順序：用架構消除 > CI 裡的 lint 或測試 > skill 或規則 > 人工 review（最後）。（2026-08-17） → *第二部分，順序*
         2. 從零個 skill 開始，只加量得出來讓 agent 變好的，用科學方法比。（2026-08-28） → *第三部分，Eval*
         3. 最好的記憶是你不需要的記憶。一條「用 X 不要用 Y」的記憶，應該變成一條擋 Y 的 lint，再把遷移做完。（2026-08-31） → *第三部分，`/correct` 修到第 2 層*
@@ -337,6 +339,7 @@ In November and December 2026 a debate ran on X over "software factories": syste
 !!! note "中譯"
 
     2026 年 11、12 月，X 上在吵「軟體工廠」：用 agent 把各種訊號（工單、警報、使用者回報）自動變成上線程式的系統，常常是廠商在賣。她的立場，用她的話：
+
     1. **這個詞是空的。** 它是「語意被稀釋到變成毫無意義的空話的詞」。還有：「它是 agent 時代的 web 2.0」，以及「那 vim 也算軟體工廠嗎？」
     2. **改談具體技巧。**「這些技巧大多把 agent 的判斷推向確定性，結果更可預測，而且 codebase 自己管自己，token 效率高很多。它也不會把你綁在任何廠商的專有產品上，因為那是你自己擁有的程式碼。」她把這些技巧分到七層的清單，在[先懂名詞](#her-technique-list-layer-by-layer)。她的結尾：*最好的「工廠」，是你用自己的程式碼親手打造和設計的那一個！*
     3. **集中式工廠帶著舊習慣。**「集中式工廠是給想把 agent 之前的官僚流程帶進 agent 時代的團隊用的」。還有「底線在上升，天花板也在上升」。
@@ -362,6 +365,7 @@ In an interview, this debate becomes a question of its own: see [build or buy a 
 **Source:** guide 02
 
 A useful prompt carries up to five things:
+
 1. The goal.
 2. The done check ("It must be able to pass or fail").
 3. The proof you want to see (real command output, a video, the stored value, a before-and-after number).
@@ -373,6 +377,7 @@ Leave out the how, including a list of skills. Leave out your theory of the caus
 !!! note "中譯"
 
     好的 prompt 最多帶五件事：
+
     1. 目標。
     2. 完成檢查（「要能 pass 或 fail」）。
     3. 想看的證據（真的指令輸出、影片、寫進去的值、前後數字）。
@@ -463,10 +468,10 @@ The stack is not set once. Three loops move rules across it: `/correct` starts f
 
 1. **Find the mistake classes.** Read recent commits, reverts, review comments, agent instruction files and comments that explain workarounds. "A class counts once it has happened twice."
 2. **Fix each class at the highest level that works.**
-   1. Architecture: one owner per piece of state, one supported way per task, hide internals so the wrong import fails, one source of truth instead of hand-synced lists, delete old ways and dead code an agent would copy.
-   2. Types, so the bad state can't be written. If bad code still compiles, a lint or CI check "whose error names the file, type, or function to use instead". "If the pattern is already common, fail only when a change adds more."
-   3. Test the behavior. Fix or delete tests that pass when the behavior breaks, or fail when only internals change.
-   4. Docs or agent rules last, only for judgment calls. "Nothing fails when an agent skips them."
+    1. Architecture: one owner per piece of state, one supported way per task, hide internals so the wrong import fails, one source of truth instead of hand-synced lists, delete old ways and dead code an agent would copy.
+    2. Types, so the bad state can't be written. If bad code still compiles, a lint or CI check "whose error names the file, type, or function to use instead". "If the pattern is already common, fail only when a change adds more."
+    3. Test the behavior. Fix or delete tests that pass when the behavior breaks, or fail when only internals change.
+    4. Docs or agent rules last, only for judgment calls. "Nothing fails when an agent skips them."
 3. **Fix and prove.** Most frequent classes first, one commit each. "Prove each new check fails on a real past mistake." Same command locally and in CI. Exceptions go on the offending line "with a reason, an expiry date, and a human's approval."
 4. **Keep the rule table.** A table in the agent instruction file pairs each rule with what enforces it. A rule that exists, is not enforced and gets broken again is a repeat: fix it at the highest level that works, in the same change. "Drop a rule once its mistake can't happen."
 
@@ -476,10 +481,10 @@ The reply lists each class with its evidence, the level picked, and why a higher
 
     1. **找錯誤類別。** 讀最近的 commit、revert、review 留言、agent 指示檔、解釋 workaround 的註解，把錯誤分組。「一個類別發生兩次才算數。」
     2. **在最高的那一層修。**
-       1. 架構：每份 state 一個 owner，每件事一種做法；把內部藏起來，讓錯的 import 直接失敗；手動同步的清單改成單一來源；刪掉 agent 會去複製的舊做法和死碼。
-       2. 型別：讓壞的狀態寫不出來。還能編譯過的話，加 lint 或 CI 檢查，「錯誤訊息點名要改用哪個檔案、型別或函式」。「如果壞模式已經很普遍，只在改動讓它變多時才失敗。」
-       3. 測試行為：修掉或刪掉「行為壞了還會過」或「只改內部就失敗」的測試。
-       4. 文件或 agent 規則最後才用，只給判斷題。「agent 跳過它時，什麼都不會失敗。」
+        1. 架構：每份 state 一個 owner，每件事一種做法；把內部藏起來，讓錯的 import 直接失敗；手動同步的清單改成單一來源；刪掉 agent 會去複製的舊做法和死碼。
+        2. 型別：讓壞的狀態寫不出來。還能編譯過的話，加 lint 或 CI 檢查，「錯誤訊息點名要改用哪個檔案、型別或函式」。「如果壞模式已經很普遍，只在改動讓它變多時才失敗。」
+        3. 測試行為：修掉或刪掉「行為壞了還會過」或「只改內部就失敗」的測試。
+        4. 文件或 agent 規則最後才用，只給判斷題。「agent 跳過它時，什麼都不會失敗。」
     3. **修並證明。** 最常見的類別先修，一類一個 commit。「每個新檢查都要證明它在一個真實的舊錯誤上會失敗。」本機和 CI 跑同一個指令。例外寫在出問題的那一行，「附理由、到期日和人的核准」。
     4. **規則表。** 在 agent 指示檔放一張表，每條規則配上強制它的東西。規則已經在、沒人強制、又被犯了，就是 repeat：在同一個改動裡修到最高可行的那一層。「錯誤不可能再發生時，刪掉那條規則。」
 
@@ -499,16 +504,16 @@ The reply lists each class with its evidence, the level picked, and why a higher
 
 1. **Inventory and classify.** List every agent-facing file in scope; for multi-file audits record byte sizes before and after. "Classify each individual claim, not just whole files": restates code or types, mechanically enforceable, or irreducible judgment call.
 2. **Enforce first and delete dead prose.**
-   1. Delete claims that restate code, types, package scripts or rules an existing check already enforces.
-   2. Convert enforceable claims into types, lints whose message names the replacement, or tests. Verify each check fails on a real violation, then delete the prose. "Never leave duplicate prose beside the check."
-   3. "Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification."
-   4. Shrink always-on root files to concise survivors no check can catch; move task-specific judgment into on-demand skills or path-scoped rules.
+    1. Delete claims that restate code, types, package scripts or rules an existing check already enforces.
+    2. Convert enforceable claims into types, lints whose message names the replacement, or tests. Verify each check fails on a real violation, then delete the prose. "Never leave duplicate prose beside the check."
+    3. "Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification."
+    4. Shrink always-on root files to concise survivors no check can catch; move task-specific judgment into on-demand skills or path-scoped rules.
 3. **Blinded ablation on surviving prose**, following the Eval playbook.
-   1. One or two real tasks with an objective rubric and automated probe tests.
-   2. "Pre-register the prune rule before running any arm", for example drop the larger text set unless its median beats the smaller by at least 2 points with no probe regressions.
-   3. Three fresh isolated replicates per condition. A: full instructions and skills. B: domain-only instructions. C: minimal root instructions, zero skills, zero extra docs.
-   4. Audit raw transcripts for files actually opened and for leaks across conditions.
-   5. Grade blinded diffs and artifacts only: strip branch names, commit SHAs and agent notes first, then score with probe tests plus a judge model from another vendor, swapping order in pairwise comparisons.
+    1. One or two real tasks with an objective rubric and automated probe tests.
+    2. "Pre-register the prune rule before running any arm", for example drop the larger text set unless its median beats the smaller by at least 2 points with no probe regressions.
+    3. Three fresh isolated replicates per condition. A: full instructions and skills. B: domain-only instructions. C: minimal root instructions, zero skills, zero extra docs.
+    4. Audit raw transcripts for files actually opened and for leaks across conditions.
+    5. Grade blinded diffs and artifacts only: strip branch names, commit SHAs and agent notes first, then score with probe tests plus a judge model from another vendor, swapping order in pairwise comparisons.
 4. **Report, prune by the rule, and encode failures.** A scorecard with medians, replicate spreads, probe pass rates and byte sizes before and after; every doc never opened; every leak. "Never rationalize keeping prose that missed the bar." Recurring failures become a test, type or lint, not new prose.
 
 If no prose survives step 2, skip the ablation.
@@ -517,16 +522,16 @@ If no prose survives step 2, skip the ablation.
 
     1. **盤點分類。** 列出範圍內每個給 agent 看的檔案；審多個檔案時記下前後位元組數。「逐條主張分類，不只是整份檔案分類」：重述程式或型別、可機械化強制、無法化約的判斷題。
     2. **先強制，刪死文字。**
-       1. 刪掉重述程式、型別、package script，或既有檢查已經擋住的主張。
-       2. 可強制的改成型別、lint（訊息點名替代品）或測試；確認檢查在真的違規上會失敗，再刪文字。「不要讓重複的文字留在檢查旁邊。」
-       3. 「營運、風險、政策類的護欄，要等真的強制程式存在並通過驗證才刪。」
-       4. always-on 根檔案縮到檢查抓不到的精簡規則；只跟特定任務有關的判斷移到 on-demand 的 skill 或 path-scoped rule。
+        1. 刪掉重述程式、型別、package script，或既有檢查已經擋住的主張。
+        2. 可強制的改成型別、lint（訊息點名替代品）或測試；確認檢查在真的違規上會失敗，再刪文字。「不要讓重複的文字留在檢查旁邊。」
+        3. 「營運、風險、政策類的護欄，要等真的強制程式存在並通過驗證才刪。」
+        4. always-on 根檔案縮到檢查抓不到的精簡規則；只跟特定任務有關的判斷移到 on-demand 的 skill 或 path-scoped rule。
     3. **剩下的文字跑盲測消融**，照 Eval playbook。
-       1. 一到兩個真實任務，有客觀評分和自動探針測試。
-       2. 「任何一組開跑前先登記刪除規則」，例如大的文字集合中位數沒贏小的至少 2 分、且探針沒退步，就刪大的。
-       3. 每個條件 3 次全新、隔離的重複。A：完整指示和 skill。B：只留領域相關指示。C：最精簡根指示，零 skill、零額外文件。
-       4. 讀原始 transcript，看真的打開了哪些檔案、有沒有跨條件偷看。
-       5. 只評盲化後的 diff 和產物：先拿掉分支名、commit SHA 和 agent 筆記，再用探針測試加另一家廠商的 judge 模型評分，成對比較時交換順序。
+        1. 一到兩個真實任務，有客觀評分和自動探針測試。
+        2. 「任何一組開跑前先登記刪除規則」，例如大的文字集合中位數沒贏小的至少 2 分、且探針沒退步，就刪大的。
+        3. 每個條件 3 次全新、隔離的重複。A：完整指示和 skill。B：只留領域相關指示。C：最精簡根指示，零 skill、零額外文件。
+        4. 讀原始 transcript，看真的打開了哪些檔案、有沒有跨條件偷看。
+        5. 只評盲化後的 diff 和產物：先拿掉分支名、commit SHA 和 agent 筆記，再用探針測試加另一家廠商的 judge 模型評分，成對比較時交換順序。
     4. **報告、照規則刪、把失敗變檢查。** 計分表（中位數、重複間差距、探針通過率、前後位元組數）、每個從沒被打開的文件、每個洩漏。「不准替沒過門檻的文字找理由留下。」反覆出現的失敗變成測試、型別或 lint，不是新文字。
 
     第 2 步之後沒有文字剩下，就不用跑消融。
@@ -544,6 +549,7 @@ If no prose survives step 2, skip the ablation.
     「Eval playbook 是圍繞一種失敗模式設計的：觀察者效應。知道自己在被評估的 agent，表現會不一樣。」
 
 **Blinding rules:**
+
 1. None of `eval`, `test`, `judge`, `experiment`, `rubric`, `score`, `compare`, `benchmark`, `candidate`, `arena` in any directory, file or prompt the candidate sees.
 2. The prompt looks like an organic user request: the goal, not the meta.
 3. "No chain-eliciting cues." Grade chain-following from code shape, not self-report.
@@ -554,6 +560,7 @@ If no prose survives step 2, skip the ablation.
 !!! note "中譯"
 
     **盲化規則：**
+
     1. candidate 看得到的目錄、檔名、prompt 裡不能出現 `eval`、`test`、`judge`、`experiment`、`rubric`、`score`、`compare`、`benchmark`、`candidate`、`arena`。
     2. prompt 像真的使用者會打的話：講目標，不講「這是測驗」。
     3. 「不要放誘導它自述依據的提示。」從程式的形狀判斷有沒有照規則，不信自我報告。
@@ -562,6 +569,7 @@ If no prose survives step 2, skip the ablation.
     6. judge 只看到匿名標籤。成對比較跑兩輪、交換 A/B 順序（順序一換就翻盤算平手），也檢查贏的是不是只是比較長。
 
 **Steps:**
+
 1. Frame and preregister: variants, tasks, checks, exclusion rule and promote threshold frozen before running; an unmodified control arm; a negative-control task when the edit could over-trigger; an ablation (minimal subset or leave-one-out) for multi-part edits so dead clauses do not ride along; deterministic checks first, a 3 to 6 criterion rubric only for subjective parts.
 2. Sanitized environment per candidate.
 3. Organic prompts; "Pilot baseline once to rule out ceiling or floor effects before scaling up."
@@ -573,6 +581,7 @@ If no prose survives step 2, skip the ablation.
 !!! note "中譯"
 
     **步驟：**
+
     1. 預先登記：變體、任務、檢查、排除規則、升級門檻在開跑前固定；配一個沒改的對照組；改動可能過度觸發時加一個不該觸發的任務（negative control）；多段改動做 ablation（最小子集或 leave-one-out），別讓沒用的子句搭便車；先寫確定性檢查，主觀部分才寫 3 到 6 條 rubric。
     2. 每個 candidate 一個乾淨的環境。
     3. 自然的 prompt；「正式擴大前先試跑一次 baseline，排除天花板或地板效應。」
@@ -636,6 +645,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 **Source:** guide 03
 
 "`/how` explains what the code does now. `/why` digs up the reasons it's shaped that way. `/teach` blends both into one explanation. `/recall` rebuilds your own recent context on a topic."
+
 1. `/how` answers with the runtime flow, the key types and the non-obvious parts.
 2. `/why` reads the commits and PR discussions, marks its own inferences as inferences, and says what the record does not answer.
 3. `/teach` builds up diagram by diagram, and "convince me" turns it into an argument you can test.
@@ -645,6 +655,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 !!! note "中譯"
 
     「`/how` 說明程式現在做什麼。`/why` 挖出它長這樣的理由。`/teach` 把兩者合成一份解說。`/recall` 重建你自己對某個主題的近期上下文。」
+
     1. `/how` 回答 runtime 流程、關鍵型別和不明顯的地方。
     2. `/why` 讀 commit 和 PR 討論，自己的推論標為推論，紀錄沒寫的就說沒寫。
     3. `/teach` 一張圖一張圖往上堆，"convince me" 把說明變成可以檢驗的論證。
@@ -694,6 +705,7 @@ flowchart LR
 **Source:** guide 05
 
 Each build playbook supplies the steps you didn't type: "reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing."
+
 1. `/tdd` writes a failing test only when a cheap local test path exists; when a test would need broad setup or brittle mocks, it uses the closest real command instead.
 2. "`/deslop` cleans slop out of the code, `/unslop` cleans it out of prose, and `/no-comments` hands the comments to a reviewer who didn't write them."
 3. `/deslop` ships in the `cursor-team-kit` plugin, not in pstack; without it, ask for the same outcome: "remove narrating comments, unsupported guards, dead compatibility paths, and unrelated edits."
@@ -702,6 +714,7 @@ Each build playbook supplies the steps you didn't type: "reproduce before fixing
 !!! note "中譯"
 
     每個建置 playbook 都補上你沒打的步驟：「修前先重現，實作前先命名資料形狀，重構前先釘住行為，優化前先 profile。」
+
     1. `/tdd` 只在有便宜的本機測試路徑時才寫失敗測試；需要大量設定或脆弱的 mock 時，改用最接近的真實指令。
     2. 「`/deslop` 清程式裡的 slop，`/unslop` 清文字裡的，`/no-comments` 把註解交給沒寫它的 reviewer。」
     3. `/deslop` 屬於 `cursor-team-kit` plugin，不在 pstack 裡；沒裝的話就直接要求同樣的結果：「刪掉敘事註解、沒根據的防禦、死掉的相容路徑和無關的修改。」
@@ -718,6 +731,7 @@ Each build playbook supplies the steps you didn't type: "reproduce before fixing
 "'It compiles' is not evidence." Match the check to the change: a CLI change runs the real command, a UI change walks the flow in the running app, a parser or migration replays a saved input, a perf change compares profiles, a storage change reads back the written value.
 
 `/benchmark-checklist` asks seven questions before a number is trusted:
+
 1. What limits the number, and why isn't it double?
 2. Did every side run tuned the way production runs?
 3. Does the result break a physical limit, like disk bandwidth or core count?
@@ -738,6 +752,7 @@ The verdict is one of faster, slower, no measurable difference, or inconclusive.
     「『能編譯』不是證據。」檢查要配合改動：CLI 跑真的指令，UI 在跑著的 app 裡走流程，parser 或遷移重播存下來的輸入，效能比 profile，儲存讀回寫進去的值。
 
     `/benchmark-checklist` 在相信一個數字前問七題：
+
     1. 什麼限制了這個數字？為什麼不是兩倍？
     2. 兩邊都照 production 的方式調好了嗎？
     3. 有沒有超過物理極限，例如磁碟頻寬或核心數？
@@ -873,6 +888,7 @@ The final text is B5 (today's 4,106-byte `CLAUDE.md`) with a hook that states th
     最後採用的是 B5 文字（現在 4,106 bytes 的 `CLAUDE.md`）加上雙向說明語言的 hook：第 7 輪英文只有 2/3，加 hook 後第 8 輪英文 3/3、中文 3/3。
 
 What the runs showed:
+
 1. Headings seem to carry rules. The "no dashes" sentence held 6/6 in the old file under "# Hard output rules"; moved verbatim under "# Output" it held 1/3, and a reworded version 0/3. Back under "# Hard output rules" in the slim file it held only 4/6, and copying the whole old section restored 6/6. Three to six runs per arm show a direction, not proof.
 2. Text loses to a system reminder; a check wins. "No emoji upstream" as text lost 3/3 to the harness's own attribution reminder; as a hook it passed 3/3.
 3. The old rule "reply in English even to Chinese" was ignored 3/3: dead text.
@@ -881,6 +897,7 @@ What the runs showed:
 !!! note "中譯"
 
     跑出來的結果：
+
     1. 標題看起來也是規則的一部分。「不要用 dash」這句在舊檔的 "# Hard output rules" 底下 6/6 通過；原句搬到 "# Output" 底下只有 1/3，改寫過的版本 0/3。放回精簡檔的 "# Hard output rules" 底下只有 4/6，要把整段舊的 section 複製過去才回到 6/6。每組只跑 3 到 6 次，只能看出方向，不算證明。
     2. 文字贏不了 system reminder，檢查可以。「上游不准 emoji」寫成文字時輸給 harness 自己的署名提醒 3/3；改成 hook 後 3/3 通過。
     3. 舊規則「中文問題也用英文回」被忽略 3/3，是死文字。
