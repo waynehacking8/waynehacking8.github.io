@@ -1427,3 +1427,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
   /* The first cell names the row; make it the card's heading. */
   .md-content .md-typeset table[data-pb-stack] tr > td:first-child { font-weight: 600; }
 }
+
+/* Portrait diagrams (pb-narrow on the figure) are drawn narrow so their labels stay legible
+   in a phone column. On wider screens cap them, or one figure would fill the screen height. */
+.md-typeset .pb-article-hero.pb-narrow { max-width: 26rem; margin-inline: auto; }

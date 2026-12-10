@@ -1,6 +1,6 @@
 """Draw the explanatory diagrams in blog/mflashkv-ssd-sparse-kv.md.
 
-Writes eight SVGs under docs/assets/blog/mflashkv/ (stdlib only):
+Writes nine SVGs under docs/assets/blog/mflashkv/ (stdlib only):
   fig_kitchen.svg      the kitchen analogy: where KV can live, guess-and-fix vs listing two steps ahead
   fig_os_analogy.svg   each KV serving design next to its operating system or database counterpart
   fig_shapes.svg       whole-session reload (LMCache) vs per-step sparse fetch (MFlashKV)
@@ -8,8 +8,10 @@ Writes eight SVGs under docs/assets/blog/mflashkv/ (stdlib only):
   fig_tiers.svg        HBM, host DRAM and SSD pool against the KV a serving unit keeps
   fig_softmax_pool.svg average pooling vs Softmax Pool over four index keys (illustrative weights)
   fig_page_fit.svg     one token's shared K/V vector, and 16 tokens filling one 4 KiB page
-  fig_nvme_paths.svg   who issues each NVMe read: CPU path vs GPU-driven RDMA path
-Then render each to PNG: python tools/figs/render_svgs.py docs/assets/blog/mflashkv/fig_*.svg
+  fig_nvme_cpu.svg     the usual remote NVMe read, where a CPU works on every read (portrait, phone-legible)
+  fig_nvme_gpu.svg     MFlashKV's GPU-driven read over RDMA, issue and finish kernels (portrait)
+Then render each to PNG: python tools/figs/render_svgs.py docs/assets/blog/mflashkv/fig_*.svg,
+or on the Mac through ego-browser with tools/figs/render_svgs_ego.mjs (see README.md).
 Block widths in fig_timings are schematic, not measured.
 """
 from pathlib import Path
@@ -265,9 +267,9 @@ def tiers():
     s = Svg(960, 600)
     two_lines(s, 480, 34, "Where 9.4 to 21.9 TB of KV can live", "9.4 到 21.9 TB 的 KV 能放哪裡", 26, weight=700)
     cols = [
-        ("GPU HBM", "顯卡記憶體", "~100 GB per GPU", "每張約 100 GB", "$220 / GB", "Mostly weights", "大半放權重", False),
+        ("GPU HBM", "顯卡記憶體", "~100 GB for KV", "KV 約 100 GB", "$220 / GB", "Weights take most", "權重佔掉大半", False),
         ("Host DRAM", "主機記憶體", "4 TB per unit", "每單元 4 TB", "$10 to 34 / GB", "2.4 to 5.5x too small", "小了 2.4 到 5.5 倍", False),
-        ("SSD pool", "SSD 池", "PB scale", "可到 PB 級", "$1.25 / GB", "Fits, but 32 to 66 µs a read", "放得下，但每次讀 32 到 66 µs", True),
+        ("SSD pool", "SSD 池", "PB scale", "可到 PB 級", "$1.25 / GB", "Fits, but ~66 µs a remote read", "放得下，但遠端讀一次約 66 µs", True),
     ]
     for i, (en, zh, cap, capzh, price, verdict, verdictzh, ok) in enumerate(cols):
         x = 30 + i * 305
@@ -340,59 +342,66 @@ def page_fit():
     s.save("fig_page_fit.svg")
 
 
-def nvme_paths():
-    """Who issues an NVMe read: the usual CPU path vs MFlashKV's GPU path (paper Sections 3 and 7)."""
-    s = Svg(960, 860)
-    two_lines(s, 480, 34, "Who issues each 4 KiB read", "每次 4 KiB 讀取由誰發起", 26, weight=700)
-    xs, W, H = [30, 270, 510, 750], 180, 84
 
-    def box(x, y, en, zh, hot=False):
-        s.rect(x, y, W, H, READ if hot else COMPUTE_FILL, None if hot else COMPUTE_EDGE, rx=6)
-        s.text(x + W / 2, y + H / 2 - 12, en, 20, "#ffffff" if hot else INK, 700)
-        s.text(x + W / 2, y + H / 2 + 16, zh, 17, "#ffffff" if hot else MUTED)
+def nvme_chain(name, title, boxes, steps, footer):
+    """One read path as a vertical chain, narrow enough to stay legible in a phone column."""
+    W, BW, BH, PAD = 440, 392, 64, 24
+    gaps = [44 + 24 * len(en) + 6 for en, _ in steps]
+    H = 112 + BH * len(boxes) + sum(gaps) + 70
+    s = Svg(W, H)
+    two_lines(s, W / 2, 36, title[0], title[1], 23, weight=700)
+    y = 104
+    for i, (en, zh, hot) in enumerate(boxes):
+        s.rect(PAD, y, BW, BH, READ if hot else COMPUTE_FILL, None if hot else COMPUTE_EDGE, rx=6)
+        s.text(W / 2, y + 27, en, 21, "#ffffff" if hot else INK, 700)
+        s.text(W / 2, y + 51, zh, 17, "#ffffff" if hot else MUTED)
+        y += BH
+        if i < len(steps):
+            g = gaps[i]
+            s.line(62, y + 4, 62, y + g - 4, sw=2.5, arrow=True)
+            s.parts.append(f'<circle cx="62" cy="{y + g / 2 - 6}" r="15" fill="{INK}"/>')
+            s.text(62, y + g / 2 - 5, str(i + 1), 17, "#ffffff", 700)
+            en, zh = steps[i]
+            ty = y + 26
+            for line in en:
+                s.text(96, ty, line, 19, INK, 600, anchor="start")
+                ty += 24
+            s.text(96, ty, zh, 17, MUTED, 400, anchor="start")
+            y += g
+    s.text(W / 2, y + 34, footer[0], 19, READ, 700)
+    s.text(W / 2, y + 58, footer[1], 17, READ, 700)
+    s.h = y + 74
+    s.save(name)
 
-    def step(x1, x2, y, n):
-        s.line(x1, y, x2, y, sw=2.5, arrow=True)
-        s.parts.append(f'<circle cx="{(x1 + x2) / 2}" cy="{y - 24}" r="14" fill="{INK}"/>')
-        s.text((x1 + x2) / 2, y - 23, str(n), 16, "#ffffff", 700)
 
-    def notes(y, rows):
-        for j, (n, en, zh) in enumerate(rows):
-            yy = y + j * 50
-            s.parts.append(f'<circle cx="44" cy="{yy}" r="13" fill="{INK}"/>')
-            s.text(44, yy + 1, str(n), 15, "#ffffff", 700)
-            s.text(68, yy - 8, en, 18, INK, 600, anchor="start")
-            s.text(68, yy + 14, zh, 16, MUTED, 400, anchor="start")
+def nvme_cpu():
+    """The usual remote read: the storage node's CPU handles every command (paper Section 3)."""
+    nvme_chain(
+        "fig_nvme_cpu.svg",
+        ("Usual path: a CPU handles every read", "一般做法：每次讀取都經過 CPU"),
+        [("Storage CPU", "儲存端 CPU", True), ("NVMe SSD", "固態硬碟", False),
+         ("Host memory", "主機記憶體", False), ("GPU HBM", "顯卡記憶體", False)],
+        [(["The CPU writes the command", "and rings the doorbell"], "CPU 寫命令、按門鈴"),
+         (["The SSD writes the page by DMA,", "then the CPU takes the interrupt"], "SSD 用 DMA 寫入，CPU 處理中斷"),
+         (["The CPU forwards the data", "to the GPU"], "CPU 再把資料轉送給 GPU")],
+        ("A CPU works on every 4 KiB read.", "每一次 4 KiB 讀取都要 CPU 處理。"),
+    )
 
-    two_lines(s, 30, 100, "Usual path: a CPU handles every read", "一般做法：每次讀取都經過 CPU", 21, weight=700, anchor="start")
-    y = 170
-    box(xs[0], y, "Storage CPU", "儲存端 CPU", hot=True)
-    box(xs[1], y, "NVMe SSD", "固態硬碟")
-    box(xs[2], y, "Host memory", "主機記憶體")
-    box(xs[3], y, "GPU HBM", "顯卡記憶體")
-    for k in range(3):
-        step(xs[k] + W + 2, xs[k + 1] - 2, y + 42, k + 1)
-    notes(296, [
-        (1, "The CPU writes the command and rings the doorbell", "CPU 寫命令、按門鈴"),
-        (2, "The SSD writes the page by DMA, the CPU takes the interrupt", "SSD 用 DMA 寫入資料，CPU 處理中斷"),
-        (3, "The CPU forwards the data to the GPU", "CPU 再把資料轉送給 GPU"),
-    ])
-    s.line(30, 452, 930, 452, MUTED, 1.5, dash="6 6")
-    two_lines(s, 30, 488, "MFlashKV: the GPU drives the remote queue", "MFlashKV：GPU 直接操作遠端佇列", 21, weight=700, anchor="start")
-    y = 558
-    box(xs[0], y, "GPU HBM", "顯卡記憶體", hot=True)
-    box(xs[1], y, "SQ + doorbell", "提交佇列＋門鈴")
-    box(xs[2], y, "NVMe SSD", "固態硬碟")
-    box(xs[3], y, "Staging slot", "暫存槽")
-    for k in range(3):
-        step(xs[k] + W + 2, xs[k + 1] - 2, y + 42, k + 1)
-    notes(684, [
-        (1, "The GPU writes the command and rings the doorbell over RDMA", "GPU 透過 RDMA 寫命令、按門鈴"),
-        (2, "The SSD fetches the command and reads the page", "SSD 取命令、讀資料"),
-        (3, "The SSD writes the page, RDMA copies it into HBM", "SSD 寫入暫存槽，RDMA 搬回顯卡記憶體"),
-    ])
-    s.text(480, 836, "Both CPUs only initialize the queues.  兩邊 CPU 只負責初始化。", 18, READ, 700)
-    s.save("fig_nvme_paths.svg")
+
+def nvme_gpu():
+    """MFlashKV's remote read: the GPU drives the remote queue over RDMA (paper Section 7, Figure 12)."""
+    nvme_chain(
+        "fig_nvme_gpu.svg",
+        ("MFlashKV: the GPU drives the queue", "MFlashKV：GPU 直接操作佇列"),
+        [("GPU: issue kernel", "GPU 發出讀取", True), ("SQ + doorbell", "提交佇列＋門鈴", False),
+         ("NVMe SSD", "固態硬碟", False), ("Staging slot", "暫存槽", False),
+         ("GPU HBM: finish kernel", "顯卡記憶體，收回資料", True)],
+        [(["Writes the command and rings", "the doorbell over RDMA"], "透過 RDMA 寫命令、按門鈴"),
+         (["The SSD fetches the command"], "SSD 取出命令"),
+         (["The SSD writes the page"], "SSD 把資料寫進暫存槽"),
+         (["Reads the page back", "into HBM over RDMA"], "透過 RDMA 讀回顯卡記憶體")],
+        ("Neither CPU touches a read.", "兩邊 CPU 都不經手讀取。"),
+    )
 
 
 if __name__ == "__main__":
@@ -403,4 +412,5 @@ if __name__ == "__main__":
     tiers()
     softmax_pool()
     page_fit()
-    nvme_paths()
+    nvme_cpu()
+    nvme_gpu()
