@@ -12,11 +12,11 @@ tags:
 # poteto's method: pstack and agent-facing text
 *poteto 方法論：pstack 與給 agent 看的文字*
 
-**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | local copy pstack guide at commit `aa9d1df` (2026-12-04) | her X posts, 2026-08-17 to 2026-12-08
+**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | local copy pstack guide at commit `aa9d1df` (2026-12-04) | her X posts, 2026-08-17 to 2026-12-08 | more posts, 2026-06-12 to 2026-12-06 | AIE talk transcript
 
 !!! note "中譯"
 
-    **來源**：GitHub 上的 pstack（MIT 授權，Copyright (c) 2026 Lauren Tan）｜本機副本 pstack guide，commit `aa9d1df`（2026-12-04）｜她的 X 貼文，2026-08-17 到 2026-12-08
+    **來源**：GitHub 上的 pstack（MIT 授權，Copyright (c) 2026 Lauren Tan）｜本機副本 pstack guide，commit `aa9d1df`（2026-12-04）｜她的 X 貼文，2026-08-17 到 2026-12-08｜補收的貼文，2026-06-12 到 2026-12-06｜AIE 演講逐字稿
 
 
 ??? info "閱讀說明"
@@ -24,7 +24,7 @@ tags:
     寫法照 CS329Z 的 concept 頁：英文段落在上，`中譯` callout 在下，標題下方的斜體是中文標題。
 
     1. 引號裡的英文是 pstack 原文，一字不改；沒有引號的英文是我的摘要。
-    2. 「The framework」一節的 13 條英文是我整理 X 貼文時寫的一句話摘要，不是推文原文（第 8 條有引號，是原文），原文連結在 raw 的貼文表。
+    2. 「The framework」一節的 24 條英文是我整理 X 貼文時寫的一句話摘要，不是推文原文（有引號的部分才是原文），原文連結在 raw 的貼文表。第 14 到 24 條是 2026-12-10 補收的，原文全文在另一份 raw 檔。
     3. 「Connection to practice」是我自己在 wstack 照做的紀錄，是個人經驗，不是 poteto 的說法。
     4. 每節開頭的 **Source** 連到 `raw/` 裡的原文章節，點進去可以對照。
     6. 姊妹篇 [Agent harness面試準備](../agent-harness-design-frame/)：這篇放知識（她說了什麼、每層有什麼），那篇放答法（面試時怎麼用這些收斂問題）。兩篇互相連結。
@@ -271,12 +271,12 @@ Everything she has posted and packaged fits one system with four parts. The post
 
 | Part | Question it answers | pstack pieces | Posts below | 中譯 |
 |---|---|---|---|---|
-| 1 What you bring | What can I ask for? | the five-part prompt, `/reframe`, `/sharpen` | 8 | 我能要求什麼？ |
-| 2 The stack | Where should a rule live? | `/architect`, types, lints, `/tdd`, formal verification skills, verification skill, CI | 1, 4, 6, 10, 12, 13 | 一條規則該放在哪一層？ |
-| 3 The loops | How does a rule move up, or die? | `/correct`, `/no-prose`, Eval playbook, `/reflect` | 2, 3, 5, 7, 9, 11 | 規則怎麼往上移，或被刪掉？ |
-| 4 The task flow | How does one task run? | `/poteto-mode`, 22 playbooks, overnight loop | guide 02 to 07 | 一個任務怎麼跑完？ |
+| 1 What you bring | What can I ask for? | the five-part prompt, `/in-your-own-words`, `/reframe`, `/sharpen` | 8, 16, 22, 23 | 我能要求什麼？ |
+| 2 The stack | Where should a rule live? | `/architect`, types, lints, `/tdd`, formal verification skills, verification skill, CI | 1, 4, 6, 10, 12, 13, 17, 18, 20, 21 | 一條規則該放在哪一層？ |
+| 3 The loops | How does a rule move up, or die? | `/correct`, `/no-prose`, Eval playbook, `/reflect` | 2, 3, 5, 7, 9, 11, 14, 15 | 規則怎麼往上移，或被刪掉？ |
+| 4 The task flow | How does one task run? | `/poteto-mode`, 22 playbooks, overnight loop | guide 02 to 07, 19 | 一個任務怎麼跑完？ |
 
-??? quote "Her 13 posts, one line each, newest last (click to open)"
+??? quote "Her posts 1 to 13, one line each, newest last (click to open)"
 
     1. Order of value for a correction: eliminate by architecture, then a lint or test in CI, then a skill or rule, then human review, last. (2026-08-17) → *Part 2, the order*
     2. Start with zero skills. Add only the ones that measurably make the agent better, and compare them scientifically. (2026-08-28) → *Part 3, Eval*
@@ -310,6 +310,36 @@ Everything she has posted and packaged fits one system with four parts. The post
         12. 七層，出自她在 AIE 的演講 "All Code Is Slop (Except Mine)"：codebase 形狀、靜態分析、測試、形式驗證、runtime、回饋迴圈（CI gate、eval），最後才是 agent 的判斷（規則、skill、prompt、review），「只留給上面工具都決定不了的事」。這最後一小片也要做 eval。（2026-12-08） → *第二部分，七層本身*
         13. 模型會吸收越來越多 harness 的工作，所以規則和 skill 是修模型行為的暫時 bugfix。codebase 是團隊共用的記憶：確定性的檢查對每個寫 code 的人用同一條標準，不管他怎麼下 prompt。（2026-12-08） → *第二部分，第 7 層和第 1 層*
 
+??? quote "Posts 14 to 24, added 2026-12-10, newest last (click to open)"
+
+    14. Start with nothing: no plugins, skills or AGENTS.md. Prompt, watch the failure modes, codify the repeats into skills, or better, into lint rules or code structure. (2026-06-12) → *Part 3, `/correct` and Eval*
+    15. "every team needs a gardener": someone watching the PR stream for smells. "every weed you pull becomes a rule, so it can't grow back." (2026-08-21) → *Part 3, `/correct`*
+    16. "restate in your own words what you think my goals are and what the problem i'm trying to solve is", one of her most used prompts. pstack ships it as `/in-your-own-words`. (2026-09-29) → *Part 1*
+    17. "your codebase is memory": every mistake you see agents make must become a constraint, or they keep repeating it. Better still, make the anti-pattern impossible. "forget rules and skills. you can add those later." (2026-10-13) → *Part 2, layer 1*
+    18. Her game tibo.dog: a lint rule for every issue she found, a formal verification skill for each major system, context in file paths (code in `.hot.ts` files may not allocate), comments banned by a lint rule. (2026-11-02) → *Part 2, layers 1, 2 and 4*
+    19. Adversarial reviews are "mostly a waste of tokens". Spend them on empirical plus formal verification; pstack now uses `/interrogate` less. (2026-11-03) → *Part 4, design*
+    20. Formal methods prove the code matches a spec, not that the spec is right. Pair model checking with running the code, and layer it with guardrails and empirical checks. (2026-11-06) → *Part 2, layer 4*
+    21. "quick fixes considered harmful": a bandaid gets copied by the next agent, so sometimes ask for the root cause fix even when it is more invasive. (2026-11-15) → *Part 2, layer 1*
+    22. "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything". (2026-11-29) → *Part 1*
+    23. Sprinkle "empirical(ly)" into prompts: "be empirical", "prove empirically". (2026-11-30) → *Part 1*
+    24. "centralized software factories are planned economies" and "bet on individual excellence instead". (2026-12-06) → *The software factory debate*
+
+    !!! note "中譯"
+
+        2026-12-10 補收的貼文，越後面越新：
+
+        14. 從零開始：不裝 plugin、不裝 skill，也不寫 AGENTS.md。直接下 prompt，觀察失敗模式，重複出現的才寫成 skill；更好的是寫成 lint 規則，或調整程式結構讓錯誤不可能發生。（2026-06-12） → *第三部分，`/correct` 和 Eval*
+        15. 「每個團隊都需要一個園丁」：有人盯著流進 codebase 的 PR，注意各種壞味道。「每拔掉一根雜草，就把它變成一條規則，讓它長不回來。」（2026-08-21） → *第三部分，`/correct`*
+        16. 「用你自己的話重述你認為我的目標是什麼、我想解決的問題是什麼」，她最常用的 prompt 之一。pstack 把它做成 `/in-your-own-words`。（2026-09-29） → *第一部分*
+        17. 「你的 codebase 就是記憶」：看到 agent 犯的每個錯，都要變成一條限制，不然它會一直重複。更好的是讓那種反模式根本寫不出來。「先忘掉規則和 skill，那些之後再加。」（2026-10-13） → *第二部分，第 1 層*
+        18. 她的遊戲 tibo.dog：每找到一個問題就加一條 lint 規則，每個主要系統一個形式驗證 skill，把上下文放進檔名（`.hot.ts` 檔裡的程式不准配置記憶體），註解由 lint 規則禁止。（2026-11-02） → *第二部分，第 1、2、4 層*
+        19. 對抗式 review「大多是浪費 token」。把 token 花在實證加形式驗證上；pstack 已經減少使用 `/interrogate`。（2026-11-03） → *第四部分，設計*
+        20. 形式驗證證明的是程式符合 spec，不是 spec 本身正確。model checking 要和實際跑程式配在一起，再跟護欄、實證檢查疊成多層。（2026-11-06） → *第二部分，第 4 層*
+        21. 「快速修補有害」：創可貼式的修補會被下一個 agent 複製，所以有時要請它修根因，即使改動比較大。（2026-11-15） → *第二部分，第 1 層*
+        22. 「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」。（2026-11-29） → *第一部分*
+        23. 在 prompt 裡撒上「empirical(ly)」：「be empirical」「prove empirically」。（2026-11-30） → *第一部分*
+        24. 「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」。（2026-12-06） → *軟體工廠之爭*
+
 pstack is how she packages this. It ships 60 skills (24 principles and 36 working skills), and `/poteto-mode` routes each task to one of 22 playbooks. The guide adds the reason human review sits outside the ranking: "A reviewer who must catch the same mistake on every PR is the problem this fixes."
 
 !!! note "中譯"
@@ -319,7 +349,7 @@ pstack is how she packages this. It ships 60 skills (24 principles and 36 workin
 ## The software factory debate
 *軟體工廠之爭：為什麼這整套就是她的答案*
 
-**Source:** her posts on "software factory", 2026-11-06 to 2026-12-08
+**Source:** her posts on "software factory", 2026-11-06 to 2026-12-08 | post 24
 
 ![eno-reyes-factory-diagram](/assets/blog/poteto-seven-layers/eno-reyes-factory-diagram.jpg)
 *賣工廠那一方的圖：Eno Reyes（Factory 公司）在 2026-11-07 的討論串裡貼的流程，訊號 → 分派 → Droid 建置 → 驗證 → 出貨與觀察，上面有人訂規則和自主等級 L1 到 L4*
@@ -329,9 +359,9 @@ pstack is how she packages this. It ships 60 skills (24 principles and 36 workin
 
 In November and December 2026 a debate ran on X over "software factories": systems, often sold by vendors, that turn signals into shipped code with agents. Her position, in her words:
 
-1. **The term is empty.** It is "a term that has been so semantically diffused to become a meaningless weasel word." Also: "it is the web 2.0 of the agentic era", and "so is vim a software factory?"
+1. **The term is empty.** An earlier post, 2026-11-06: "hot take: you don't need a software factory, and i don't love the term. it's just marketing" and "all you need is good software engineering and investing your tokens in the right places. the more deterministic the better (and token efficient)". A month later it is "a term that has been so semantically diffused to become a meaningless weasel word." Also: "it is the web 2.0 of the agentic era", and "so is vim a software factory?"
 2. **Talk about techniques instead.** "most of these techniques push agent judgment into determinism, leading to more predictable results, and much more token efficiency as your codebase governs itself. and it doesn't lock you into any vendor's proprietary products, since it's code you own yourself." Her list of those techniques, sorted into the seven layers, is in [Terms first](#her-technique-list-layer-by-layer). She closes the post with: *the best "factories" are the ones you build and design yourself with your own code!*
-3. **Centralized factories carry old habits.** "centralized factories are for teams that want to bring their pre-agent bureaucracy into their agentic era". And "the floor is rising, but so is the ceiling".
+3. **Centralized factories carry old habits.** "centralized factories are for teams that want to bring their pre-agent bureaucracy into their agentic era". And "the floor is rising, but so is the ceiling". Her shortest version, 2026-12-06: "centralized software factories are planned economies" and "bet on individual excellence instead" (post 24).
 4. **Culture decides as much as tools.** "for example the idea that every engineer gets a strict $100 a month token budget, not giving them the best tools or severely restricting what those tools can do (IT jail) will only result in a failed AI transformation." And "true AI transformation imo is as much about this culture change as it is with adopting the technology".
 5. **Receipts.** "the grok bot team (not just me) merged 11k PRs last month, and we release a new stable version of the client at least once a day." It is "not a dark factory with no humans involved, or a centralized one where the process is very structured." The talk's description gives "11,000 pull requests in one month, with a revert rate around 0.5%."
 6. **Old tools, new time.** "fundamentally these are tools we’ve had but never had the time to explore and deploy, until now!"
@@ -340,9 +370,9 @@ In November and December 2026 a debate ran on X over "software factories": syste
 
     2026 年 11、12 月，X 上在吵「軟體工廠」：用 agent 把各種訊號（工單、警報、使用者回報）自動變成上線程式的系統，常常是廠商在賣。她的立場，用她的話：
 
-    1. **這個詞是空的。** 它是「語意被稀釋到變成毫無意義的空話的詞」。還有：「它是 agent 時代的 web 2.0」，以及「那 vim 也算軟體工廠嗎？」
+    1. **這個詞是空的。** 她較早的一篇，2026-11-06：「說個可能不受歡迎的看法：你不需要軟體工廠，我也不喜歡這個詞，它只是行銷」，以及「你需要的只是好的軟體工程，把 token 花在對的地方。越確定性越好（也越省 token）」。一個月後，它是「語意被稀釋到變成毫無意義的空話的詞」。還有：「它是 agent 時代的 web 2.0」，以及「那 vim 也算軟體工廠嗎？」
     2. **改談具體技巧。**「這些技巧大多把 agent 的判斷推向確定性，結果更可預測，而且 codebase 自己管自己，token 效率高很多。它也不會把你綁在任何廠商的專有產品上，因為那是你自己擁有的程式碼。」她把這些技巧分到七層的清單，在[先懂名詞](#her-technique-list-layer-by-layer)。她的結尾：*最好的「工廠」，是你用自己的程式碼親手打造和設計的那一個！*
-    3. **集中式工廠帶著舊習慣。**「集中式工廠是給想把 agent 之前的官僚流程帶進 agent 時代的團隊用的」。還有「底線在上升，天花板也在上升」。
+    3. **集中式工廠帶著舊習慣。**「集中式工廠是給想把 agent 之前的官僚流程帶進 agent 時代的團隊用的」。還有「底線在上升，天花板也在上升」。她最短的版本，2026-12-06：「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」（第 24 條）。
     4. **文化跟工具一樣關鍵。**「例如每個工程師每月嚴格只有 100 美元 token 預算、不給最好的工具，或嚴重限制工具能做的事（IT 監獄），只會讓 AI 轉型失敗。」還有「我認為真正的 AI 轉型，文化改變和採用技術一樣重要」。
     5. **拿出證據。**「Grok Bot 團隊（不只我）上個月合併了 1.1 萬個 PR，客戶端每天至少出一個穩定版。」它「不是沒有人參與的黑暗工廠，也不是流程高度結構化的集中式工廠」。演講的介紹寫著「一個月 11,000 個 PR，revert 率約 0.5%」。
     6. **舊工具，現在終於有時間用。**「這些其實是我們一直都有、但從來沒時間研究和部署的工具，直到現在！」
@@ -362,7 +392,7 @@ In an interview, this debate becomes a question of its own: see [build or buy a 
 ## Part 1 · What you bring
 *第一部分：你帶來什麼*
 
-**Source:** guide 02
+**Source:** guide 02 | posts 16, 22, 23
 
 A useful prompt carries up to five things:
 
@@ -385,6 +415,24 @@ Leave out the how, including a list of skills. Leave out your theory of the caus
     5. 真正的限制（「先重現」「先不要改 code」「零行為改變」「讓我先 review」）。
 
     不要寫怎麼做，也不要列一串 skill。一開始不要寫你猜的原因：「說出來的猜測會把搜尋範圍縮到你指的地方。」先讓 agent 用自己的話重述問題。換題目時說 "new task"，不然還在 Feature 流程中的 mode「容易把你的問題當成下一個功能步驟」。
+
+Three of her posts are prompts she uses herself:
+
+1. **Restate first.** "restate in your own words what you think my goals are and what the problem i'm trying to solve is". She called it "one of my most used prompts", and added: "just yap for 10 minutes over voice and then ask it to restate the problem and your goals" (post 16). pstack ships it as `/in-your-own-words`; guide 02 explains why: "A misreading shows up in the restatement, before any code exists."
+2. **Aim high.** "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything", "turn every bug we've ever fixed into a property test", "find all implicit invariants, formally prove them or find counterexamples" (post 22).
+3. **Ask for evidence.** "it’s kind of a cheat code to sprinkle in “empirical(ly)” into your prompts": "be empirical", "prove empirically" (post 23).
+
+A delusional goal still needs the done check from the list above, or there is no way to tell whether it was met (my reading, not hers).
+
+!!! note "中譯"
+
+    她有三條貼文，是她自己在用的 prompt：
+
+    1. **先重述。**「用你自己的話重述你認為我的目標是什麼、我想解決的問題是什麼」。她說這是「我最近最常用的 prompt 之一」，還補了一句：「用語音隨便講 10 分鐘，再叫它重述問題和你的目標」（第 16 條）。pstack 把它做成 `/in-your-own-words`；guide 02 說明原因：「理解錯了會在重述裡露出來，那時還沒有任何程式碼。」
+    2. **目標放大。**「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」「把我們修過的每個 bug 都變成 property test」「找出所有隱含的不變量，形式證明它們，或找出反例」（第 22 條）。
+    3. **要證據。**「在 prompt 裡撒上『empirical(ly)』有點像作弊碼」：「be empirical」「prove empirically」（第 23 條）。
+
+    妄想的目標還是要配上面清單裡的完成檢查，不然無從判斷有沒有做到（這是我的解讀，不是她的話）。
 
 The twelve words from her post are in [Terms first](#learn-new-words).
 
@@ -446,6 +494,60 @@ Each step down depends more on someone reading text. A lint fails by itself; a r
 
     為什麼這樣排：越往下，越依賴有人讀文字。lint 自己會失敗；指示檔裡的規則被跳過時不會有任何聲音（「agent 跳過它時，什麼都不會失敗。」）。agent 會抄最近的範例，所以一條 workaround 註解會擴散（第 4 條）。確定性的檢查比規則和 skill 省 token（第 10 條），而且不管每個人怎麼下 prompt，都用同一條標準（第 13 條）。
 
+### Examples from her posts
+*她貼文裡的例子*
+
+**Source:** posts 17, 18, 20, 21
+
+1. **Layer 1, the codebase is memory.** "yes, your codebase is a form of memory to agents! agents love extending what already exists." Every mistake an agent makes has to become a constraint, and "an even better direction is to refactor/rewrite your code such that agent anti-patterns become categorically impossible" (post 17).
+2. **Layer 1, no bandaids.** "quick fixes considered harmful: you might be making your agents write worse code when you ask for the smallest or quickest possible change". The bandaid gets copied by the next agent, and "agents change this calculus. sometimes you want it to fix the root cause instead even if it’s more invasive" (post 21).
+3. **Layers 1, 2 and 4 in one project.** Her game tibo.dog, about 1,150 PRs in four days (post 18):
+    1. "every time i found an issue in the code i asked bot to make a lint rule against it"
+    2. "i put context into the filepaths: code that runs every frame or every tick gets a .hot.ts extension, and a lint rule bans allocating in it (no object literals, closures, new, etc.), so the game loop creates almost no garbage and GC doesn't cause stutters"
+    3. "there are many formal verification skills, one for each major system"
+    4. "comments are banned by a lint rule. if code needs explaining, the fix is a better name or a test"
+4. **Layer 4, what a proof does not cover.** Formal methods "cannot guarantee your code is bug free, only that it matches the spec under certain assumptions, and the specs come from what people want, not math." With TLA+ "the spec isn't your actual code so there's always a risk of drift", so "i tend to pair it with empirical verification (running the code) also to confirm it's real". Her summary is the stack itself: "constraints and guardrails (types, lint rules, api design, refactoring), empirical verification (tests, evals, real usage), and formal verification for the parts that really need it" (post 20).
+
+!!! note "中譯"
+
+    1. **第 1 層：codebase 就是記憶。**「沒錯，codebase 對 agent 來說是一種記憶！agent 很愛擴充已經存在的東西。」agent 犯的每個錯都要變成一條限制，而且「更好的方向是重構或重寫程式，讓 agent 的反模式根本不可能出現」（第 17 條）。
+    2. **第 1 層：不要創可貼。**「快速修補有害：你要求最小或最快的改動時，可能正在讓 agent 寫出更差的程式」。創可貼會被下一個 agent 複製，而「agent 改變了這筆帳。有時你會想讓它修根因，即使改動比較大」（第 21 條）。
+    3. **一個專案用到第 1、2、4 層。** 她的遊戲 tibo.dog，四天大約 1,150 個 PR（第 18 條）：
+        1. 「每次在程式裡發現問題，我就請 bot 加一條擋它的 lint 規則」
+        2. 「我把上下文放進檔案路徑：每一幀或每個 tick 都會跑的程式用 .hot.ts 副檔名，lint 規則禁止在裡面配置記憶體（不准物件字面值、closure、new 等），所以遊戲迴圈幾乎不產生垃圾，GC 不會造成卡頓」
+        3. 「有很多形式驗證 skill，每個主要系統一個」
+        4. 「註解由 lint 規則禁止。程式需要解釋的話，解法是更好的命名或一個測試」
+    4. **第 4 層：證明涵蓋不到什麼。** 形式驗證「不能保證程式沒有 bug，只能保證在某些假設下符合 spec，而 spec 來自人想要什麼，不是數學。」用 TLA+ 時「spec 不是你真正的程式，所以永遠有漂移的風險」，所以「我通常會再配上實證驗證（實際跑程式），確認問題是真的」。她的結論就是這整個堆疊：「限制和護欄（型別、lint 規則、API 設計、重構）、實證驗證（測試、eval、真實使用），以及只對真正需要的部分做形式驗證」（第 20 條）。
+
+### Examples from the AIE talk
+*AIE 演講裡的例子*
+
+**Source:** AIE talk transcript ("All Code Is Slop (Except Mine)", YouTube automatic captions; times link to the video)
+
+The talk draws the inverse pyramid in bands: two deterministic layers (API design, architecture and refactoring; lint rules, type systems, compilers and tests), then runtime and formal verification, then "a little bit of prose". The seven layers above are the list she "extracted from my AIE talk" in her 2026-12-08 post.
+
+1. **Ban what needs nuance (layer 1).** "anything that requires nuance to use well often leads to slop" [5:15](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=315s). Dune, the client framework of Grok Bot, bans React's `useEffect` in product code and allows it only inside some Dune APIs, so "this problem has now been categorically eliminated, and we never need to catch that during code review again" [5:55](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=355s).
+2. **Context through directory structure (layer 2).** In Cursor, agents imported main thread code into the renderer, which caused long tasks and jank. Grok Bot keeps the Electron renderer and main code in two top-level directories, and imports between them "are forbidden or banned by our dependency graph analyzer and some lint rules" [6:36](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=396s).
+3. **Markdown as an excuse (layer 7).** Agents use docs, comments, rules or skills "as a place to write down their justifications for not doing the right thing", and "they'll over rotate on some small correction that you made" [6:57](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=417s).
+4. **Ban comments (layer 1).** "we decided to just ban 99% of comments", because they go stale, give an agent "an escape hatch to justify not doing the right thing", and "they're not enforceable" [8:22](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=502s).
+5. **Lint messages that point at the root cause (layer 2).** Their lint rules give error messages "telling the agent to fix the root cause" instead of patching around it [9:02](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=542s).
+6. **Review shrinks (outside the ranking).** Turn every correction into a check often enough and there is nothing left to review, so agents merge most of their own PRs [9:23](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=563s). "our code review process has now really shrunk into looking at verification artifacts instead": videos, screenshots, diagrams, formal verification [9:45](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=585s).
+7. **Verification takes the tokens (layer 6).** She quotes Cindy, who "says that 70% of her daily tokens go into verification" [11:53](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=713s), and adds "most of my token usage goes to verification" [12:13](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=733s).
+8. **Automate last.** "start with a lint rule to prevent new occurrences of anti-patterns and then clean up those old patterns as well". Then "if your inner coding loop produces slop, then automating that loop just produces more slop" [15:21](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=921s).
+
+!!! note "中譯"
+
+    演講裡的倒金字塔分成幾段：兩層確定性的（API 設計、架構、重構；lint 規則、型別系統、編譯器、測試），接著是 runtime 和形式驗證，最後是「一點點文字」。上面的七層，是她在 2026-12-08 貼文裡「從我的 AIE 演講整理出來」的清單。
+
+    1. **禁止需要拿捏分寸的東西（第 1 層）。**「凡是需要拿捏分寸才用得好的東西，常常會變成 slop」。Grok Bot 的客戶端框架 Dune 在產品程式裡禁用 React 的 `useEffect`，只准在部分 Dune API 內部使用，所以「這個問題從類別上被消除了，code review 再也不用抓它」。
+    2. **用目錄結構傳遞上下文（第 2 層）。** 在 Cursor 時，agent 會把 main thread 的程式 import 進 renderer，造成長任務和卡頓。Grok Bot 把 Electron 的 renderer 和 main 放在兩個頂層目錄，兩者之間的 import「被我們的相依圖分析器和幾條 lint 規則禁止」。
+    3. **把 Markdown 當藉口（第 7 層）。** agent 會把文件、註解、規則或 skill「當成寫下自己為什麼不做對的事的理由的地方」，而且「會對你一個小小的修正矯枉過正」。
+    4. **禁止註解（第 1 層）。**「我們決定直接禁掉 99% 的註解」，因為註解容易過時，給 agent「一個逃生口，讓它為不做對的事找理由」，而且「註解沒辦法強制」。
+    5. **lint 訊息直接指向根因（第 2 層）。** 他們的 lint 規則錯誤訊息「告訴 agent 去修根因」，而不是繞過去。
+    6. **review 變少（不在排名裡）。** 把每次修正都變成檢查，做到夠多次之後就沒什麼好 review 的，agent 可以自己合併大部分 PR。「我們的 code review 已經縮成只看驗證產物」：影片、截圖、圖、形式驗證結果。
+    7. **token 花在驗證上（第 6 層）。** 她引用 Cindy 的話：「她每天 70% 的 token 花在驗證上」，並說「我大部分的 token 也花在驗證上」。
+    8. **自動化放最後。**「先加一條 lint 規則擋住反模式的新用法，再把舊的清掉」。然後「如果你內層的寫 code 迴圈產出 slop，把它自動化只會產出更多 slop」。
+
 ## Part 3 · The loops
 *第三部分：三個迴圈*
 
@@ -489,6 +591,12 @@ The reply lists each class with its evidence, the level picked, and why a higher
     4. **規則表。** 在 agent 指示檔放一張表，每條規則配上強制它的東西。規則已經在、沒人強制、又被犯了，就是 repeat：在同一個改動裡修到最高可行的那一層。「錯誤不可能再發生時，刪掉那條規則。」
 
     回覆要列出每個類別的證據、選了哪一層、為什麼更高的層做不到。
+
+Two older posts describe the same loop. "start with nothing. don’t download any  plugins or skills. no AGENTS.md either. just prompt and observe the failure modes. codify them into skills when they repeat. even better, write lint rules or structure your codebase so certain mistakes are impossible." (post 14). And "every team needs a gardener", someone noticing "the third isRecord this week, the lint suppressions creeping like ivy": "every weed you pull becomes a rule, so it can't grow back. without that, it's just whatever grew." (post 15).
+
+!!! note "中譯"
+
+    兩條更早的貼文講的是同一個迴圈。「從零開始。不要下載任何 plugin 或 skill，也不要 AGENTS.md。直接下 prompt，觀察失敗模式。重複出現時再寫成 skill。更好的是寫 lint 規則，或調整 codebase 結構，讓某些錯不可能發生。」（第 14 條）。還有「每個團隊都需要一個園丁」，有人注意到「這週第三個 isRecord、像常春藤一樣蔓延的 lint 抑制」：「每拔掉一根雜草，就把它變成一條規則，讓它長不回來。沒有這一步，就只是隨便長出來的東西。」（第 15 條）。
 
 
 ### Method 2: `/no-prose`
@@ -698,6 +806,12 @@ flowchart LR
 !!! note "中譯"
 
     「pstack 故意沒有 planning skill。」先用 prototype 回答開放問題，共用程式先寫 README 或 tutorial，書面計畫最後才寫。不要拿對手模型去打一份沒有程式的抽象計畫，它會發明不會發生的風險。
+
+She has since cooled on adversarial review in general: "maybe a hot take but i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification. i have updated pstack to use the interrogate skill less, and eventually i think i may remove it altogether" (2026-11-03, post 19). `/interrogate` is still in pstack at `aa9d1df`.
+
+!!! note "中譯"
+
+    她後來對對抗式 review 整體都冷下來了：「說個可能不受歡迎的看法：我現在認為對抗式 review 大多是浪費 token。把這些 token 花在實證加形式驗證上好得多。我已經讓 pstack 少用 interrogate skill，之後可能會整個拿掉」（2026-11-03，第 19 條）。在 `aa9d1df` 這個版本，`/interrogate` 還在 pstack 裡。
 
 ### Build and clean
 *建置與清理*
@@ -925,11 +1039,11 @@ Takuya-Inspired Terminal and Agentic Coding Workflow covers the terminal and age
 
     Takuya-Inspired Terminal and Agentic Coding Workflow 講終端和 agent 工具的操作面，這篇講方法面。CS329Z 有同一批主題的課程版本：model-based judging、`pass^k`、harness 設計。
 
-Sources in this vault: the 10 guide chapters and the `no-prose`, `correct`, `poteto-mode`, `eval.md`, `worker.md` and `principle-encode-lessons-in-structure` files under raw/articles/pstack_2026-12-08, the table of her 17 X posts, her 2026-12-03 post on new words, and Kxians' list of 85 vibe coding terms built from it (raw). My audit record is `~/wstack/docs/AUDIT-2026-12.md`.
+Sources in this vault: the 10 guide chapters and the `no-prose`, `correct`, `poteto-mode`, `eval.md`, `worker.md` and `principle-encode-lessons-in-structure` files under raw/articles/pstack_2026-12-08, the table of her 17 X posts, 11 more posts collected on 2026-12-10 (raw), the AIE talk transcript (raw), her 2026-12-03 post on new words, and Kxians' list of 85 vibe coding terms built from it (raw). My audit record is `~/wstack/docs/AUDIT-2026-12.md`.
 
 !!! note "中譯"
 
-    vault 裡的來源：guide 10 章，以及 `no-prose`、`correct`、`poteto-mode`、`eval.md`、`worker.md`、`principle-encode-lessons-in-structure` 這幾個檔案，都在 raw/articles/pstack_2026-12-08，另有她 17 篇 X 貼文的表、她 2026-12-03 學新詞彙那篇，以及 Kxians 依那篇整理的 85 個 vibe coding 詞彙（raw）。我的實作紀錄在 `~/wstack/docs/AUDIT-2026-12.md`。
+    vault 裡的來源：guide 10 章，以及 `no-prose`、`correct`、`poteto-mode`、`eval.md`、`worker.md`、`principle-encode-lessons-in-structure` 這幾個檔案，都在 raw/articles/pstack_2026-12-08，另有她 17 篇 X 貼文的表、2026-12-10 補收的 11 篇貼文（raw）、AIE 演講逐字稿（raw）、她 2026-12-03 學新詞彙那篇，以及 Kxians 依那篇整理的 85 個 vibe coding 詞彙（raw）。我的實作紀錄在 `~/wstack/docs/AUDIT-2026-12.md`。
 
 
 ## Check your understanding
