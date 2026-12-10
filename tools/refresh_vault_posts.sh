@@ -10,7 +10,7 @@ PS=raw/articles/pstack_2026-12-08
 GH=https://github.com/cursor/plugins/blob/aa9d1df/pstack
 cd "$(dirname "$0")/.."
 
-python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" poteto-seven-layers \
+python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" poteto-seven-layers --fold "中譯" \
   --vault "$VAULT" --date 2026-12-08 \
   --description "My study notes on Lauren Tan's (poteto) pstack: the seven layers a rule for a coding agent can live in, the loops that move rules between them, the task flow, and a glossary." \
   --image "4_課程/開發工具與工作流/poteto_media/fig_poteto_framework.png" \

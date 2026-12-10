@@ -121,8 +121,11 @@ def merge_group_tables(lines):
     return out
 
 
-def convert_callouts(lines):
-    """Turn Obsidian callout blocks into admonitions; recurse for nested callouts."""
+def convert_callouts(lines, fold_titles=()):
+    """Turn Obsidian callout blocks into admonitions; recurse for nested callouts.
+
+    Callouts whose title is in fold_titles become collapsed (???) even when open in the vault.
+    """
     lines = md_compat.fix(lines)
     out, i = [], 0
     while i < len(lines):
@@ -139,11 +142,13 @@ def convert_callouts(lines):
             inner = lines[i][1:]
             body.append(inner[1:] if inner.startswith(" ") else inner)
             i += 1
+        if fold == "" and title.strip() in fold_titles:
+            fold = "-"
         marker = {"": "!!!", "-": "???", "+": "???+"}[fold]
         title = title.replace('"', "&quot;")
         out.append(f'{marker} {kind} "{title}"' if title else f"{marker} {kind}")
         out.append("")
-        for b in convert_callouts(body):
+        for b in convert_callouts(body, fold_titles):
             out.append(("    " + b) if b.strip() else "")
     return out
 
@@ -195,6 +200,7 @@ def main():
     ap.add_argument("--drop-block", action="append", default=[])
     ap.add_argument("--drop-line", action="append", default=[])
     ap.add_argument("--replace", action="append", default=[], help="'OLD=>NEW'")
+    ap.add_argument("--fold", action="append", default=[], help="callout title to show collapsed")
     a = ap.parse_args()
 
     links = dict(item.split("=", 1) for item in a.link)
@@ -247,7 +253,7 @@ def main():
         if not in_fence:
             line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
         lines.append(line)
-    lines = merge_group_tables(convert_callouts(lines))
+    lines = merge_group_tables(convert_callouts(lines, set(a.fold)))
 
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')
