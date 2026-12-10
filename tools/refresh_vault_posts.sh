@@ -19,6 +19,9 @@ python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" p
   --url "$PS/guide/=$GH/docs/guide/" \
   --url "$PS/skills/=$GH/skills/" \
   --url "$PS/aie-talk-transcript_2026-12-10=https://www.youtube.com/watch?v=O_zcc6Xl12g" \
+  --url "$PS/poteto-x-posts_2026-12-08=https://x.com/poteto" \
+  --url "$PS/poteto-x-posts_2026-12-10=https://x.com/poteto" \
+  --url "$PS/software-factory/poteto-x-software-factory_2026-12-08=https://x.com/poteto" \
   --drop-section "Connection to practice" \
   --drop-line "「Connection to practice」是我自己在 wstack" \
   --drop-block "Sources in this vault:" \
@@ -30,8 +33,10 @@ python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" p
   --replace "，原文連結在 raw 的貼文表。第 14 到 24 條是 2026-12-10 補收的，原文全文在另一份 raw 檔。=>。第 14 到 24 條是 2026-12-10 補收的。" \
   --replace "每節開頭的 **Source** 連到 \`raw/\` 裡的原文章節，點進去可以對照。=>每節開頭的 **Source** 標出原文出處；pstack 的部分連到 GitHub 上同一個 commit 的檔案，點進去可以對照。" \
   --replace "詞彙，全文存在 [[raw/articles/kxians-85-vibe-coding-words_2026-12-07|raw]]）=>詞彙）" \
-  --replace "[[Claude Code作者工作流_Boris Cherny]]: Boris treats=>Boris Cherny, who created Claude Code, treats" \
-  --replace "[[Claude Code作者工作流_Boris Cherny]]：Boris 把=>Claude Code 的作者 Boris Cherny 把"
+  --replace "[[Claude Code作者工作流_Boris Cherny]]: Boris=>Boris Cherny, who created Claude Code," \
+  --replace "[[Claude Code作者工作流_Boris Cherny]]：Boris=>Claude Code 的作者 Boris Cherny" \
+  --replace " ([[$PS/poteto-x-posts_2026-12-08|table]])=>" \
+  --replace "。圖的原始檔 \`poteto_media/fig_poteto_framework.py\`=>"
 
 python3 tools/vault_to_post.py "$DIR/Agent harness面試準備.md" agent-harness-design-frame \
   --vault "$VAULT" --date 2026-12-08 \

@@ -12,11 +12,11 @@ tags:
 # poteto's method: pstack and agent-facing text
 *poteto 方法論：pstack 與給 agent 看的文字*
 
-**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md) at commit `aa9d1df` (2026-12-04) | her X posts, 2026-08-17 to 2026-12-08 | more posts, 2026-06-12 to 2026-12-06 | [AIE talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g)
+**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md) at commit `aa9d1df` (2026-12-04) | [her X posts, 2026-08-17 to 2026-12-08](https://x.com/poteto) | [more posts, 2026-06-12 to 2026-12-06](https://x.com/poteto) | [AIE talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g)
 
 !!! note "中譯"
 
-    **來源**：GitHub 上的 pstack（MIT 授權，Copyright (c) 2026 Lauren Tan）｜[pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)，commit `aa9d1df`（2026-12-04）｜她的 X 貼文，2026-08-17 到 2026-12-08｜補收的貼文，2026-06-12 到 2026-12-06｜[AIE 演講逐字稿](https://www.youtube.com/watch?v=O_zcc6Xl12g)
+    **來源**：GitHub 上的 pstack（MIT 授權，Copyright (c) 2026 Lauren Tan）｜[pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)，commit `aa9d1df`（2026-12-04）｜[她的 X 貼文，2026-08-17 到 2026-12-08](https://x.com/poteto)｜[補收的貼文，2026-06-12 到 2026-12-06](https://x.com/poteto)｜[AIE 演講逐字稿](https://www.youtube.com/watch?v=O_zcc6Xl12g)
 
 
 ??? info "閱讀說明"
@@ -61,11 +61,11 @@ Rules files, skills and docs written for agents keep growing. Which of those sen
 ## Terms first
 *先懂名詞*
 
-All the vocabulary of this note sits here, before the method: five basic words, the twelve words from her 2026-12-03 post, her techniques for each layer, and the full glossary. The sections after this use these words without explaining them again.
+All the vocabulary of this note sits here, before the method: five basic words, the twelve words from her [2026-12-03 post](https://x.com/poteto/status/2128224903812006072), her techniques for each layer, and the full glossary. The sections after this use these words without explaining them again.
 
 !!! note "中譯"
 
-    這篇的所有名詞都集中在這裡，放在方法之前：五個基本字、她 2026-12-03 貼文的 12 個詞、她每一層的技巧、完整名詞表。後面各節直接用這些詞，不再重複解釋。
+    這篇的所有名詞都集中在這裡，放在方法之前：五個基本字、她 [2026-12-03 貼文](https://x.com/poteto/status/2128224903812006072)的 12 個詞、她每一層的技巧、完整名詞表。後面各節直接用這些詞，不再重複解釋。
 
 ### Five words to know first
 *先懂這五個字*
@@ -86,11 +86,11 @@ All the vocabulary of this note sits here, before the method: five basic words, 
 
 **Source:** X post, 2026-12-03 ([original](https://x.com/poteto/status/2128224903812006072)) | [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) (`/reframe`)
 
-"learn new words. you can only ask for what you can imagine" Her follow-up: "try pstack's /reframe to help you learn and use these words!" Knowing the expert word for a thing is how you ask an agent for it; `/reframe` gives 8 to 12 such terms for your own description and rewrites it with them.
+"[learn new words. you can only ask for what you can imagine](https://x.com/poteto/status/2128224903812006072)" Her follow-up: "[try pstack's /reframe to help you learn and use these words!](https://x.com/poteto/status/2128227297828421937)" Knowing the expert word for a thing is how you ask an agent for it; `/reframe` gives 8 to 12 such terms for your own description and rewrites it with them.
 
 !!! note "中譯"
 
-    「學新詞彙。你只能要求你想像得到的東西。」她接著回：「試試 pstack 的 /reframe，幫你學會並用上這些詞！」知道一件事的專家用語，才有辦法跟 agent 要它；`/reframe` 會針對你的描述給 8 到 12 個這種詞，再用它們改寫你的描述。
+    「[學新詞彙。你只能要求你想像得到的東西。](https://x.com/poteto/status/2128224903812006072)」她接著回：「[試試 pstack 的 /reframe，幫你學會並用上這些詞！](https://x.com/poteto/status/2128227297828421937)」知道一件事的專家用語，才有辦法跟 agent 要它；`/reframe` 會針對你的描述給 8 到 12 個這種詞，再用它們改寫你的描述。
 
 The twelve words, grouped by field (the grouping and explanations are mine; X's automatic translation of several is wrong, for example "information scent" is not 資訊香氣 and "liveness" is not 活力):
 
@@ -120,13 +120,13 @@ The twelve words, grouped by field (the grouping and explanations are mine; X's 
 ### Her technique list, layer by layer
 *她列的技巧清單：每一層具體用什麼*
 
-**Source:** her post of 2026-12-08 (extracted from her AIE talk)
+**Source:** [her post of 2026-12-08](https://x.com/poteto/status/2130046873268334977) (extracted from her [AIE talk](https://www.youtube.com/watch?v=O_zcc6Xl12g))
 
-She calls it "a big (not exhaustive) list of things i extracted from my AIE talk you can ask your agents to research for you and explain." The headings she gives the layers: codebase shape "(the right thing is the easy thing)", static analysis "(catches problems before anything runs)", testing "(checks behavior on examples)", formal methods "(proves behavior on all inputs)", runtime "(checks what actually happens in production)", and the feedback loop "(what makes all of the above usable by agents)". The techniques are quoted as she wrote them; the explanations are mine.
+She calls it "[a big (not exhaustive) list of things i extracted from my AIE talk you can ask your agents to research for you and explain](https://x.com/poteto/status/2130046873268334977)." The headings she gives the layers: codebase shape "(the right thing is the easy thing)", static analysis "(catches problems before anything runs)", testing "(checks behavior on examples)", formal methods "(proves behavior on all inputs)", runtime "(checks what actually happens in production)", and the feedback loop "(what makes all of the above usable by agents)". The techniques are quoted as she wrote them; the explanations are mine.
 
 !!! note "中譯"
 
-    她說這是「從我的 AIE 演講摘出來的一大份（不完整的）清單，你可以叫 agent 幫你研究並解釋」。她給每層的副標：codebase 形狀「（對的做法就是簡單的做法）」、靜態分析「（任何東西跑之前就抓到問題）」、測試「（用例子檢查行為）」、形式驗證「（證明所有輸入的行為）」、runtime「（檢查正式環境實際發生什麼）」、回饋迴圈「（讓上面這些都能被 agent 用上）」。技巧照她原文；中文解釋是我寫的。這些也是上面「學新詞彙」的延伸：叫得出名字，才要得到。
+    她說這是「[從我的 AIE 演講摘出來的一大份（不完整的）清單，你可以叫 agent 幫你研究並解釋](https://x.com/poteto/status/2130046873268334977)」。她給每層的副標：codebase 形狀「（對的做法就是簡單的做法）」、靜態分析「（任何東西跑之前就抓到問題）」、測試「（用例子檢查行為）」、形式驗證「（證明所有輸入的行為）」、runtime「（檢查正式環境實際發生什麼）」、回饋迴圈「（讓上面這些都能被 agent 用上）」。技巧照她原文；中文解釋是我寫的。這些也是上面「學新詞彙」的延伸：叫得出名字，才要得到。
 
 <table style="width:100%;table-layout:fixed">
 <colgroup><col style="width:16%"><col style="width:34%"><col style="width:50%"></colgroup>
@@ -242,9 +242,9 @@ She calls it "a big (not exhaustive) list of things i extracted from my AIE talk
 *總架構：四個部分、七層、三個迴圈*
 
 ![fig_poteto_framework](/assets/blog/poteto-seven-layers/fig_poteto_framework.png){ .pb-diagram }
-*我畫的總架構圖：七層出自她的演講（下面第 12 條），四個部分和每個 skill 放在哪裡是我的整理。圖的原始檔 `poteto_media/fig_poteto_framework.py`*
+*我畫的總架構圖：七層出自她的演講（下面[第 12 條](https://x.com/poteto/status/2130046873268334977)），四個部分和每個 skill 放在哪裡是我的整理*
 
-**Source:** X posts table | X post, 2026-12-03 | [no-prose](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)
+**Source:** her X posts, each linked in the lists below | X post, 2026-12-03 | [no-prose](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)
 
 Most agent-facing text is a liability. Enforce what can be enforced in code, and keep the rest only if a blinded eval shows it helps.
 
@@ -270,74 +270,74 @@ Everything she has posted and packaged fits one system with four parts. The post
 
 | Part | Question it answers | pstack pieces | Posts below | 中譯 |
 |---|---|---|---|---|
-| 1 What you bring | What can I ask for? | the five-part prompt, `/in-your-own-words`, `/reframe`, `/sharpen` | 8, 16, 22, 23 | 我能要求什麼？ |
-| 2 The stack | Where should a rule live? | `/architect`, types, lints, `/tdd`, formal verification skills, verification skill, CI | 1, 4, 6, 10, 12, 13, 17, 18, 20, 21 | 一條規則該放在哪一層？ |
-| 3 The loops | How does a rule move up, or die? | `/correct`, `/no-prose`, Eval playbook, `/reflect` | 2, 3, 5, 7, 9, 11, 14, 15 | 規則怎麼往上移，或被刪掉？ |
-| 4 The task flow | How does one task run? | `/poteto-mode`, 22 playbooks, overnight loop | guide 02 to 07, 19 | 一個任務怎麼跑完？ |
+| 1 What you bring | What can I ask for? | the five-part prompt, `/in-your-own-words`, `/reframe`, `/sharpen` | [8](https://x.com/poteto/status/2128224903812006072), [16](https://x.com/poteto/status/2104744961904394699), [22](https://x.com/poteto/status/2126754224843473374), [23](https://x.com/poteto/status/2127183911050690606) | 我能要求什麼？ |
+| 2 The stack | Where should a rule live? | `/architect`, types, lints, `/tdd`, formal verification skills, verification skill, CI | [1](https://x.com/poteto/status/2089067865098113024), [4](https://x.com/poteto/status/2110149626133438732), [6](https://x.com/poteto/status/2111133080526495985), [10](https://x.com/poteto/status/2129498256610832769), [12](https://x.com/poteto/status/2130046873268334977), [13](https://x.com/poteto/status/2130101150418346219), [17](https://x.com/poteto/status/2109699980248408574), [18](https://x.com/poteto/status/2117043478140276847), [20](https://x.com/poteto/status/2118416074601545968), [21](https://x.com/poteto/status/2121646643124809848) | 一條規則該放在哪一層？ |
+| 3 The loops | How does a rule move up, or die? | `/correct`, `/no-prose`, Eval playbook, `/reflect` | [2](https://x.com/poteto/status/2093182292915298366), [3](https://x.com/poteto/status/2094287476840124811), [5](https://x.com/poteto/status/2110161793331208527), [7](https://x.com/poteto/status/2126374995098288438), [9](https://x.com/poteto/status/2128593148456898836), [11](https://x.com/poteto/status/2129636897622516071), [14](https://x.com/poteto/status/2065261102888575028), [15](https://x.com/poteto/status/2090546476464451907) | 規則怎麼往上移，或被刪掉？ |
+| 4 The task flow | How does one task run? | `/poteto-mode`, 22 playbooks, overnight loop | guide 02 to 07, [19](https://x.com/poteto/status/2117437607940681849) | 一個任務怎麼跑完？ |
 
 ??? quote "Her posts 1 to 13, one line each, newest last (click to open)"
 
-    1. Order of value for a correction: eliminate by architecture, then a lint or test in CI, then a skill or rule, then human review, last. (2026-08-17) → *Part 2, the order*
-    2. Start with zero skills. Add only the ones that measurably make the agent better, and compare them scientifically. (2026-08-28) → *Part 3, Eval*
-    3. The best memory is the one you did not need. A memory that says "use X, not Y" should be a lint against Y plus a finished migration. (2026-08-31) → *Part 3, `/correct` to layer 2*
-    4. Delete most code comments. Agents copy what exists, so a workaround comment spreads like a weed. (2026-10-14) → *Part 2, layer 1*
-    5. For a migration, add a lint that blocks new uses of the old pattern, then rewrite the rest. Never a deprecation comment. (2026-10-14) → *Part 3, `/correct` to layer 2*
-    6. Inverse pyramid of effort: codebase improvements, then static analysis, then prose used minimally (keep a verification skill), then human review. (2026-10-17) → *Part 2, the order*
-    7. Agents may update a skill when they fix something stale. Any other skill change runs an eval first. (2026-11-28) → *Part 3, Eval*
-    8. "learn new words. you can only ask for what you can imagine" (2026-12-03) → *Part 1*
-    9. Most if not all unstructured text in a codebase is a liability. Evals may show it hurts. Make it obvious in code so no text is needed. (2026-12-04) → *Part 3, `/no-prose`*
-    10. Deterministic constraints and guardrails cost far fewer tokens than a pile of rules and skills. (2026-12-06) → *Part 2, why the order*
-    11. Eval whether ADRs help or hurt your agents. (2026-12-07) → *Part 3, Eval*
-    12. Seven layers, from her AIE talk "All Code Is Slop (Except Mine)": codebase shape, static analysis, testing, formal methods, runtime, feedback loop (CI gates, evals), and last agent judgment (rules, skills, prompts, review), "only for things no tool above can decide". That last sliver must be eval-ed. (2026-12-08) → *Part 2, the seven layers*
-    13. Models will absorb more of the harness, so treat rules and skills as temporary bugfixes for model behavior. The codebase is the team's shared memory: deterministic checks hold the same bar for every builder, however they prompt. (2026-12-08) → *Part 2, layer 7 and layer 1*
+    1. Order of value for a correction: eliminate by architecture, then a lint or test in CI, then a skill or rule, then human review, last. ([2026-08-17](https://x.com/poteto/status/2089067865098113024)) → *Part 2, the order*
+    2. Start with zero skills. Add only the ones that measurably make the agent better, and compare them scientifically. ([2026-08-28](https://x.com/poteto/status/2093182292915298366)) → *Part 3, Eval*
+    3. The best memory is the one you did not need. A memory that says "use X, not Y" should be a lint against Y plus a finished migration. ([2026-08-31](https://x.com/poteto/status/2094287476840124811)) → *Part 3, `/correct` to layer 2*
+    4. Delete most code comments. Agents copy what exists, so a workaround comment spreads like a weed. ([2026-10-14](https://x.com/poteto/status/2110149626133438732)) → *Part 2, layer 1*
+    5. For a migration, add a lint that blocks new uses of the old pattern, then rewrite the rest. Never a deprecation comment. ([2026-10-14](https://x.com/poteto/status/2110161793331208527)) → *Part 3, `/correct` to layer 2*
+    6. Inverse pyramid of effort: codebase improvements, then static analysis, then prose used minimally (keep a verification skill), then human review. ([2026-10-17](https://x.com/poteto/status/2111133080526495985)) → *Part 2, the order*
+    7. Agents may update a skill when they fix something stale. Any other skill change runs an eval first. ([2026-11-28](https://x.com/poteto/status/2126374995098288438)) → *Part 3, Eval*
+    8. "learn new words. you can only ask for what you can imagine" ([2026-12-03](https://x.com/poteto/status/2128224903812006072)) → *Part 1*
+    9. Most if not all unstructured text in a codebase is a liability. Evals may show it hurts. Make it obvious in code so no text is needed. ([2026-12-04](https://x.com/poteto/status/2128593148456898836)) → *Part 3, `/no-prose`*
+    10. Deterministic constraints and guardrails cost far fewer tokens than a pile of rules and skills. ([2026-12-06](https://x.com/poteto/status/2129498256610832769)) → *Part 2, why the order*
+    11. Eval whether ADRs help or hurt your agents. ([2026-12-07](https://x.com/poteto/status/2129636897622516071)) → *Part 3, Eval*
+    12. Seven layers, from her [AIE talk "All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g): codebase shape, static analysis, testing, formal methods, runtime, feedback loop (CI gates, evals), and last agent judgment (rules, skills, prompts, review), "only for things no tool above can decide". That last sliver must be eval-ed. ([2026-12-08](https://x.com/poteto/status/2130046873268334977)) → *Part 2, the seven layers*
+    13. Models will absorb more of the harness, so treat rules and skills as temporary bugfixes for model behavior. The codebase is the team's shared memory: deterministic checks hold the same bar for every builder, however they prompt. ([2026-12-08](https://x.com/poteto/status/2130075631274623336), [2026-12-08](https://x.com/poteto/status/2130101150418346219)) → *Part 2, layer 7 and layer 1*
 
     !!! note "中譯"
 
         她的貼文，每條一句，越後面越新：
 
-        1. 修正的價值順序：用架構消除 > CI 裡的 lint 或測試 > skill 或規則 > 人工 review（最後）。（2026-08-17） → *第二部分，順序*
-        2. 從零個 skill 開始，只加量得出來讓 agent 變好的，用科學方法比。（2026-08-28） → *第三部分，Eval*
-        3. 最好的記憶是你不需要的記憶。一條「用 X 不要用 Y」的記憶，應該變成一條擋 Y 的 lint，再把遷移做完。（2026-08-31） → *第三部分，`/correct` 修到第 2 層*
-        4. 刪掉大部分程式註解。agent 會複製已有的東西，一條 workaround 註解會像雜草一樣擴散。（2026-10-14） → *第二部分，第 1 層*
-        5. 遷移時先加一條擋新用法的 lint，再改寫剩下的；不要寫 deprecation 註解。（2026-10-14） → *第三部分，`/correct` 修到第 2 層*
-        6. 倒金字塔：先改善 codebase，再靜態分析，文字最少量（但要留一個 verification skill），最後才是人工 review。（2026-10-17） → *第二部分，順序*
-        7. agent 修過時內容時可以直接改 skill；其他 skill 改動要先跑 eval。（2026-11-28） → *第三部分，Eval*
-        8. 「學新詞彙。你只能要求你想像得到的東西。」（2026-12-03） → *第一部分*
-        9. codebase 裡大部分（甚至全部）非結構化文字是負債；eval 可能顯示它反而有害。讓程式本身說明白，就不需要文字。（2026-12-04） → *第三部分，`/no-prose`*
-        10. 確定性的限制和護欄，比一堆規則和 skill 省很多 token。（2026-12-06） → *第二部分，為什麼這樣排*
-        11. 架構決策紀錄（ADR）對 agent 是幫忙還是扯後腿，也要 eval。（2026-12-07） → *第三部分，Eval*
-        12. 七層，出自她在 AIE 的演講 "All Code Is Slop (Except Mine)"：codebase 形狀、靜態分析、測試、形式驗證、runtime、回饋迴圈（CI gate、eval），最後才是 agent 的判斷（規則、skill、prompt、review），「只留給上面工具都決定不了的事」。這最後一小片也要做 eval。（2026-12-08） → *第二部分，七層本身*
-        13. 模型會吸收越來越多 harness 的工作，所以規則和 skill 是修模型行為的暫時 bugfix。codebase 是團隊共用的記憶：確定性的檢查對每個寫 code 的人用同一條標準，不管他怎麼下 prompt。（2026-12-08） → *第二部分，第 7 層和第 1 層*
+        1. 修正的價值順序：用架構消除 > CI 裡的 lint 或測試 > skill 或規則 > 人工 review（最後）。（[2026-08-17](https://x.com/poteto/status/2089067865098113024)） → *第二部分，順序*
+        2. 從零個 skill 開始，只加量得出來讓 agent 變好的，用科學方法比。（[2026-08-28](https://x.com/poteto/status/2093182292915298366)） → *第三部分，Eval*
+        3. 最好的記憶是你不需要的記憶。一條「用 X 不要用 Y」的記憶，應該變成一條擋 Y 的 lint，再把遷移做完。（[2026-08-31](https://x.com/poteto/status/2094287476840124811)） → *第三部分，`/correct` 修到第 2 層*
+        4. 刪掉大部分程式註解。agent 會複製已有的東西，一條 workaround 註解會像雜草一樣擴散。（[2026-10-14](https://x.com/poteto/status/2110149626133438732)） → *第二部分，第 1 層*
+        5. 遷移時先加一條擋新用法的 lint，再改寫剩下的；不要寫 deprecation 註解。（[2026-10-14](https://x.com/poteto/status/2110161793331208527)） → *第三部分，`/correct` 修到第 2 層*
+        6. 倒金字塔：先改善 codebase，再靜態分析，文字最少量（但要留一個 verification skill），最後才是人工 review。（[2026-10-17](https://x.com/poteto/status/2111133080526495985)） → *第二部分，順序*
+        7. agent 修過時內容時可以直接改 skill；其他 skill 改動要先跑 eval。（[2026-11-28](https://x.com/poteto/status/2126374995098288438)） → *第三部分，Eval*
+        8. 「學新詞彙。你只能要求你想像得到的東西。」（[2026-12-03](https://x.com/poteto/status/2128224903812006072)） → *第一部分*
+        9. codebase 裡大部分（甚至全部）非結構化文字是負債；eval 可能顯示它反而有害。讓程式本身說明白，就不需要文字。（[2026-12-04](https://x.com/poteto/status/2128593148456898836)） → *第三部分，`/no-prose`*
+        10. 確定性的限制和護欄，比一堆規則和 skill 省很多 token。（[2026-12-06](https://x.com/poteto/status/2129498256610832769)） → *第二部分，為什麼這樣排*
+        11. 架構決策紀錄（ADR）對 agent 是幫忙還是扯後腿，也要 eval。（[2026-12-07](https://x.com/poteto/status/2129636897622516071)） → *第三部分，Eval*
+        12. 七層，出自她在 [AIE 的演講 "All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g)：codebase 形狀、靜態分析、測試、形式驗證、runtime、回饋迴圈（CI gate、eval），最後才是 agent 的判斷（規則、skill、prompt、review），「只留給上面工具都決定不了的事」。這最後一小片也要做 eval。（[2026-12-08](https://x.com/poteto/status/2130046873268334977)） → *第二部分，七層本身*
+        13. 模型會吸收越來越多 harness 的工作，所以規則和 skill 是修模型行為的暫時 bugfix。codebase 是團隊共用的記憶：確定性的檢查對每個寫 code 的人用同一條標準，不管他怎麼下 prompt。（[2026-12-08](https://x.com/poteto/status/2130075631274623336), [2026-12-08](https://x.com/poteto/status/2130101150418346219)） → *第二部分，第 7 層和第 1 層*
 
 ??? quote "Posts 14 to 24, added 2026-12-10, newest last (click to open)"
 
-    14. Start with nothing: no plugins, skills or AGENTS.md. Prompt, watch the failure modes, codify the repeats into skills, or better, into lint rules or code structure. (2026-06-12) → *Part 3, `/correct` and Eval*
-    15. "every team needs a gardener": someone watching the PR stream for smells. "every weed you pull becomes a rule, so it can't grow back." (2026-08-21) → *Part 3, `/correct`*
-    16. "restate in your own words what you think my goals are and what the problem i'm trying to solve is", one of her most used prompts. pstack ships it as `/in-your-own-words`. (2026-09-29) → *Part 1*
-    17. "your codebase is memory": every mistake you see agents make must become a constraint, or they keep repeating it. Better still, make the anti-pattern impossible. "forget rules and skills. you can add those later." (2026-10-13) → *Part 2, layer 1*
-    18. Her game tibo.dog: a lint rule for every issue she found, a formal verification skill for each major system, context in file paths (code in `.hot.ts` files may not allocate), comments banned by a lint rule. (2026-11-02) → *Part 2, layers 1, 2 and 4*
-    19. Adversarial reviews are "mostly a waste of tokens". Spend them on empirical plus formal verification; pstack now uses `/interrogate` less. (2026-11-03) → *Part 4, design*
-    20. Formal methods prove the code matches a spec, not that the spec is right. Pair model checking with running the code, and layer it with guardrails and empirical checks. (2026-11-06) → *Part 2, layer 4*
-    21. "quick fixes considered harmful": a bandaid gets copied by the next agent, so sometimes ask for the root cause fix even when it is more invasive. (2026-11-15) → *Part 2, layer 1*
-    22. "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything". (2026-11-29) → *Part 1*
-    23. Sprinkle "empirical(ly)" into prompts: "be empirical", "prove empirically". (2026-11-30) → *Part 1*
-    24. "centralized software factories are planned economies" and "bet on individual excellence instead". (2026-12-06) → *The software factory debate*
+    14. Start with nothing: no plugins, skills or AGENTS.md. Prompt, watch the failure modes, codify the repeats into skills, or better, into lint rules or code structure. ([2026-06-12](https://x.com/poteto/status/2065261102888575028)) → *Part 3, `/correct` and Eval*
+    15. "every team needs a gardener": someone watching the PR stream for smells. "every weed you pull becomes a rule, so it can't grow back." ([2026-08-21](https://x.com/poteto/status/2090546476464451907)) → *Part 3, `/correct`*
+    16. "restate in your own words what you think my goals are and what the problem i'm trying to solve is", one of her most used prompts. pstack ships it as `/in-your-own-words`. ([2026-09-29](https://x.com/poteto/status/2104744961904394699)) → *Part 1*
+    17. "your codebase is memory": every mistake you see agents make must become a constraint, or they keep repeating it. Better still, make the anti-pattern impossible. "forget rules and skills. you can add those later." ([2026-10-13](https://x.com/poteto/status/2109699980248408574)) → *Part 2, layer 1*
+    18. Her game tibo.dog: a lint rule for every issue she found, a formal verification skill for each major system, context in file paths (code in `.hot.ts` files may not allocate), comments banned by a lint rule. ([2026-11-02](https://x.com/poteto/status/2117043478140276847)) → *Part 2, layers 1, 2 and 4*
+    19. Adversarial reviews are "mostly a waste of tokens". Spend them on empirical plus formal verification; pstack now uses `/interrogate` less. ([2026-11-03](https://x.com/poteto/status/2117437607940681849)) → *Part 4, design*
+    20. Formal methods prove the code matches a spec, not that the spec is right. Pair model checking with running the code, and layer it with guardrails and empirical checks. ([2026-11-06](https://x.com/poteto/status/2118416074601545968)) → *Part 2, layer 4*
+    21. "quick fixes considered harmful": a bandaid gets copied by the next agent, so sometimes ask for the root cause fix even when it is more invasive. ([2026-11-15](https://x.com/poteto/status/2121646643124809848)) → *Part 2, layer 1*
+    22. "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything". ([2026-11-29](https://x.com/poteto/status/2126754224843473374)) → *Part 1*
+    23. Sprinkle "empirical(ly)" into prompts: "be empirical", "prove empirically". ([2026-11-30](https://x.com/poteto/status/2127183911050690606)) → *Part 1*
+    24. "[centralized software factories are planned economies](https://x.com/poteto/status/2129382835240710394)" and "[bet on individual excellence instead](https://x.com/poteto/status/2129382835240710394)". ([2026-12-06](https://x.com/poteto/status/2129382835240710394)) → *The software factory debate*
 
     !!! note "中譯"
 
         2026-12-10 補收的貼文，越後面越新：
 
-        14. 從零開始：不裝 plugin、不裝 skill，也不寫 AGENTS.md。直接下 prompt，觀察失敗模式，重複出現的才寫成 skill；更好的是寫成 lint 規則，或調整程式結構讓錯誤不可能發生。（2026-06-12） → *第三部分，`/correct` 和 Eval*
-        15. 「每個團隊都需要一個園丁」：有人盯著流進 codebase 的 PR，注意各種壞味道。「每拔掉一根雜草，就把它變成一條規則，讓它長不回來。」（2026-08-21） → *第三部分，`/correct`*
-        16. 「用你自己的話重述你認為我的目標是什麼、我想解決的問題是什麼」，她最常用的 prompt 之一。pstack 把它做成 `/in-your-own-words`。（2026-09-29） → *第一部分*
-        17. 「你的 codebase 就是記憶」：看到 agent 犯的每個錯，都要變成一條限制，不然它會一直重複。更好的是讓那種反模式根本寫不出來。「先忘掉規則和 skill，那些之後再加。」（2026-10-13） → *第二部分，第 1 層*
-        18. 她的遊戲 tibo.dog：每找到一個問題就加一條 lint 規則，每個主要系統一個形式驗證 skill，把上下文放進檔名（`.hot.ts` 檔裡的程式不准配置記憶體），註解由 lint 規則禁止。（2026-11-02） → *第二部分，第 1、2、4 層*
-        19. 對抗式 review「大多是浪費 token」。把 token 花在實證加形式驗證上；pstack 已經減少使用 `/interrogate`。（2026-11-03） → *第四部分，設計*
-        20. 形式驗證證明的是程式符合 spec，不是 spec 本身正確。model checking 要和實際跑程式配在一起，再跟護欄、實證檢查疊成多層。（2026-11-06） → *第二部分，第 4 層*
-        21. 「快速修補有害」：創可貼式的修補會被下一個 agent 複製，所以有時要請它修根因，即使改動比較大。（2026-11-15） → *第二部分，第 1 層*
-        22. 「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」。（2026-11-29） → *第一部分*
-        23. 在 prompt 裡撒上「empirical(ly)」：「be empirical」「prove empirically」。（2026-11-30） → *第一部分*
-        24. 「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」。（2026-12-06） → *軟體工廠之爭*
+        14. 從零開始：不裝 plugin、不裝 skill，也不寫 AGENTS.md。直接下 prompt，觀察失敗模式，重複出現的才寫成 skill；更好的是寫成 lint 規則，或調整程式結構讓錯誤不可能發生。（[2026-06-12](https://x.com/poteto/status/2065261102888575028)） → *第三部分，`/correct` 和 Eval*
+        15. 「每個團隊都需要一個園丁」：有人盯著流進 codebase 的 PR，注意各種壞味道。「每拔掉一根雜草，就把它變成一條規則，讓它長不回來。」（[2026-08-21](https://x.com/poteto/status/2090546476464451907)） → *第三部分，`/correct`*
+        16. 「用你自己的話重述你認為我的目標是什麼、我想解決的問題是什麼」，她最常用的 prompt 之一。pstack 把它做成 `/in-your-own-words`。（[2026-09-29](https://x.com/poteto/status/2104744961904394699)） → *第一部分*
+        17. 「你的 codebase 就是記憶」：看到 agent 犯的每個錯，都要變成一條限制，不然它會一直重複。更好的是讓那種反模式根本寫不出來。「先忘掉規則和 skill，那些之後再加。」（[2026-10-13](https://x.com/poteto/status/2109699980248408574)） → *第二部分，第 1 層*
+        18. 她的遊戲 tibo.dog：每找到一個問題就加一條 lint 規則，每個主要系統一個形式驗證 skill，把上下文放進檔名（`.hot.ts` 檔裡的程式不准配置記憶體），註解由 lint 規則禁止。（[2026-11-02](https://x.com/poteto/status/2117043478140276847)） → *第二部分，第 1、2、4 層*
+        19. 對抗式 review「大多是浪費 token」。把 token 花在實證加形式驗證上；pstack 已經減少使用 `/interrogate`。（[2026-11-03](https://x.com/poteto/status/2117437607940681849)） → *第四部分，設計*
+        20. 形式驗證證明的是程式符合 spec，不是 spec 本身正確。model checking 要和實際跑程式配在一起，再跟護欄、實證檢查疊成多層。（[2026-11-06](https://x.com/poteto/status/2118416074601545968)） → *第二部分，第 4 層*
+        21. 「快速修補有害」：創可貼式的修補會被下一個 agent 複製，所以有時要請它修根因，即使改動比較大。（[2026-11-15](https://x.com/poteto/status/2121646643124809848)） → *第二部分，第 1 層*
+        22. 「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」。（[2026-11-29](https://x.com/poteto/status/2126754224843473374)） → *第一部分*
+        23. 在 prompt 裡撒上「empirical(ly)」：「be empirical」「prove empirically」。（[2026-11-30](https://x.com/poteto/status/2127183911050690606)） → *第一部分*
+        24. 「[集中式軟體工廠是計畫經濟](https://x.com/poteto/status/2129382835240710394)」，以及「[改押注在個人的卓越上](https://x.com/poteto/status/2129382835240710394)」。（[2026-12-06](https://x.com/poteto/status/2129382835240710394)） → *軟體工廠之爭*
 
 pstack is how she packages this. It ships 60 skills (24 principles and 36 working skills), and `/poteto-mode` routes each task to one of 22 playbooks. The guide adds the reason human review sits outside the ranking: "A reviewer who must catch the same mistake on every PR is the problem this fixes."
 
@@ -348,33 +348,33 @@ pstack is how she packages this. It ships 60 skills (24 principles and 36 workin
 ## The software factory debate
 *軟體工廠之爭：為什麼這整套就是她的答案*
 
-**Source:** her posts on "software factory", 2026-11-06 to 2026-12-08 | post 24
+**Source:** [her posts on "software factory", 2026-11-06 to 2026-12-08](https://x.com/poteto) | [post 24](https://x.com/poteto/status/2129382835240710394)
 
 ![eno-reyes-factory-diagram](/assets/blog/poteto-seven-layers/eno-reyes-factory-diagram.jpg)
-*賣工廠那一方的圖：Eno Reyes（Factory 公司）在 2026-11-07 的討論串裡貼的流程，訊號 → 分派 → Droid 建置 → 驗證 → 出貨與觀察，上面有人訂規則和自主等級 L1 到 L4*
+*賣工廠那一方的圖：Eno Reyes（Factory 公司）在 2026-11-07 的[討論串](https://x.com/poteto/status/2118904450106654888)裡貼的流程，訊號 → 分派 → Droid 建置 → 驗證 → 出貨與觀察，上面有人訂規則和自主等級 L1 到 L4*
 
 ![poteto-inverse-pyramid](/assets/blog/poteto-seven-layers/poteto-inverse-pyramid.png)
 *poteto 的倒金字塔：codebase、靜態分析、驗證、文字，最後才是人工 review（同一串討論）*
 
 In November and December 2026 a debate ran on X over "software factories": systems, often sold by vendors, that turn signals into shipped code with agents. Her position, in her words:
 
-1. **The term is empty.** An earlier post, 2026-11-06: "hot take: you don't need a software factory, and i don't love the term. it's just marketing" and "all you need is good software engineering and investing your tokens in the right places. the more deterministic the better (and token efficient)". A month later it is "a term that has been so semantically diffused to become a meaningless weasel word." Also: "it is the web 2.0 of the agentic era", and "so is vim a software factory?"
-2. **Talk about techniques instead.** "most of these techniques push agent judgment into determinism, leading to more predictable results, and much more token efficiency as your codebase governs itself. and it doesn't lock you into any vendor's proprietary products, since it's code you own yourself." Her list of those techniques, sorted into the seven layers, is in [Terms first](#her-technique-list-layer-by-layer). She closes the post with: *the best "factories" are the ones you build and design yourself with your own code!*
-3. **Centralized factories carry old habits.** "centralized factories are for teams that want to bring their pre-agent bureaucracy into their agentic era". And "the floor is rising, but so is the ceiling". Her shortest version, 2026-12-06: "centralized software factories are planned economies" and "bet on individual excellence instead" (post 24).
-4. **Culture decides as much as tools.** "for example the idea that every engineer gets a strict $100 a month token budget, not giving them the best tools or severely restricting what those tools can do (IT jail) will only result in a failed AI transformation." And "true AI transformation imo is as much about this culture change as it is with adopting the technology".
-5. **Receipts.** "the grok bot team (not just me) merged 11k PRs last month, and we release a new stable version of the client at least once a day." It is "not a dark factory with no humans involved, or a centralized one where the process is very structured." The talk's description gives "11,000 pull requests in one month, with a revert rate around 0.5%."
-6. **Old tools, new time.** "fundamentally these are tools we’ve had but never had the time to explore and deploy, until now!"
+1. **The term is empty.** An earlier post, 2026-11-06: "[hot take: you don't need a software factory, and i don't love the term. it's just marketing](https://x.com/poteto/status/2118613050462728659)" and "[all you need is good software engineering and investing your tokens in the right places. the more deterministic the better (and token efficient)](https://x.com/poteto/status/2118613050462728659)". A month later it is "[a term that has been so semantically diffused to become a meaningless weasel word.](https://x.com/poteto/status/2130046873268334977)" Also: "[it is the web 2.0 of the agentic era](https://x.com/poteto/status/2129695258489590050)", and "[so is vim a software factory?](https://x.com/poteto/status/2130072941622677553)"
+2. **Talk about techniques instead.** "[most of these techniques push agent judgment into determinism, leading to more predictable results, and much more token efficiency as your codebase governs itself. and it doesn't lock you into any vendor's proprietary products, since it's code you own yourself.](https://x.com/poteto/status/2130046873268334977)" Her list of those techniques, sorted into the seven layers, is in [Terms first](#her-technique-list-layer-by-layer). She closes the post with: *[the best "factories" are the ones you build and design yourself with your own code!](https://x.com/poteto/status/2130046873268334977)*
+3. **Centralized factories carry old habits.** "[centralized factories are for teams that want to bring their pre-agent bureaucracy into their agentic era](https://x.com/poteto/status/2129698467220197418)". And "[the floor is rising, but so is the ceiling](https://x.com/poteto/status/2129698467220197418)". Her shortest version, 2026-12-06: "[centralized software factories are planned economies](https://x.com/poteto/status/2129382835240710394)" and "[bet on individual excellence instead](https://x.com/poteto/status/2129382835240710394)" ([post 24](https://x.com/poteto/status/2129382835240710394)).
+4. **Culture decides as much as tools.** "[for example the idea that every engineer gets a strict $100 a month token budget, not giving them the best tools or severely restricting what those tools can do (IT jail) will only result in a failed AI transformation.](https://x.com/poteto/status/2130176937515450725)" And "[true AI transformation imo is as much about this culture change as it is with adopting the technology](https://x.com/poteto/status/2130176937515450725)".
+5. **Receipts.** "[the grok bot team (not just me) merged 11k PRs last month, and we release a new stable version of the client at least once a day.](https://x.com/poteto/status/2118904450106654888)" It is "[not a dark factory with no humans involved, or a centralized one where the process is very structured.](https://x.com/poteto/status/2118904450106654888)" The talk's description gives "[11,000 pull requests in one month, with a revert rate around 0.5%.](https://www.youtube.com/watch?v=O_zcc6Xl12g)"
+6. **Old tools, new time.** "[fundamentally these are tools we’ve had but never had the time to explore and deploy, until now!](https://x.com/poteto/status/2118904450106654888)"
 
 !!! note "中譯"
 
     2026 年 11、12 月，X 上在吵「軟體工廠」：用 agent 把各種訊號（工單、警報、使用者回報）自動變成上線程式的系統，常常是廠商在賣。她的立場，用她的話：
 
-    1. **這個詞是空的。** 她較早的一篇，2026-11-06：「說個可能不受歡迎的看法：你不需要軟體工廠，我也不喜歡這個詞，它只是行銷」，以及「你需要的只是好的軟體工程，把 token 花在對的地方。越確定性越好（也越省 token）」。一個月後，它是「語意被稀釋到變成毫無意義的空話的詞」。還有：「它是 agent 時代的 web 2.0」，以及「那 vim 也算軟體工廠嗎？」
-    2. **改談具體技巧。**「這些技巧大多把 agent 的判斷推向確定性，結果更可預測，而且 codebase 自己管自己，token 效率高很多。它也不會把你綁在任何廠商的專有產品上，因為那是你自己擁有的程式碼。」她把這些技巧分到七層的清單，在[先懂名詞](#her-technique-list-layer-by-layer)。她的結尾：*最好的「工廠」，是你用自己的程式碼親手打造和設計的那一個！*
-    3. **集中式工廠帶著舊習慣。**「集中式工廠是給想把 agent 之前的官僚流程帶進 agent 時代的團隊用的」。還有「底線在上升，天花板也在上升」。她最短的版本，2026-12-06：「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」（第 24 條）。
-    4. **文化跟工具一樣關鍵。**「例如每個工程師每月嚴格只有 100 美元 token 預算、不給最好的工具，或嚴重限制工具能做的事（IT 監獄），只會讓 AI 轉型失敗。」還有「我認為真正的 AI 轉型，文化改變和採用技術一樣重要」。
-    5. **拿出證據。**「Grok Bot 團隊（不只我）上個月合併了 1.1 萬個 PR，客戶端每天至少出一個穩定版。」它「不是沒有人參與的黑暗工廠，也不是流程高度結構化的集中式工廠」。演講的介紹寫著「一個月 11,000 個 PR，revert 率約 0.5%」。
-    6. **舊工具，現在終於有時間用。**「這些其實是我們一直都有、但從來沒時間研究和部署的工具，直到現在！」
+    1. **這個詞是空的。** 她較早的一篇，2026-11-06：「[說個可能不受歡迎的看法：你不需要軟體工廠，我也不喜歡這個詞，它只是行銷](https://x.com/poteto/status/2118613050462728659)」，以及「[你需要的只是好的軟體工程，把 token 花在對的地方。越確定性越好（也越省 token）](https://x.com/poteto/status/2118613050462728659)」。一個月後，它是「[語意被稀釋到變成毫無意義的空話的詞](https://x.com/poteto/status/2130046873268334977)」。還有：「[它是 agent 時代的 web 2.0](https://x.com/poteto/status/2129695258489590050)」，以及「[那 vim 也算軟體工廠嗎？](https://x.com/poteto/status/2130072941622677553)」
+    2. **改談具體技巧。**「[這些技巧大多把 agent 的判斷推向確定性，結果更可預測，而且 codebase 自己管自己，token 效率高很多。它也不會把你綁在任何廠商的專有產品上，因為那是你自己擁有的程式碼。](https://x.com/poteto/status/2130046873268334977)」她把這些技巧分到七層的清單，在[先懂名詞](#her-technique-list-layer-by-layer)。她的結尾：*[最好的「工廠」，是你用自己的程式碼親手打造和設計的那一個！](https://x.com/poteto/status/2130046873268334977)*
+    3. **集中式工廠帶著舊習慣。**「[集中式工廠是給想把 agent 之前的官僚流程帶進 agent 時代的團隊用的](https://x.com/poteto/status/2129698467220197418)」。還有「[底線在上升，天花板也在上升](https://x.com/poteto/status/2129698467220197418)」。她最短的版本，2026-12-06：「[集中式軟體工廠是計畫經濟](https://x.com/poteto/status/2129382835240710394)」，以及「[改押注在個人的卓越上](https://x.com/poteto/status/2129382835240710394)」（[第 24 條](https://x.com/poteto/status/2129382835240710394)）。
+    4. **文化跟工具一樣關鍵。**「[例如每個工程師每月嚴格只有 100 美元 token 預算、不給最好的工具，或嚴重限制工具能做的事（IT 監獄），只會讓 AI 轉型失敗。](https://x.com/poteto/status/2130176937515450725)」還有「[我認為真正的 AI 轉型，文化改變和採用技術一樣重要](https://x.com/poteto/status/2130176937515450725)」。
+    5. **拿出證據。**「[Grok Bot 團隊（不只我）上個月合併了 1.1 萬個 PR，客戶端每天至少出一個穩定版。](https://x.com/poteto/status/2118904450106654888)」它「[不是沒有人參與的黑暗工廠，也不是流程高度結構化的集中式工廠](https://x.com/poteto/status/2118904450106654888)」。演講的介紹寫著「[一個月 11,000 個 PR，revert 率約 0.5%](https://www.youtube.com/watch?v=O_zcc6Xl12g)」。
+    6. **舊工具，現在終於有時間用。**「[這些其實是我們一直都有、但從來沒時間研究和部署的工具，直到現在！](https://x.com/poteto/status/2118904450106654888)」
 
 How the two pictures line up (my reading, not hers): the vendor diagram is a pipeline, the order in which work moves. Her stack says where the checks inside that pipeline should live, and that most of them should be code you own rather than a product you buy. The "Validate" column in the vendor picture is her layers 2 to 6.
 
@@ -391,7 +391,7 @@ In an interview, this debate becomes a question of its own: see [build or buy a 
 ## Part 1 · What you bring
 *第一部分：你帶來什麼*
 
-**Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | posts 16, 22, 23
+**Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | posts [16](https://x.com/poteto/status/2104744961904394699), [22](https://x.com/poteto/status/2126754224843473374), [23](https://x.com/poteto/status/2127183911050690606)
 
 A useful prompt carries up to five things:
 
@@ -417,9 +417,9 @@ Leave out the how, including a list of skills. Leave out your theory of the caus
 
 Three of her posts are prompts she uses herself:
 
-1. **Restate first.** "restate in your own words what you think my goals are and what the problem i'm trying to solve is". She called it "one of my most used prompts", and added: "just yap for 10 minutes over voice and then ask it to restate the problem and your goals" (post 16). pstack ships it as `/in-your-own-words`; guide 02 explains why: "A misreading shows up in the restatement, before any code exists."
-2. **Aim high.** "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything", "turn every bug we've ever fixed into a property test", "find all implicit invariants, formally prove them or find counterexamples" (post 22).
-3. **Ask for evidence.** "it’s kind of a cheat code to sprinkle in “empirical(ly)” into your prompts": "be empirical", "prove empirically" (post 23).
+1. **Restate first.** "restate in your own words what you think my goals are and what the problem i'm trying to solve is". She called it "one of my most used prompts", and added: "just yap for 10 minutes over voice and then ask it to restate the problem and your goals" ([post 16](https://x.com/poteto/status/2104744961904394699)). pstack ships it as `/in-your-own-words`; [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) explains why: "A misreading shows up in the restatement, before any code exists."
+2. **Aim high.** "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything", "turn every bug we've ever fixed into a property test", "find all implicit invariants, formally prove them or find counterexamples" ([post 22](https://x.com/poteto/status/2126754224843473374)).
+3. **Ask for evidence.** "it’s kind of a cheat code to sprinkle in “empirical(ly)” into your prompts": "be empirical", "prove empirically" ([post 23](https://x.com/poteto/status/2127183911050690606)).
 
 A delusional goal still needs the done check from the list above, or there is no way to tell whether it was met (my reading, not hers).
 
@@ -427,9 +427,9 @@ A delusional goal still needs the done check from the list above, or there is no
 
     她有三條貼文，是她自己在用的 prompt：
 
-    1. **先重述。**「用你自己的話重述你認為我的目標是什麼、我想解決的問題是什麼」。她說這是「我最近最常用的 prompt 之一」，還補了一句：「用語音隨便講 10 分鐘，再叫它重述問題和你的目標」（第 16 條）。pstack 把它做成 `/in-your-own-words`；guide 02 說明原因：「理解錯了會在重述裡露出來，那時還沒有任何程式碼。」
-    2. **目標放大。**「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」「把我們修過的每個 bug 都變成 property test」「找出所有隱含的不變量，形式證明它們，或找出反例」（第 22 條）。
-    3. **要證據。**「在 prompt 裡撒上『empirical(ly)』有點像作弊碼」：「be empirical」「prove empirically」（第 23 條）。
+    1. **先重述。**「用你自己的話重述你認為我的目標是什麼、我想解決的問題是什麼」。她說這是「我最近最常用的 prompt 之一」，還補了一句：「用語音隨便講 10 分鐘，再叫它重述問題和你的目標」（[第 16 條](https://x.com/poteto/status/2104744961904394699)）。pstack 把它做成 `/in-your-own-words`；[guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) 說明原因：「理解錯了會在重述裡露出來，那時還沒有任何程式碼。」
+    2. **目標放大。**「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」「把我們修過的每個 bug 都變成 property test」「找出所有隱含的不變量，形式證明它們，或找出反例」（[第 22 條](https://x.com/poteto/status/2126754224843473374)）。
+    3. **要證據。**「在 prompt 裡撒上『empirical(ly)』有點像作弊碼」：「be empirical」「prove empirically」（[第 23 條](https://x.com/poteto/status/2127183911050690606)）。
 
     妄想的目標還是要配上面清單裡的完成檢查，不然無從判斷有沒有做到（這是我的解讀，不是她的話）。
 
@@ -442,7 +442,7 @@ The twelve words from her post are in [Terms first](#learn-new-words).
 ## Part 2 · The stack
 *第二部分：七層堆疊*
 
-**Source:** X posts table (2026-12-08, the AIE talk) | [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md)
+**Source:** [post 12](https://x.com/poteto/status/2130046873268334977) (2026-12-08, from [the AIE talk](https://www.youtube.com/watch?v=O_zcc6Xl12g)) | [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md)
 
 Layers 1 to 6 fail by themselves; layer 7 does nothing when an agent skips it. A rule goes in the highest layer that can hold it. Which pstack pieces and principles sit in each layer is my mapping; the post numbers refer to the list above.
 
@@ -452,14 +452,14 @@ Layers 1 to 6 fail by themselves; layer 7 does nothing when an agent skips it. A
 
 | Layer | What it stops | pstack pieces and principles | Posts | 中譯 |
 |---|---|---|---|---|
-| 1 Codebase shape | A change that looks right from one file but is wrong for the repo | `/architect`; Model the Domain, Migrate Callers Then Delete Legacy APIs, Separate Before Serializing Shared State; delete old ways, dead code and workaround comments an agent would copy | 4, 13 | 架構讓錯的改法寫不出來：每份 state 一個 owner、舊做法刪乾淨、不留會被抄的註解 |
-| 2 Static analysis | Bad states that still compile | Type System Discipline; a lint whose message names the replacement; fail only when a change adds more | 3, 5, 10 | 型別和 lint 擋下；lint 訊息直接說要改用什麼 |
+| 1 Codebase shape | A change that looks right from one file but is wrong for the repo | `/architect`; Model the Domain, Migrate Callers Then Delete Legacy APIs, Separate Before Serializing Shared State; delete old ways, dead code and workaround comments an agent would copy | [4](https://x.com/poteto/status/2110149626133438732), 13 | | 架構讓錯的改法寫不出來：每份 state 一個 owner、舊做法刪乾淨、不留會被抄的註解 |
+| 2 Static analysis | Bad states that still compile | Type System Discipline; a lint whose message names the replacement; fail only when a change adds more | [3](https://x.com/poteto/status/2094287476840124811), [5](https://x.com/poteto/status/2110161793331208527), 10 | | 型別和 lint 擋下；lint 訊息直接說要改用什麼 |
 | 3 Testing | Behavior that breaks without anyone noticing | `/tdd`; Test Behavior, Not Implementation | | 測行為不測實作；行為壞了就失敗 |
-| 4 Formal methods | Paths tests rarely reach: overlapping retries, a lock that expires mid-write | TLA+ and Lean 4 skills; the words liveness, deadlock freedom, linearizability | 12 | 用 TLA+ 或 Lean 4 證明性質；Part 1 的 liveness、deadlock freedom、linearizability 就是這層的詞 |
+| 4 Formal methods | Paths tests rarely reach: overlapping retries, a lock that expires mid-write | TLA+ and Lean 4 skills; the words liveness, deadlock freedom, linearizability | 12 | | 用 TLA+ 或 Lean 4 證明性質；Part 1 的 liveness、deadlock freedom、linearizability 就是這層的詞 |
 | 5 Runtime | Bad input and half-finished steps in a running system | Boundary Discipline, Make Operations Idempotent | | 在系統邊界檢查輸入，步驟重跑幾次結果都一樣 |
-| 6 Feedback loop | Regressions between changes | CI gates, evals, the verification skill, `/benchmark-checklist`; Prove It Works | 7, 11 | CI、eval、verification skill 每次改動都重跑 |
-| 7 Agent judgment | Only what no tool above can decide | rules, skills, prompts, review; must be eval-ed | 2, 9, 12, 13 | 規則、skill、prompt；上面都判斷不了才用，而且要 eval；是修模型行為的暫時 bugfix |
-| Outside: human review | A mistake no layer has caught yet | "A reviewer who must catch the same mistake on every PR is the problem this fixes." | 1, 6 | 不在排名裡；同一個錯每個 PR 都要人抓，就是要修的問題 |
+| 6 Feedback loop | Regressions between changes | CI gates, evals, the verification skill, `/benchmark-checklist`; Prove It Works | CI、eval、verification skill 每次改動都重跑 |
+| 7 Agent judgment | Only what no tool above can decide | rules, skills, prompts, review; must be eval-ed | [2](https://x.com/poteto/status/2093182292915298366), [9](https://x.com/poteto/status/2128593148456898836), [12](https://x.com/poteto/status/2130046873268334977), 13 | | 規則、skill、prompt；上面都判斷不了才用，而且要 eval；是修模型行為的暫時 bugfix |
+| Outside: human review | A mistake no layer has caught yet | "A reviewer who must catch the same mistake on every PR is the problem this fixes." | [1](https://x.com/poteto/status/2089067865098113024), 6 | | 不在排名裡；同一個錯每個 PR 都要人抓，就是要修的問題 |
 
 ### Each layer, briefly
 *每一層在做什麼*
@@ -472,7 +472,7 @@ Layers 1 to 6 fail by themselves; layer 7 does nothing when an agent skips it. A
 4. **Formal methods.** "Whether events can happen in a bad order suits a model checker over a small model of the design, and TLA+ is the default for that in any language." The property is shown failing on a broken variant first.
 5. **Runtime.** Boundary Discipline "validates at the boundary and trusts internal types." Make Operations Idempotent "converges retries on the same end state."
 6. **Feedback loop.** "Run the same command locally and in CI." Each new check is proven to fail on a real past mistake, and evals and the verification skill rerun on every change.
-7. **Agent judgment.** "Write docs or agent rules last, only for judgment calls. Nothing fails when an agent skips them." She calls rules and skills temporary bugfixes for model behavior (post 13).
+7. **Agent judgment.** "Write docs or agent rules last, only for judgment calls. Nothing fails when an agent skips them." She calls rules and skills temporary bugfixes for model behavior ([post 13](https://x.com/poteto/status/2130075631274623336)).
 
 !!! note "中譯"
 
@@ -482,41 +482,41 @@ Layers 1 to 6 fail by themselves; layer 7 does nothing when an agent skips it. A
     4. **形式驗證。**「事件會不會以壞的順序發生，適合用 model checker 檢查設計的小模型；不管什麼語言，預設都用 TLA+。」先讓性質在故意弄壞的版本上失敗。
     5. **Runtime。** Boundary Discipline「在邊界驗證，內部信任型別」。Make Operations Idempotent「重試幾次都收斂到同一個結果」。
     6. **回饋迴圈。**「本機和 CI 跑同一個指令。」每個新檢查都要證明它在真實的舊錯誤上會失敗；eval 和 verification skill 每次改動都重跑。
-    7. **Agent 判斷。**「文件或 agent 規則最後才寫，只給判斷題。agent 跳過它們時，什麼都不會失敗。」她說規則和 skill 是修模型行為的暫時 bugfix（第 13 條）。
+    7. **Agent 判斷。**「文件或 agent 規則最後才寫，只給判斷題。agent 跳過它們時，什麼都不會失敗。」她說規則和 skill 是修模型行為的暫時 bugfix（[第 13 條](https://x.com/poteto/status/2130075631274623336)）。
 
 ### Why this order
 *為什麼這樣排*
 
-Each step down depends more on someone reading text. A lint fails by itself; a rule in an instruction file fails silently ("Nothing fails when an agent skips them."). Agents copy the nearest example, so a workaround comment spreads (post 4). Deterministic checks cost fewer tokens than rules and skills (post 10), and they hold every builder to the same bar however they prompt (post 13).
+Each step down depends more on someone reading text. A lint fails by itself; a rule in an instruction file fails silently ("Nothing fails when an agent skips them."). Agents copy the nearest example, so a workaround comment spreads ([post 4](https://x.com/poteto/status/2110149626133438732)). Deterministic checks cost fewer tokens than rules and skills ([post 10](https://x.com/poteto/status/2129498256610832769)), and they hold every builder to the same bar however they prompt ([post 13](https://x.com/poteto/status/2130101150418346219)).
 
 !!! note "中譯"
 
-    為什麼這樣排：越往下，越依賴有人讀文字。lint 自己會失敗；指示檔裡的規則被跳過時不會有任何聲音（「agent 跳過它時，什麼都不會失敗。」）。agent 會抄最近的範例，所以一條 workaround 註解會擴散（第 4 條）。確定性的檢查比規則和 skill 省 token（第 10 條），而且不管每個人怎麼下 prompt，都用同一條標準（第 13 條）。
+    為什麼這樣排：越往下，越依賴有人讀文字。lint 自己會失敗；指示檔裡的規則被跳過時不會有任何聲音（「agent 跳過它時，什麼都不會失敗。」）。agent 會抄最近的範例，所以一條 workaround 註解會擴散（[第 4 條](https://x.com/poteto/status/2110149626133438732)）。確定性的檢查比規則和 skill 省 token（[第 10 條](https://x.com/poteto/status/2129498256610832769)），而且不管每個人怎麼下 prompt，都用同一條標準（[第 13 條](https://x.com/poteto/status/2130101150418346219)）。
 
 ### Examples from her posts
 *她貼文裡的例子*
 
-**Source:** posts 17, 18, 20, 21
+**Source:** posts [17](https://x.com/poteto/status/2109699980248408574), [18](https://x.com/poteto/status/2117043478140276847), [20](https://x.com/poteto/status/2118416074601545968), [21](https://x.com/poteto/status/2121646643124809848)
 
-1. **Layer 1, the codebase is memory.** "yes, your codebase is a form of memory to agents! agents love extending what already exists." Every mistake an agent makes has to become a constraint, and "an even better direction is to refactor/rewrite your code such that agent anti-patterns become categorically impossible" (post 17).
-2. **Layer 1, no bandaids.** "quick fixes considered harmful: you might be making your agents write worse code when you ask for the smallest or quickest possible change". The bandaid gets copied by the next agent, and "agents change this calculus. sometimes you want it to fix the root cause instead even if it’s more invasive" (post 21).
-3. **Layers 1, 2 and 4 in one project.** Her game tibo.dog, about 1,150 PRs in four days (post 18):
+1. **Layer 1, the codebase is memory.** "yes, your codebase is a form of memory to agents! agents love extending what already exists." Every mistake an agent makes has to become a constraint, and "an even better direction is to refactor/rewrite your code such that agent anti-patterns become categorically impossible" ([post 17](https://x.com/poteto/status/2109699980248408574)).
+2. **Layer 1, no bandaids.** "quick fixes considered harmful: you might be making your agents write worse code when you ask for the smallest or quickest possible change". The bandaid gets copied by the next agent, and "agents change this calculus. sometimes you want it to fix the root cause instead even if it’s more invasive" ([post 21](https://x.com/poteto/status/2121646643124809848)).
+3. **Layers 1, 2 and 4 in one project.** Her game tibo.dog, about 1,150 PRs in four days ([post 18](https://x.com/poteto/status/2117043478140276847)):
     1. "every time i found an issue in the code i asked bot to make a lint rule against it"
     2. "i put context into the filepaths: code that runs every frame or every tick gets a .hot.ts extension, and a lint rule bans allocating in it (no object literals, closures, new, etc.), so the game loop creates almost no garbage and GC doesn't cause stutters"
     3. "there are many formal verification skills, one for each major system"
     4. "comments are banned by a lint rule. if code needs explaining, the fix is a better name or a test"
-4. **Layer 4, what a proof does not cover.** Formal methods "cannot guarantee your code is bug free, only that it matches the spec under certain assumptions, and the specs come from what people want, not math." With TLA+ "the spec isn't your actual code so there's always a risk of drift", so "i tend to pair it with empirical verification (running the code) also to confirm it's real". Her summary is the stack itself: "constraints and guardrails (types, lint rules, api design, refactoring), empirical verification (tests, evals, real usage), and formal verification for the parts that really need it" (post 20).
+4. **Layer 4, what a proof does not cover.** Formal methods "cannot guarantee your code is bug free, only that it matches the spec under certain assumptions, and the specs come from what people want, not math." With TLA+ "the spec isn't your actual code so there's always a risk of drift", so "i tend to pair it with empirical verification (running the code) also to confirm it's real". Her summary is the stack itself: "constraints and guardrails (types, lint rules, api design, refactoring), empirical verification (tests, evals, real usage), and formal verification for the parts that really need it" ([post 20](https://x.com/poteto/status/2118416074601545968)).
 
 !!! note "中譯"
 
-    1. **第 1 層：codebase 就是記憶。**「沒錯，codebase 對 agent 來說是一種記憶！agent 很愛擴充已經存在的東西。」agent 犯的每個錯都要變成一條限制，而且「更好的方向是重構或重寫程式，讓 agent 的反模式根本不可能出現」（第 17 條）。
-    2. **第 1 層：不要創可貼。**「快速修補有害：你要求最小或最快的改動時，可能正在讓 agent 寫出更差的程式」。創可貼會被下一個 agent 複製，而「agent 改變了這筆帳。有時你會想讓它修根因，即使改動比較大」（第 21 條）。
-    3. **一個專案用到第 1、2、4 層。** 她的遊戲 tibo.dog，四天大約 1,150 個 PR（第 18 條）：
+    1. **第 1 層：codebase 就是記憶。**「沒錯，codebase 對 agent 來說是一種記憶！agent 很愛擴充已經存在的東西。」agent 犯的每個錯都要變成一條限制，而且「更好的方向是重構或重寫程式，讓 agent 的反模式根本不可能出現」（[第 17 條](https://x.com/poteto/status/2109699980248408574)）。
+    2. **第 1 層：不要創可貼。**「快速修補有害：你要求最小或最快的改動時，可能正在讓 agent 寫出更差的程式」。創可貼會被下一個 agent 複製，而「agent 改變了這筆帳。有時你會想讓它修根因，即使改動比較大」（[第 21 條](https://x.com/poteto/status/2121646643124809848)）。
+    3. **一個專案用到第 1、2、4 層。** 她的遊戲 tibo.dog，四天大約 1,150 個 PR（[第 18 條](https://x.com/poteto/status/2117043478140276847)）：
         1. 「每次在程式裡發現問題，我就請 bot 加一條擋它的 lint 規則」
         2. 「我把上下文放進檔案路徑：每一幀或每個 tick 都會跑的程式用 .hot.ts 副檔名，lint 規則禁止在裡面配置記憶體（不准物件字面值、closure、new 等），所以遊戲迴圈幾乎不產生垃圾，GC 不會造成卡頓」
         3. 「有很多形式驗證 skill，每個主要系統一個」
         4. 「註解由 lint 規則禁止。程式需要解釋的話，解法是更好的命名或一個測試」
-    4. **第 4 層：證明涵蓋不到什麼。** 形式驗證「不能保證程式沒有 bug，只能保證在某些假設下符合 spec，而 spec 來自人想要什麼，不是數學。」用 TLA+ 時「spec 不是你真正的程式，所以永遠有漂移的風險」，所以「我通常會再配上實證驗證（實際跑程式），確認問題是真的」。她的結論就是這整個堆疊：「限制和護欄（型別、lint 規則、API 設計、重構）、實證驗證（測試、eval、真實使用），以及只對真正需要的部分做形式驗證」（第 20 條）。
+    4. **第 4 層：證明涵蓋不到什麼。** 形式驗證「不能保證程式沒有 bug，只能保證在某些假設下符合 spec，而 spec 來自人想要什麼，不是數學。」用 TLA+ 時「spec 不是你真正的程式，所以永遠有漂移的風險」，所以「我通常會再配上實證驗證（實際跑程式），確認問題是真的」。她的結論就是這整個堆疊：「限制和護欄（型別、lint 規則、API 設計、重構）、實證驗證（測試、eval、真實使用），以及只對真正需要的部分做形式驗證」（[第 20 條](https://x.com/poteto/status/2118416074601545968)）。
 
 ### Examples from the AIE talk
 *AIE 演講裡的例子*
@@ -591,11 +591,11 @@ The reply lists each class with its evidence, the level picked, and why a higher
 
     回覆要列出每個類別的證據、選了哪一層、為什麼更高的層做不到。
 
-Two older posts describe the same loop. "start with nothing. don’t download any  plugins or skills. no AGENTS.md either. just prompt and observe the failure modes. codify them into skills when they repeat. even better, write lint rules or structure your codebase so certain mistakes are impossible." (post 14). And "every team needs a gardener", someone noticing "the third isRecord this week, the lint suppressions creeping like ivy": "every weed you pull becomes a rule, so it can't grow back. without that, it's just whatever grew." (post 15).
+Two older posts describe the same loop. "start with nothing. don’t download any  plugins or skills. no AGENTS.md either. just prompt and observe the failure modes. codify them into skills when they repeat. even better, write lint rules or structure your codebase so certain mistakes are impossible." ([post 14](https://x.com/poteto/status/2065261102888575028)). And "every team needs a gardener", someone noticing "the third isRecord this week, the lint suppressions creeping like ivy": "every weed you pull becomes a rule, so it can't grow back. without that, it's just whatever grew." ([post 15](https://x.com/poteto/status/2090546476464451907)).
 
 !!! note "中譯"
 
-    兩條更早的貼文講的是同一個迴圈。「從零開始。不要下載任何 plugin 或 skill，也不要 AGENTS.md。直接下 prompt，觀察失敗模式。重複出現時再寫成 skill。更好的是寫 lint 規則，或調整 codebase 結構，讓某些錯不可能發生。」（第 14 條）。還有「每個團隊都需要一個園丁」，有人注意到「這週第三個 isRecord、像常春藤一樣蔓延的 lint 抑制」：「每拔掉一根雜草，就把它變成一條規則，讓它長不回來。沒有這一步，就只是隨便長出來的東西。」（第 15 條）。
+    兩條更早的貼文講的是同一個迴圈。「從零開始。不要下載任何 plugin 或 skill，也不要 AGENTS.md。直接下 prompt，觀察失敗模式。重複出現時再寫成 skill。更好的是寫 lint 規則，或調整 codebase 結構，讓某些錯不可能發生。」（[第 14 條](https://x.com/poteto/status/2065261102888575028)）。還有「每個團隊都需要一個園丁」，有人注意到「這週第三個 isRecord、像常春藤一樣蔓延的 lint 抑制」：「每拔掉一根雜草，就把它變成一條規則，讓它長不回來。沒有這一步，就只是隨便長出來的東西。」（[第 15 條](https://x.com/poteto/status/2090546476464451907)）。
 
 
 ### Method 2: `/no-prose`
@@ -710,7 +710,7 @@ Each step leans on the stack: design settles layer 1 (`/architect`), build adds 
 *入口：`/poteto-mode`*
 
 ![router](/assets/blog/poteto-seven-layers/router.jpg)
-*pstack guide 02 插圖*
+*[pstack guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) 插圖*
 
 **Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | [poteto-mode/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/poteto-mode/SKILL.md)
 
@@ -747,7 +747,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 *先懂再改*
 
 ![understanding](/assets/blog/poteto-seven-layers/understanding.jpg)
-*pstack guide 03 插圖*
+*[pstack guide 03](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/03-understand.md) 插圖*
 
 **Source:** [guide 03](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/03-understand.md)
 
@@ -773,7 +773,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 *設計：不要拿第一個設計*
 
 ![design](/assets/blog/poteto-seven-layers/design.jpg)
-*pstack guide 04 插圖*
+*[pstack guide 04](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/04-design.md) 插圖*
 
 **Source:** [guide 04](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/04-design.md)
 
@@ -806,11 +806,11 @@ flowchart LR
 
     「pstack 故意沒有 planning skill。」先用 prototype 回答開放問題，共用程式先寫 README 或 tutorial，書面計畫最後才寫。不要拿對手模型去打一份沒有程式的抽象計畫，它會發明不會發生的風險。
 
-She has since cooled on adversarial review in general: "maybe a hot take but i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification. i have updated pstack to use the interrogate skill less, and eventually i think i may remove it altogether" (2026-11-03, post 19). `/interrogate` is still in pstack at `aa9d1df`.
+She has since cooled on adversarial review in general: "maybe a hot take but i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification. i have updated pstack to use the interrogate skill less, and eventually i think i may remove it altogether" (2026-11-03, [post 19](https://x.com/poteto/status/2117437607940681849)). `/interrogate` is still in pstack at `aa9d1df`.
 
 !!! note "中譯"
 
-    她後來對對抗式 review 整體都冷下來了：「說個可能不受歡迎的看法：我現在認為對抗式 review 大多是浪費 token。把這些 token 花在實證加形式驗證上好得多。我已經讓 pstack 少用 interrogate skill，之後可能會整個拿掉」（2026-11-03，第 19 條）。在 `aa9d1df` 這個版本，`/interrogate` 還在 pstack 裡。
+    她後來對對抗式 review 整體都冷下來了：「說個可能不受歡迎的看法：我現在認為對抗式 review 大多是浪費 token。把這些 token 花在實證加形式驗證上好得多。我已經讓 pstack 少用 interrogate skill，之後可能會整個拿掉」（2026-11-03，[第 19 條](https://x.com/poteto/status/2117437607940681849)）。在 `aa9d1df` 這個版本，`/interrogate` 還在 pstack 裡。
 
 ### Build and clean
 *建置與清理*
@@ -837,7 +837,7 @@ Each build playbook supplies the steps you didn't type: "reproduce before fixing
 *驗證與出貨*
 
 ![verification](/assets/blog/poteto-seven-layers/verification.jpg)
-*pstack guide 06 插圖*
+*[pstack guide 06](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/06-verify-and-ship.md) 插圖*
 
 **Source:** [guide 06](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/06-verify-and-ship.md) | [guide 01](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/01-setup.md)
 
@@ -885,7 +885,7 @@ The verdict is one of faster, slower, no measurable difference, or inconclusive.
 *讓它整晚跑*
 
 ![overnight](/assets/blog/poteto-seven-layers/overnight.jpg)
-*pstack guide 07 插圖*
+*[pstack guide 07](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/07-overnight.md) 插圖*
 
 **Source:** [guide 07](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/07-overnight.md)
 
@@ -915,7 +915,7 @@ The overnight contract has the goal, the finish condition, permissions and an es
 *變成你自己的*
 
 ![recipes](/assets/blog/poteto-seven-layers/recipes.jpg)
-*pstack guide 10 插圖*
+*[pstack guide 10](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/10-recipes-and-pitfalls.md) 插圖*
 
 **Source:** [guide 09](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/09-make-it-yours.md) | [guide 10](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/10-recipes-and-pitfalls.md)
 
@@ -982,11 +982,11 @@ The Part column places each principle in the framework (L1 to L6 are the layers 
 
     [Agent harness面試準備](../agent-harness-design-frame/) 把這篇變成面試答法：五步框架、eval、換弱模型、按層設計護欄。
 
-Boris Cherny, who created Claude Code, treats `CLAUDE.md` as the main correction channel, and repeated review comments become lint rules or `CLAUDE.md` lines. poteto fixes the order: architecture, types, lint and tests first, text only when none of them can decide, and the surviving text gets a blinded eval. Both put the verification loop first.
+Boris Cherny, who created Claude Code, [treats `CLAUDE.md` as the main correction channel](https://x.com/bcherny/status/2007179840848597422), and [tags Claude on coworkers' PRs to add review lessons to `CLAUDE.md`](https://x.com/bcherny/status/2007179842928947333). poteto fixes the order: architecture, types, lint and tests first, text only when none of them can decide, and the surviving text gets a blinded eval. Both put the verification loop first.
 
 !!! note "中譯"
 
-    Claude Code 的作者 Boris Cherny 把 `CLAUDE.md` 當主要的糾錯管道，重複的 review 意見會變成 lint 或 `CLAUDE.md` 規則。poteto 把順序排死：架構、型別、lint、測試都做不到才寫文字，留下的文字也要盲測。兩人都把驗證迴圈放在第一位。
+    Claude Code 的作者 Boris Cherny [把 `CLAUDE.md` 當主要的糾錯管道](https://x.com/bcherny/status/2007179840848597422)，[在同事的 PR 上 tag Claude，把 review 學到的東西加進 `CLAUDE.md`](https://x.com/bcherny/status/2007179842928947333)。poteto 把順序排死：架構、型別、lint、測試都做不到才寫文字，留下的文字也要盲測。兩人都把驗證迴圈放在第一位。
 
 
 ## Check your understanding
