@@ -16,10 +16,16 @@ script only converts Obsidian syntax that MkDocs cannot render:
 5. Lists, code blocks and tables follow Obsidian's (CommonMark) rules, which Python-Markdown
    reads differently; tools/md_compat.py rewrites them so they render the same.
 6. The vault front matter is replaced with the blog front matter given on the command line.
+7. Private material stays in the vault (Wayne, 2026-12-10: no local paths, wstack or other
+   notes of our own in a post). --drop-section, --drop-block, --drop-line and --replace remove
+   or reword it, and each must match, so a renamed heading fails loudly instead of leaking.
+   --url points wikilinks to a raw/ copy at the public original (a prefix ending in / maps a
+   folder and appends .md). tools/refresh_vault_posts.sh holds the arguments for each post.
 
 Every other line is copied byte for byte. Usage:
   python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image FILE \
-      --tag Agents --tag Evals [--link "Other note=other-slug" ...]
+      --tag Agents --tag Evals [--link "Other note=other-slug" ...] [--url "raw/x/=https://..."] \
+      [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"]
 """
 import argparse
 import os
@@ -142,6 +148,38 @@ def convert_callouts(lines):
     return out
 
 
+def github_slug(heading):
+    """GitHub's anchor for a Markdown heading."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def strip_private(body, sections=(), blocks=(), lines=(), replace=()):
+    """Remove sections, blocks (runs of non-blank lines) and lines that hold private material."""
+    for title in sections:
+        m = re.search(rf"^## {re.escape(title)}\n.*?(?=^## |\Z)", body, flags=re.S | re.M)
+        if not m:
+            raise SystemExit(f"--drop-section not found: {title}")
+        body = body[: m.start()] + body[m.end():]
+    parts = body.split("\n\n")
+    for text in blocks:
+        hits = [i for i, p in enumerate(parts) if text in p]
+        if not hits:
+            raise SystemExit(f"--drop-block not found: {text}")
+        parts = [p for i, p in enumerate(parts) if i not in hits]
+    body = "\n\n".join(parts)
+    for text in lines:
+        kept = [ln for ln in body.split("\n") if text not in ln]
+        if len(kept) == body.count("\n") + 1:
+            raise SystemExit(f"--drop-line not found: {text}")
+        body = "\n".join(kept)
+    for item in replace:
+        old, new = item.split("=>", 1)
+        if old not in body:
+            raise SystemExit(f"--replace not found: {old}")
+        body = body.replace(old, new)
+    return body
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("note")
@@ -152,9 +190,15 @@ def main():
     ap.add_argument("--image", required=True, help="vault path of the figure used as the social card")
     ap.add_argument("--tag", action="append", default=[])
     ap.add_argument("--link", action="append", default=[], help="'Note name=post-slug'")
+    ap.add_argument("--url", action="append", default=[], help="'raw/path=public URL' (prefix/ for a folder)")
+    ap.add_argument("--drop-section", action="append", default=[])
+    ap.add_argument("--drop-block", action="append", default=[])
+    ap.add_argument("--drop-line", action="append", default=[])
+    ap.add_argument("--replace", action="append", default=[], help="'OLD=>NEW'")
     a = ap.parse_args()
 
     links = dict(item.split("=", 1) for item in a.link)
+    urls = [item.split("=", 1) for item in a.url]
     self_name = os.path.splitext(os.path.basename(a.note))[0]
     asset_dir = os.path.join(ROOT, "docs/assets/blog", a.slug)
     os.makedirs(asset_dir, exist_ok=True)
@@ -184,10 +228,17 @@ def main():
             return f"[{text}]({anchor or '#'})"
         if name in links:
             return f"[{text}](../{links[name]}/{anchor})"
+        for prefix, url in urls:
+            if prefix.endswith("/") and target.startswith(prefix):
+                gh = "#" + github_slug(heading[1:]) if heading else ""
+                return f"[{text}]({url}{target[len(prefix):]}.md{gh})"
+            if target == prefix:
+                return f"[{text}]({url})"
         return text
 
     with open(a.note, encoding="utf-8") as fh:
         body = split_front_matter(fh.read())
+    body = strip_private(body, a.drop_section, a.drop_block, a.drop_line, a.replace)
     lines = []
     in_fence = False
     for line in body.split("\n"):

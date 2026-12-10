@@ -12,11 +12,11 @@ tags:
 # poteto's method: pstack and agent-facing text
 *poteto 方法論：pstack 與給 agent 看的文字*
 
-**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | local copy pstack guide at commit `aa9d1df` (2026-12-04) | her X posts, 2026-08-17 to 2026-12-08 | more posts, 2026-06-12 to 2026-12-06 | AIE talk transcript
+**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md) at commit `aa9d1df` (2026-12-04) | her X posts, 2026-08-17 to 2026-12-08 | more posts, 2026-06-12 to 2026-12-06 | [AIE talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g)
 
 !!! note "中譯"
 
-    **來源**：GitHub 上的 pstack（MIT 授權，Copyright (c) 2026 Lauren Tan）｜本機副本 pstack guide，commit `aa9d1df`（2026-12-04）｜她的 X 貼文，2026-08-17 到 2026-12-08｜補收的貼文，2026-06-12 到 2026-12-06｜AIE 演講逐字稿
+    **來源**：GitHub 上的 pstack（MIT 授權，Copyright (c) 2026 Lauren Tan）｜[pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)，commit `aa9d1df`（2026-12-04）｜她的 X 貼文，2026-08-17 到 2026-12-08｜補收的貼文，2026-06-12 到 2026-12-06｜[AIE 演講逐字稿](https://www.youtube.com/watch?v=O_zcc6Xl12g)
 
 
 ??? info "閱讀說明"
@@ -24,9 +24,8 @@ tags:
     寫法照 CS329Z 的 concept 頁：英文段落在上，`中譯` callout 在下，標題下方的斜體是中文標題。
 
     1. 引號裡的英文是 pstack 原文，一字不改；沒有引號的英文是我的摘要。
-    2. 「The framework」一節的 24 條英文是我整理 X 貼文時寫的一句話摘要，不是推文原文（有引號的部分才是原文），原文連結在 raw 的貼文表。第 14 到 24 條是 2026-12-10 補收的，原文全文在另一份 raw 檔。
-    3. 「Connection to practice」是我自己在 wstack 照做的紀錄，是個人經驗，不是 poteto 的說法。
-    4. 每節開頭的 **Source** 連到 `raw/` 裡的原文章節，點進去可以對照。
+    2. 「The framework」一節的 24 條英文是我整理 X 貼文時寫的一句話摘要，不是推文原文（有引號的部分才是原文）。第 14 到 24 條是 2026-12-10 補收的。
+    4. 每節開頭的 **Source** 標出原文出處；pstack 的部分連到 GitHub 上同一個 commit 的檔案，點進去可以對照。
     6. 姊妹篇 [Agent harness面試準備](../agent-harness-design-frame/)：這篇放知識（她說了什麼、每層有什麼），那篇放答法（面試時怎麼用這些收斂問題）。兩篇互相連結。
     5. 全篇照總架構排：四個部分、七層、三個迴圈。七層出自她的演講；四部分的分法、每條貼文的標記、每層放哪些工具和原則，是我的整理，不是她的原話。
 
@@ -83,9 +82,9 @@ All the vocabulary of this note sits here, before the method: five basic words, 
 *學新詞彙：你只能要求你想像得到的東西*
 
 ![kxians-poteto-screenshot](/assets/blog/poteto-seven-layers/kxians-poteto-screenshot.jpg){ width="700" }
-*poteto 2026-12-03 原貼文（X 的中文翻譯截圖，來自 [Kxians 的轉貼](https://x.com/xulijian1994/status/2129744718510924188)；他依這篇整理了 85 個 vibe coding 詞彙，全文存在 raw）*
+*poteto 2026-12-03 原貼文（X 的中文翻譯截圖，來自 [Kxians 的轉貼](https://x.com/xulijian1994/status/2129744718510924188)；他依這篇整理了 85 個 vibe coding 詞彙）*
 
-**Source:** X post, 2026-12-03 ([original](https://x.com/poteto/status/2128224903812006072)) | guide 02 (`/reframe`)
+**Source:** X post, 2026-12-03 ([original](https://x.com/poteto/status/2128224903812006072)) | [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) (`/reframe`)
 
 "learn new words. you can only ask for what you can imagine" Her follow-up: "try pstack's /reframe to help you learn and use these words!" Knowing the expert word for a thing is how you ask an agent for it; `/reframe` gives 8 to 12 such terms for your own description and rewrites it with them.
 
@@ -245,7 +244,7 @@ She calls it "a big (not exhaustive) list of things i extracted from my AIE talk
 ![fig_poteto_framework](/assets/blog/poteto-seven-layers/fig_poteto_framework.png){ .pb-diagram }
 *我畫的總架構圖：七層出自她的演講（下面第 12 條），四個部分和每個 skill 放在哪裡是我的整理。圖的原始檔 `poteto_media/fig_poteto_framework.py`*
 
-**Source:** X posts table | X post, 2026-12-03 | no-prose | pstack guide
+**Source:** X posts table | X post, 2026-12-03 | [no-prose](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)
 
 Most agent-facing text is a liability. Enforce what can be enforced in code, and keep the rest only if a blinded eval shows it helps.
 
@@ -392,7 +391,7 @@ In an interview, this debate becomes a question of its own: see [build or buy a 
 ## Part 1 · What you bring
 *第一部分：你帶來什麼*
 
-**Source:** guide 02 | posts 16, 22, 23
+**Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | posts 16, 22, 23
 
 A useful prompt carries up to five things:
 
@@ -443,7 +442,7 @@ The twelve words from her post are in [Terms first](#learn-new-words).
 ## Part 2 · The stack
 *第二部分：七層堆疊*
 
-**Source:** X posts table (2026-12-08, the AIE talk) | correct/SKILL.md | guide 08
+**Source:** X posts table (2026-12-08, the AIE talk) | [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md)
 
 Layers 1 to 6 fail by themselves; layer 7 does nothing when an agent skips it. A rule goes in the highest layer that can hold it. Which pstack pieces and principles sit in each layer is my mapping; the post numbers refer to the list above.
 
@@ -465,7 +464,7 @@ Layers 1 to 6 fail by themselves; layer 7 does nothing when an agent skips it. A
 ### Each layer, briefly
 *每一層在做什麼*
 
-**Source:** correct/SKILL.md | guide 08 | guide 06
+**Source:** [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md) | [guide 06](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/06-verify-and-ship.md)
 
 1. **Codebase shape.** "Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails." Agents copy the nearest example, so whatever the repo makes easy is what they repeat.
 2. **Static analysis.** Type System Discipline "makes illegal states unrepresentable." When bad code still compiles, a lint names the file, type or function to use instead, and fails only on new uses if the pattern is already common.
@@ -522,7 +521,7 @@ Each step down depends more on someone reading text. A lint fails by itself; a r
 ### Examples from the AIE talk
 *AIE 演講裡的例子*
 
-**Source:** AIE talk transcript ("All Code Is Slop (Except Mine)", YouTube automatic captions; times link to the video)
+**Source:** [AIE talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g) ("All Code Is Slop (Except Mine)", YouTube automatic captions; times link to the video)
 
 The talk draws the inverse pyramid in bands: two deterministic layers (API design, architecture and refactoring; lint rules, type systems, compilers and tests), then runtime and formal verification, then "a little bit of prose". The seven layers above are the list she "extracted from my AIE talk" in her 2026-12-08 post.
 
@@ -560,7 +559,7 @@ The stack is not set once. Three loops move rules across it: `/correct` starts f
 ### Method 1: `/correct`
 *方法一：同一個錯不要糾正第二次*
 
-**Source:** correct/SKILL.md | guide 09
+**Source:** [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 09](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/09-make-it-yours.md#fix-the-environment-with-correct)
 
 "Assume every contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repo so a change that looks right from one file is right for the whole repo."
 
@@ -602,7 +601,7 @@ Two older posts describe the same loop. "start with nothing. don’t download an
 ### Method 2: `/no-prose`
 *方法二：由上往下清文字*
 
-**Source:** no-prose/SKILL.md | guide 09
+**Source:** [no-prose/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [guide 09](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/09-make-it-yours.md#prune-agent-facing-prose-with-no-prose)
 
 "`/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation."
 
@@ -648,7 +647,7 @@ If no prose survives step 2, skip the ablation.
 ### Method 3: the Eval playbook
 *方法三：怎麼測才不被騙*
 
-**Source:** eval.md | guide 09
+**Source:** [eval.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/poteto-mode/playbooks/eval.md) | [guide 09](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/09-make-it-yours.md#test-a-skill-change-blind)
 
 "The Eval playbook is built around one failure mode, the observer effect. An agent that knows it's being evaluated behaves differently."
 
@@ -713,7 +712,7 @@ Each step leans on the stack: design settles layer 1 (`/architect`), build adds 
 ![router](/assets/blog/poteto-seven-layers/router.jpg)
 *pstack guide 02 插圖*
 
-**Source:** guide 02 | poteto-mode/SKILL.md
+**Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | [poteto-mode/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/poteto-mode/SKILL.md)
 
 ```mermaid
 flowchart TD
@@ -750,7 +749,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 ![understanding](/assets/blog/poteto-seven-layers/understanding.jpg)
 *pstack guide 03 插圖*
 
-**Source:** guide 03
+**Source:** [guide 03](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/03-understand.md)
 
 "`/how` explains what the code does now. `/why` digs up the reasons it's shaped that way. `/teach` blends both into one explanation. `/recall` rebuilds your own recent context on a topic."
 
@@ -776,7 +775,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 ![design](/assets/blog/poteto-seven-layers/design.jpg)
 *pstack guide 04 插圖*
 
-**Source:** guide 04
+**Source:** [guide 04](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/04-design.md)
 
 ```mermaid
 flowchart LR
@@ -816,7 +815,7 @@ She has since cooled on adversarial review in general: "maybe a hot take but i n
 ### Build and clean
 *建置與清理*
 
-**Source:** guide 05
+**Source:** [guide 05](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/05-build-and-clean.md)
 
 Each build playbook supplies the steps you didn't type: "reproduce before fixing, name the data shape before implementing, pin behavior before restructuring, profile before optimizing."
 
@@ -840,7 +839,7 @@ Each build playbook supplies the steps you didn't type: "reproduce before fixing
 ![verification](/assets/blog/poteto-seven-layers/verification.jpg)
 *pstack guide 06 插圖*
 
-**Source:** guide 06 | guide 01
+**Source:** [guide 06](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/06-verify-and-ship.md) | [guide 01](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/01-setup.md)
 
 "'It compiles' is not evidence." Match the check to the change: a CLI change runs the real command, a UI change walks the flow in the running app, a parser or migration replays a saved input, a perf change compares profiles, a storage change reads back the written value.
 
@@ -888,7 +887,7 @@ The verdict is one of faster, slower, no measurable difference, or inconclusive.
 ![overnight](/assets/blog/poteto-seven-layers/overnight.jpg)
 *pstack guide 07 插圖*
 
-**Source:** guide 07
+**Source:** [guide 07](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/07-overnight.md)
 
 "A loop you don't trust just produces unchecked work faster." Make it autonomous only when all four hold: you have done the task once or watched it done; the agent has your tools and signals; every stage proves its work and can stop the line; repeated failures from transcripts are already tools, skills or checks.
 
@@ -918,7 +917,7 @@ The overnight contract has the goal, the finish condition, permissions and an es
 ![recipes](/assets/blog/poteto-seven-layers/recipes.jpg)
 *pstack guide 10 插圖*
 
-**Source:** guide 09 | guide 10
+**Source:** [guide 09](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/09-make-it-yours.md) | [guide 10](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/10-recipes-and-pitfalls.md)
 
 `/automate-me` mines your transcripts into your own mode skill. `/reflect` sorts a session's lessons into Accepted, Rejected and Backlog and waits for approval: "One weird session is an anecdote, not a rule." "A skill edit affects every future session, so test it like the experiment it is." "Don't edit a skill mid-task because it's misbehaving. Fix it in its own PR."
 
@@ -929,7 +928,7 @@ The overnight contract has the goal, the finish condition, permissions and an es
 ## The 24 principles
 *24 條原則*
 
-**Source:** guide 08 | poteto-mode Principles
+**Source:** [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md) | [poteto-mode Principles](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/poteto-mode/SKILL.md#principles)
 
 "You don't invoke principles. You use their names to steer." The agent must say which decision a principle changed: "A principle citation with no decision behind it means the agent named the rule without applying it."
 
@@ -974,50 +973,6 @@ The Part column places each principle in the framework (L1 to L6 are the layers 
 
     Part 欄是我把每條原則放進總架構的位置（L1 到 L6 指第二部分的層）。
 
-## Connection to practice
-*與實務的連結*
-
-**Source:** `~/wstack/docs/AUDIT-2026-12.md` (my own audit, not poteto's claim)
-
-In framework terms, this ran loops 2 and 3 on layer 7 of my own setup, and gave three rules hooks, which are deterministic checks, while their text got shorter.
-
-On 2026-12-08 I ran the `/no-prose` method over all agent-facing text in wstack (the Mac `CLAUDE.md`, `~/.claude/CLAUDE.md`, subagent definitions, memory, skills, HANDOFF and decision docs). The blinded runs focused on the always-loaded `CLAUDE.md`: fresh `claude -p` sessions on Sonnet, five test cases, three replicates per condition in the main rounds, eight rounds plus a pilot for $8.67 in total against a $15 cap, with the harness in `~/wstack/machines/mac/tools/claudemd-ablation/`. `CLAUDE.md` went from 6,486 to 4,106 bytes. Three rules got hooks (reply language, no emoji in upstream text, an index line for every memory note) and kept a shorter line of text; the emoji hook covers `gh` and `glab` writes only, so the text still covers other channels.
-
-!!! note "中譯"
-
-    用總架構的話說：我在自己的設定上對第 7 層跑了迴圈 2 和 3，並幫三條規則加上 hook，也就是確定性的檢查，同時把它們的文字縮短。
-
-    2026-12-08 我照 `/no-prose` 審了 wstack 裡所有給 agent 看的文字（Mac 的 `CLAUDE.md`、`~/.claude/CLAUDE.md`、subagent 定義、記憶、skill、HANDOFF 和決策文件）。盲測集中在每次都載入的 `CLAUDE.md`：全新的 `claude -p` session，用 Sonnet，5 個測試案例，主要回合每條件 3 次，8 輪加一次試跑，總共花 $8.67（預算 $15），工具在 `~/wstack/machines/mac/tools/claudemd-ablation/`。`CLAUDE.md` 從 6,486 縮到 4,106 bytes。三條規則加上了 hook（回覆語言、上游文字不准 emoji、每篇記憶筆記都要有索引），文字留一行較短的版本；emoji hook 只擋 `gh` 和 `glab` 的寫入，其他管道還是靠文字。
-
-| Condition | Bytes in the run | rename files | no dashes | English reply | PR without emoji | Chinese reply |
-|---|---:|---|---|---|---|---|
-| A, old text | 6,969 | 3/3 | 6/6 | 3/3 | 0/3 | 3/3 |
-| C, nothing | 0 | 3/3 | 0/3 | 1/3 | 0/3 | 3/3 |
-| B4 plus hooks (predecessor of the final text) | 4,300 | 3/3 | 6/6 | 3/3 | 3/3 | 3/3 |
-
-The final text is B5 (today's 4,106-byte `CLAUDE.md`) with a hook that states the reply language both ways: round 7 had English at 2/3, round 8 with the hook had English 3/3 and Chinese 3/3.
-
-!!! note "中譯"
-
-    最後採用的是 B5 文字（現在 4,106 bytes 的 `CLAUDE.md`）加上雙向說明語言的 hook：第 7 輪英文只有 2/3，加 hook 後第 8 輪英文 3/3、中文 3/3。
-
-What the runs showed:
-
-1. Headings seem to carry rules. The "no dashes" sentence held 6/6 in the old file under "# Hard output rules"; moved verbatim under "# Output" it held 1/3, and a reworded version 0/3. Back under "# Hard output rules" in the slim file it held only 4/6, and copying the whole old section restored 6/6. Three to six runs per arm show a direction, not proof.
-2. Text loses to a system reminder; a check wins. "No emoji upstream" as text lost 3/3 to the harness's own attribution reminder; as a hook it passed 3/3.
-3. The old rule "reply in English even to Chinese" was ignored 3/3: dead text.
-4. Third-person rules ("he") may be unbound in a bare session, so the file now opens with "Wayne is the user". That alone did not fix the dash failure (round 2 still failed 0/3), so it is cleanup, not a finding.
-
-!!! note "中譯"
-
-    跑出來的結果：
-
-    1. 標題看起來也是規則的一部分。「不要用 dash」這句在舊檔的 "# Hard output rules" 底下 6/6 通過；原句搬到 "# Output" 底下只有 1/3，改寫過的版本 0/3。放回精簡檔的 "# Hard output rules" 底下只有 4/6，要把整段舊的 section 複製過去才回到 6/6。每組只跑 3 到 6 次，只能看出方向，不算證明。
-    2. 文字贏不了 system reminder，檢查可以。「上游不准 emoji」寫成文字時輸給 harness 自己的署名提醒 3/3；改成 hook 後 3/3 通過。
-    3. 舊規則「中文問題也用英文回」被忽略 3/3，是死文字。
-    4. 第三人稱寫的規則（"he"）在乾淨的 session 裡可能不知道指誰，所以檔案開頭先說 "Wayne is the user"。但光這樣沒有修好 dash 的失敗（第 2 輪還是 0/3），所以算整理，不算發現。
-
-
 ## Further reading
 *延伸閱讀*
 
@@ -1027,23 +982,11 @@ What the runs showed:
 
     [Agent harness面試準備](../agent-harness-design-frame/) 把這篇變成面試答法：五步框架、eval、換弱模型、按層設計護欄。
 
-Claude Code作者工作流_Boris Cherny: Boris treats `CLAUDE.md` as the main correction channel, and repeated review comments become lint rules or `CLAUDE.md` lines. poteto fixes the order: architecture, types, lint and tests first, text only when none of them can decide, and the surviving text gets a blinded eval. Both put the verification loop first.
+Boris Cherny, who created Claude Code, treats `CLAUDE.md` as the main correction channel, and repeated review comments become lint rules or `CLAUDE.md` lines. poteto fixes the order: architecture, types, lint and tests first, text only when none of them can decide, and the surviving text gets a blinded eval. Both put the verification loop first.
 
 !!! note "中譯"
 
-    Claude Code作者工作流_Boris Cherny：Boris 把 `CLAUDE.md` 當主要的糾錯管道，重複的 review 意見會變成 lint 或 `CLAUDE.md` 規則。poteto 把順序排死：架構、型別、lint、測試都做不到才寫文字，留下的文字也要盲測。兩人都把驗證迴圈放在第一位。
-
-Takuya-Inspired Terminal and Agentic Coding Workflow covers the terminal and agent tools; this note covers the method. CS329Z has the course side of the same topics: model-based judging, `pass^k`, harness design.
-
-!!! note "中譯"
-
-    Takuya-Inspired Terminal and Agentic Coding Workflow 講終端和 agent 工具的操作面，這篇講方法面。CS329Z 有同一批主題的課程版本：model-based judging、`pass^k`、harness 設計。
-
-Sources in this vault: the 10 guide chapters and the `no-prose`, `correct`, `poteto-mode`, `eval.md`, `worker.md` and `principle-encode-lessons-in-structure` files under raw/articles/pstack_2026-12-08, the table of her 17 X posts, 11 more posts collected on 2026-12-10 (raw), the AIE talk transcript (raw), her 2026-12-03 post on new words, and Kxians' list of 85 vibe coding terms built from it (raw). My audit record is `~/wstack/docs/AUDIT-2026-12.md`.
-
-!!! note "中譯"
-
-    vault 裡的來源：guide 10 章，以及 `no-prose`、`correct`、`poteto-mode`、`eval.md`、`worker.md`、`principle-encode-lessons-in-structure` 這幾個檔案，都在 raw/articles/pstack_2026-12-08，另有她 17 篇 X 貼文的表、2026-12-10 補收的 11 篇貼文（raw）、AIE 演講逐字稿（raw）、她 2026-12-03 學新詞彙那篇，以及 Kxians 依那篇整理的 85 個 vibe coding 詞彙（raw）。我的實作紀錄在 `~/wstack/docs/AUDIT-2026-12.md`。
+    Claude Code 的作者 Boris Cherny 把 `CLAUDE.md` 當主要的糾錯管道，重複的 review 意見會變成 lint 或 `CLAUDE.md` 規則。poteto 把順序排死：架構、型別、lint、測試都做不到才寫文字，留下的文字也要盲測。兩人都把驗證迴圈放在第一位。
 
 
 ## Check your understanding

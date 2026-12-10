@@ -28,6 +28,7 @@ class PostCopyRules(unittest.TestCase):
             "Chinese text (posts are English only)": "*中文版*",
             "workstation GPU model (say Blackwell workstation)": "measured on an RTX PRO 6000 (sm_120)",
             "private CS329Z wiki": "see github.com/bohr109/cs329z-learning-notes",
+            "private local detail (paths, wstack, vault, raw copies)": "**Source:** `~/wstack/docs/AUDIT-2026-12.md`",
         }
         for rule, line in cases.items():
             with self.subTest(rule=rule):

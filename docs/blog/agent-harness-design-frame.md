@@ -23,7 +23,6 @@ tags:
     1. 寫法照 CS329Z concept 頁：英文在上，`中譯` callout 在下。
     2. 引號裡的英文是來源原文，一字不改；沒有引號的是我的整理和建議答案，不是任何人的原話。
     3. 面試題出自 Jacky 在 Threads 分享的面試經驗（staff 級 MTS 職缺）。第一問不在截圖裡，所以用「開放式 harness 設計」代替。
-    4. 「Your own evidence」一節是我自己在 wstack 做的實驗，面試時可以直接講。
     5. 姊妹篇 [poteto方法論_pstack與名詞解釋](../poteto-seven-layers/)：那篇放知識（七層、三個迴圈、每層的技巧清單、軟體工廠之爭），這篇放答法。每題都連回那篇對應的段落。
 
 ## At a glance
@@ -255,27 +254,6 @@ A staff interviewer may ask whether to buy a vendor's "software factory" or buil
     2. **把流水線和檢查分開。** 流水線可以交給廠商。檢查（型別、lint、測試、形式驗證、執行時檢查、CI、eval）是你 repo 裡的程式，是 agent 產出能不能信的關鍵。用她的話：那是「你自己擁有的程式碼」，不會被廠商綁住。
     3. **點出文化風險。** 嚴格的 token 預算、鎖死的工具（她說的「IT 監獄」），不管買什麼都會讓轉型失敗。
     4. **要數字。** 不管怎麼選，都要量合併的 PR 數、revert 率、發布頻率、每個任務的成本。她拿來當標竿的是她團隊的數字：一個月 1.1 萬個 PR、revert 率約 0.5%、每天發布。
-
-## Your own evidence
-*你自己的實例*
-
-**Source:** `~/wstack/docs/AUDIT-2026-12.md` | [poteto note, Connection to practice](../poteto-seven-layers/#connection-to-practice) (my own work)
-
-Staff answers carry numbers from work you did. Mine, from 2026-12-08:
-
-1. A rule as text versus the same rule as code. "No emoji in PR text" as a line in `CLAUDE.md` passed 0/3 runs; it lost to the harness's own attribution reminder. As a hook that blocks the command, it passed 3/3.
-2. Placement seems to matter. The "no dashes" sentence held 6/6 in the old file under "Hard output rules"; moved verbatim under "Output" it held 1/3. In the slim file under the right heading it held 4/6 until the whole old section was copied back (6/6). Few runs per arm, so a direction, not proof.
-3. Method: blinded runs in fresh `claude -p` sessions on Sonnet, five test cases, three replicates per condition in the main rounds, a prune rule written before each run, eight rounds plus a pilot for $8.67 in total. `CLAUDE.md` went from 6,486 to 4,106 bytes.
-4. Guardrails in daily use: deny rules in the permission settings, an auto mode classifier that blocked a push it judged risky, and a pre-push scan that stops secrets and customer names before they leave the machine.
-
-!!! note "中譯"
-
-    staff 級的答案要帶著你自己做過的數字。我在 2026-12-08 的：
-
-    1. 同一條規則，寫成文字 vs 寫成程式。「PR 文字不准 emoji」寫在 `CLAUDE.md` 時 0/3 通過，輸給 harness 自己的署名提醒；改成會擋下指令的 hook 後 3/3 通過。
-    2. 放的位置看起來有差。「不要用 dash」在舊檔 "Hard output rules" 底下 6/6 通過，原句搬到 "Output" 底下只有 1/3。在精簡檔放回對的標題下只有 4/6，要把整段舊 section 複製回去才 6/6。每組次數少，只能看方向，不算證明。
-    3. 方法：在全新的 `claude -p` session 用 Sonnet 盲測，5 個測試案例、主要回合每個條件 3 次、每輪開跑前先寫好刪除規則，8 輪加一次試跑總共花 $8.67。`CLAUDE.md` 從 6,486 縮到 4,106 bytes。
-    4. 每天在用的護欄：權限設定的 deny rules、auto mode 分類器擋下它判斷有風險的 push、pre-push 掃描在機密和客戶名稱離開電腦前擋下。
 
 ## Gaps to study
 *還要補的部分*

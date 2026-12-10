@@ -1,0 +1,43 @@
+#!/bin/sh
+# Regenerate the blog posts that are copies of Wayne's vault notes (tools/vault_to_post.py).
+# The --drop-*, --replace and --url arguments keep private material in the vault: local paths,
+# wstack, his own experiment write-ups and links to raw/ copies (Wayne, 2026-12-10).
+# Usage: tools/refresh_vault_posts.sh "/path/to/Obsidian Vault"
+set -eu
+VAULT=${1:?usage: tools/refresh_vault_posts.sh VAULT}
+DIR="$VAULT/4_課程/開發工具與工作流"
+PS=raw/articles/pstack_2026-12-08
+GH=https://github.com/cursor/plugins/blob/aa9d1df/pstack
+cd "$(dirname "$0")/.."
+
+python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" poteto-seven-layers \
+  --vault "$VAULT" --date 2026-12-08 \
+  --description "My study notes on Lauren Tan's (poteto) pstack: the seven layers a rule for a coding agent can live in, the loops that move rules between them, the task flow, and a glossary." \
+  --image "4_課程/開發工具與工作流/poteto_media/fig_poteto_framework.png" \
+  --tag Agents --tag Architecture --tag Evals \
+  --link "Agent harness面試準備=agent-harness-design-frame" \
+  --url "$PS/guide/=$GH/docs/guide/" \
+  --url "$PS/skills/=$GH/skills/" \
+  --url "$PS/aie-talk-transcript_2026-12-10=https://www.youtube.com/watch?v=O_zcc6Xl12g" \
+  --drop-section "Connection to practice" \
+  --drop-line "「Connection to practice」是我自己在 wstack" \
+  --drop-block "Sources in this vault:" \
+  --drop-block "vault 裡的來源：" \
+  --drop-block "[[Takuya-Inspired Terminal and Agentic Coding Workflow]] covers" \
+  --drop-block "[[Takuya-Inspired Terminal and Agentic Coding Workflow]] 講終端" \
+  --replace "local copy [[$PS/guide/README|pstack guide]]=>[[$PS/guide/README|pstack guide]]" \
+  --replace "本機副本 [[$PS/guide/README|pstack guide]]=>[[$PS/guide/README|pstack guide]]" \
+  --replace "，原文連結在 raw 的貼文表。第 14 到 24 條是 2026-12-10 補收的，原文全文在另一份 raw 檔。=>。第 14 到 24 條是 2026-12-10 補收的。" \
+  --replace "每節開頭的 **Source** 連到 \`raw/\` 裡的原文章節，點進去可以對照。=>每節開頭的 **Source** 標出原文出處；pstack 的部分連到 GitHub 上同一個 commit 的檔案，點進去可以對照。" \
+  --replace "詞彙，全文存在 [[raw/articles/kxians-85-vibe-coding-words_2026-12-07|raw]]）=>詞彙）" \
+  --replace "[[Claude Code作者工作流_Boris Cherny]]: Boris treats=>Boris Cherny, who created Claude Code, treats" \
+  --replace "[[Claude Code作者工作流_Boris Cherny]]：Boris 把=>Claude Code 的作者 Boris Cherny 把"
+
+python3 tools/vault_to_post.py "$DIR/Agent harness面試準備.md" agent-harness-design-frame \
+  --vault "$VAULT" --date 2026-12-08 \
+  --description "$(sed -n 's/^description: "\(.*\)"$/\1/p' docs/blog/agent-harness-design-frame.md)" \
+  --image "4_課程/開發工具與工作流/agent_harness_media/fig_harness_answer_frame.png" \
+  --tag Agents --tag Evals --tag Security \
+  --link "poteto方法論_pstack與名詞解釋=poteto-seven-layers" \
+  --drop-section "Your own evidence" \
+  --drop-line "「Your own evidence」一節是我自己在 wstack"

@@ -2,7 +2,9 @@
 
 Rules (docs/HANDOFF.md, Traps): posts are English only (2026-11-16), no dash punctuation and no
 emoji in anything published, never name the workstation GPU model (say "Blackwell workstation"),
-and no material from the private CS329Z course wiki.
+and no material from the private CS329Z course wiki. No private local detail either (Wayne,
+2026-12-10): home paths, wstack, vault or raw/ copies, "local copy"; tools/refresh_vault_posts.sh
+keeps those parts of the vault notes out of the posts.
 Exception: posts copied verbatim from Wayne's vault notes (tools/vault_to_post.py) keep the notes'
 Chinese translations, at his request on 2026-12-09. The MFlashKV post is bilingual in the same
 format (English paragraphs, 中譯 callouts), at his request on 2026-12-10. VERBATIM lists them.
@@ -19,6 +21,8 @@ RULES = [
     ("Chinese text (posts are English only)", re.compile(r"[㐀-䶿一-鿿　-〿！-～]")),
     ("workstation GPU model (say Blackwell workstation)", re.compile(r"sm_?12\d\b|\bsm12x\b|pro ?6000|max-q|96 ?gb", re.I)),
     ("private CS329Z wiki", re.compile(r"cs329z-learning-notes|bohr109", re.I)),
+    ("private local detail (paths, wstack, vault, raw copies)",
+     re.compile(r"wstack|~/|/Users/|\braw/|local copy|本機副本|\bvault\b|vault 裡|全文存在", re.I)),
 ]
 CHINESE = RULES[2][0]
 VERBATIM = {"poteto-seven-layers.md", "agent-harness-design-frame.md", "mflashkv-ssd-sparse-kv.md"}
