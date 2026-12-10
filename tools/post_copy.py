@@ -4,7 +4,8 @@ Rules (docs/HANDOFF.md, Traps): posts are English only (2026-11-16), no dash pun
 emoji in anything published, never name the workstation GPU model (say "Blackwell workstation"),
 and no material from the private CS329Z course wiki.
 Exception: posts copied verbatim from Wayne's vault notes (tools/vault_to_post.py) keep the notes'
-Chinese translations, at his request on 2026-12-09; VERBATIM lists them.
+Chinese translations, at his request on 2026-12-09. The MFlashKV post is bilingual in the same
+format (English paragraphs, 中譯 callouts), at his request on 2026-12-10. VERBATIM lists them.
 Usage: python3 tools/post_copy.py [file.md ...]   (default: docs/blog/*.md); exit 1 on a finding.
 """
 import glob
@@ -20,7 +21,7 @@ RULES = [
     ("private CS329Z wiki", re.compile(r"cs329z-learning-notes|bohr109", re.I)),
 ]
 CHINESE = RULES[2][0]
-VERBATIM = {"poteto-seven-layers.md", "agent-harness-design-frame.md"}
+VERBATIM = {"poteto-seven-layers.md", "agent-harness-design-frame.md", "mflashkv-ssd-sparse-kv.md"}
 
 
 def findings(text: str, skip=()):
