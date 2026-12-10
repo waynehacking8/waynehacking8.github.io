@@ -4,4 +4,10 @@
 
 `crop_paper_figs.py` writes the paper figures under `docs/assets/blog/mflashkv/` (Figures 1, 2, 5, 6, 7, 8, 9, 10, 11, 12 and 13 of the MFlashKV paper, captions cropped off). Rerunning it rewrites the older crops with byte differences from the PyMuPDF version; restore those with `git checkout` if their content did not change. `repo-readme.png` is a light-theme screenshot of the top of the MiniMax-AI/MFlashKV README: ego-browser, `Emulation.setEmulatedMedia` prefers-color-scheme light, a plain `Page.captureScreenshot` of the viewport, then a crop to the README article box scaled by screenshot width over `innerWidth`. A CDP `clip` came out misplaced on this browser, so crop afterwards instead.
 
-`mflashkv_diagrams.py` writes the four `fig_*.svg` diagrams in the MFlashKV post (kitchen analogy, OS analogy table, whole-session vs per-step offload, three timings), English labels with Chinese sublabels, site palette, stdlib only. `render_svgs.py` turns any SVG into a 2x PNG with headless Chrome through Playwright: `python tools/figs/render_svgs.py docs/assets/blog/mflashkv/fig_*.svg`.
+`mflashkv_diagrams.py` writes the eight `fig_*.svg` diagrams for the MFlashKV post (kitchen analogy, OS analogy table, whole-session vs per-step offload, three timings, storage tiers, Softmax Pool weighting, 16 tokens per SSD page, NVMe read paths; kitchen and shapes are no longer used by the post), English labels with Chinese sublabels, site palette, stdlib only. `render_svgs.py` turns any SVG into a 2x PNG with headless Chrome through Playwright: `python tools/figs/render_svgs.py docs/assets/blog/mflashkv/fig_*.svg`.
+
+The hook blocks script-launched Chromium on the Mac, so render there with `render_svgs_ego.mjs` instead, through ego-browser against a local server of the built site. It writes 2x PNGs next to the SVGs (`Page.captureScreenshot` with clip scale 2):
+
+```
+sed -e 's#__BASE__#http://127.0.0.1:8765#' -e "s#__REPO__#$PWD#" -e 's#__FILES__#fig_tiers,fig_softmax_pool#' tools/figs/render_svgs_ego.mjs | ego-browser nodejs
+```
