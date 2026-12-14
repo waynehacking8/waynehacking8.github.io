@@ -23,7 +23,7 @@ tags:
     1. 寫法照 CS329Z concept 頁：英文在上，`中譯` callout 在下。
     2. 引號裡的英文是來源原文，一字不改；沒有引號的是我的整理和建議答案，不是任何人的原話。
     3. 面試題出自 Jacky 在 Threads 分享的面試經驗（staff 級 MTS 職缺）。第一問不在截圖裡，所以用「開放式 harness 設計」代替。
-    5. 姊妹篇 [poteto方法論_pstack與名詞解釋](../poteto-seven-layers/)：那篇放知識（七層、三個迴圈、每層的技巧清單、軟體工廠之爭），這篇放答法。每題都連回那篇對應的段落。
+    5. 姊妹篇 [poteto方法論_pstack與名詞解釋](../poteto-seven-layers/)：那篇放知識（七層、三個迴圈、每層的技巧清單），[poteto 談軟體工廠](../poteto-software-factory/) 放軟體工廠之爭，這篇放答法。每題都連回那篇對應的段落。
 
 ## At a glance
 *一頁看懂*
@@ -237,7 +237,7 @@ Use the frame in order and keep each step short: scope and done check (one minut
 ## Follow-up: build or buy a software factory?
 *延伸題：軟體工廠要自己做還是買？*
 
-**Source:** [the software factory debate](../poteto-seven-layers/#the-software-factory-debate)
+**Source:** [the software factory debate](../poteto-software-factory/#appendix-the-debate-on-x-november-and-december) | [her 2026-12-11 stream](../poteto-software-factory/#a-factory-is-a-trigger-in-a-loop)
 
 A staff interviewer may ask whether to buy a vendor's "software factory" or build the agent setup in house. Frame it, then answer:
 

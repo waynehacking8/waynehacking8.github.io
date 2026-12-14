@@ -17,6 +17,15 @@ measurement or source that backs it sits right beside it.
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="poteto-software-factory/" data-tags="Agents,Architecture">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" width="1280" height="720" alt="poteto's slide: don't automate a bad loop, from low trust to high trust to a factory with an automated trigger" loading="eager" decoding="async"><span class="pb-image-credit">Lauren Tan</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">poteto on software factories: fix the loop before you automate it</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">From her 2026-12-11 stream and posts: a factory is a trigger on a good loop, why prose and review sit at the expensive bottom of her pyramid, and why engineers move toward frameworks and languages.</span>
+<span class="pb-post-date">2026-12-14</span>
+</span>
+</a>
 <a class="pb-post-card" href="agent-harness-design-frame/" data-tags="Agents,Security">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png" width="2000" height="819" class="pb-diagram" alt="The answer frame for agent harness interview questions" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">

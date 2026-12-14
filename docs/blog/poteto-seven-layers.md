@@ -24,10 +24,11 @@ tags:
     寫法照 CS329Z 的 concept 頁：英文段落在上，`中譯` callout 在下，標題下方的斜體是中文標題。
 
     1. 引號裡的英文是 pstack 原文，一字不改；沒有引號的英文是我的摘要。
-    2. 「The framework」一節的 24 條英文是我整理 X 貼文時寫的一句話摘要，不是推文原文（有引號的部分才是原文）。第 14 到 24 條是 2026-12-10 補收的。
+    2. 「The framework」一節的 28 條英文是我整理 X 貼文時寫的一句話摘要，不是推文原文（有引號的部分才是原文）。第 14 到 24 條是 2026-12-10 補收的。第 25 到 28 條是 2026-12-14 補收的。
     4. 每節開頭的 **Source** 標出原文出處；pstack 的部分連到 GitHub 上同一個 commit 的檔案，點進去可以對照。
-    6. 姊妹篇 [Agent harness面試準備](../agent-harness-design-frame/)：這篇放知識（她說了什麼、每層有什麼），那篇放答法（面試時怎麼用這些收斂問題）。兩篇互相連結。
     5. 全篇照總架構排：四個部分、七層、三個迴圈。七層出自她的演講；四部分的分法、每條貼文的標記、每層放哪些工具和原則，是我的整理，不是她的原話。
+    6. 姊妹篇 [Agent harness面試準備](../agent-harness-design-frame/)：這篇放知識（她說了什麼、每層有什麼），那篇放答法（面試時怎麼用這些收斂問題）。兩篇互相連結。
+    7. 「軟體工廠之爭」一節在 2026-12-14 搬到獨立的一篇 [poteto 談軟體工廠](../poteto-software-factory/)。
 
 ## At a glance
 *一頁看懂*
@@ -37,7 +38,7 @@ tags:
 3. Part 2: seven layers check every change; put each rule in the highest layer that can hold it, and leave agent judgment last.
 4. Part 3: `/correct` moves repeated mistakes up the layers, `/no-prose` prunes the text, and the Eval playbook decides what stays.
 5. Part 4: `/poteto-mode` runs each task through understand, design, build, verify and ship, using the layers as its checks.
-6. On "software factory": she calls it a meaningless term. Her answer is this whole stack, built as code you own; her list of techniques for each layer is in the appendix.
+6. On "software factory": she calls it a meaningless term. Her answer is this whole stack, built as code you own; her list of techniques for each layer is in the appendix. The debate and her stream on it have [their own note](../poteto-software-factory/).
 
 ??? note "中譯"
 
@@ -46,7 +47,7 @@ tags:
     3. 第二部分：每個改動都經過七層檢查；規則放在能承載它的最高層，agent 的判斷放最後。
     4. 第三部分：`/correct` 把反覆的錯往上層修，`/no-prose` 修剪文字，Eval playbook 決定留什麼。
     5. 第四部分：`/poteto-mode` 帶每個任務走理解、設計、建置、驗證、出貨，用七層當檢查。
-    6. 關於「軟體工廠」：她說這個詞已經沒有意義。她的答案就是這整套七層，用你自己擁有的程式碼做出來；每一層的具體技巧清單在附錄。
+    6. 關於「軟體工廠」：她說這個詞已經沒有意義。她的答案就是這整套七層，用你自己擁有的程式碼做出來；每一層的具體技巧清單在附錄。這場爭論和她談這題的直播，[另外寫成一篇](../poteto-software-factory/)。
 
 How to read this: the main text runs from here to Check your understanding, about 20 minutes. Each 中譯 box and each list marked "click to open" is optional. The two appendices at the end are reference: her 24 principles and the vocabulary.
 
@@ -141,7 +142,7 @@ Everything she has posted and packaged fits one system with four parts, summariz
     21. "quick fixes considered harmful": a bandaid gets copied by the next agent, so sometimes ask for the root cause fix even when it is more invasive. ([2026-11-15](https://x.com/poteto/status/2121646643124809848)) → *Part 2, layer 1*
     22. "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything". ([2026-11-29](https://x.com/poteto/status/2126754224843473374)) → *Part 1*
     23. Sprinkle "empirical(ly)" into prompts: "be empirical", "prove empirically". ([2026-11-30](https://x.com/poteto/status/2127183911050690606)) → *Part 1*
-    24. "centralized software factories are planned economies" and "bet on individual excellence instead". ([2026-12-06](https://x.com/poteto/status/2129382835240710394)) → *The software factory debate*
+    24. "centralized software factories are planned economies" and "bet on individual excellence instead". ([2026-12-06](https://x.com/poteto/status/2129382835240710394)) → *[software factory note](../poteto-software-factory/#appendix-the-debate-on-x-november-and-december)*
 
     ??? note "中譯"
 
@@ -157,7 +158,23 @@ Everything she has posted and packaged fits one system with four parts, summariz
         21. 「快速修補有害」：創可貼式的修補會被下一個 agent 複製，所以有時要請它修根因，即使改動比較大。（[2026-11-15](https://x.com/poteto/status/2121646643124809848)） → *第二部分，第 1 層*
         22. 「你的 prompt 應該有點妄想」：「讓它快 100 倍」「刪掉一半的 codebase 而且什麼都不壞」。（[2026-11-29](https://x.com/poteto/status/2126754224843473374)） → *第一部分*
         23. 在 prompt 裡撒上「empirical(ly)」：「be empirical」「prove empirically」。（[2026-11-30](https://x.com/poteto/status/2127183911050690606)） → *第一部分*
-        24. 「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」。（[2026-12-06](https://x.com/poteto/status/2129382835240710394)） → *軟體工廠之爭*
+        24. 「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」。（[2026-12-06](https://x.com/poteto/status/2129382835240710394)） → *[軟體工廠那篇](../poteto-software-factory/#appendix-the-debate-on-x-november-and-december)*
+
+??? quote "Posts 25 to 28, added 2026-12-14, newest last (click to open)"
+
+    25. "we need to go way faster. way, way, way, way, way, way faster. impress me. i believe in u big dawg": the delusional goal, said louder. ([2026-12-09](https://x.com/poteto/status/2130563337302004007)) → *Part 1*
+    26. "some of the most interesting software and games are gonna be built by people who’ve never coded in their lives but have built up a lot of taste" and "also, delusional goals work!", with a clip of the streamer xQc building a Roblox game with agents on stream. ([2026-12-10](https://x.com/poteto/status/2130720250438230217)) → *Part 1*
+    27. "rageprompt like a super overlord": seven game development prompts in that voice (parallel versions, bot swarms, invariants, property tests, a frame rate target, "verify it empirically") and 28 game design terms, "some words to yell at the swarm". Her reply: "we should rename prompts to “op spells”". ([2026-12-13](https://x.com/poteto/status/2131783153215766591), [reply](https://x.com/poteto/status/2131849254553747496)) → *Part 1, Learn new words*
+    28. "learn more words", then "know more words/concepts/mental models = you can describe your vision more clearly". ([2026-12-14](https://x.com/poteto/status/2132279637657235527), [reply](https://x.com/poteto/status/2132279889122476512)) → *Learn new words*
+
+    ??? note "中譯"
+
+        2026-12-14 補收的貼文，越後面越新：
+
+        25. 「我們要快得多。快得多得多得多。讓我驚豔。我相信你，大兄弟」：把妄想型目標講得更大聲。（[2026-12-09](https://x.com/poteto/status/2130563337302004007)） → *第一部分*
+        26. 「一些最有意思的軟體和遊戲，會由從沒寫過程式、但累積了很多品味的人做出來」，以及「還有，妄想型目標有用！」，附一段實況主 xQc 直播用 agent 做 Roblox 遊戲的影片。（[2026-12-10](https://x.com/poteto/status/2130720250438230217)） → *第一部分*
+        27. 「像超級霸主一樣暴怒地下 prompt」：用這個口氣寫的七條遊戲開發 prompt（平行做多個版本、成群的 bot、不變量、property test、幀率目標、「用實證驗證」），以及 28 個遊戲設計術語，「對 agent 群喊的詞」。她的回覆：「我們應該把 prompt 改名叫『op spells』（強力咒語）」。（[2026-12-13](https://x.com/poteto/status/2131783153215766591)、[回覆](https://x.com/poteto/status/2131849254553747496)） → *第一部分、學新詞彙*
+        28. 「學更多詞」，接著是「會的詞、概念、心智模型越多，就越能把你的願景講清楚」。（[2026-12-14](https://x.com/poteto/status/2132279637657235527)、[回覆](https://x.com/poteto/status/2132279889122476512)） → *學新詞彙*
 
 pstack is how she packages this. It ships 60 skills ([24 principles](#appendix-the-24-principles) and 36 working skills), and `/poteto-mode` routes each task to one of 22 playbooks. The guide adds the reason human review sits outside the ranking: "A reviewer who must catch the same mistake on every PR is the problem this fixes."
 
@@ -209,6 +226,30 @@ A delusional goal still needs the done check from the list above, or there is no
     3. **要證據。**「在 prompt 裡撒上『empirical(ly)』有點像作弊碼」：「be empirical」「prove empirically」（[第 23 條](https://x.com/poteto/status/2127183911050690606)）。
 
     妄想的目標還是要配上面清單裡的完成檢查，不然無從判斷有沒有做到（這是我的解讀，不是她的話）。
+
+She keeps coming back to the second one: "we need to go way faster. way, way, way, way, way, way faster. impress me. i believe in u big dawg" ([post 25](https://x.com/poteto/status/2130563337302004007)), and "also, delusional goals work!" ([post 26](https://x.com/poteto/status/2130720250438230217)).
+
+On 2026-12-13 she rewrote post 22 for game development as a "rageprompt" ([post 27](https://x.com/poteto/status/2131783153215766591)). Its wording ("megacook", "get everybody back to work before i get really mad") comes from clips she had shared of the streamer xQc prompting agents on stream, and each bullet is a method from this note: build several versions and keep the best, fuzz with bots and keep every crash as a replay seed, prove invariants or get a counterexample, turn each bug into a property test, profile to a number, and verify empirically (my reading, not hers).
+
+??? quote "Her 2026-12-13 post, the seven prompts (click to open)"
+
+    rageprompt like a super overlord
+
+    - spawn a fuckton of agents to megacook 5 different versions of the game in parallel. keep the best and delete the others
+    - mass swarm 10,000 headless bots to grief the map until they clip through walls, dupe loot, or crash the server. save every crash as a replay seed and don't stop until all 10,000 pass
+    - swarm it hard: have bots play 1,000 matches like the most disgusting rats imaginable. find every degenerate strategy and patch out the boring ones
+    - effort max. find every implicit invariant in the loot and extraction loop (no dupes, no softlocks, no clipping out of bounds). prove them or hand me a counterexample. make no mistakes
+    - turn every scuffed bug into a permanent property test so the next swarm can never reintroduce it
+    - spawn 200 exploding cars downtown, profile until it holds 120fps, then delete half the codebase without breaking anything
+    - stop telling me "it works." i buy tokens for you to know what the problem is. boot the game, verify it empirically, and get everybody back to work before i get really mad
+
+    ([2026-12-13](https://x.com/poteto/status/2131783153215766591))
+
+??? note "中譯"
+
+    她一直回頭講第二條：「我們要快得多。快得多得多得多。讓我驚豔。我相信你，大兄弟」（[第 25 條](https://x.com/poteto/status/2130563337302004007)），以及「還有，妄想型目標有用！」（[第 26 條](https://x.com/poteto/status/2130720250438230217)）。
+
+    2026-12-13 她把第 22 條改寫成遊戲開發版的「暴怒 prompt」（[第 27 條](https://x.com/poteto/status/2131783153215766591)）。用語（「megacook」「在我真的生氣之前叫大家回去工作」）來自她轉貼過的實況主 xQc 直播下 prompt 的片段；每一條都是這篇裡的方法：做幾個版本留最好的、用 bot 做 fuzz 並把每次當機存成重播種子、證明不變量或拿出反例、每個 bug 變成 property test、效能要有數字、用實證驗證（這是我的解讀，不是她的話）。
 
 The twelve words from her post are in [the appendix](#learn-new-words).
 
@@ -312,6 +353,12 @@ In the talk the same order is an inverse pyramid: API design and architecture, t
     越往下，越依賴有人讀文字。lint 自己會失敗；指示檔裡的規則被跳過時不會有任何聲音（「agent 跳過它時，什麼都不會失敗。」）。agent 會抄最近的範例，所以一條 workaround 註解會擴散（[第 4 條](https://x.com/poteto/status/2110149626133438732)）。確定性的檢查比規則和 skill 省 token（[第 10 條](https://x.com/poteto/status/2129498256610832769)），而且不管每個人怎麼下 prompt，都用同一條標準（[第 13 條](https://x.com/poteto/status/2130101150418346219)）。
 
     演講裡同樣的順序畫成倒金字塔：API 設計和架構，接著 lint、型別和測試，再來是 runtime 和形式驗證，最後是「一點點文字」。她建議的導入方式：「先加一條 lint 規則擋住反模式的新用法，再把舊的清掉」。迴圈最後才自動化，因為「如果你內層的寫 code 迴圈產出 slop，把它自動化只會產出更多 slop」（[15:21](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=921s)）。
+
+On her 2026-12-11 stream she redrew the pyramid with a cost arrow: prose is paid in tokens on every conversation and in evals on every new model, and human review in salary. That part is in [the software factory note](../poteto-software-factory/#why-the-bottom-of-the-pyramid-costs-the-most).
+
+??? note "中譯"
+
+    她在 2026-12-11 的直播重畫了這個金字塔，加上一支成本箭頭：prose 每次對話都付 token，每換一個新模型都要付 eval，人工 review 付的是薪水。這部分寫在[軟體工廠那篇](../poteto-software-factory/#why-the-bottom-of-the-pyramid-costs-the-most)。
 
 ## Part 3 · The loops
 *第三部分：三個迴圈*
@@ -689,45 +736,11 @@ In the morning, `/show-me-your-work` reads the decision log (`decisions.tsv`: ti
 ## The software factory debate
 *軟體工廠之爭：為什麼這整套就是她的答案*
 
-**Source:** [her posts on "software factory", 2026-11-06 to 2026-12-08](https://x.com/poteto) | [post 24](https://x.com/poteto/status/2129382835240710394)
-
-![eno-reyes-factory-diagram](/assets/blog/poteto-seven-layers/eno-reyes-factory-diagram.jpg)
-*賣工廠那一方的圖：Eno Reyes（Factory 公司）在 2026-11-07 的[討論串](https://x.com/poteto/status/2118904450106654888)裡貼的流程，訊號 → 分派 → Droid 建置 → 驗證 → 出貨與觀察，上面有人訂規則和自主等級 L1 到 L4*
-
-![poteto-inverse-pyramid](/assets/blog/poteto-seven-layers/poteto-inverse-pyramid.png)
-*poteto 的倒金字塔：codebase、靜態分析、驗證、文字，最後才是人工 review（同一串討論）*
-
-In November and December 2026 a debate ran on X over "software factories": systems, often sold by vendors, that turn signals into shipped code with agents. Her position, in her words:
-
-1. **The term is empty.** An earlier post: "hot take: you don't need a software factory, and i don't love the term. it's just marketing" and "all you need is good software engineering and investing your tokens in the right places. the more deterministic the better (and token efficient)" ([2026-11-06](https://x.com/poteto/status/2118613050462728659)). A month later it is "a term that has been so semantically diffused to become a meaningless weasel word." ([2026-12-08](https://x.com/poteto/status/2130046873268334977)) Also: "it is the web 2.0 of the agentic era" ([2026-12-07](https://x.com/poteto/status/2129695258489590050)), and "so is vim a software factory?" ([2026-12-08](https://x.com/poteto/status/2130072941622677553))
-2. **Talk about techniques instead.** "most of these techniques push agent judgment into determinism, leading to more predictable results, and much more token efficiency as your codebase governs itself. and it doesn't lock you into any vendor's proprietary products, since it's code you own yourself." Her list of those techniques, sorted into the seven layers, is in [the appendix](#her-technique-list-layer-by-layer). She closes the post with: *the best "factories" are the ones you build and design yourself with your own code!* ([2026-12-08](https://x.com/poteto/status/2130046873268334977))
-3. **Centralized factories carry old habits.** "centralized factories are for teams that want to bring their pre-agent bureaucracy into their agentic era". And "the floor is rising, but so is the ceiling" ([2026-12-07](https://x.com/poteto/status/2129698467220197418)). Her shortest version, 2026-12-06: "centralized software factories are planned economies" and "bet on individual excellence instead" ([post 24](https://x.com/poteto/status/2129382835240710394)).
-4. **Culture decides as much as tools.** "for example the idea that every engineer gets a strict $100 a month token budget, not giving them the best tools or severely restricting what those tools can do (IT jail) will only result in a failed AI transformation." And "true AI transformation imo is as much about this culture change as it is with adopting the technology" ([2026-12-08](https://x.com/poteto/status/2130176937515450725)).
-5. **Receipts.** "the grok bot team (not just me) merged 11k PRs last month, and we release a new stable version of the client at least once a day." It is "not a dark factory with no humans involved, or a centralized one where the process is very structured." ([2026-11-07](https://x.com/poteto/status/2118904450106654888)) The talk's description gives "11,000 pull requests in one month, with a revert rate around 0.5%." ([talk description](https://www.youtube.com/watch?v=O_zcc6Xl12g))
-6. **Old tools, new time.** "fundamentally these are tools we’ve had but never had the time to explore and deploy, until now!" ([2026-11-07](https://x.com/poteto/status/2118904450106654888))
+This section moved on 2026-12-14 to its own note, [poteto on software factories](../poteto-software-factory/), together with her 2026-12-11 stream on the topic. In one line: she objects to the term, not the idea, and her answer is this stack built as code you own, with the trigger added last.
 
 ??? note "中譯"
 
-    2026 年 11、12 月，X 上在吵「軟體工廠」：用 agent 把各種訊號（工單、警報、使用者回報）自動變成上線程式的系統，常常是廠商在賣。她的立場，用她的話：
-
-    1. **這個詞是空的。** 她較早的一篇：「說個可能不受歡迎的看法：你不需要軟體工廠，我也不喜歡這個詞，它只是行銷」，以及「你需要的只是好的軟體工程，把 token 花在對的地方。越確定性越好（也越省 token）」（[2026-11-06](https://x.com/poteto/status/2118613050462728659)）。一個月後，它是「語意被稀釋到變成毫無意義的空話的詞」（[2026-12-08](https://x.com/poteto/status/2130046873268334977)）。還有：「它是 agent 時代的 web 2.0」（[2026-12-07](https://x.com/poteto/status/2129695258489590050)），以及「那 vim 也算軟體工廠嗎？」（[2026-12-08](https://x.com/poteto/status/2130072941622677553)）
-    2. **改談具體技巧。**「這些技巧大多把 agent 的判斷推向確定性，結果更可預測，而且 codebase 自己管自己，token 效率高很多。它也不會把你綁在任何廠商的專有產品上，因為那是你自己擁有的程式碼。」她把這些技巧分到七層的清單，在[附錄](#her-technique-list-layer-by-layer)。她的結尾：*最好的「工廠」，是你用自己的程式碼親手打造和設計的那一個！*（[2026-12-08](https://x.com/poteto/status/2130046873268334977)）
-    3. **集中式工廠帶著舊習慣。**「集中式工廠是給想把 agent 之前的官僚流程帶進 agent 時代的團隊用的」。還有「底線在上升，天花板也在上升」（[2026-12-07](https://x.com/poteto/status/2129698467220197418)）。她最短的版本，2026-12-06：「集中式軟體工廠是計畫經濟」，以及「改押注在個人的卓越上」（[第 24 條](https://x.com/poteto/status/2129382835240710394)）。
-    4. **文化跟工具一樣關鍵。**「例如每個工程師每月嚴格只有 100 美元 token 預算、不給最好的工具，或嚴重限制工具能做的事（IT 監獄），只會讓 AI 轉型失敗。」還有「我認為真正的 AI 轉型，文化改變和採用技術一樣重要」（[2026-12-08](https://x.com/poteto/status/2130176937515450725)）。
-    5. **拿出證據。**「Grok Bot 團隊（不只我）上個月合併了 1.1 萬個 PR，客戶端每天至少出一個穩定版。」它「不是沒有人參與的黑暗工廠，也不是流程高度結構化的集中式工廠」（[2026-11-07](https://x.com/poteto/status/2118904450106654888)）。演講的介紹寫著「一個月 11,000 個 PR，revert 率約 0.5%」（[演講介紹](https://www.youtube.com/watch?v=O_zcc6Xl12g)）。
-    6. **舊工具，現在終於有時間用。**「這些其實是我們一直都有、但從來沒時間研究和部署的工具，直到現在！」（[2026-11-07](https://x.com/poteto/status/2118904450106654888)）
-
-How the two pictures line up (my reading, not hers): the vendor diagram is a pipeline, the order in which work moves. Her stack says where the checks inside that pipeline should live, and that most of them should be code you own rather than a product you buy. The "Validate" column in the vendor picture is her layers 2 to 6.
-
-??? note "中譯"
-
-    兩張圖怎麼對起來（我的解讀，不是她的話）：廠商的圖是一條流水線，講工作依什麼順序移動。她的七層講的是流水線裡的檢查該放在哪，而且大部分應該是你自己擁有的程式碼，不是買來的產品。廠商圖裡的「Validate」那一欄，就是她的第 2 到 6 層。
-
-In an interview, this debate becomes a question of its own: see [build or buy a software factory](../agent-harness-design-frame/#follow-up-build-or-buy-a-software-factory).
-
-??? note "中譯"
-
-    面試時這場爭論本身就可能是一題：見 [自己做還是買軟體工廠](../agent-harness-design-frame/#follow-up-build-or-buy-a-software-factory)。
+    這一節在 2026-12-14 搬到獨立的一篇 [poteto 談軟體工廠](../poteto-software-factory/)，連同她 2026-12-11 談這個主題的直播。一句話：她反對的是這個詞，不是這個概念；她的答案是用你自己擁有的程式碼做出這整套，觸發器最後才加。
 
 ## Further reading
 *延伸閱讀*
@@ -829,6 +842,18 @@ Reference for the words used above: the twelve words from her [2026-12-03 post](
 ??? note "中譯"
 
     「學新詞彙。你只能要求你想像得到的東西。」（[2026-12-03](https://x.com/poteto/status/2128224903812006072)）她接著回：「試試 pstack 的 /reframe，幫你學會並用上這些詞！」（[回覆](https://x.com/poteto/status/2128227297828421937)）知道一件事的專家用語，才有辦法跟 agent 要它；`/reframe` 會針對你的描述給 8 到 12 個這種詞，再用它們改寫你的描述。
+
+She said it again on 2026-12-14, "learn more words", then "i was being genuine btw lmao" and "know more words/concepts/mental models = you can describe your vision more clearly" ([post 28](https://x.com/poteto/status/2132279637657235527), [reply](https://x.com/poteto/status/2132279889122476512)). On her stream three days earlier she put vocabulary next to taste as what sets builders apart ([the software factory note](../poteto-software-factory/#where-the-engineer-moves)). Her 2026-12-13 rageprompt ends with a game design version of the twelve words: 28 terms, from "coyote time" and "input buffering" to "pity timer" and "AI director" ([post 27](https://x.com/poteto/status/2131783153215766591)).
+
+??? quote "Her 2026-12-13 list, &quot;some words to yell at the swarm&quot; (click to open)"
+
+    favor the shooter · bullet magnetism · hit confirmation · sound occlusion · audio prioritization · silhouette readability · air strafing · momentum preservation · coyote time · input buffering · the 40 second rule (for open world games) · visual weenies · sightlines · weight transfer · drift forgiveness · active ragdolls · systemic interactions · diegetic UI · audio ducking · loot gradient · variable ratio rewards · pity timer · economy sink · encumbrance · rubber banding · oneshot protection · AI director · invisible tutorial
+
+    ([2026-12-13](https://x.com/poteto/status/2131783153215766591); the bullets are joined with · here)
+
+??? note "中譯"
+
+    2026-12-14 她又講了一次：「學更多詞」，接著「我是認真的啦 lmao」，以及「會的詞、概念、心智模型越多，就越能把你的願景講清楚」（[第 28 條](https://x.com/poteto/status/2132279637657235527)、[回覆](https://x.com/poteto/status/2132279889122476512)）。三天前的直播裡，她把詞彙和品味並列為區分創作者的東西（[軟體工廠那篇](../poteto-software-factory/#where-the-engineer-moves)）。她 2026-12-13 的暴怒 prompt 結尾附了一份遊戲設計版的詞表：28 個詞，從「coyote time」「input buffering」到「pity timer」「AI director」（[第 27 條](https://x.com/poteto/status/2131783153215766591)）。
 
 The twelve words, grouped by field (the grouping and explanations are mine; X's automatic translation of several is wrong, for example "information scent" is not 資訊香氣 and "liveness" is not 活力):
 

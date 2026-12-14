@@ -16,6 +16,7 @@ python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" p
   --image "4_課程/開發工具與工作流/poteto_media/fig_poteto_framework.png" \
   --tag Agents --tag Architecture --tag Evals \
   --link "Agent harness面試準備=agent-harness-design-frame" \
+  --link "poteto軟體工廠_先修迴圈再自動化=poteto-software-factory" \
   --url "$PS/guide/=$GH/docs/guide/" \
   --url "$PS/skills/=$GH/skills/" \
   --url "$PS/aie-talk-transcript_2026-12-10=https://www.youtube.com/watch?v=O_zcc6Xl12g" \
@@ -44,5 +45,19 @@ python3 tools/vault_to_post.py "$DIR/Agent harness面試準備.md" agent-harness
   --image "4_課程/開發工具與工作流/agent_harness_media/fig_harness_answer_frame.png" \
   --tag Agents --tag Evals --tag Security \
   --link "poteto方法論_pstack與名詞解釋=poteto-seven-layers" \
+  --link "poteto軟體工廠_先修迴圈再自動化=poteto-software-factory" \
   --drop-section "Your own evidence" \
   --drop-line "「Your own evidence」一節是我自己在 wstack"
+
+SF=raw/articles/poteto-software-factory_2026-12-14
+python3 tools/vault_to_post.py "$DIR/poteto軟體工廠_先修迴圈再自動化.md" poteto-software-factory --fold "中譯" \
+  --vault "$VAULT" --date 2026-12-14 \
+  --description "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
+  --image "$SF/dont-automate-a-bad-loop.png" \
+  --tag Agents --tag Architecture --tag Evals \
+  --link "poteto方法論_pstack與名詞解釋=poteto-seven-layers" \
+  --link "Agent harness面試準備=agent-harness-design-frame" \
+  --replace " ([[$SF/stream-quote-check_2026-12-14|the check]])=>" \
+  --replace "（[[$SF/stream-quote-check_2026-12-14|檢查紀錄]]）=>" \
+  --url "$SF/poteto-x-posts_2026-12-14=https://x.com/poteto" \
+  --url "$PS/software-factory/poteto-x-software-factory_2026-12-08=https://x.com/poteto"
