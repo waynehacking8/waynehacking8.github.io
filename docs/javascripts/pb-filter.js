@@ -175,6 +175,7 @@
      scroll-up. Bound once to window, so it survives .pb-main swaps. */
   var stripArmed = false;
   var articleTocObserver = null;
+  var articleTocScroll = null;
   var articleTocMedia = window.matchMedia("(min-width: 1024px)");
   var articleTocMediaArmed = false;
   var articleTocFit = null;
@@ -247,6 +248,10 @@
       articleTocObserver.disconnect();
       articleTocObserver = null;
     }
+    if (articleTocScroll) {
+      window.removeEventListener("scroll", articleTocScroll);
+      articleTocScroll = null;
+    }
     document.querySelectorAll('.pb-article-toc a').forEach(function (link) {
       link.classList.remove("pb-toc-active");
       link.removeAttribute("aria-current");
@@ -261,6 +266,9 @@
       slot.replaceChildren(template.content.firstElementChild.cloneNode(true));
     }
     else if (clearWhenMissing) slot.replaceChildren();
+    /* soft navigation keeps the sidebar, so its compact state follows the TOC here */
+    var side = slot.closest(".pb-side");
+    if (side) side.classList.toggle("pb-side--compact", !!slot.querySelector(".pb-article-toc--desktop"));
   }
 
   function initArticleToc() {
@@ -277,6 +285,8 @@
       articleTocFit = function () { fitDesktopToc(desktopBox); };
       articleTocFit();
       window.addEventListener("resize", articleTocFit);
+      /* the name and CJK web fonts can land after this and change the profile height */
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(articleTocFit);
     }
     var links = toc.querySelectorAll('a[href^="#"]');
     if (!links.length) return;
@@ -300,14 +310,24 @@
     };
     if (headings[0]) setActive(headings[0].id);
     if (!headings.length || typeof IntersectionObserver === "undefined") return;
-    articleTocObserver = new IntersectionObserver(function () {
+    var update = function () {
       var current = headings[0];
       headings.forEach(function (heading) {
         if (heading.getBoundingClientRect().top <= 150) current = heading;
       });
       if (current) setActive(current.id);
-    }, { rootMargin: '-120px 0px -65% 0px' });
+    };
+    articleTocObserver = new IntersectionObserver(update, { rootMargin: '-120px 0px -65% 0px' });
     headings.forEach(function (heading) { articleTocObserver.observe(heading); });
+    /* A jump (scrollbar drag, End key) can carry a heading past the observer's band without
+       ever intersecting it, so a scroll listener settles the current section too. */
+    var pending = false;
+    articleTocScroll = function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; update(); });
+    };
+    window.addEventListener("scroll", articleTocScroll, { passive: true });
   }
 
   function initArticleTocMedia() {

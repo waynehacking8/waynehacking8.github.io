@@ -1148,6 +1148,27 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-article-toc a:hover { background: none; border-left-color: transparent; color: var(--pb-ink); font-weight: 400; }
 .pb-article-toc a.pb-toc-active { background: none; border-left-color: var(--pb-link); color: var(--pb-link); font-weight: 600; }
 .pb-article-toc--mobile li a { border-left: 0; }
+/* Article pages: the profile shrinks so the table of contents under it shows whole
+   (2026-12-14, Wayne: shrink the whole profile so each post's contents read at a glance).
+   main.html sets the class on a full load; pb-filter.js keeps it in step on soft navigation. */
+@media (min-width: 1024px) {
+  .pb-side.pb-side--compact img.pb-avatar { width: 40%; height: 92px; margin-top: 0; }
+  .pb-side--compact .pb-name { font-size: 22px; line-height: 1.2; margin: 6px 0 0; }
+  .pb-side--compact .pb-cjk { font-size: 16px; line-height: 1.3; }
+  .pb-side--compact .pb-icons { padding: 2px 0; }
+  .pb-side--compact .pb-icons a { width: 28px; height: 28px; }
+  .pb-side--compact .pb-icons .twemoji { width: 14px; height: 14px; }
+  .pb-side--compact .pb-loc { width: 170px; padding-top: 2px; font-size: 13px; }
+  .pb-side--compact .pb-loc .twemoji { width: 22px; }
+  .pb-side--compact .pb-loc .twemoji svg { width: 13px; height: 13px; }
+  .pb-side--compact .pb-quote { margin-top: 6px; font-size: 12.5px; }
+  .pb-side--compact .pb-quote::before,
+  .pb-side--compact .pb-quote::after { font-size: 18px; }
+  .pb-side--compact .pb-sidebar-toc-slot { margin-top: .5rem; }
+  .pb-side--compact .pb-article-toc--desktop { padding-top: .5rem; }
+  .pb-side--compact .pb-article-toc > p { margin-bottom: .3rem; }
+  .pb-side--compact .pb-article-toc a { padding-top: .12rem; padding-bottom: .12rem; }
+}
 
 /* ---------- article body, modelled on Lil'Log and Medium (2026-11-17) ----------
    Content carries the page: equations sit centred on the paper, tables are

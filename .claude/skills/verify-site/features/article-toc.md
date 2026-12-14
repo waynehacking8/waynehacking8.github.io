@@ -12,6 +12,7 @@ collapsible box above the post.
 - `toc-no-hash` leaves the URL without `#anchor` while reading (`navigation.tracking` is off).
 - `toc-soft-nav` rebuilds the TOC after soft navigation from the blog index.
 - `toc-phone` shows `.pb-article-toc--mobile` and hides the desktop TOC under 1024 px.
+- `toc-compact-profile` shrinks the profile above the TOC on posts (`pb-side--compact`) and restores it on other pages after soft navigation.
 
 ## How to get to it (user POV)
 
@@ -32,6 +33,7 @@ Preconditions:
   bottom is at or above the window bottom, the active entry lies inside the box, and `location.hash` is empty.
 - **Soft navigation.** The same script opens `/blog/`, clicks the post's `a.pb-post-card`, waits for
   `pb-is-navigating` to clear, and repeats the scroll checks. Exactly one entry has `aria-current`.
+- **Compact profile.** After the soft navigation the sidebar has `pb-side--compact`; the script then clicks the `About` tab and the class is gone.
 - **Phone.** At 390x844 the mobile TOC is visible and the desktop TOC has no height.
 - **Proof.** `article-toc.json` has `"pass": true`; look at `toc-desktop-700.png` (TOC inside the
   window, current section highlighted) and `toc-phone.png`.

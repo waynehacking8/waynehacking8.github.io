@@ -155,7 +155,7 @@
   </nav>
 {%- endmacro %}
 <div class="pb-grid">
-<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}" aria-label="Profile">
+<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}{% if is_post and page.toc %} pb-side--compact{% endif %}" aria-label="Profile">
   <img class="pb-avatar" src="/assets/profile.webp" width="640" height="640"
        alt="Wei-Cheng (Wayne) Chiu" decoding="async" fetchpriority="high" />
   <p class="pb-name">Wei-Cheng <b>Chiu</b></p>

@@ -1,6 +1,6 @@
 // Article table of contents: the desktop TOC stays inside the window while the sticky profile rail
 // is pinned, keeps the current section's entry in view, and reading never writes #anchors into the
-// URL. Checked on a hard load and after soft navigation from the blog index; on a phone the TOC is
+// URL. The profile above it is compact on posts only. Checked on a hard load and after soft navigation from the blog index; on a phone the TOC is
 // the collapsible one above the post. Run through drive.sh (it fills __BASE__ and __OUT__).
 // Prints one JSON line: { pass, checks: [{ name, ok, detail }] }.
 const BASE = "__BASE__";
@@ -70,6 +70,14 @@ const soft = await page.evaluate(() => ({
 check("soft navigation reached the post", soft.path.endsWith("/inference-engines-talked-about/") && !soft.navigating, soft.path);
 check("soft navigation: one current TOC entry", soft.current === 1, String(soft.current));
 await scrollChecks("soft nav 700px");
+
+// The profile is compact on posts only; soft navigation keeps the sidebar, so the class must follow.
+const compactOnPost = await page.evaluate(() => document.querySelector(".pb-side").classList.contains("pb-side--compact"));
+check("soft nav: profile compact on the post", compactOnPost, String(compactOnPost));
+await page.evaluate(() => [...document.querySelectorAll("a.pb-nav-link")].find((a) => a.textContent.trim() === "About").click());
+await wait(2500);
+const about = await page.evaluate(() => ({ path: location.pathname, compact: document.querySelector(".pb-side").classList.contains("pb-side--compact") }));
+check("soft nav: profile full size again on About", about.path === "/" && !about.compact, JSON.stringify(about));
 
 // Phone: the desktop TOC is hidden and the collapsible TOC sits above the post.
 await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
