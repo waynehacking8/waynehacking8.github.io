@@ -5,3 +5,6 @@ __pycache__/
 
 # build artefact of cv/cv.tex; the published copy is docs/cv.pdf
 cv/cv.pdf
+
+# verify-site evidence (screenshots, logs); summarise a run in a dated verification/*.md by hand
+verification/runs/
