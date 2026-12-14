@@ -334,6 +334,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    proportion and object-position keeps the head in frame under the crop.
    NOTE: sizes here are px, not rem — Material's root is 20px, not pbb's 16px,
    so rem values from pbb's stylesheet would come out 25% too large. */
+.pb-avatar-frame { display: contents; }
 .pb-side img.pb-avatar {
   width: 79%;
   height: 180px;
@@ -1148,26 +1149,48 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-article-toc a:hover { background: none; border-left-color: transparent; color: var(--pb-ink); font-weight: 400; }
 .pb-article-toc a.pb-toc-active { background: none; border-left-color: var(--pb-link); color: var(--pb-link); font-weight: 600; }
 .pb-article-toc--mobile li a { border-left: 0; }
-/* Article pages: the profile shrinks so the table of contents under it shows whole
-   (2026-12-14, Wayne: shrink the whole profile so each post's contents read at a glance).
+/* Article pages: a small profile header (photo left, name, CJK name and links right, then location
+   and motto in one small line each) so the table of contents under it shows whole and reads at a
+   glance (2026-12-14, Wayne: shrink the whole profile, then "not small or refined enough").
    main.html sets the class on a full load; pb-filter.js keeps it in step on soft navigation. */
 @media (min-width: 1024px) {
-  .pb-side.pb-side--compact img.pb-avatar { width: 40%; height: 92px; margin-top: 0; }
-  .pb-side--compact .pb-name { font-size: 22px; line-height: 1.2; margin: 6px 0 0; }
-  .pb-side--compact .pb-cjk { font-size: 16px; line-height: 1.3; }
-  .pb-side--compact .pb-icons { padding: 2px 0; }
-  .pb-side--compact .pb-icons a { width: 28px; height: 28px; }
-  .pb-side--compact .pb-icons .twemoji { width: 14px; height: 14px; }
-  .pb-side--compact .pb-loc { width: 170px; padding-top: 2px; font-size: 13px; }
-  .pb-side--compact .pb-loc .twemoji { width: 22px; }
-  .pb-side--compact .pb-loc .twemoji svg { width: 13px; height: 13px; }
-  .pb-side--compact .pb-quote { margin-top: 6px; font-size: 12.5px; }
+  .pb-side.pb-side--compact {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    text-align: left;
+  }
+  .pb-side--compact .pb-avatar-frame {
+    display: block; grid-column: 1; grid-row: 1 / span 3;
+    width: 58px; height: 58px; overflow: hidden; border-radius: 8px;
+  }
+  /* the photo is a wide shot; zoom in on the face for a 58 px thumbnail */
+  .pb-side.pb-side--compact img.pb-avatar {
+    width: 100%; height: 100%; margin: 0; border-radius: 0;
+    object-position: center top; transform: scale(2.1); transform-origin: 54% 17%;
+  }
+  .pb-side--compact .pb-name { grid-column: 2; margin: 0; font-size: 21px; line-height: 1.1; }
+  .pb-side--compact .pb-cjk { grid-column: 2; margin: 1px 0 0; font-size: 14px; line-height: 1.2; text-indent: 0; }
+  .pb-side--compact .pb-icons { grid-column: 2; justify-content: flex-start; gap: 0; margin: 2px 0 0 -5px; padding: 0; }
+  .pb-side--compact .pb-icons a { width: 24px; height: 24px; border-radius: 4px; }
+  .pb-side--compact .pb-icons .twemoji { width: 13px; height: 13px; }
+  .pb-side--compact .pb-loc { grid-column: 1 / -1; width: auto; margin: 10px 0 0; padding: 0; font-size: 12.5px; color: var(--pb-muted); }
+  .pb-side--compact .pb-loc .twemoji { width: 16px; justify-content: flex-start; }
+  .pb-side--compact .pb-loc .twemoji svg { width: 12px; height: 12px; }
+  .pb-side--compact .pb-quote { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; letter-spacing: 0; }
   .pb-side--compact .pb-quote::before,
-  .pb-side--compact .pb-quote::after { font-size: 18px; }
-  .pb-side--compact .pb-sidebar-toc-slot { margin-top: .5rem; }
-  .pb-side--compact .pb-article-toc--desktop { padding-top: .5rem; }
-  .pb-side--compact .pb-article-toc > p { margin-bottom: .3rem; }
-  .pb-side--compact .pb-article-toc a { padding-top: .12rem; padding-bottom: .12rem; }
+  .pb-side--compact .pb-quote::after { font-size: 15px; }
+  .pb-side--compact .pb-sidebar-toc-slot { grid-column: 1 / -1; margin-top: 12px; }
+  .pb-side--compact .pb-article-toc--desktop { padding-top: 10px; }
+  .pb-side--compact .pb-article-toc > p { margin: 0 0 6px; font-size: 12.5px; color: var(--pb-muted); letter-spacing: .02em; }
+  .pb-side--compact .pb-article-toc a { padding: 3px 6px 3px 12px; font-size: 13px; line-height: 1.35; }
+  .pb-side--compact .pb-article-toc ol ol a { padding-left: 24px; font-size: 12.5px; }
+  .pb-side.pb-side--compact .pb-article-toc li { margin: 0; }
+  .pb-side.pb-side--compact .pb-article-toc ol ol { margin: 0; }
+  /* subsections show under the current section only (pb-filter.js sets pb-toc-open) */
+  .pb-side--compact .pb-article-toc--desktop li > ol { display: none; }
+  .pb-side--compact .pb-article-toc--desktop li.pb-toc-open > ol { display: block; }
 }
 
 /* ---------- article body, modelled on Lil'Log and Medium (2026-11-17) ----------

@@ -12,7 +12,8 @@ collapsible box above the post.
 - `toc-no-hash` leaves the URL without `#anchor` while reading (`navigation.tracking` is off).
 - `toc-soft-nav` rebuilds the TOC after soft navigation from the blog index.
 - `toc-phone` shows `.pb-article-toc--mobile` and hides the desktop TOC under 1024 px.
-- `toc-compact-profile` shrinks the profile above the TOC on posts (`pb-side--compact`) and restores it on other pages after soft navigation.
+- `toc-compact-profile` shrinks the profile above the TOC on posts (`pb-side--compact`: photo thumbnail, name and links in one block) and restores it on other pages after soft navigation.
+- `toc-collapse` lists subsections under the current section only (`li.pb-toc-open`), so no post's TOC needs a scrollbar at a 760 px window.
 
 ## How to get to it (user POV)
 
@@ -25,8 +26,7 @@ collapsible box above the post.
 Preconditions:
 
 - `doctor.sh PORT` prints OK, or the live site is the target.
-- `/blog/inference-engines-talked-about/` exists and its TOC is taller than the space under the profile
-  at a 700 px window (it has 15 entries).
+- `/blog/inference-engines-talked-about/` exists; it has 16 TOC entries, six of them subsections.
 
 - **Hard load, two heights.** Load the post at 1470x700 and 1470x900 and scroll to 30, 60 and 90 percent.
   Run `drive.sh BASE scripts/article-toc.mjs verification/runs/DATE-article-toc`. At each stop the box
@@ -40,8 +40,9 @@ Preconditions:
 
 ## Gotchas
 
-- At 700 px the box shows only a few entries and its own "Table of Contents" label scrolls out of
-  the box; that is the intended trade-off, the sidebar must fit the window.
+- The longest TOC (poteto-seven-layers: 13 sections, up to 7 subsections) shows 20 rows at most and
+  fits a 760 px window; the readability audit reports `tocScrolls` for any post whose TOC needs a
+  scrollbar at 900 px. Below about 760 px the box scrolls as a fallback.
 - The box height is set in JS (`fitDesktopToc`); `max-height` and `min-height` in extra.css are only
   the fallback. A larger CSS `min-height` pushes the box below the window again.
 - When the page reaches its end the sidebar scrolls up with the footer; the fit checks apply only

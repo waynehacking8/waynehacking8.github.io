@@ -168,6 +168,7 @@ for (const width of WIDTHS) {
     // 17. Desktop article TOC runs below the window, or the current section's entry
     // is out of view, while the page scrolls (the sticky rail must fit the window).
     // 18. A section anchor lands in the URL while reading (navigation.tracking).
+    // 19. The desktop TOC needs its own scrollbar (Wayne wants every post's TOC whole on screen).
     const toc = await page.evaluate(async () => {
       const box = document.querySelector(".pb-sidebar-toc-slot .pb-article-toc--desktop");
       if (!box || box.getBoundingClientRect().height === 0) return {};
@@ -185,6 +186,7 @@ for (const width of WIDTHS) {
           if (a.top < b.top - 1 || a.bottom > b.bottom + 1) add("tocActiveHidden", act.textContent.trim().slice(0, 40));
         }
         if (location.hash) add("hashTracking", location.hash);
+        if (box.scrollHeight > box.clientHeight + 1) add("tocScrolls", `${box.scrollHeight - box.clientHeight}px at ${f}`);
       }
       window.scrollTo(0, 0);
       return out;

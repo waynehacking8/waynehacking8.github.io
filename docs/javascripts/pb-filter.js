@@ -307,6 +307,14 @@
         else link.removeAttribute('aria-current');
         if (active) keepTocLinkInView(desktopBox, link);
       });
+      /* Only the current section's subsections are listed, so even long posts need no scrolling;
+         mark the current entry's list item and its ancestors open. */
+      toc.querySelectorAll("li.pb-toc-open").forEach(function (li) { li.classList.remove("pb-toc-open"); });
+      var current = toc.querySelector("a.pb-toc-active");
+      for (var li = current && current.parentElement; li && toc.contains(li); li = li.parentElement) {
+        if (li.tagName === "LI") li.classList.add("pb-toc-open");
+      }
+      if (current) keepTocLinkInView(desktopBox, current);
     };
     if (headings[0]) setActive(headings[0].id);
     if (!headings.length || typeof IntersectionObserver === "undefined") return;
