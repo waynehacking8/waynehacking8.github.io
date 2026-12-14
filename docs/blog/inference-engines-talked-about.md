@@ -80,11 +80,11 @@ NInfer, by HaoJun Zhang (Neroued), is "Native C++/CUDA inference for selected mo
 
 ### Seppia
 
-Seppia, by sfumato, is "a single-binary C++20 and CUDA inference engine" for Qwen4-35B-A3B and Inkling-2-Mini ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)), with prebuilt releases for the RTX 3090, RTX 4090 and Blackwell ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L36)). It holds a 1M-token context on one 24 GiB GPU ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)). Its pitch: "You should not need a $30,000 datacenter GPU or a Python stack to run frontier MoEs at hardware speed" ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L32)). It is the newest engine here, started on 2 December, and the video presents it as the daily driver. It calls itself a "Super early beta" ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L20)), and its licence is BUSL-1.1, free below $1M in revenue ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L39)). It is for one 24 GB NVIDIA card running Qwen4 every day. Video: [05:36](https://www.youtube.com/watch?v=tNg_cbIAPXY&t=336s).
+Seppia, by sfumato, is "a single-binary C++20 and CUDA inference engine" for Qwen4-35B-A3B and Inkling-2-Mini ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)), with prebuilt releases for the RTX 3090, RTX 4090 and Blackwell ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L36)). It holds a 1M-token context on one 24 GiB GPU ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)). Its pitch: "You should not need a $30,000 datacenter GPU or a Python stack to run frontier MoEs at hardware speed" ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L32)). It is the newest engine here, started on 2 December, and the video presents it as the daily driver. It calls itself a "Super early beta" ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L20)), and its licence is BUSL-1.1, free below $1M in revenue or funding ([README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L39)). It is for one 24 GB NVIDIA card running Qwen4 every day. Video: [05:36](https://www.youtube.com/watch?v=tNg_cbIAPXY&t=336s).
 
 ??? note "中譯"
 
-    Seppia 由 sfumato 開發，是「單一執行檔的 C++20 和 CUDA 推理引擎」，跑 Qwen4-35B-A3B 和 Inkling-2-Mini（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)），有給 RTX 3090、RTX 4090 和 Blackwell 的預先編好版本（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L36)）。它在一張 24 GiB 的 GPU 上放得下一百萬 token 的 context（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)）。它的主張是：「跑前沿的 MoE，不該需要三萬美元的資料中心 GPU 或一整套 Python」（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L32)）。它是這裡最新的引擎，12 月 2 日才開始，影片把它當作日常主力介紹。它自稱「非常早期的 beta」（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L20)），授權是 BUSL-1.1，營收一百萬美元以下免費（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L39)）。適合用一張 24 GB 的 NVIDIA 卡每天跑 Qwen4 的人。影片：[05:36](https://www.youtube.com/watch?v=tNg_cbIAPXY&t=336s)。
+    Seppia 由 sfumato 開發，是「單一執行檔的 C++20 和 CUDA 推理引擎」，跑 Qwen4-35B-A3B 和 Inkling-2-Mini（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)），有給 RTX 3090、RTX 4090 和 Blackwell 的預先編好版本（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L36)）。它在一張 24 GiB 的 GPU 上放得下一百萬 token 的 context（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L34)）。它的主張是：「跑前沿的 MoE，不該需要三萬美元的資料中心 GPU 或一整套 Python」（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L32)）。它是這裡最新的引擎，12 月 2 日才開始，影片把它當作日常主力介紹。它自稱「非常早期的 beta」（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L20)），授權是 BUSL-1.1，營收或募資一百萬美元以下免費（[README](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/README.md?plain=1#L39)）。適合用一張 24 GB 的 NVIDIA 卡每天跑 Qwen4 的人。影片：[05:36](https://www.youtube.com/watch?v=tNg_cbIAPXY&t=336s)。
 
 ### Basalt, Basalt-Ada and Adamant
 
@@ -153,9 +153,9 @@ openset-llm, by Open Set Labs, promises "Fast LLM inference on the hardware you 
 
 1. A Mac: MTPLX or Kapitsa; Splash on an M3 or newer; ds4 for DeepSeek V4 Flash.
 2. Any gaming GPU or Mac, without a command line: Strata.
-3. An RTX 50 card or a DGX Spark: Basalt or NInfer.
+3. An RTX 50 card: Basalt. An RTX 5090 or a DGX Spark: Basalt or NInfer.
 4. An RTX 40 card: Basalt-Ada or Adamant. On a 4090, Halocline shows what each shortcut costs.
-5. One 24 GB card: Seppia. An older or smaller NVIDIA card, from 8 GB: NInfer-all.
+5. One 24 GB NVIDIA card: Seppia. An older or smaller NVIDIA card, from 8 GB: NInfer-all.
 6. An RTX 4090 and about 110 GB of RAM: Xolotl.
 7. No GPU, on Linux or WSL2: openset-llm.
 8. Many users on GPU servers: vLLM or SGLang. Everything else: llama.cpp.
@@ -164,9 +164,9 @@ openset-llm, by Open Set Labs, promises "Fast LLM inference on the hardware you 
 
     1. Mac：MTPLX 或 Kapitsa；M3 以上可用 Splash；要跑 DeepSeek V4 Flash 就用 ds4。
     2. 任何電競 GPU 或 Mac、不想碰命令列：Strata。
-    3. RTX 50 系列或 DGX Spark：Basalt 或 NInfer。
+    3. RTX 50 系列：Basalt。RTX 5090 或 DGX Spark：Basalt 或 NInfer。
     4. RTX 40 系列：Basalt-Ada 或 Adamant。用 4090 的話，Halocline 會告訴你每個捷徑的代價。
-    5. 一張 24 GB 的卡：Seppia。較舊或較小的 NVIDIA 卡（8 GB 起）：NInfer-all。
+    5. 一張 24 GB 的 NVIDIA 卡：Seppia。較舊或較小的 NVIDIA 卡（8 GB 起）：NInfer-all。
     6. 一張 RTX 4090 加約 110 GB RAM：Xolotl。
     7. 沒有 GPU，跑 Linux 或 WSL2：openset-llm。
     8. 在 GPU 伺服器上服務很多使用者：vLLM 或 SGLang。其他情況：llama.cpp。
