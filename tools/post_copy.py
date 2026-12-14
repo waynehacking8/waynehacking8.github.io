@@ -25,7 +25,7 @@ RULES = [
      re.compile(r"wstack|~/|/Users/|\braw/|local copy|本機副本|\bvault\b|vault 裡|全文存在", re.I)),
 ]
 CHINESE = RULES[2][0]
-VERBATIM = {"poteto-seven-layers.md", "poteto-software-factory.md", "agent-harness-design-frame.md", "mflashkv-ssd-sparse-kv.md"}
+VERBATIM = {"poteto-seven-layers.md", "poteto-software-factory.md", "agent-harness-design-frame.md", "mflashkv-ssd-sparse-kv.md", "inference-engine-lessons.md"}
 
 
 def findings(text: str, skip=()):

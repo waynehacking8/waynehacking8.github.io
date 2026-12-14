@@ -17,6 +17,7 @@ nav:
       - blog/index.md
       - blog/agent-harness-design-frame.md
       - blog/poteto-seven-layers.md
+      - blog/inference-engine-lessons.md
       - blog/poteto-software-factory.md
       - blog/mflashkv-ssd-sparse-kv.md
       - blog/agent-harness-boundaries.md

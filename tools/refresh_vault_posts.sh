@@ -61,3 +61,9 @@ python3 tools/vault_to_post.py "$DIR/poteto軟體工廠_先修迴圈再自動化
   --replace "（[[$SF/stream-quote-check_2026-12-14|檢查紀錄]]）=>" \
   --url "$SF/poteto-x-posts_2026-12-14=https://x.com/poteto" \
   --url "$PS/software-factory/poteto-x-software-factory_2026-12-08=https://x.com/poteto"
+
+python3 tools/vault_to_post.py "$VAULT/1_研究/LLM推論專題/推理引擎的七個設計啟發.md" inference-engine-lessons --fold "中譯" \
+  --vault "$VAULT" --date 2026-12-14 \
+  --description "What 23 inference engines, from llama.cpp, vLLM and SGLang to one-person projects, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
+  --image "1_研究/LLM推論專題/attachments/fig_engine_memory_map.png" \
+  --tag Serving --tag Architecture

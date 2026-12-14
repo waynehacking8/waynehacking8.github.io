@@ -11,3 +11,5 @@ The hook blocks script-launched Chromium on the Mac, so render there with `rende
 ```
 sed -e 's#__BASE__#http://127.0.0.1:8765#' -e "s#__REPO__#$PWD#" -e 's#__FILES__#fig_tiers,fig_softmax_pool#' tools/figs/render_svgs_ego.mjs | ego-browser nodejs
 ```
+
+`engine_memory_map.py OUT_DIR` writes `fig_engine_memory_map.drawio` and `.png` for the inference engine lessons post: where MoE experts and KV live (GPU, host RAM, SSD) and the two ways to serve a missing expert. It uses `drawio.py`, a copy of the textbook-diagrams skill's writer, and needs draw.io desktop at `~/Applications/draw.io.app`. The PNG goes to the vault note's attachments folder; `refresh_vault_posts.sh` copies it into the post.

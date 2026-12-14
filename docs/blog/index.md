@@ -17,6 +17,15 @@ measurement or source that backs it sits right beside it.
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="inference-engine-lessons/" data-tags="Serving,Architecture">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engine-lessons/fig_engine_memory_map.png" width="2000" height="1179" class="pb-diagram" alt="Diagram: hot experts and recent KV in GPU memory, all experts, CPU cores and older KV in host RAM, cold experts and parked sessions on SSD; a missing expert is either copied in over PCIe or computed on the CPU from sent activations." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">Seven lessons from today's inference engines</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">What 23 engines, from llama.cpp, vLLM and SGLang to one-person projects, teach about where MoE experts and the KV cache should live.</span>
+<span class="pb-post-date">2026-12-14</span>
+</span>
+</a>
 <a class="pb-post-card" href="poteto-software-factory/" data-tags="Agents,Architecture">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" width="1280" height="720" alt="poteto's slide: don't automate a bad loop, from low trust to high trust to a factory with an automated trigger" loading="eager" decoding="async"><span class="pb-image-credit">Lauren Tan</span></span>
 <span class="pb-post-body">
