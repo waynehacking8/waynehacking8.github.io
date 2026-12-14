@@ -64,6 +64,13 @@ python3 tools/vault_to_post.py "$DIR/poteto軟體工廠_先修迴圈再自動化
 
 python3 tools/vault_to_post.py "$VAULT/1_研究/LLM推論專題/推理引擎的七個設計啟發.md" inference-engine-lessons --fold "中譯" \
   --vault "$VAULT" --date 2026-12-14 \
-  --description "What 23 inference engines, from llama.cpp, vLLM and SGLang to one-person projects, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
+  --description "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
   --image "1_研究/LLM推論專題/attachments/fig_engine_memory_map.png" \
   --tag Serving --tag Architecture
+
+python3 tools/vault_to_post.py "$VAULT/1_研究/LLM推論專題/最近大家在討論的推理引擎.md" inference-engines-talked-about --fold "中譯" \
+  --vault "$VAULT" --date 2026-12-14 \
+  --description "The local inference engines people discussed in 2026, from 云八云's video and the most starred new projects: what each one is, who builds it, why it drew attention and who it is for." \
+  --image "1_研究/LLM推論專題/attachments/fig_engine_family_tree.png" \
+  --link "推理引擎的七個設計啟發=inference-engine-lessons" \
+  --tag Serving

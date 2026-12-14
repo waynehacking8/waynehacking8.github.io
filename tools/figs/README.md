@@ -13,3 +13,5 @@ sed -e 's#__BASE__#http://127.0.0.1:8765#' -e "s#__REPO__#$PWD#" -e 's#__FILES__
 ```
 
 `engine_memory_map.py OUT_DIR` writes `fig_engine_memory_map.drawio` and `.png` for the inference engine lessons post: where MoE experts and KV live (GPU, host RAM, SSD) and the two ways to serve a missing expert. It uses `drawio.py`, a copy of the textbook-diagrams skill's writer, and needs draw.io desktop at `~/Applications/draw.io.app`. The PNG goes to the vault note's attachments folder; `refresh_vault_posts.sh` copies it into the post.
+
+`engine_family_tree.py OUT_DIR` writes `fig_engine_family_tree.drawio` and `.png` for the post on the inference engines people are talking about: Strata and the five engines built from its code. Run it with a Python that has the draw.io CLI set up (see `drawio.py`), then copy the PNG into the vault note's `attachments/` folder and rerun `tools/refresh_vault_posts.sh VAULT`.

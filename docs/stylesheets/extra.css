@@ -1127,7 +1127,10 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* ---------- article table of contents (pbb.sh style, 2026-11-17) ----------
    One rail down the left, sections flush to it, subsections indented, the
    current section marked by colour and a bar on the rail. No boxes. */
-.pb-article-toc--desktop { max-height: calc(100vh - 22rem); min-height: 12rem; padding-top: .9rem; }
+/* max-height is a fallback: pb-filter.js sets the box to the height left under
+   the profile, so the sticky rail fits the window. A 12rem floor pushed the
+   last entries below the screen on laptop-height windows (2026-12-14). */
+.pb-article-toc--desktop { max-height: calc(100vh - 22rem); min-height: 6rem; padding-top: .9rem; }
 .pb-article-toc > p { margin: 0 0 .55rem; font-family: var(--pb-ui-font); font-size: .78rem; font-weight: 600; color: var(--pb-ink); }
 .md-typeset .pb-article-toc--desktop > ol { border-left: 1px solid var(--pb-line); }
 .pb-article-toc a {

@@ -177,6 +177,28 @@
   var articleTocObserver = null;
   var articleTocMedia = window.matchMedia("(min-width: 1024px)");
   var articleTocMediaArmed = false;
+  var articleTocFit = null;
+
+  /* The profile rail is sticky, so the whole rail must fit the window: a long
+     table of contents otherwise runs below the screen and only comes into view
+     when the page ends and the rail scrolls up (Wayne, 2026-12-14). The
+     desktop TOC box gets the height left under the profile and scrolls inside;
+     the active entry is kept in view. */
+  function fitDesktopToc(box) {
+    var side = document.querySelector(".pb-side");
+    if (!box || !side) return;
+    var top = parseFloat(getComputedStyle(side).top) || 0;
+    var offset = box.getBoundingClientRect().top - side.getBoundingClientRect().top;
+    box.style.maxHeight = Math.max(120, window.innerHeight - top - offset - 16) + "px";
+  }
+
+  function keepTocLinkInView(box, link) {
+    if (!box || !link || box.scrollHeight <= box.clientHeight) return;
+    var b = box.getBoundingClientRect();
+    var r = link.getBoundingClientRect();
+    if (r.top < b.top + 8) box.scrollTop -= b.top + 8 - r.top;
+    else if (r.bottom > b.bottom - 8) box.scrollTop += r.bottom - (b.bottom - 8);
+  }
   function syncProfileHeight() {
     var profile = document.querySelector(".pb-side");
     if (!profile) return;
@@ -248,6 +270,14 @@
       ? document.querySelector(".pb-sidebar-toc-slot .pb-article-toc--desktop")
       : document.querySelector(".pb-main .pb-article-toc--mobile");
     if (!toc) return;
+    var desktopBox = articleTocMedia.matches ? toc : null;
+    if (articleTocFit) window.removeEventListener("resize", articleTocFit);
+    articleTocFit = null;
+    if (desktopBox) {
+      articleTocFit = function () { fitDesktopToc(desktopBox); };
+      articleTocFit();
+      window.addEventListener("resize", articleTocFit);
+    }
     var links = toc.querySelectorAll('a[href^="#"]');
     if (!links.length) return;
     var byId = new Map();
@@ -265,6 +295,7 @@
         link.classList.toggle('pb-toc-active', active);
         if (active) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
+        if (active) keepTocLinkInView(desktopBox, link);
       });
     };
     if (headings[0]) setActive(headings[0].id);

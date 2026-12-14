@@ -1,5 +1,5 @@
 ---
-description: "What 23 inference engines, from llama.cpp, vLLM and SGLang to one-person projects, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers."
+description: "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers."
 date: "2026-12-14"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/inference-engine-lessons/fig_engine_memory_map.png"

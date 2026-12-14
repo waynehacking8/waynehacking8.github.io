@@ -165,6 +165,31 @@ for (const width of WIDTHS) {
       }
       return out;
     });
+    // 17. Desktop article TOC runs below the window, or the current section's entry
+    // is out of view, while the page scrolls (the sticky rail must fit the window).
+    // 18. A section anchor lands in the URL while reading (navigation.tracking).
+    const toc = await page.evaluate(async () => {
+      const box = document.querySelector(".pb-sidebar-toc-slot .pb-article-toc--desktop");
+      if (!box || box.getBoundingClientRect().height === 0) return {};
+      const out = {};
+      const add = (k, v) => { (out[k] ||= []).push(v); };
+      for (const f of [0.3, 0.6, 0.9]) {
+        window.scrollTo(0, f * (document.documentElement.scrollHeight - innerHeight));
+        await new Promise((r) => setTimeout(r, 600));
+        const b = box.getBoundingClientRect();
+        const side = document.querySelector(".pb-side").getBoundingClientRect();
+        if (side.top >= 0 && b.bottom > innerHeight + 1) add("tocBelowWindow", `${Math.round(b.bottom)}>${innerHeight} at ${f}`);
+        const act = box.querySelector("a.pb-toc-active");
+        if (act && side.top >= 0) {
+          const a = act.getBoundingClientRect();
+          if (a.top < b.top - 1 || a.bottom > b.bottom + 1) add("tocActiveHidden", act.textContent.trim().slice(0, 40));
+        }
+        if (location.hash) add("hashTracking", location.hash);
+      }
+      window.scrollTo(0, 0);
+      return out;
+    });
+    for (const [k, v] of Object.entries(toc)) (issues[k] ||= []).push(...v);
     if (Object.keys(issues).length) report.push({ width, path, issues });
   }
 }

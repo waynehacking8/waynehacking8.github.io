@@ -17,12 +17,21 @@ measurement or source that backs it sits right beside it.
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="inference-engines-talked-about/" data-tags="Serving">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engines-talked-about/fig_engine_family_tree.png" width="2000" height="1016" class="pb-diagram" alt="Diagram: Strata at the top; Basalt forks Strata for NVIDIA Blackwell and Xolotl is built from it; Basalt-Ada and Adamant fork Basalt for RTX 40 cards, and Halocline starts from a snapshot of Basalt code." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">The inference engines people are talking about (December 2026)</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span></span>
+<span class="pb-post-excerpt">Strata, ds4, llm.asm, Basalt and the rest of this year's local engines: what each is, who builds it, and who it is for.</span>
+<span class="pb-post-date">2026-12-14</span>
+</span>
+</a>
 <a class="pb-post-card" href="inference-engine-lessons/" data-tags="Serving,Architecture">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engine-lessons/fig_engine_memory_map.png" width="2000" height="1179" class="pb-diagram" alt="Diagram: hot experts and recent KV in GPU memory, all experts, CPU cores and older KV in host RAM, cold experts and parked sessions on SSD; a missing expert is either copied in over PCIe or computed on the CPU from sent activations." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Seven lessons from today's inference engines</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
-<span class="pb-post-excerpt">What 23 engines, from llama.cpp, vLLM and SGLang to one-person projects, teach about where MoE experts and the KV cache should live.</span>
+<span class="pb-post-excerpt">What 23 projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live.</span>
 <span class="pb-post-date">2026-12-14</span>
 </span>
 </a>
