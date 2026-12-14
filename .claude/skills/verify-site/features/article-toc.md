@@ -49,3 +49,4 @@ Preconditions:
   while the sidebar is pinned (`.pb-side` top at or below 0).
 - The checks were shown to fail on the build before the fix (commit 4a3963e): box bottom 983 px in a
   900 px window, and `#at-a-glance`, `#seppia` written into the URL.
+- Moving between a page with the full profile and a post (tab click or browser back) runs a view transition. The sidebar's old snapshot is hidden and its group does not animate (extra.css), or the big photo shows as a ghost under the compact header. To check, capture screenshots right after the click; the scripts do not catch it.

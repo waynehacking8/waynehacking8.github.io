@@ -209,6 +209,11 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 ::view-transition-new(pb-side),
 ::view-transition-old(pb-tabs),
 ::view-transition-new(pb-tabs) { animation: none; }
+/* The sidebar changes size between the full profile and the compact post header, so its old
+   snapshot would sit under the new one as a ghost while the group morphs (2026-12-14). Show only
+   the new state, at its final size, at once. */
+::view-transition-group(pb-side) { animation: none; }
+::view-transition-old(pb-side) { display: none; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
 }
