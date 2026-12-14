@@ -426,10 +426,12 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-quote::before { content: "\201C\2002"; }
 .pb-quote::after { content: "\2002\201D"; }
 
-/* org chips */
+/* org chips. The label sets the chip's baseline (align-items: baseline), so it sits on the
+   line with the text around it; the logo alone is centred. With align-items: center the
+   first item, the logo, gave the baseline, and labels rode about 2.5px above the line. */
 .chip {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.32em;
   padding: 0 0.45em;
   border-radius: 0.45em;
@@ -439,7 +441,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   line-height: 1.5;
   vertical-align: baseline;
 }
-.chip img { width: 0.95em; height: 0.95em; border-radius: 2px; margin: 0 !important; }
+.chip img { width: 0.95em; height: 0.95em; border-radius: 2px; margin: 0 !important; align-self: center; }
 .chip-teal { color: #087276; }
 .chip-navy { color: #44566c; }
 .chip-blue { color: #285a99; }
@@ -1039,7 +1041,8 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .md-typeset h2 { font-size: 18px; }
   .md-typeset h3 { font-size: 16px; }
   .pb-nav-link { font-size: 14px; padding: 6.4px 12.8px; border-radius: 16px; }
-  .chip { font-size: 14px; }
+  /* chips match the body text, as on desktop: at 14px "NVIDIA" sat smaller than the
+     plain "CUTLASS" link beside it */
 }
 /* A phone cannot hold the title and three pills on one line: "Experiences"
    plus About, Patches and Blog needs about 370px against 327px, so the pills
