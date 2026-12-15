@@ -90,6 +90,10 @@ The time from sending a request to receiving its first token is the time to firs
 
 Large deployments often run the two phases on different GPUs. This is prefill and decode disaggregation (P/D). In the vLLM post, the prefill node sends each request's KV to the decode node over RDMA. Remote direct memory access (RDMA) lets a network card read and write another machine's memory without its CPU. In most tests the prefill node also hosts the KV pool. A cached prefix saves prefill work, so the cache belongs next to prefill.
 
+The KV travels between the nodes through a KV connector, a vLLM plug-in that moves KV in and out of the engine. In the vLLM post's AMD setup, vLLM sends it with MoRI, the library that also holds the pool. vLLM's NixlConnector does the same job with [NIXL](https://github.com/ai-dynamo/nixl), the NVIDIA Inference Xfer Library, built for NVIDIA Dynamo and other inference frameworks. NIXL gives one API for moving data between GPU memory, host memory and storage. For each transfer it picks a backend, such as UCX for network transfers or GPUDirect Storage for drives ([NIXL overview](https://github.com/ai-dynamo/nixl/blob/main/docs/nixl.md)).
+
+NIXL works best when each process registers its memory once at startup and sends its peers the metadata they need to reach that memory. After that, each transfer is an asynchronous NIXL read or write. By default the decode node reads the KV blocks from the prefill node after prefill finishes. A push mode instead lets the prefill node write the blocks into memory that the decode node set aside ([NixlConnector guide](https://docs.vllm.ai/en/latest/features/nixl_connector_usage.html), [push mode design](https://docs.vllm.ai/en/latest/design/nixl_kv_push_connector.html)).
+
 ### Prefix caching
 
 If two prompts start with the same tokens, their KV for those tokens is identical, so the second prompt can reuse it. That reuse is prefix caching. vLLM implements it with a hash chain ([vLLM design doc](https://docs.vllm.ai/en/latest/design/prefix_caching.html)). It splits the KV into fixed-size blocks and names each full block by a hash of three inputs:

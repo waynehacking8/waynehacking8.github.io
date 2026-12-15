@@ -63,6 +63,13 @@ class Units(unittest.TestCase):
         self.assertEqual(got, [("u001", "head"), ("u002", "para"), ("u003", "figure"), ("u004", "box")])
 
 
+class Shift(unittest.TestCase):
+    def test_ids_from_start_move_and_earlier_ones_stay(self):
+        zh = "=== u001\n一\n\n=== u002\n二\n\n=== u010\n十\n"
+        self.assertEqual(ptv.shift(zh, 2, 1), "=== u001\n一\n\n=== u003\n二\n\n=== u011\n十\n")
+        self.assertEqual(ptv.shift(ptv.shift(zh, 2, 1), 3, -1), zh)
+
+
 class Build(unittest.TestCase):
     def setUp(self):
         self.out, self.missing, self.extra = ptv.build(POST, ZH, "HEAD", "## References\n\n@@REFS@@", "att/demo")

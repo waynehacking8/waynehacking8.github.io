@@ -11,7 +11,11 @@ post's References list.
       write the note; exits 1 and names the ids when a unit has no Chinese or ZH.md has extra ids
 
 Unit ids follow block order, so adding or removing a block in the post shifts every later id:
-renumber ZH.md after such an edit. Headings, paragraphs, lists, tables, figure captions and
+
+  python3 tools/post_to_vault.py shift ZH.md FROM BY
+      renumber in place every id from uFROM on by BY (1 after adding a block at uFROM, -1 after
+      deleting the block uFROM-1 and its Chinese)
+ Headings, paragraphs, lists, tables, figure captions and
 admonitions are units; display math is copied without a translation. Figures become
 ![[FIG_DIR/name.png]] embeds, so copy docs/assets/blog/<slug>/ into that vault folder.
 """
@@ -172,6 +176,14 @@ def build(post, zh_text, head, tail, fig_dir):
     return head.rstrip() + "\n\n" + "\n\n".join(parts) + "\n\n" + tail.strip() + "\n", missing, extra
 
 
+def shift(zh_text, start, by):
+    """Renumber every unit id from u<start> on by <by>."""
+    def move(m):
+        n = int(m.group(1))
+        return f"=== u{n + by:03d}" if n >= start else m.group(0)
+    return re.sub(r"^=== u(\d+)", move, zh_text, flags=re.M)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description="Mirror an essay post into a vault note with 中譯 callouts.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -181,7 +193,15 @@ def main(argv):
     for name in ("post", "zh", "head", "tail", "out"):
         b.add_argument(name)
     b.add_argument("--fig-dir", required=True, help="vault-relative folder that holds the post's figures")
+    s = sub.add_parser("shift")
+    s.add_argument("zh")
+    s.add_argument("start", type=int)
+    s.add_argument("by", type=int)
     a = ap.parse_args(argv)
+    if a.cmd == "shift":
+        z = pathlib.Path(a.zh)
+        z.write_text(shift(z.read_text(), a.start, a.by))
+        return 0
     post = pathlib.Path(a.post).read_text()
     if a.cmd == "units":
         for uid, kind, blk in units(post):
