@@ -33,19 +33,6 @@ In my own time I send patches upstream to the LLM inference stack:
 fix in PyTorch. The [PR wall](https://prs.wayne.is-a.dev) lists every one and
 updates itself from GitHub.
 
-## Focus
-
-I want inference that is fast and also gives the right answer. In practice that
-covers three areas:
-
-1. **Serving internals**: KV cache, quantization trade-offs and attention kernels,
-   known well enough to estimate cost and latency before anything gets built.
-2. **Upstream enablement**: getting early consumer Blackwell and NVFP4 to
-   work in kernels, engines and disaggregated serving. The bugs I like most are
-   the silent ones, where every test passes and the output is still wrong.
-3. **Trustworthy ML**: safety alignment against harmful fine-tuning, federated
-   learning, differential privacy, and secure multi-party computation.
-
 ## News
 
 <div class="pb-news">
