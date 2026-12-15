@@ -21,26 +21,26 @@ tags:
 
 Full attention gets expensive as sequences grow, and signals pass poorly through very deep networks. Moonshot AI has released the **Kimi K3** API: 2.8T total parameters, native vision and 1M-token context, aimed at long-horizon coding, knowledge work and reasoning. It hands the problem of very long sequences to **Kimi Delta Attention (KDA)** and the problem of very deep networks to **Attention Residuals (AttnRes)**.[^k3-overview]
 
-This post covers what the lab has published about the architecture: KDA, AttnRes and the 16-of-896 MoE. It compares the route with Inkling 975B, reads the API and the demos, and lists what is still missing. Exercises on the numbers close it.
+This post covers what the lab has published about the architecture: KDA, AttnRes and the 16-of-896 MoE (mixture of experts). It compares the route with Inkling 975B, reads the API and the demos, and lists what is still missing. Exercises on the numbers close it.
 
 !!! note "Release status (2026-07-20)"
     Kimi K3 is available on Kimi.com, Kimi Work, Kimi Code and the API. The official docs say the full model weights will be released **before 2026-07-27**. I don't write the weight release as if it had already happened. The architecture details are limited to what the lab has published so far.[^k3-quickstart]
 
 !!! note "Update (2026-12-15)"
-    The Kimi K3 Quickstart now says "The full model weights have been released." It also still says "More details on architecture, training, and evaluation will be published with the Kimi K3 technical report." The sections below keep their 2026-07-20 status. The launch post adds that K3 applies quantization-aware training from the SFT stage onward, using MXFP4 weights with MXFP8 activations.[^k3-overview] [^k3-quickstart]
+    The Kimi K3 Quickstart now says "The full model weights have been released." It also still says "More details on architecture, training, and evaluation will be published with the Kimi K3 technical report." The sections below keep their 2026-07-20 status. The launch post adds that K3 applies quantization-aware training (training for low precision) from the SFT (supervised fine-tuning) stage onward, using MXFP4 weights with MXFP8 activations (low-bit floats, one scale per block).[^k3-overview] [^k3-quickstart]
 
 ## Architecture at a glance
 
 - **2.8T parameters**, which the lab calls the first 3T-class open model.
 - Uses **KDA hybrid linear attention** and **AttnRes**.
-- Stable LatentMoE: 16 of 896 experts active.
+- Stable LatentMoE: 16 of 896 experts (sub-networks that a router picks per token) active.
 - Native visual understanding and 1M context.
 - The lab claims about **2.5× overall scaling efficiency** over K2. That is a vendor number, and the full technical report is still to come.
 - The API is live. As of this post's date, the full weights are still only announced.
 
 ## KDA: updating long-sequence state with channel-wise gating
 
-The cost of standard full attention grows quickly with sequence length. MLA mainly compresses the KV representation, while KDA takes the hybrid linear attention route. Moonshot's earlier Kimi Linear extended Delta Attention into a recurrent-style state update with fine-grained gating. The model can then control writing, retention and forgetting per feature dimension.[^kda-paper]
+The cost of standard full attention grows quickly with sequence length. MLA (DeepSeek's attention that compresses the KV cache) mainly compresses the KV (key and value) representation, while KDA takes the hybrid linear attention route. Moonshot's earlier Kimi Linear extended Delta Attention into a recurrent-style state update with fine-grained gating. The model can then control writing, retention and forgetting per feature dimension.[^kda-paper]
 
 KDA compresses a large amount of token-to-token history into an updatable state, then mixes that with other attention paths. For 1M context, this is a more scalable shape of computation than looking back over the full history at every step.
 
@@ -74,7 +74,7 @@ The 2.5× overall scaling efficiency the lab reports is the combined result of K
 
 K3 pushes MoE sparsity to **896 experts with 16 active at a time**, paired with Stable LatentMoE. The huge total parameter count gives more model capacity, and sparse activation keeps the compute each token actually runs under control.
 
-16/896 describes only the active experts. Deployment still has to store the full weights and pay for cross-GPU and cross-node routing, memory bandwidth and load balancing. The full serving cost has to wait for real measurements with the weights, quantization schemes and runtimes such as vLLM.
+16/896 describes only the active experts. Deployment still has to store the full weights and pay for cross-GPU and cross-node routing, memory bandwidth and load balancing. The full serving cost has to wait for real measurements with the weights, quantization schemes and runtimes such as vLLM (an open-source LLM serving engine).
 
 ### Three MoE budgets to keep apart
 
@@ -82,9 +82,9 @@ To judge 16 of 896, at least three budgets have to be looked at separately:
 
 1. **Capacity**: the 2.8T total parameters set the checkpoint size and how much expert knowledge it can hold.
 2. **Active compute**: 16 active experts per token set the main matrix multiplication load, but attention, the router and shared components add to it.
-3. **Communication**: token dispatch and all-to-all depend on expert placement, batch composition and load balancing. They can hit network and HBM bandwidth limits before FLOPs are saturated.
+3. **Communication**: token dispatch and all-to-all (every GPU sends data to every other GPU) depend on expert placement, batch composition and load balancing. They can hit network and HBM (GPU memory) bandwidth limits before FLOPs (floating-point operations) are saturated.
 
-Higher sparsity also raises the pressure on routing and load balancing. If token distribution skews toward a few experts, the capacity factor causes padding or dropped/rerouted tokens. If experts span nodes, all-to-all latency also becomes a source of tail latency in decode.
+Higher sparsity also raises the pressure on routing and load balancing. If token distribution skews toward a few experts, the capacity factor (a per-expert cap on tokens) causes padding or dropped/rerouted tokens. If experts span nodes, all-to-all latency also becomes a source of tail latency in decode.
 
 ## How the route differs from Inkling 975B
 

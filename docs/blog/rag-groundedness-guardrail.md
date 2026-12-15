@@ -17,14 +17,14 @@ tags:
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/rag-architecture.svg" alt="Microsoft single-tenant RAG reference architecture" loading="eager" decoding="async">
-  <figcaption><strong>Figure 1.</strong> Single-tenant RAG architecture. The orchestrator joins the application, the databases and vector stores that hold the corpus, and the foundation models that write the answer. The post tests the guard around that generation step.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>
+  <figcaption><strong>Figure 1.</strong> Single-tenant RAG (retrieval-augmented generation) architecture. The orchestrator joins the application, the databases and vector stores that hold the corpus, and the foundation models that write the answer. The post tests the guard around that generation step.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>
 </figure>
 
 My first evaluation made a tidy claim: a guarded prompt cut hallucination from **4/10 to 0/10** on unanswerable questions. The run was real, reproducible, and almost useless as a headline. Ten questions were too few, and “out of corpus” was the easy failure mode: the model had no relevant passage tempting it toward a plausible answer ([NIM Agent Blueprint](https://github.com/waynehacking8/nim-agent-blueprint)).
 
-The scaled rerun used 100 answerable and 100 adversarially unanswerable SQuAD 2.0 questions. Each near-miss question retrieves an on-topic passage that does *not* contain the answer. Here the guarded generator hallucinated on **48/100** questions. Without the guard it failed on **78/100** ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)). The 0% result did not generalize. That reversal is the useful result.
+The scaled rerun used 100 answerable and 100 adversarially unanswerable questions from SQuAD 2.0, a reading-comprehension set that includes unanswerable questions. Each near-miss question retrieves an on-topic passage that does *not* contain the answer. Here the guarded generator hallucinated on **48/100** questions. Without the guard it failed on **78/100** ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)). The 0% result did not generalize. That reversal is the useful result.
 
-This post covers why the headline failed, how to define the failure before reporting a rate, and which gates catch the errors that remain.
+This post covers why the headline failed, how to define the failure before reporting a rate, and which gates (answer checks) catch the errors that remain.
 
 ## The two evaluations were testing different problems
 
@@ -46,13 +46,13 @@ $$
 \tag{1}
 $$
 
-That denominator must travel with the percentage. A zero from $N=10$ and a zero from $N=1{,}000$ are not the same amount of evidence. The scaled report therefore includes Wilson 95% confidence intervals and paired exact McNemar tests where two gates score the same answers ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)).
+That denominator must travel with the percentage. A zero from $N=10$ and a zero from $N=1{,}000$ are not the same amount of evidence. The scaled report therefore includes Wilson 95% confidence intervals, which stay sensible for rates near 0%. It also runs paired exact McNemar tests, which compare two gates scored on the same answers ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)).
 
 Retrieval recall and hallucination rate also stay separate. An answer may retrieve the gold passage and still invent a claim. An unanswerable question may retrieve the intended near-miss perfectly and *still* require abstention.
 
 ## Same-model validation shares the generator’s blind spots
 
-The original `validate()` step asked the same 8B model family to judge its own unguarded answers. It caught only one of four hallucinations in the small run. At scale, the plain self-judge reached **27% recall**. Switching to an independent 8B model family raised recall to **41%**, but 53 of 96 hallucinations escaped both judges ([judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md)).
+The original `validate()` step asked the same 8B model family to judge (grade as supported or not) its own unguarded answers. It caught only one of four hallucinations in the small run. At scale, the plain self-judge reached **27% recall**. Switching to an independent 8B model family raised recall to **41%**, but 53 of 96 hallucinations escaped both judges ([judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md)).
 
 | Gate on the same 200 answers| Precision | Recall | F1 |
 | --- | ---: | ---: | ---: |
@@ -63,13 +63,13 @@ The original `validate()` step asked the same 8B model family to judge its own u
 | MiniCheck-FT5 770M | 66% | 36% | 0.47 |
 | Cross-family judge **OR** MiniCheck| 63% | 55% | 0.59 |
 
-The smallest model in that table gives the most interesting signal. MiniCheck is a 770M grounded NLI verifier: it compares the answer against evidence instead of deciding from its parametric memory. It recovered 12 of the 53 errors missed by both 8B judges, more blind spots than any generative-judge variant ([MiniCheck](https://arxiv.org/abs/2404.10774), [judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md)).
+The smallest model in that table gives the most interesting signal. MiniCheck is a 770M grounded NLI (natural language inference, whether evidence supports a claim) verifier. It compares the answer against evidence instead of deciding from its parametric memory, the knowledge stored in model weights. It recovered 12 of the 53 errors missed by both 8B judges, more blind spots than any generative-judge variant ([MiniCheck](https://arxiv.org/abs/2404.10774), [judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md)).
 
 This is why “use a bigger judge” is not the default answer. A separate 70B experiment found no meaningful recall advantage over the cross-family 8B judge on its paired set. The grounded verifier continued to catch errors the large parametric judge missed ([NIM Agent Blueprint](https://github.com/waynehacking8/nim-agent-blueprint)).
 
 ## Better retrieval did not make abstention safer
 
-Adding a cross-encoder reranker improved retrieval recall@3 from **85% to 96%** and substring answer accuracy from **70% to 81%**. Hallucination did not improve: guarded answers moved from 48% to 52%, and unguarded answers from 78% to 86%. Neither change was statistically significant ([reranker ablation](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md)).
+Adding a cross-encoder reranker (a model that rescores retrieved passages) improved retrieval recall@3 (the right passage is in the top three) from **85% to 96%**. Substring answer accuracy rose from **70% to 81%**. Hallucination did not improve: guarded answers moved from 48% to 52%, and unguarded answers from 78% to 86%. Neither change was statistically significant ([reranker ablation](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md)).
 
 That result is easy to misread. The reranker worked: it surfaced more relevant passages. On an adversarially unanswerable question, however, a more relevant *answerless* passage gives the generator a better near-miss. Retrieval quality and abstention safety are different axes.
 

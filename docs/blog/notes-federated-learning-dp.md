@@ -19,7 +19,7 @@ tags:
   <figcaption><strong>Figure 1.</strong> Federated learning with formal differential-privacy guarantees. Noise perturbs every model update, so the trained model drifts from the unnoised path (black). In Google’s example the DP-FTRL model (blue) ends closer to unnoised training than the DP-SGD model (orange).<span class="pb-cap-src">Source: <a href="https://research.google/blog/federated-learning-with-formal-differential-privacy-guarantees/">Google Research</a>.</span></figcaption>
 </figure>
 
-Federated learning keeps raw examples on each client, yet two problems remain. Non-IID client data pulls the local updates apart, and the updates themselves can still leak information. The [**federated-learning-lab**](https://github.com/waynehacking8/federated-learning-lab) implements FedAvg, FedProx, SCAFFOLD, DP-SGD, and secure aggregation from scratch. Its tests and experiments show where Non-IID data causes client drift and where extra communication rounds matter more than a different optimizer. They also show which privacy threat each defense covers.
+Federated learning keeps raw examples on each client, yet two problems remain. Non-IID client data (each client's data follows a different distribution) pulls the local updates apart, and the updates themselves can still leak information. The [**federated-learning-lab**](https://github.com/waynehacking8/federated-learning-lab) implements FedAvg, FedProx, SCAFFOLD, DP-SGD, and secure aggregation from scratch. Its tests and experiments show where Non-IID data causes client drift and where extra communication rounds matter more than a different optimizer. They also show which privacy threat each defense covers.
 
 The repository includes 33/33 passing tests and cross-checks the implementations against the cited literature.
 
@@ -47,7 +47,7 @@ On the label-skewed MNIST split in this repository, FedProx and SCAFFOLD did not
 
 ## Differential privacy: local data can still leak
 
-Keeping raw data on-device does not by itself provide privacy. Model updates can expose information through membership inference or gradient inversion. DP-SGD ([Abadi et al., 2016](https://dl.acm.org/doi/10.1145/2976749.2978318)) adds a formal differential-privacy bound to training.
+Keeping raw data on-device does not by itself provide privacy. Model updates can expose information through membership inference (testing whether a record was in the training set) or gradient inversion (rebuilding training inputs from gradients). DP-SGD ([Abadi et al., 2016](https://dl.acm.org/doi/10.1145/2976749.2978318)) adds a formal differential-privacy bound to training.
 
 DP-SGD changes each training step in two ways:
 

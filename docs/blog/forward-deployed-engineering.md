@@ -22,7 +22,7 @@ The program page describes the job in one sentence: "They choose the problems wo
 
 That sentence lists outcomes. This post works out the skills behind each outcome, in the order you need them. For each skill it explains how it works, why it holds and what it costs.
 
-The Residency material itself is not public. A participant's video shows the session titles and the final exam scenario ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs)), and that is all I take from it. The rest comes from four public sources:
+The Residency is the Academy's first program: a multi-day in person course, then 12 weeks leading a real use case at the participant's own organization. Its material is not public. A participant's video shows the session titles and the final exam scenario ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs)), and that is all I take from it. The rest comes from four public sources:
 
 1. The free courses on [Anthropic Academy](https://academy.claude.com/) that third-party summaries list in Anthropic's FDE learning path (I could not reach the path page itself), plus its introduction to evals.
 2. Anthropic's [Notes from the Field](https://claude.com/resources/collections/notes-from-the-field) articles, written by its FDEs and technical deployment leads.
@@ -95,7 +95,7 @@ The Agent SDK "gives you the same tools, agent loop, and context management that
 
 Managed Agents moves the loop and the sandbox to Anthropic. You work with four primitives. An agent is the model, system prompt and tools. An environment covers where it runs and its network settings. A session is one run of the agent in that environment. Events are what you send and read while it runs ([Anthropic Academy](https://academy.claude.com/courses/claude-platform-101)).
 
-Credentials sit in vaults, and the sandbox only holds a placeholder that "is substituted with the real secret at egress" ([Claude Docs](https://platform.claude.com/docs/en/managed-agents/vaults)). A self-hosted version "keeps the managed harness while the agent runs on premises" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)).
+Credentials sit in vaults, and the sandbox only holds a placeholder that "is substituted with the real secret at egress" ([Claude Docs](https://platform.claude.com/docs/en/managed-agents/vaults)). A self-hosted version "keeps the managed harness while the agent runs on premises" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). The harness is the code that runs the agent's loop and tools.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/forward-deployed-engineering/fig_agent_runtimes.png" width="2000" height="924" alt="Three ways to run the same agent loop. The options differ in who runs the loop, where the tools execute and where the session history is kept." class="pb-diagram" loading="lazy" decoding="async">
@@ -111,7 +111,7 @@ The second decision is what goes into the context window on each turn, because y
 
 Production agents usually layer all four.
 
-The third decision is the platform, and it limits the other two. *Claude Platform 101* warns that Amazon Bedrock does not support code execution, Agent Skills or the MCP connector. It adds that Managed Agents on Bedrock is operated by AWS with a different client. Check the feature list on the customer's cloud before you design around a feature.
+The third decision is the platform, and it limits the other two. *Claude Platform 101* warns that Amazon Bedrock does not support code execution, Agent Skills or the MCP connector. MCP is the Model Context Protocol, an open standard for connecting AI applications to external systems. The course adds that Managed Agents on Bedrock is operated by AWS with a different client. Check the feature list on the customer's cloud before you design around a feature.
 
 The trade-off across all three options is control against operations. The more of the loop you own, the more you can log and restrict, and the more you have to run.
 
@@ -206,7 +206,7 @@ The checkpoints have a cost. Scoring tens of use cases and chasing readiness tak
 1. The work spans the case system, screening results and documents (orchestration).
 2. Deciding whether a screening hit is the same person, or whether a source of wealth is plausible, takes judgment.
 3. The bank's review procedure is written.
-4. The output is a disposition memo with evidence.
+4. The output is a disposition memo (the written outcome of reviewing one file, such as clear or escalate) with evidence.
 5. The trigger (a review past its due date), the input (the customer file) and "done" (a drafted disposition a reviewer can accept or reject) each fit in a sentence.
 
 Commercially, the backlog carries regulatory pressure, and the return can be estimated before any data arrives. Take illustrative numbers that I chose. If 300 files are overdue and a manual periodic review takes about three hours, clearing the backlog by hand costs about 900 reviewer hours. If the agent assembles each file and drafts the disposition, a reviewer needs about one hour to decide. The same backlog then costs about 300 reviewer hours plus the agent's run cost.
@@ -391,7 +391,7 @@ One agent has a cost of its own. It needs every permission that any of its steps
 
 ### Prove it with evals
 
-Evals need something to run against. In the method, the build starts with a day zero prototype: "Here we build the day zero prototype, using the SOP and the ARD as the basis of the first agent spec" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). The prototype does not have to be good. It has to run end to end against the test cases, because the first eval score is the starting point for everything that follows.
+Evals need something to run against. In the method, the build starts with a day zero prototype: "Here we build the day zero prototype, using the SOP and the ARD as the basis of the first agent spec" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). An SOP is a standard operating procedure, the written steps for doing a job. The prototype does not have to be good. It has to run end to end against the test cases, because the first eval score is the starting point for everything that follows.
 
 An eval is a test for an agent, and it has a vocabulary worth learning precisely. A task is one problem with a defined success. A trial is one attempt at it. The transcript is the full record of a trial. A grader scores some part of the result, and the outcome is the final state of the systems the agent touched ([Anthropic, 2026](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Graders come in three kinds: code, a model, and a person.
 

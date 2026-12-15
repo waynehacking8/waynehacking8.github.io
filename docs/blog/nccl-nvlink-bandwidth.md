@@ -20,11 +20,11 @@ tags:
   <figcaption>NCCL communication stack<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://developer.nvidia.com/blog/enabling-fast-inference-and-resilient-training-with-nccl-2-27/">Source: NVIDIA Developer</a></span></figcaption>
 </figure>
 
-The large-message number is **366 GB/s**. It is also the wrong number for tensor-parallel decode.
+The large-message number is **366 GB/s**. It is also the wrong number for tensor-parallel decode (layers split across GPUs, one token generated at a time).
 
-I measured NCCL on an 8× H100 80 GB SXM5 NVSwitch host. The main sweep used a four-GPU slice, and the scaling runs used 2, 4 and 6 GPUs. All-reduce reaches 77% of the measured 478 GB/s per-GPU unidirectional NVLink budget. Decode lives below 64 KB. There the same collective sits on a roughly **23 μs launch/protocol floor**[^repo]. Multiply that floor by two collectives and 80 layers, and bandwidth is no longer the bottleneck.
+I measured NCCL (NVIDIA's multi-GPU communication library) on an 8× H100 80 GB SXM5 NVSwitch (the switch chip joining the GPUs) host. The main sweep used a four-GPU slice, and the scaling runs used 2, 4 and 6 GPUs. All-reduce (a collective where every GPU gets the combined data) reaches 77% of the measured 478 GB/s per-GPU unidirectional NVLink (NVIDIA's GPU-to-GPU link) budget. Decode lives below 64 KB. There the same collective sits on a roughly **23 μs launch/protocol floor**[^repo]. Multiply that floor by two collectives and 80 layers, and bandwidth is no longer the bottleneck.
 
-The post shows the measurements and a two-term latency model that explains the gap. It then covers what moved the floor (CUDA Graphs) and what did not (symmetric memory). It ends with a checklist and exercises for an inference design review.
+The post shows the measurements and a two-term latency model that explains the gap. It then covers what moved the floor (CUDA Graphs, which launch many GPU operations in one CPU call) and what did not (symmetric memory). It ends with a checklist and exercises for an inference design review.
 
 ## Peak bus bandwidth against the NVLink budget
 
@@ -75,13 +75,13 @@ B_{\text{bus}} = B_{\text{alg}}\frac{2(N-1)}{N}.
 \tag{4}
 $$
 
-That conversion describes Ring traffic well. It becomes misleading when the tuner selects NVLS, which reduces data inside NVSwitch. In the scaling run, displayed peak `busbw` rose from 365 GB/s at four GPUs to 443 GB/s at six. The tuning logs show Ring at 2 and 4 GPUs and NVLS at 6. The six-GPU algorithm bandwidth was 266 GB/s, and physical per-link traffic was closer to that value than to 443.[^scaling-report]
+That conversion describes Ring traffic well. It becomes misleading when the tuner selects NVLS (NVLink SHARP), which reduces data inside NVSwitch. In the scaling run, displayed peak `busbw` rose from 365 GB/s at four GPUs to 443 GB/s at six. The tuning logs show Ring at 2 and 4 GPUs and NVLS at 6. The six-GPU algorithm bandwidth was 266 GB/s, and physical per-link traffic was closer to that value than to 443.[^scaling-report]
 
 NVLS still helped: pinned NVLS delivered **21% more algorithm bandwidth** than pinned Ring at six GPUs (266 vs 220 GB/s). The mechanism was less link traffic through in-switch reduction. No fabric exceeded its measured budget.
 
 ## CUDA Graphs reduce the fixed term
 
-On the controlled quiet-box rerun, eager all-reduce settled at 23.1 μs while CUDA-Graph capture settled at 13.7 μs. In Equation (3), that changes the communication floor from 3.70 ms/token to 2.19 ms/token, or from about 271 to 456 tokens/s before compute.[^latency-report]
+On the controlled quiet-box rerun, eager (one CPU launch per operation) all-reduce settled at 23.1 μs while CUDA-Graph capture settled at 13.7 μs. In Equation (3), that changes the communication floor from 3.70 ms/token to 2.19 ms/token, or from about 271 to 456 tokens/s before compute.[^latency-report]
 
 Graphs also removed the long-tail spikes seen in eager mode. An earlier shared-box run had an 82 μs spike that I initially blamed on other NVSwitch tenants. The quiet-box rerun produced a similar spike at a different message size while the graph path remained flat. That rejected the original attribution. The tail came from host-side eager launch jitter, and fabric contention did not cause it.
 
@@ -89,7 +89,7 @@ This correction matters more than a clean chart. A benchmark should make it poss
 
 ## Symmetric memory raised bandwidth and left the floor unchanged
 
-NCCL 2.29.2 adds symmetric buffer registration. On the same four-GPU slice it did **not** produce the advertised class of small-message latency gain for this path:[^symmetric-report]
+NCCL 2.29.2 adds symmetric buffer registration (each GPU registers matching buffers so peers can access them directly). On the same four-GPU slice it did **not** produce the advertised class of small-message latency gain for this path:[^symmetric-report]
 
 | Configuration| Small-message floor| BusBW at 16 MB|
 | --- | ---: | ---: |

@@ -18,11 +18,11 @@ tags:
   <figcaption>Where the KV read lands, with and without lookahead<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span>Wayne, after Figure 8 of the MFlashKV paper</span></figcaption>
 </figure>
 
-An agent that waits for a tool must keep its session's KV cache, or the next turn recomputes the whole history. In MiniMax's DeepSWE traces, a two-machine serving unit holds thousands of such sessions, which take 9.4 to 21.9 TB of KV. That is several times the unit's host memory and far more than its GPU memory[^paper]. A remote SSD pool is the only tier that fits, but one remote read takes tens of microseconds and each layer needs hundreds. MiniMax's MFlashKV closes that gap with a model that picks its blocks two layers early and a GPU that issues the NVMe reads over RDMA. This post follows that chain of problems and fixes, and every number in it follows the paper.
+An agent that waits for a tool must keep its session's KV cache, or the next turn recomputes the whole history. In MiniMax's DeepSWE traces, a two-machine serving unit holds thousands of such sessions, which take 9.4 to 21.9 TB of KV. That is several times the unit's host memory and far more than its GPU memory[^paper]. A remote SSD pool is the only tier that fits, but one remote read takes tens of microseconds and each layer needs hundreds. MiniMax's MFlashKV closes that gap with a model that picks its blocks two layers early and a GPU that issues the NVMe (flash-drive interface) reads over RDMA (remote memory access). This post follows that chain of problems and fixes, and every number in it follows the paper.
 
 **Follows:** [the animated walkthrough by 轩辕的编程宇宙](https://www.youtube.com/watch?v=jlzn0KLOFik) (Chinese, 22 min)[^video]
 
-**Sources:** the MFlashKV paper and repo[^paper][^repo] | the Janus paper[^janus] | SGLang HiCache[^hicache] | HiSparse[^hisparse] | LMCache docs[^lmcache] | SPDK docs[^spdk]
+**Sources:** the MFlashKV paper and repo[^paper][^repo] | the Janus paper[^janus] | SGLang (LLM serving engine) HiCache[^hicache] | HiSparse[^hisparse] | LMCache docs[^lmcache] | SPDK (user-space NVMe toolkit) docs[^spdk]
 
 ## The whole chain at a glance
 
@@ -33,7 +33,7 @@ Each fix leaves a new problem, and the next piece of the design answers it.
 | Agent sessions keep 9.4 to 21.9 TB of KV. GPU memory and host memory cannot hold it. | Put the full history on a remote SSD pool. Sparse attention reads only a few blocks per step. |
 | An SSD read takes tens of microseconds, and a layer needs hundreds of them. | Fetch early, so the read overlaps compute. |
 | A layer knows what it needs only when it starts. Guessing from an earlier layer misses blocks. | Train the model to pick each layer's blocks two layers early, and use that pick as final. |
-| The picker scans the whole history, and its index fills GPU memory. | Merge four index keys into one with learned weights, and store them in FP4. |
+| The picker scans the whole history, and its index fills GPU memory. | Merge four index keys into one with learned weights, and store them in FP4 (4-bit floating point). |
 | An SSD reads whole 4 KiB pages. | Shape the KV so 16 tokens fill exactly one page. |
 | Every read still costs time. | Keep one LRU cache per GPU, warmed with the blocks prefill already picked. |
 | A CPU that issues a flood of tiny reads becomes the bottleneck. | The GPU writes NVMe commands to the remote SSD over RDMA. Neither CPU touches a read. |
@@ -91,7 +91,7 @@ MiniMax tried this on M4 and found three problems.[^paper]
 
 1. **The guess misses blocks.** Every missed block becomes a corrective read just before attention.
 2. **The indexer runs twice.** Even after a perfect guess, attention waits for the second, exact pass.
-3. **One layer of lead is too short for a remote read.** A guess from further back gives more time but worse picks. With picks from two layers back and no retraining, RULER-32K multi-key accuracy drops from 81.8% to 70.2%.
+3. **One layer of lead is too short for a remote read.** A guess from further back gives more time but worse picks. With picks from two layers back and no retraining, RULER-32K (a synthetic long-context benchmark) multi-key accuracy drops from 81.8% to 70.2%.
 
 A pick early enough to hide a remote read is inaccurate, and an accurate pick comes too late.
 
@@ -114,7 +114,7 @@ A pick early enough to hide a remote read is inaccurate, and an accurate pick co
 
 Janus guesses because it treats the model as a fixed black box. MiniMax trains its own model, so it changed the rule that layer 20 picks from layer 20's input.
 
-The hidden state two layers back is already close to a layer's input. After the target layer's normalization, the paper measured a cosine similarity of 0.85 to above 0.90. So in M4, layer ℓ's indexer reads layer ℓ−2's hidden state from just before its MoE block, and its pick is final. There is no second pass and nothing to fix.
+The hidden state two layers back is already close to a layer's input. After the target layer's normalization, the paper measured a cosine similarity of 0.85 to above 0.90. So in M4, layer ℓ's indexer reads layer ℓ−2's hidden state from just before its MoE (mixture of experts) block, and its pick is final. There is no second pass and nothing to fix.
 
 The 11.6-point drop in the previous section came from a model that had never seen this input. MiniMax continued training an intermediate M4 checkpoint on it. A training-only KL term keeps the early pick close to what attention wants.[^paper][^msa2]
 
@@ -123,7 +123,7 @@ The 11.6-point drop in the previous section came from a model that had never see
   <figcaption><strong>Figure 6.</strong> Layer ℓ's index branch reads layer ℓ−2's hidden state through a stop gradient. Its top-k goes straight to attention.<span class="pb-cap-src">Source: MFlashKV paper, Figure 7.</span></figcaption>
 </figure>
 
-Each layer has an attention part and an MoE (mixture of experts) part. When layer ℓ−2 finishes attention, layer ℓ's indexer starts on a side stream, next to ℓ−2's MoE block. With experts spread over many GPUs, that block spends much of its time in all-to-all communication, so compute units are mostly idle. The reads start as soon as the pick is done and overlap all of layer ℓ−1. So the read set is known about a layer and a half before attention needs it.
+Each layer has an attention part and an MoE part. When layer ℓ−2 finishes attention, layer ℓ's indexer starts on a side stream, next to ℓ−2's MoE block. With experts spread over many GPUs, that block spends much of its time in all-to-all communication, so compute units are mostly idle. The reads start as soon as the pick is done and overlap all of layer ℓ−1. So the read set is known about a layer and a half before attention needs it.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/mflashkv/schedule.png" width="1329" height="331" alt="Schedule of an offloaded layer: indexer l runs on layer l-2's pre-MoE state beside the MoE block, the KV fetch issues after it and finishes just before layer l's attention, covering layer l-1" loading="lazy" decoding="async">
@@ -148,7 +148,7 @@ Softmax Pool weights the four keys before it merges them. A learned probe vector
 | 56% | Indexer share of a layer's decode time at a 1M-token history, batch 64 |
 | 53% to 95% | Index keys' share of each request's HBM KV once main KV moves to SSD |
 | 81.8% → 28.2% | RULER-32K multi-key accuracy with a plain average |
-| 4,096 B → 288 B | One block's index, FP16 before and pooled FP4 after |
+| 4,096 B → 288 B | One block's index, FP16 (16-bit float) before and pooled FP4 after |
 
 ## One block, one SSD page
 
@@ -159,7 +159,7 @@ An NVMe SSD reads in 4 KiB pages, and a 2 KiB read takes about as long as a 4 Ki
   <figcaption><strong>Figure 9.</strong> One shared 256-byte vector per token, and 16 tokens per 4 KiB page.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 5.4.</span></figcaption>
 </figure>
 
-MiniMax shaped the model to hit 256 bytes. All 128 query heads share one stored vector per token, and the key and the value share it too. The key uses all 256 dimensions, with rotary position on the first 64. The value uses the last 192. At FP8, one token is 256 bytes.
+MiniMax shaped the model to hit 256 bytes. All 128 query heads share one stored vector per token, and the key and the value share it too. The key uses all 256 dimensions, with rotary position on the first 64. The value uses the last 192. At FP8 (8-bit floating point), one token is 256 bytes.
 
 The selection unit, the HBM cache slot and the SSD page now have the same size. One missed block is one aligned read with no wasted bytes.[^paper]
 
@@ -195,7 +195,7 @@ To read an NVMe SSD, a host writes a command into a submission queue (SQ) and wr
 
 DMA removes the CPU from the data copy. The CPU still writes every command, rings every doorbell and handles every completion.
 
-At the largest batch the paper ran, each GPU reads 205.9 MB per decode step, about 50,000 scattered 4 KiB pages. The paper drove eight local SSDs with fio, and the read rate stopped at 20.6M IOPS. More jobs only raised CPU use. A remote SSD adds a CPU relay on the storage node, which buffers the data in host memory and forwards it to the GPU.[^paper]
+At the largest batch the paper ran, each GPU reads 205.9 MB per decode step, about 50,000 scattered 4 KiB pages. The paper drove eight local SSDs with fio (a disk I/O benchmark tool), and the read rate stopped at 20.6M IOPS. More jobs only raised CPU use. A remote SSD adds a CPU relay on the storage node, which buffers the data in host memory and forwards it to the GPU.[^paper]
 
 | Number | What it measures |
 |---|---|
@@ -210,12 +210,12 @@ MFlashKV removes the CPU from each read. A kernel module on the storage node tak
   <figcaption><strong>Figure 13.</strong> In MFlashKV the GPU drives the remote queue.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 7 and Figure 12.</span></figcaption>
 </figure>
 
-A GPU kernel has no interrupt to sleep on. In earlier GPU-driven storage such as BaM, each thread submits a read and polls the completion queue. The thread holds compute for the whole read. MFlashKV splits a read into two kernels instead:
+A GPU kernel has no interrupt to sleep on. In earlier GPU-driven storage such as BaM (which lets GPU threads issue NVMe reads), each thread submits a read and polls the completion queue. The thread holds compute for the whole read. MFlashKV splits a read into two kernels instead:
 
 1. The issue kernel writes the commands, rings the doorbell and returns. The GPU continues with layer ℓ−1.
 2. Just before layer ℓ's attention, the finish kernel checks the completion queue and moves the pages into their reserved HBM slots.
 
-Between the two kernels, the SSD reads and the GPU computes. Batching matters too. Sixteen remote reads completed one by one take 802.1 µs, and sixty-four reads submitted as one batch take 137.0 µs. The miss list and the request count live in GPU memory, so the whole sequence fits in a CUDA graph.[^paper]
+Between the two kernels, the SSD reads and the GPU computes. Batching matters too. Sixteen remote reads completed one by one take 802.1 µs, and sixty-four reads submitted as one batch take 137.0 µs. The miss list and the request count live in GPU memory, so the whole sequence fits in a CUDA graph (many GPU operations, one launch).[^paper]
 
 ## Results
 
@@ -234,9 +234,9 @@ MiniMax replayed 429 real DeepSWE coding-agent sessions on M4.[^paper]
 ## Limits
 
 1. **The numbers come from MiniMax,** measured on their cluster with their model. Janus was built for append prefill on local SSDs. The paper runs Janus's two-pass schedule on the same adapted M4, for decode over a remote pool, a setting Janus was not designed for.[^janus]
-2. **The repo contains only the I/O engine.**[^repo] It lets GPU (CUDA) and Ascend 950 kernels read and write 4 KiB blocks on NVMe SSDs. The license is MIT. The indexer, the lookahead model, the cache planner and the training recipe are not in it. It is not a plug-in for vLLM or SGLang.
+2. **The repo contains only the I/O engine.**[^repo] It lets GPU (CUDA) and Ascend 950 kernels read and write 4 KiB blocks on NVMe SSDs. The license is MIT. The indexer, the lookahead model, the cache planner and the training recipe are not in it. It is not a plug-in for vLLM (an open-source LLM serving engine) or SGLang.
 3. **Most of the gain needs training.** Two-layer lookahead, Softmax Pool and the shared 256-dimension KV are model changes. They do not work on someone else's checkpoint.
-4. **Deployment is heavy.** The remote path needs Hopper-class or newer GPUs and RoCE network cards. The kernel module controls the SSDs while it runs. The repo's Ascend 950 backend reaches only SSDs on the same host.
+4. **Deployment is heavy.** The remote path needs Hopper-class or newer GPUs and RoCE (RDMA over Ethernet) network cards. The kernel module controls the SSDs while it runs. The repo's Ascend 950 backend reaches only SSDs on the same host.
 
 ## Co-design, and my questions from reading the paper
 

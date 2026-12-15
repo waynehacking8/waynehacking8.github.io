@@ -32,7 +32,6 @@ python3 tools/vault_to_post.py "$DIR/poteto方法論_pstack與名詞解釋.md" p
   --replace "[[Claude Code作者工作流_Boris Cherny]]: Boris=>Boris Cherny, who created Claude Code," \
   --replace " ([[$PS/poteto-x-posts_2026-12-08|table]])=>" \
   --replace 'Each 中譯 box and each list marked "click to open" is optional.=>Each list marked "click to open" is optional.' \
-  --replace "her techniques for each layer, and the full glossary.=>and her techniques for each layer." \
   --replace "[[Agent harness面試準備]] turns=>[[Agent harness面試準備|Agent harness interview prep]] turns" \
   --replace "(the grouping and explanations are mine). X's automatic translation of several is wrong, for example \"information scent\" is not 資訊香氣 and \"liveness\" is not 活力:=>(the grouping is mine):"
 

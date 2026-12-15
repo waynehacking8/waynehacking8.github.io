@@ -22,7 +22,7 @@ I read the design docs of 23 projects to see how each one decides. I picked them
 
 Each token uses only a few experts per layer, and the next token often uses the same ones. So an engine can keep a working set of experts on the GPU and page the rest in from host memory, "so expert capacity is bounded by host RAM rather than VRAM" ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L14-L17)). llama.cpp ([MoE cache](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L3)), ktransformers ([hot and cold experts](https://github.com/kvcache-ai/ktransformers/blob/4dc041a4743b47a93503588234ae6f5a52b6cedf/README.md?plain=1#L93)) and Strata ([learned hot set](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/HOW_IT_WORKS.md?plain=1#L14-L15)) do the same.
 
-When the model outgrows RAM, the same idea moves one tier down to the SSD ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/docs/SSD_STREAMING.md?plain=1#L5-L8), [SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L252-L256)). It is the operating system's working set ([Denning, 1968](https://doi.org/10.1145/363095.363141)), with the router as the access pattern.
+When the model outgrows RAM, the same idea moves one tier down to the SSD ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/docs/SSD_STREAMING.md?plain=1#L5-L8), [SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L252-L256)). It is the operating system's working set ([Denning, 1968](https://doi.org/10.1145/363095.363141)), with the router (the layer that picks experts for each token) as the access pattern.
 
 ## Ship weights or ship work, and measure
 
@@ -40,11 +40,11 @@ The playbook runs a simulator "before writing engine code: static, random, your 
 
 Experts and KV share GPU memory, so an engine must choose which gives way. SGLang sizes the KV first by default and gives the experts the rest ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L330-L340)). Basalt does the same. When experts want room back, it parks idle cached conversations, "the longest idle first" ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/docs/architecture/batching.md?plain=1#L100-L119)).
 
-The order is KV that a running request needs, then experts, then KV kept in case a conversation returns. Write this order down. In my reading, it decides whether the engine favours long contexts or fast decoding.
+The order is KV that a running request needs, then experts, then KV kept in case a conversation returns. Write this order down. In my reading, it decides whether the engine favours long contexts or fast decoding (generating tokens one at a time).
 
 ## Cache keys and restore points in agent loops
 
-In an agent loop, reuse depends on the cache key and on where a conversation can resume. MTPLX compared itself with vLLM. "vLLM keys the cache on content, at block granularity, statelessly", so a divergence costs only the blocks after it. "MTPLX keys the cache on session entries with sparse recurrent boundaries" ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L27-L42)).
+In an agent loop, reuse depends on the cache key and on where a conversation can resume. MTPLX compared itself with vLLM. "vLLM keys the cache on content, at block granularity, statelessly", so a divergence costs only the blocks after it (vLLM hashes the tokens in blocks of 16). "MTPLX keys the cache on session entries with sparse recurrent boundaries" ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L27-L42)). A recurrent boundary is a saved copy of a recurrent model's state, kept only at some positions because it is large.
 
 Because of this, one trailing newline stripped from a tool argument made MTPLX re-read the whole turn ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L43-L49)). Its fix is more restore points ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L71-L76)). Strata saves a checkpoint at the previous turn for the same reason ([Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/MESSAGE_BOUNDARY_CACHE.md?plain=1#L1-L9)).
 
@@ -52,7 +52,7 @@ Key on content. Until then, find what breaks the prefix in your client "before a
 
 ## State what must stay exact
 
-Precision is spent unevenly: K needs more precision than V ([ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp/blob/bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b/github-data/issues/92%20-%20Bug_%20Quantized%20KV%20cache%20produces%20garbage%20in%20situation%20where%20llama.cpp%20do.md?plain=1#L41-L45)), and Seppia keeps the first and most recent tokens in BF16 ([SealKV](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/docs/sealkv.md?plain=1#L21-L27)).
+Precision is spent unevenly. K needs more precision than V ([ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp/blob/bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b/github-data/issues/92%20-%20Bug_%20Quantized%20KV%20cache%20produces%20garbage%20in%20situation%20where%20llama.cpp%20do.md?plain=1#L41-L45)). Seppia keeps the first and most recent tokens in BF16 (a 16 bit floating point format) ([SealKV](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/docs/sealkv.md?plain=1#L21-L27)).
 
 The better docs also say what must not change. SGLang's paged experts are bit-identical for some formats with deterministic mode on ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L23-L32)). In Basalt "A kernel never picks its arithmetic by row count when that would change a row's bits" ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/docs/architecture/continuous.md?plain=1#L141)).
 
@@ -66,7 +66,7 @@ Strata keeps the test where a shortcut gave an answer that "began with an invent
 
 ## Old ideas at a lower price
 
-None of this is new. Working sets and Belady come from operating systems. Trace simulation and cache tiers come from computer architecture. Expert offloading ([Eliseev and Mazur, 2023](https://arxiv.org/abs/2312.17238)), CPU experts ([Kamahori et al., 2024](https://arxiv.org/abs/2402.07033)) and paged KV ([Kwon et al., 2023](https://arxiv.org/abs/2309.06180)) come from papers.
+None of this is new. Working sets and Belady come from operating systems. Trace simulation and cache tiers come from computer architecture. Expert offloading ([Eliseev and Mazur, 2023](https://arxiv.org/abs/2312.17238)) and CPU experts ([Kamahori et al., 2024](https://arxiv.org/abs/2402.07033)) come from papers. So does paged KV, which splits the KV cache into pages like virtual memory ([Kwon et al., 2023](https://arxiv.org/abs/2309.06180)).
 
 What changed is the cost of trying them on one model and one machine ([Gao, 2026](https://edwingao.com/posts/shrinking-half-life-of-an-inference-advantage)). The big projects take the results back: llama.cpp merged a port of a fork's MoE cache four days after the PR opened ([#29887](https://github.com/ggml-org/llama.cpp/pull/29887)).
 

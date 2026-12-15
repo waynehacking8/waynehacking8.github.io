@@ -10,9 +10,9 @@ tags:
 ---
 # Agent harness interview prep
 
-Interview questions about agent harnesses are broad on purpose. A question such as how to test an agent harness names no scenario and no definition of done. Jacky, a candidate for a staff level role, described three such questions on Threads. They covered evals, a weaker model and guardrails. He said he could not narrow them down. This post gives a five-step frame that narrows any harness question, then fills it in for each of the three. A flight booking agent is the running example.
+Interview questions about agent harnesses (the code around a model that runs its loop, tools and context) are broad on purpose. A question such as how to test an agent harness names no scenario and no definition of done. Jacky, a candidate for a staff level role, described three such questions on Threads, on evals, a weaker model and guardrails. He said he could not narrow them down. This post gives a five-step frame that narrows any harness question, then fills it in for each of the three. A flight booking agent is the running example.
 
-**Sources:** the interview questions (Threads, collected 2026-12-08) | [poteto's method](../poteto-seven-layers/) | CS329Z concept pages named in each section
+**Sources:** the interview questions (Threads, collected 2026-12-08) | [poteto's method](../poteto-seven-layers/) (Lauren Tan on coding agents) | concept pages of CS329Z (Stanford's AI agents course) named in each section
 
 ## The short answers
 
@@ -83,13 +83,13 @@ Jacky's instinct to scope the question to one scenario (flight booking with cale
 
 1. **Outcome first.** The deliverable or the final state is the outcome evidence. A trajectory can reveal violations along the way or explain a failure. [tau-bench](https://arxiv.org/abs/2406.12045) is the reference point. The original version compares the final database state with an annotated goal. It also repeats trials, so inconsistent success shows up.
 2. **Trajectory second.** Check tool order and arguments. A logged call is not proof of an effect. The record shows that the call happened. It does not show that the intended state change happened.
-3. **Tools that should not be called.** BFCL has tasks that match function calls. It also has tasks where the right behavior is to call nothing. This is poteto's negative control.
+3. **Tools that should not be called.** BFCL (the Berkeley Function Calling Leaderboard, which scores how accurately models call tools) has tasks that match function calls. It also has tasks where the right behavior is to call nothing. This is poteto's negative control.
 4. **Break the tools on purpose.** Timeouts, 500s, malformed pages. Take extra care when a write tool times out. Before you retry, check whether the first call already changed the state.
-5. **Repeat.** Report `pass^k` over several runs instead of one lucky run. Counting success when any one of several attempts succeeds answers a different question from the success rate of a single attempt. If you keep only the lucky run and call it `pass@1`, you blur the two.
-6. **Grade with code first.** A judge model only for the subjective part, from another vendor, blinded (poteto's Eval playbook). Keep grader failures visible. When the grader returns nothing or returns invalid output, that result never counts as a pass.
+5. **Repeat.** Report `pass^k` (the chance that all k runs of a task succeed) over several runs instead of one lucky run. Counting success when any one of several attempts succeeds answers a different question from the success rate of a single attempt. If you keep only the lucky run and call it `pass@1`, you blur the two.
+6. **Grade with code first.** A judge model only for the subjective part, from another vendor, blinded to which condition made each output (poteto's Eval playbook). Keep grader failures visible. When the grader returns nothing or returns invalid output, that result never counts as a pass.
 7. **Do not confuse logs with evals.** A trace tells you what happened. An evaluation judges whether the result was good.
 
-To test the harness itself, hold the model fixed. Change one harness part at a time: tool descriptions, context policy or stopping rule. That is poteto's ablation with conditions A, B and C, and the same blinding and pre-registration apply.
+To test the harness itself, hold the model fixed. Change one harness part at a time: tool descriptions, context policy or stopping rule. That is poteto's ablation with conditions A, B and C. The same blinding and pre-registration (fixing the variants, tasks, scoring and threshold before the run) apply.
 
 ## Question 2.5: a new, weaker model
 
@@ -108,10 +108,10 @@ One trap to name: tuning the harness until the weaker model passes the same eval
 
 **Source:** [poteto's seven layers](../poteto-seven-layers/#part-2-the-stack) | prompt injection and trust boundaries | control-flow and data-flow defenses | agent threat modeling
 
-Answer with the layers, highest first. For concrete techniques in each layer (property-based testing, mutation testing, TLA+, deterministic simulation and the rest), use [her technique list](../poteto-seven-layers/#her-technique-list-layer-by-layer).
+Answer with the layers, highest first. For concrete techniques in each layer (property-based testing, mutation testing, TLA+ for modeling systems, deterministic simulation and the rest), use [her technique list](../poteto-seven-layers/#her-technique-list-layer-by-layer).
 
 1. **Shape of the system.** Do not give the agent a tool for an irreversible action it does not need. A fixed tool menu is not enough on its own, though, because an allowed tool can still carry a bad value.
-2. **Static checks.** Validate tool arguments against a schema before execution, and check values as well as syntax. CaMeL's example shows the gap: an email address pulled out of some content can be well formed and still be a destination nobody authorized.
+2. **Static checks.** Validate tool arguments against a schema before execution, and check values as well as syntax. CaMeL is a prompt injection defense that separates control flow from data flow. Its example shows the gap: an email address pulled out of some content can be well formed and still be a destination nobody authorized.
 3. **Runtime.** Permission checks by the host, budget caps, idempotency keys, and a person approving payment.
 4. **Who holds authority.** Ask whether the content gains any authority over what the agent does. A legitimate tool can faithfully hand back malicious content. Arriving through a tool does not make that content trusted.
 5. **Feedback loop.** Red-team and negative-control evals on every change. Know their limit. Passing an injection test does not prove the agent is safe against every misuse or accidental failure.

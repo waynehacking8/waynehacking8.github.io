@@ -19,7 +19,7 @@ tags:
   <figcaption><strong>Figure 1.</strong> The CUDA accelerated computing platform. The sections below cover the part that runs on the GPU: the execution model, the memory hierarchy and synchronization.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/cuda-zone">NVIDIA Developer</a>.</span></figcaption>
 </figure>
 
-A correct CUDA kernel can still run slowly. Profiling shows whether to change data access, synchronization or the kernel configuration. This guide starts from the execution model, memory hierarchy and synchronization to explain what CUDA costs in hardware. It then uses profiling to make that choice. The semantics of the execution model, memory hierarchy and synchronization follow the [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/). The examples are deliberately shortened, and a production kernel still needs bounds checks and error handling.
+A correct CUDA kernel (a function that runs on the GPU) can still run slowly. Profiling shows whether to change data access, synchronization or the kernel configuration. This guide starts from the execution model, memory hierarchy and synchronization to explain what CUDA costs in hardware. It then uses profiling to make that choice. The semantics of the execution model, memory hierarchy and synchronization follow the [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/). The examples are deliberately shortened, and a production kernel still needs bounds checks and error handling.
 
 ## CUDA Basics
 
@@ -93,7 +93,7 @@ Parameters:
 - `gridDim`: grid dimensions, the number of blocks
 - `blockDim`: block dimensions, the number of threads per block
 - `sharedMemBytes`: dynamic shared memory size (optional)
-- `stream`: the CUDA stream (optional)
+- `stream`: the CUDA stream, an ordered queue of GPU work (optional)
 
 ### The NVCC Compiler
 
@@ -101,7 +101,7 @@ Parameters:
 What NVCC does:
 
 1. Separate host and device code
-2. Compile the device code into PTX or cubin
+2. Compile the device code into PTX (an intermediate assembly) or cubin (a binary for one GPU architecture)
 3. Compile the host code
 4. Link all object files
 
@@ -210,7 +210,7 @@ void optimizedPrefetch(float* data, size_t size)
 ```
 
 #### Access Patterns
-Adjacent threads should read adjacent addresses:
+Adjacent threads in a warp (32 threads that execute together) should read adjacent addresses:
 
 1. **Coalesced access**
 
@@ -255,7 +255,7 @@ void* alignedMalloc(size_t size, size_t alignment)
 ```
 
 #### Overlapping Tiles
-Load the halo region a stencil needs:
+Load the halo region (the border cells beyond the tile) that a stencil (a computation reading each point's neighbors) needs:
 
 ```cpp
 __global__ void overlappedKernel(float* in, float* out)
@@ -373,7 +373,7 @@ __global__ void coopKernel(float* data)
 
 #### Estimating Block Size and Occupancy
 
-The CUDA occupancy API can give a candidate block size first, but the final choice still comes from measurement:
+Occupancy is active warps as a share of the maximum per multiprocessor. The CUDA occupancy API can give a candidate block size first, but the final choice still comes from measurement:
 
 ```cpp
 __global__ void computeKernel(float* data, int N);

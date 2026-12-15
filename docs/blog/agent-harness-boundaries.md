@@ -41,7 +41,7 @@ Here, runtime means the execution organization of a harness. For a long task, yo
 
 ## Where the three projects start from
 
-Prime Agent is developed by Prime Intellect. Its README puts coding, research and general long-running work under one positioning. It organizes work around two abstractions. RLM treats context as variables that Python can operate on. Continual Harness keeps the prompt, memory, skill descriptions and reusable subagent specifications as durable state.[^prime-readme]
+Prime Agent is developed by Prime Intellect. Its README puts coding, research and general long-running work under one positioning. It organizes work around two abstractions. RLM (recursive language model) treats context as variables that Python can operate on. Continual Harness keeps the prompt, memory, skill descriptions (documents the agent loads on demand) and reusable subagent specifications as durable state.[^prime-readme]
 
 Hermes Agent is developed by Nous Research. It starts from how a personal agent is used. It connects the CLI and a messaging gateway to the same agent. It puts the provider, session search, memory, skills, cron and terminal backends into one self-deployable service.[^hermes-readme]
 
@@ -86,7 +86,7 @@ The control surface is the programming interface the model uses to organize its 
 | --- | --- | --- | --- |
 | model-facing surface | persistent Python REPL / RLM | AIAgent conversation loop | OpenClaw embedded runtime |
 | main owner of the loop | Python kernel plus TypeScript host | AIAgent and gateway service | Gateway plus embedded agent runner |
-| how work extends | Python state, skills, <code>rlm.spawn(...)</code> | tools, skills, delegation, background task | native tools, plugins, nodes, automation |
+| how work extends | Python state, skills, <code>rlm.spawn(...)</code> | tools, skills, delegation, background task | native tools, plugins, nodes (companion devices exposing commands), automation |
 | main benefit | long tasks can keep their workflow as code | provider, entry points and daily service in one place | routing, session, tool and policy share an owner |
 | main cost | Python state, child lifecycle and host permission | service scope, memory correctness and backend scope | Gateway, plugin, node and channel scope |
 
@@ -120,11 +120,11 @@ Hermes extends through tools, skills, delegation or background tasks. The termin
 This arrangement suits using the same assistant from different entry points every day. Provider switching, session search, memory loading and scheduled automation do not need to be spread across several separate runtimes. The maintenance questions that follow concentrate in the service:
 
 - whether the session was written,
-- whether the FTS5 index was updated,
+- whether the FTS5 (SQLite's full-text search module) index was updated,
 - whether memory retrieved stale content,
 - whether the terminal backend lines up with the expected workspace.
 
-OpenClaw puts the Gateway between the entry points and the agent runtime. The Gateway is the control plane for sessions, tools, events and channel connections. The built-in agent runtime lives in <code>src/agents/</code> and <code>@openclaw/agent-core</code>, and owns the attempt loop, model/provider wiring, compaction, transcript and session wiring. Plugins can register other harnesses. That extends runtime selection and does not change the Gateway's position as the owner of entry and coordination.[^openclaw-readme] [^openclaw-runtime] [^openclaw-runtimes]
+OpenClaw puts the Gateway between the entry points and the agent runtime. The Gateway is the control plane for sessions, tools, events and channel connections. The built-in agent runtime lives in <code>src/agents/</code> and <code>@openclaw/agent-core</code>, and owns the attempt loop, model/provider wiring, compaction (summarizing older messages), transcript and session wiring. Plugins can register other harnesses. That extends runtime selection and does not change the Gateway's position as the owner of entry and coordination.[^openclaw-readme] [^openclaw-runtime] [^openclaw-runtimes]
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agent-runtime/openclaw.png" width="1300" height="680" alt="Hand-drawn architecture of OpenClaw 2.0's Gateway, session routing, policy, plugins, automation and workspace" loading="lazy" decoding="async">
@@ -192,7 +192,7 @@ These three steps may be handled by different components. An approval records "t
 
 Prime's Python kernel runs model-generated Python and project commands with the worker's operating-system permissions. Prime's worker, kernel and daemon let a session persist and recover. The RLM doc explicitly calls them a durable control environment and not a security sandbox. When reviewing a Prime deployment, trace files, network and credentials along the kernel, shell bridge, host process and user environment.
 
-Hermes puts the terminal backend at the end of the tool path. The README lists local, Docker, SSH, Singularity, Modal, Daytona and Vercel Sandbox, and the security doc lists command approval, DM pairing and container isolation separately. Hermes's execution scope depends on the backend currently selected, the mounted secrets, the working directory and the approval mode. AIAgent's approval request covers only one segment of that.[^hermes-security]
+Hermes puts the terminal backend at the end of the tool path. The README lists local, Docker, SSH, Singularity, Modal, Daytona and Vercel Sandbox, and the security doc lists command approval, DM pairing (code-based sender approval) and container isolation separately. Hermes's execution scope depends on the backend currently selected, the mounted secrets, the working directory and the approval mode. AIAgent's approval request covers only one segment of that.[^hermes-security]
 
 OpenClaw splits session permission mode, tool policy, exec approval, sandbox and node pairing into several control planes. The Gateway docs say that tools in the main session can run on the host by default, and the sandbox has to be configured separately. Node pairing only controls the device handshake and the declared capability surface, and node commands still have to pass the normal command policy. When reviewing OpenClaw, confirm Gateway auth, channel identity, node capability, plugin process and sandbox workspace separately.[^openclaw-security] [^openclaw-pairing]
 

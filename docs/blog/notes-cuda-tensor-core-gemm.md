@@ -19,7 +19,7 @@ tags:
   <figcaption><strong>Figure 1.</strong> WMMA warp-level tile structure. One warp's tile splits into several A, B and accumulator fragments (the 4×2 grid on the right), and each matrix-multiply-accumulate works on one set of fragments.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">NVIDIA Developer</a>.</span></figcaption>
 </figure>
 
-A GEMM kernel can be correct and still run far below the GPU's peak, and the limit changes with each optimization step. GEMM sits underneath the linear layers and attention projections in an LLM, so the limit matters. This post follows one GEMM through three implementations: one output element per thread, shared-memory tiling, and warp-level WMMA. It names where each version stalls and says how to compare each with cuBLAS on the same GPU.
+A GEMM (general matrix multiply) kernel can be correct and still run far below the GPU's peak, and the limit changes with each optimization step. GEMM sits underneath the linear layers and attention projections in an LLM, so the limit matters. This post follows one GEMM through three implementations: one output element per thread, shared-memory tiling, and WMMA at the level of a warp (32 threads executing together). It names where each version stalls and says how to compare each with cuBLAS (NVIDIA's GPU matrix library) on the same GPU.
 
 ## GEMM in a transformer forward pass
 
@@ -44,7 +44,7 @@ Shared-memory tiling changes the data path. Threads in a block cooperatively loa
 3. Accumulate each thread’s partial product from the shared tiles.
 4. Synchronize again and load the next tile along `k`.
 
-Tiling increases reuse before another global-memory load. Whether the kernel becomes compute-bound depends on tile size, occupancy, layout, and matrix shape. Tiling alone does not guarantee that transition.
+Tiling increases reuse before another global-memory load. Whether the kernel becomes compute-bound depends on tile size, occupancy (active warps as a share of the maximum per multiprocessor), layout, and matrix shape. Tiling alone does not guarantee that transition.
 
 ## Tensor Cores through WMMA
 
@@ -80,7 +80,7 @@ cuBLAS is the production baseline. It uses register tiling, double buffering, sw
 | WMMA (Tensor Core)| A meaningful fraction of the matched cuBLAS result|
 | cuBLAS | Production baseline for the selected shape and algorithm (100%)|
 
-A reproducible result needs the GPU, matrix shape, precision, warm-up, timing method, cuBLAS algorithm, and measured TFLOP/s. Put the cuBLAS ratio beside those values. Keep results for different GPU generations separate. Nsight Compute can then identify whether the remaining limit is memory throughput, Tensor Core utilization, or occupancy.
+A reproducible result needs the GPU, matrix shape, precision, warm-up, timing method, cuBLAS algorithm, and measured TFLOP/s (trillions of floating-point operations per second). Put the cuBLAS ratio beside those values. Keep results for different GPU generations separate. Nsight Compute (NVIDIA's kernel profiler) can then identify whether the remaining limit is memory throughput, Tensor Core utilization, or occupancy.
 
 ## From WMMA to Blackwell `tcgen05`
 

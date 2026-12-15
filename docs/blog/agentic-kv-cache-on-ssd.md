@@ -20,11 +20,11 @@ tags:
 
 AI agents now run long sessions. Each turn resends the whole conversation, a median of 142K tokens in one recorded set of Claude Code sessions. Between turns the agent waits minutes or hours for tools, builds and people. More than 96% of those prompt tokens are a prefix the server has already computed. If the server still holds that prefix's KV cache when the next turn arrives, it skips most of the prefill. If it has dropped the KV, it computes the whole prompt again. The problem is where to keep the KV of many paused sessions for hours, cheaply, and still load it back fast.
 
-GPU memory runs out first. On an eight-GPU server, a dense 70B-class model in BF16 has room for the KV of about ten such sessions. Host DRAM holds more, but its cost grows with every hour of KV it keeps. SSD is priced by the bytes written to it. At November 2026 list prices it becomes the cheaper medium once KV must live longer than about 24 minutes. In a recent test, an NVMe pool served agent traffic as well as a DRAM pool of the same size. Moving the KV there changes every layer of the serving stack, from the API that sells cache lifetimes down to drive endurance.
+GPU memory runs out first. On an eight-GPU server, a dense 70B-class model in BF16 (a 16 bit format) has room for the KV of about ten such sessions. Host DRAM holds more, but its cost grows with every hour of KV it keeps. SSD is priced by the bytes written to it. At November 2026 list prices it becomes the cheaper medium once KV must live longer than about 24 minutes. In a recent test, an NVMe pool (flash drives on PCIe) served agent traffic as well as a DRAM pool of the same size. Moving the KV there changes every layer of the serving stack, from the API that sells cache lifetimes down to drive endurance.
 
 This post builds that answer from first principles. It explains what the KV cache holds and how agent traffic turns it into session state. It then shows why SSD wins on price and when its slower reads stay hidden. After that it walks through what each layer of the stack changes, and combines the formulas to size a pool. Two questions run through it: why an SSD pool lost nothing against DRAM, and whether every model needs its own offloading design. Exercises with answers close the post.
 
-Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier) (AMD and Embedded LLM, 2026). Its authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, one prefill node and one decode node. The KV pool was UMBP, from AMD's MoRI library. You need to know what a transformer layer is. The post defines every other term on first use and links setup guides and benchmark tables without repeating them.
+Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier) (AMD and Embedded LLM, 2026). vLLM is an open-source LLM serving engine. The post's authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, one prefill node and one decode node. The KV pool was UMBP (Unified Memory and Bandwidth Pool), from AMD's MoRI (Modular RDMA Interface) library. You need to know what a transformer layer is. The post defines every other term on first use and links setup guides and benchmark tables without repeating them.
 
 **Notation.** These symbols appear throughout.
 
@@ -71,7 +71,7 @@ Here \(L\) is the number of layers and \(H_{kv}\) is the number of key and value
 Recent models mix layer types, and each type keeps a different kind of state. That difference shapes almost every later section, so it is worth fixing now.
 
 1. **Per-token KV.** Full attention keeps a key and a value for every token, so its state grows with the prompt. Multi-head latent attention (MLA) is a compressed form. It stores one latent vector per token and layer, and rebuilds the keys and values of every head from it. DeepSeek-V2 uses a 512-value latent plus a 64-value key that carries position, so 576 values per token and layer ([DeepSeek-AI 2024](https://arxiv.org/abs/2405.04434)).
-2. **A fixed-size running state.** A linear attention layer, such as Kimi's KDA, folds each new token into one state of fixed size. The state at position \(p\) summarizes all tokens up to \(p\), and no per-token slice exists. To resume at \(p\), the engine needs a copy of the state saved at \(p\): a checkpoint.
+2. **A fixed-size running state.** A linear attention layer, such as Kimi's KDA (Kimi Delta Attention), folds each new token into one state of fixed size. The state at position \(p\) summarizes all tokens up to \(p\), and no per-token slice exists. To resume at \(p\), the engine needs a copy of the state saved at \(p\): a checkpoint.
 3. **A bounded window.** A sliding window layer attends only to its last \(W\) tokens. It needs the KV of those \(W\) tokens and nothing older.
 
 So the KV of \(P\) tokens has three parts. The per-token layers add their bytes for every token. The fixed-size states and the window come on top, once per sequence or per checkpoint:
@@ -96,7 +96,7 @@ If two prompts start with the same tokens, their KV for those tokens is identica
 
 1. the hash of the parent block,
 2. the tokens in the block,
-3. extra keys, such as a LoRA ID or a per-tenant cache salt.
+3. extra keys, such as a LoRA ID or a per-tenant cache salt (a value mixed into the first block's hash).
 
 The parent hash chains in every earlier token. So two blocks with the same hash hold KV for the same prefix.
 
@@ -277,7 +277,7 @@ The comparison rests on three assumptions:
 
 1. The load runs around the clock for five years. The vLLM post states this for its cost figures, which also leave out power, rack space and the servers that hold the drives.
 2. Wear follows the average write rate, while retention follows the peak. With a steady load the two are equal.
-3. Each byte the pool writes is written once on the flash. Write amplification inside the drive would raise the wear.
+3. Each byte the pool writes is written once on the flash. Write amplification, where a drive physically writes more data than the host sent, would raise the wear.
 
 !!! example "Worked example 7: the price of retention for Kimi-K3"
     The vLLM post uses list prices of November 13, 2026: $42.15 per GB of DDR5 server memory and $666.04 per TB of enterprise SSD. A drive rated for one write a day takes 1,825 writes in five years. So each TB written uses about $0.36 of drive. At 96 sessions Kimi-K3 writes \(R = 3.5\) TB an hour, about 83 TB a day (3.5 is rounded).
@@ -301,7 +301,7 @@ I think this reframing is the most useful idea in the vLLM post. It moves the qu
 
 A cheaper medium helps only if its slower reads stay out of TTFT. Three facts explain why they mostly did in these tests.
 
-First, compare with the right alternative. Without a large SSD pool, the KV that only such a pool can keep would be gone. So the fair comparison for an SSD hit is a recompute. MoRI's guide has a single-request test with a 128K-token prefix (Kimi-K2.6 under SGLang, eight drives, six of them on a second node). The first token came 0.45 s after a DRAM hit, 0.84 s after an NVMe hit and 7.7 s after a recompute. An SSD hit costs about 0.4 s more than a DRAM hit, and saves about 7 s against a miss.
+First, compare with the right alternative. Without a large SSD pool, the KV that only such a pool can keep would be gone. So the fair comparison for an SSD hit is a recompute. MoRI's guide has a single-request test with a 128K-token prefix (Kimi-K2.6 under SGLang, another open-source engine, eight drives, six of them on a second node). The first token came 0.45 s after a DRAM hit, 0.84 s after an NVMe hit and 7.7 s after a recompute. An SSD hit costs about 0.4 s more than a DRAM hit, and saves about 7 s against a miss.
 
 Second, a busy engine hides the load. vLLM's KV connector API lets a connector load KV asynchronously. The scheduler holds a request back until its KV arrives, and schedules other requests meanwhile. On a busy prefill node a request waits for a prefill slot anyway. A load hides when that wait is at least as long as the load. On DeepSeek-V4-Pro at 64 sessions, a load took 0.80 s from DRAM and 0.85 s from NVMe, a difference of 0.05 s. It finished about 2 s before the request's prefill started (Figure 8, panel A).
 
@@ -319,7 +319,7 @@ The result has five limits.
 1. An idle engine has no queue to hide a load in, so the extra 0.4 s lands on the first token (Figure 8, panel B).
 2. A service that keeps its queue short sits between the two panels. The tests do not cover that middle regime.
 3. In the same-size runs GPU memory served most hits, so the pool served at most 16% of prompt tokens. The vLLM post did not compare the two media where the pool serves most of them.
-4. Every model in these tests keeps little KV per token: Kimi-K3 about 14 KB and DeepSeek-V4-Pro about 5.5 KB, both with FP8 KV. A dense model loads many times more bytes per hit (Worked example 9 and the data path section).
+4. Every model in these tests keeps little KV per token: Kimi-K3 about 14 KB and DeepSeek-V4-Pro about 5.5 KB, both with FP8 KV (8 bit). A dense model loads many times more bytes per hit (Worked example 9 and the data path section).
 5. Most results are single runs. Repeats of one configuration on one pair of machines varied by 0.3% to 0.45%, and on one cluster by about ±2.5%. Read differences of a few percent with care.
 
 ### The industry reached the same answer
@@ -357,7 +357,7 @@ Figure 1 splits the same stack into seven layers. In its terms, the control plan
 
 **The mechanism.** The application knows which sessions will come back, and it controls whether their prefixes stay valid. Three mechanisms follow.
 
-The first is a stable prefix. Retention helps only if the next prompt matches the stored prefix token for token. One changed block changes every hash after it (Figure 2, last row). The providers give the same advice. Anthropic: "Place static content (tool definitions, system instructions, context, examples) at the beginning of your prompt" ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). OpenAI: "Append new messages rather than rewriting earlier turns. Summarization, compaction, or context truncation can change the prefix and reset cache reuse" ([prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)).
+The first is a stable prefix. Retention helps only if the next prompt matches the stored prefix token for token. One changed block changes every hash after it (Figure 2, last row, where a compaction replaced the older turns with a summary). The providers give the same advice. Anthropic: "Place static content (tool definitions, system instructions, context, examples) at the beginning of your prompt" ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). OpenAI: "Append new messages rather than rewriting earlier turns. Summarization, compaction, or context truncation can change the prefix and reset cache reuse" ([prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)).
 
 An agent that puts a timestamp at the top of its system prompt starts each turn with a cold prefix. Reordering its tools or compacting its history does the same.
 
@@ -442,7 +442,7 @@ This answers the second of the two questions from the opening. All models share 
 
 The pool reuses four ideas from storage systems, and it adds a fifth property that storage systems rarely have. Each idea solves a problem that appears once the pool sits on flash.
 
-**1. DRAM only buffers writes and stages reads.** In the NVMe pool of the vLLM post, new KV lands in a 64 GB DRAM write buffer. The buffer moves blocks on to the drives as it fills. For a hit on the drives, the pool reads the block into a 16 GiB staging buffer. It reads with direct I/O, which bypasses the operating system's page cache (the data path section explains why). The engine loads the block from there (Figure 13).
+**1. DRAM only buffers writes and stages reads.** In the NVMe pool of the vLLM post, new KV lands in a 64 GB DRAM write buffer. The buffer moves blocks on to the drives as it fills. For a hit on the drives, the pool reads the block into a 16 GiB staging buffer. It reads with direct I/O, which bypasses the operating system's page cache, the DRAM cache of recently read files (the data path section explains why). The engine loads the block from there (Figure 13).
 
 The pool keeps about 80 GB of DRAM, under 5% of the pool, against 1.8 TB for the DRAM pool it matched. The buffer absorbs bursts and serves the newest blocks. It does not try to hold the live set.
 
@@ -494,7 +494,7 @@ vLLM's own offloading connector exposes admission and eviction as settings ([off
 **5. KV is soft state.** The tokens are the source of truth, and the KV can always be recomputed from them. So a store can drop any block it doubts: one that fails a checksum, one written by another model version, one on a failed drive. A local NVMe pool needs no replication, because losing a drive costs recompute time and no data. The same property lets the cleaner evict live blocks. Two duties come with this freedom.
 
 1. The key must name everything that shapes the KV. vLLM's hash covers the tokens and extra keys such as a LoRA ID. A store that keeps KV for days outlives deployments, so its key must also change when the weights or the KV format change.
-2. Corruption must be loud. A wrong block is worse than a missing one, because the model reads it without complaint. LMCache has an open report of this on a hybrid model: "about 1 multi-turn session in 750 is silently corrupted" ([#6778](https://github.com/LMCache/LMCache/issues/6778)).
+2. Corruption must be loud. A wrong block is worse than a missing one, because the model reads it without complaint. LMCache, a KV cache management layer for LLM inference, has an open report of this on a hybrid model: "about 1 multi-turn session in 750 is silently corrupted" ([#6778](https://github.com/LMCache/LMCache/issues/6778)).
 
 ### Model: bytes per token set the write rate
 

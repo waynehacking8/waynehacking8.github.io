@@ -10,7 +10,7 @@ tags:
 ---
 # poteto's method: pstack and agent-facing text
 
-Rules files, skills and docs written for agents keep growing. The open question is which of those sentences actually change what an agent does, and what should replace the ones that don't. This note is my study of the answer Lauren Tan (poteto) gives in pstack, her AIE talk and her X posts. It starts with what you bring to the agent: a done check and the right words. Then it covers the seven layers a rule can live in and the three loops that move rules between them. Last, it shows how one task runs through the flow that uses the layers as checks.
+Rules files, [skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (instruction folders an agent loads when needed) and docs written for agents keep growing. The open question is which of those sentences actually change what an agent does, and what should replace the ones that don't. This note is my study of the answer Lauren Tan (poteto) gives. It draws on three sources. [pstack](https://github.com/cursor/plugins/tree/main/pstack) is her plugin of skills for coding agents. [AIE](https://www.ai.engineer/) is the AI Engineer conference, where she gave a talk. The third is her X posts. The note starts with what you bring to the agent: a done check and the right words. Then it covers the seven layers a rule can live in and the three loops that move rules between them. Last, it shows how one task runs through the flow that uses the layers as checks.
 
 **Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md) at commit `aa9d1df` (2026-12-04) | [her X posts, 2026-08-17 to 2026-12-08](https://x.com/poteto) | [more posts, 2026-06-12 to 2026-12-06](https://x.com/poteto) | [AIE talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g)
 
@@ -24,6 +24,16 @@ Rules files, skills and docs written for agents keep growing. The open question 
 6. On "software factory": she calls it a meaningless term. Her answer is this whole stack, built as code you own. Her list of techniques for each layer is in the appendix. The debate and her stream on it have [their own note](../poteto-software-factory/).
 
 The main text runs from here to Exercises and takes about 20 minutes. Each list marked "click to open" is optional. The two appendices at the end are reference: her 24 principles and the vocabulary.
+
+## Five words to know first
+
+| Term | Meaning |
+|---|---|
+| Agent-facing prose | Text that people write for an AI to read and obey: `CLAUDE.md`, [`AGENTS.md`](https://agents.md) (a README for coding agents), `.cursor/rules`, `SKILL.md` and architecture docs. |
+| Unstructured text | Rules written in natural language. The contrast is types, lint, tests and scripts: those fail when broken, and this text does not. |
+| Skill | A folder with a `SKILL.md` file, loaded when needed (on-demand). A root file loads every time (always-on). |
+| Lint | A static checker that reports an error when it finds a violation. poteto wants the error message to say how to fix it. |
+| Eval | A test of agent performance on fixed tasks, used to compare which of two versions of the instructions works better. |
 
 ## The framework
 
@@ -55,9 +65,9 @@ Everything she has posted and packaged fits one system with four parts, summariz
     8. "learn new words. you can only ask for what you can imagine" ([2026-12-03](https://x.com/poteto/status/2128224903812006072)) → *Part 1*
     9. Most if not all unstructured text in a codebase is a liability. Evals may show it hurts. Make it obvious in code so no text is needed. ([2026-12-04](https://x.com/poteto/status/2128593148456898836)) → *Part 3, `/no-prose`*
     10. Deterministic constraints and guardrails cost far fewer tokens than a pile of rules and skills. ([2026-12-06](https://x.com/poteto/status/2129498256610832769)) → *Part 2, why the order*
-    11. Eval whether ADRs help or hurt your agents. ([2026-12-07](https://x.com/poteto/status/2129636897622516071)) → *Part 3, Eval*
+    11. Eval whether [ADRs](https://adr.github.io/) (architecture decision records, written reasons for design choices) help or hurt your agents. ([2026-12-07](https://x.com/poteto/status/2129636897622516071)) → *Part 3, Eval*
     12. Seven layers, from her [AIE talk "All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g): codebase shape, static analysis, testing, formal methods, runtime, feedback loop (CI gates, evals), and last agent judgment (rules, skills, prompts, review), "only for things no tool above can decide". That last sliver must be eval-ed. ([2026-12-08](https://x.com/poteto/status/2130046873268334977)) → *Part 2, the seven layers*
-    13. Models will absorb more of the harness, so treat rules and skills as temporary bugfixes for model behavior. The codebase is the team's shared memory: deterministic checks hold the same bar for every builder, however they prompt. ([2026-12-08](https://x.com/poteto/status/2130075631274623336), [2026-12-08](https://x.com/poteto/status/2130101150418346219)) → *Part 2, layer 7 and layer 1*
+    13. Models will absorb more of the harness (the code that runs the model's loop), so treat rules and skills as temporary bugfixes for model behavior. The codebase is the team's shared memory: deterministic checks hold the same bar for every builder, however they prompt. ([2026-12-08](https://x.com/poteto/status/2130075631274623336), [2026-12-08](https://x.com/poteto/status/2130101150418346219)) → *Part 2, layer 7 and layer 1*
 
 ??? quote "Posts 14 to 24, added 2026-12-10, newest last (click to open)"
 
@@ -142,7 +152,7 @@ Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. A
 | 1 Codebase shape | A change that looks right from one file but is wrong for the repo | `/architect`; Model the Domain, Migrate Callers Then Delete Legacy APIs, Separate Before Serializing Shared State; delete old ways, dead code and workaround comments an agent would copy | [4](https://x.com/poteto/status/2110149626133438732), [13](https://x.com/poteto/status/2130101150418346219) |
 | 2 Static analysis | Bad states that still compile | Type System Discipline; a lint whose message names the replacement; fail only when a change adds more | [3](https://x.com/poteto/status/2094287476840124811), [5](https://x.com/poteto/status/2110161793331208527), [10](https://x.com/poteto/status/2129498256610832769) |
 | 3 Testing | Behavior that breaks without anyone noticing | `/tdd`; Test Behavior, Not Implementation |  |
-| 4 Formal methods | Paths tests rarely reach: overlapping retries, a lock that expires mid-write | TLA+ and Lean 4 skills; the words liveness, deadlock freedom, linearizability | [12](https://x.com/poteto/status/2130046873268334977) |
+| 4 Formal methods | Paths tests rarely reach: overlapping retries, a lock that expires mid-write | [TLA+](https://lamport.azurewebsites.net/tla/tla.html) (a language for modeling systems) and Lean 4 skills; the words liveness, deadlock freedom, linearizability | [12](https://x.com/poteto/status/2130046873268334977) |
 | 5 Runtime | Bad input and half-finished steps in a running system | Boundary Discipline, Make Operations Idempotent |  |
 | 6 Feedback loop | Regressions between changes | CI gates, evals, the verification skill, `/benchmark-checklist`; Prove It Works | [7](https://x.com/poteto/status/2126374995098288438), [11](https://x.com/poteto/status/2129636897622516071) |
 | 7 Agent judgment | Only what no tool above can decide | rules, skills, prompts, review; must be eval-ed | [2](https://x.com/poteto/status/2093182292915298366), [9](https://x.com/poteto/status/2128593148456898836), [12](https://x.com/poteto/status/2130046873268334977), [13](https://x.com/poteto/status/2130101150418346219) |
@@ -205,6 +215,7 @@ Two older posts describe the same loop. "start with nothing. don’t download an
 
 **Source:** [no-prose/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [guide 09](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/09-make-it-yours.md#prune-agent-facing-prose-with-no-prose)
 
+Ablation here means removing one part to see whether performance gets worse.
 "`/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation."
 
 1. **Inventory and classify.** List every agent-facing file in scope. For multi-file audits, record byte sizes before and after. "Classify each individual claim, not just whole files": restates code or types, mechanically enforceable, or irreducible judgment call.
@@ -238,9 +249,9 @@ If no prose survives step 2, skip the ablation.
 1. Frame and preregister. Freeze the variants, tasks, checks, exclusion rule and promote threshold before running. Keep an unmodified control arm. Add a negative-control task when the edit could over-trigger. For multi-part edits, add an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Write deterministic checks first, and a 3 to 6 criterion rubric only for subjective parts.
 2. Sanitized environment per candidate.
 3. Organic prompts. "Pilot baseline once to rule out ceiling or floor effects before scaling up."
-4. Run `k >= 2` trials per cell when variance could flip the verdict, report the spread or `pass^k`, and "call gaps inside noise inconclusive".
+4. Run `k >= 2` trials per cell when variance could flip the verdict, report the spread or [`pass^k`](https://arxiv.org/abs/2406.12045) (the rate at which all k trials pass), and "call gaps inside noise inconclusive".
 5. Grade deterministically first, then one blinded judge from another vendor (skip it when deterministic checks decide).
-6. Verify adherence and zero contamination from transcripts. With dropouts, report intention-to-treat before per-protocol.
+6. Verify adherence and zero contamination from transcripts. With dropouts, report intention-to-treat (count every assigned run) before per-protocol (count only runs that followed the plan).
 7. "Read every candidate output yourself" and compare with the judge.
 
 ## Part 4 · The task flow
@@ -488,7 +499,7 @@ The Part column places each principle in the framework (L1 to L6 are the layers 
 
 ## Appendix: vocabulary
 
-Reference for the words used above: the twelve words from her [2026-12-03 post](https://x.com/poteto/status/2128224903812006072), and her techniques for each layer.
+Reference for the words used above: the twelve words from her [2026-12-03 post](https://x.com/poteto/status/2128224903812006072), her techniques for each layer, and the full glossary.
 
 ### Learn new words
 
@@ -565,6 +576,84 @@ She calls it "a big (not exhaustive) list of things i extracted from my AIE talk
 <tr style="border-top:2px solid var(--text-faint)"><td rowspan="1" style="vertical-align:middle;text-align:center;white-space:normal;overflow:visible;text-overflow:clip;"><b style="white-space:normal">7 Agent judgment</b></td><td style="vertical-align:middle;white-space:normal;overflow:visible;text-overflow:clip;"><b style="white-space:normal">Rules, skills, prompts, and code review, only for things no tool above can decide</b></td><td style="vertical-align:middle;white-space:normal;overflow:visible;text-overflow:clip;">Rules, skills, prompts and code review, used only for what none of the tools above can decide.</td></tr>
 </tbody>
 </table>
+
+### Glossary
+
+#### Governing agent text
+
+| Term | Meaning |
+|---|---|
+| Claim | One rule sentence in an instruction file. Sorting and deletion work one sentence at a time. |
+| Restates code | Says what the code already says. Delete it directly. |
+| Mechanically enforceable | A rule that can be written as a check that decides right and wrong automatically. |
+| Irreducible judgment | A rule no tool can decide, so only the agent's judgment applies. Like a guardrail with no enforcing code yet, it may stay as text. |
+| Always-on / on-demand | A root file loaded every time / a skill loaded when needed. Put task-specific judgment in the latter. |
+| Path-scoped rule | A rule loaded only when work touches a given path. |
+| Mistake class | The set of mistakes of one kind. It counts only after it happens twice. |
+| Rule table | Each rule paired with what enforces it, so a rule nobody enforces is visible at a glance. |
+| Repeat | A rule that is already written, has no enforcement, and gets broken again. The fix goes to the highest layer that can work. |
+| Fail only when a change adds more | When a bad pattern is already common, the lint fails only if a new change adds more of it (layer 2 of `/correct`). People often call this a ratchet, but pstack does not use that word. |
+| Guardrail | A rule about operations, security or risk. Do not delete it until real enforcing code exists. |
+| ADR | Architecture Decision Record: a record of an architecture decision. |
+| Slop / deslop / unslop | Filler produced by AI. deslop cleans code (`cursor-team-kit`) and unslop cleans text (pstack). |
+| Comment Sicko | A read-only reviewer called up by `/no-comments`. It keeps only a few comments, such as license headers, public API docs and behavior forced by an outside dependency. |
+
+#### Experiments and evals
+
+| Term | Meaning |
+|---|---|
+| Ablation | Remove one part and see whether performance gets worse, to learn whether that part helps. |
+| Conditions A / B / C | Full instructions / only the domain-relevant ones / the leanest, with zero skills. |
+| Pre-registration | Fix the variants, tasks, scoring and threshold before the run, so the standard cannot change after the results are seen. |
+| Prune rule | A pre-registered deletion threshold, for example delete if the median of a large set does not win by 2 points. |
+| Replicate | Run the same condition again in a fresh session. An LLM is random, so one run does not count. |
+| Leave-one-out | Remove one item at a time to find which one does nothing. |
+| Blinding | The candidate does not know it is being tested, and the judge does not know who is who. |
+| Observer effect | An agent behaves differently when it knows it is tested. Blinding guards against this. |
+| Organic prompt | A prompt like one a real user would type. |
+| Chain-eliciting cue | A prompt that leads the agent to report which rules it used. Avoid it. |
+| Sanitized | Directories and file names scrubbed to look like an ordinary project. |
+| Candidate / judge | The agent under test / the model that scores it. The judge comes from another vendor. |
+| Deterministic check | A check decided by code. It comes before the judge. |
+| Rubric | Scoring criteria for the subjective part, 3 to 6 items. |
+| Pilot | Run the baseline once before the real run. |
+| Ceiling / floor effect | Everyone scores full marks or everyone scores zero, so no difference shows. |
+| Negative control | A task that should not trigger the change, used to catch over-triggering. |
+| `pass^k` | The rate at which all k runs pass. It is stricter than the single-run pass rate. |
+| Inconclusive | The gap is within noise, so no conclusion is drawn. |
+| Position / verbosity bias | The judge prefers the answer placed first or the longer answer. |
+| Intention-to-treat / per-protocol | Count every assigned run / count only runs completed as specified. Report the former first. |
+| Contamination | The candidate peeks at git history, other branches or other runs. |
+| Hillclimb | Try one hypothesis at a time against one number, with the measuring tool frozen. Keep a win and revert the rest. |
+| Frozen harness | The measuring tool left unchanged during a hillclimb, so nobody changes the ruler to fit the result. |
+
+#### Workflow and execution
+
+| Term | Meaning |
+|---|---|
+| Operator | The person the whole run works for. The agent that writes the kickoff is someone else. |
+| Playbook | Fixed steps for one kind of task, copied into a todo list. |
+| Principle / leaf skill | 24 named principles. Each is one leaf skill, to be read before it is cited. |
+| `worker.md` | The file every dispatched agent reads first. The kickoff's standard is the whole standard, and the worker adds no gates of its own. |
+| Kickoff / brief | The task description handed to a subagent. |
+| Done check / finish condition | A finish condition that can pass or fail. |
+| Session override | A phrase such as "I'm going to sleep" or "run to the end" that tells the agent to stop asking. |
+| Escape hatch | When truly stuck, stop and write down why, so the agent does not rewrite its goal at random all night. |
+| Decision log | `decisions.tsv`, one line per decision. |
+| Plateau | The loop makes no progress. Change direction, and never loosen the finish condition in secret. |
+| Worktree / cloud subagent | Another working directory of the same repo / a subagent that runs in a cloud VM on its own branch. |
+| Custom Mode | A mode in Cursor that keeps `/poteto-mode` in context on every turn. |
+| Panel | A review or design group made of models from several vendors. |
+| Base / graft | The base picked by `/arena` / a good idea grafted in from the other candidates. |
+| Slice / race arm | An independent piece of work cut by `/swarm` / a racing branch whose selection rule is declared in advance. |
+| Verification skill / feature map | A skill that teaches the agent to use the app like a user and keep evidence / its index of features. |
+| Formal verification / counterexample | Use TLA+ or Lean 4 to confirm a property holds within the checked scope / the steps of a counterexample that was found. |
+| Statechart | A Mermaid state diagram drawn from the TLA+ model, for PMs and designers. |
+| Blast radius | What a change could break outside the diff. Proving "it is safe" by running code depends on this fact. |
+| Merge-ready | Where Babysit ends: conflicts, review and CI are all handled, but it does not merge. |
+| Contiguous verified run | Shipping merges only the PRs verified in an unbroken run from the bottom. |
+| Autopilot-full / Autopilot-stack | Run the whole stack of PRs to merge / run to verified and leave the merge to you. |
+| `/bro`, `/ketchup` | Restate the last reply in plain words / tell you what happened while you were away and which decisions wait for you. |
 
 ## References
 

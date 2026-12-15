@@ -19,7 +19,7 @@ tags:
   <figcaption>Prefrontal cortex as a meta-RL system<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://deepmind.google/blog/prefrontal-cortex-as-a-meta-reinforcement-learning-system/">Source: Google DeepMind</a></span></figcaption>
 </figure>
 
-Ordinary reinforcement learning looks for one policy in a fixed MDP. Meta-RL adds a layer: the training data is a **task distribution**. On a new task, the agent has to infer from a few trajectories what the dynamics and reward are this time. It then changes its behavior with the experience gathered within the episode. The weights may stay fixed, but the effective state of the policy has to update. That is what it means to put the learning algorithm inside the agent.
+Ordinary reinforcement learning looks for one policy (the rule that picks actions) in a fixed MDP (Markov decision process). Meta-RL adds a layer: the training data is a **task distribution**. On a new task, the agent has to infer from a few trajectories what the dynamics and reward are this time. It then changes its behavior with the experience gathered within the episode. The weights may stay fixed, but the effective state of the policy has to update. That is what it means to put the learning algorithm inside the agent.
 
 Three questions organize the post: where the task information is stored, how adaptation updates it, and how exploration helps identify the task. The post then lists four evaluation mistakes that hide memorization, and ends with a rule for picking a method and exercises.
 
@@ -48,9 +48,9 @@ In the bandit, the context $c_{1:k}$ is the first pull and its reward. A rule th
 
 | Route | Where adaptation happens | Strength | Main risk |
 | --- | --- | --- | --- |
-| Gradient-based (MAML) | A few gradient steps on the policy parameters | Explicit update rule, works with different models | Second-order gradient cost, RL gradient variance |
-| Recurrent (RL²) | RNN hidden state absorbs the reward/action history | No weight updates at test time | Hidden state is hard to interpret and easily memorizes training tasks |
-| Latent-context (PEARL / VariBAD) | Infer a latent task $z$ from the trajectory | Can represent uncertainty, suits belief-space reasoning | Posterior collapse, offline context shift |
+| Gradient-based (MAML, model-agnostic meta-learning) | A few gradient steps on the policy parameters | Explicit update rule, works with different models | Second-order gradient cost, RL gradient variance |
+| Recurrent (RL²) | RNN (recurrent neural network) hidden state absorbs the reward/action history | No weight updates at test time | Hidden state is hard to interpret and easily memorizes training tasks |
+| Latent-context (PEARL / VariBAD) | Infer a latent task $z$ from the trajectory | Can represent uncertainty (a posterior, the belief about the task given the data so far), suits belief-space reasoning | Posterior collapse, offline context shift |
 
 ### MAML: find a starting point that a few steps can fix
 
@@ -80,7 +80,7 @@ These methods make "I'm not sure yet which task this is" part of the model, but 
 
 Ordinary exploration looks for states that may bring high reward. Meta-RL also has to pick the action that best separates the candidate tasks. Even if two actions give the same immediate reward, one of them may make the posterior converge faster and so raise later returns.
 
-MAESN injects episode-consistent structured noise in latent space, so a whole trajectory follows one consistent exploration strategy[^maesn]. More generally, the value of exploration can be written as task information gain:
+MAESN injects episode-consistent structured noise in latent space, so a whole trajectory follows one consistent exploration strategy[^maesn]. More generally, the value of exploration can be written as task information gain, using the KL divergence (how far one distribution is from another):
 
 $$
 \text{IG}(a_t)=
