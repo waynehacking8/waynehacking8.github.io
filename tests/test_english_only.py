@@ -49,11 +49,14 @@ class Keeps(unittest.TestCase):
         self.assertEqual(run(text), "## Words\n\nIntro.\n\n## Next\n\nText.\n")
 
     def test_html_table(self):
-        text = ("<table>\n<thead><tr><th>領域 Field</th><th>詞 Word</th><th>白話解釋</th></tr></thead>\n"
+        # The explanation column carries English with a Chinese subtitle that may hold <code>; a
+        # Chinese-only column would vanish whole (2026-12-15, tests/test_post_tables.py).
+        text = ("<table>\n<thead><tr><th>領域 Field</th><th>詞 Word</th><th>白話解釋 Explanation</th></tr></thead>\n"
                 "<tr><td rowspan=\"2\"><b>Game feel</b><br><span>遊戲手感</span></td><td>coyote time</td>"
-                "<td>角色走出平台邊緣後還能起跳</td></tr>\n</table>\n")
-        self.assertEqual(run(text), "<table>\n<thead><tr><th>Field</th><th>Word</th></tr></thead>\n"
-                                    "<tr><td rowspan=\"2\"><b>Game feel</b></td><td>coyote time</td></tr>\n</table>\n")
+                "<td>Changes <code>&lt;</code> to <code>&lt;=</code>.<br><span>把 <code>&lt;</code> 改成 <code>&lt;=</code></span></td></tr>\n</table>\n")
+        self.assertEqual(run(text), "<table>\n<thead><tr><th>Field</th><th>Word</th><th>Explanation</th></tr></thead>\n"
+                                    "<tr><td rowspan=\"2\"><b>Game feel</b></td><td>coyote time</td>"
+                                    "<td>Changes <code>&lt;</code> to <code>&lt;=</code>.</td></tr>\n</table>\n")
 
     def test_english_with_a_chinese_name_and_code(self):
         text = "## The engines in 云八云's video\n\nRun it:\n\n```\n\n\nx = '中文'\n```\n"

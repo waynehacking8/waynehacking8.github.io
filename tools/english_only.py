@@ -104,7 +104,8 @@ def table(rows):
 
 
 CELL = re.compile(r"<t([hd])\b[^>]*>(.*?)</t\1>")
-BR_SPAN = re.compile(r"<br\s*/?>\s*<span\b[^>]*>([^<]*)</span>")
+# The subtitle may hold inline tags such as <code>, but never another span.
+BR_SPAN = re.compile(r"<br\s*/?>\s*<span\b[^>]*>((?:(?!</?span\b).)*?)</span>")
 CJK_RUN = re.compile(r"\s*[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]+\s*")
 
 
