@@ -12,12 +12,6 @@ My upstream patches to the LLM inference stack: <!-- patches:summary -->.
 It rebuilds from GitHub every 10 minutes and is also an <a class="pb-pr-wall-rss" href="https://prs.wayne.is-a.dev/feed.xml">RSS feed</a>.
 </p>
 
-This page picks out the ones worth reading, by project. Two themes keep coming
-up. One is getting early consumer Blackwell to work across the
-stack: CUTLASS and FlashInfer kernels, the vLLM and SGLang engines, and Dynamo and
-TensorRT-LLM disaggregated serving. The other is correctness bugs, where the code
-passes its tests and still computes the wrong answer.
-
 ## By project
 
 <!-- patches:projects -->

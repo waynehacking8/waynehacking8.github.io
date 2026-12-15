@@ -1,9 +1,5 @@
 # Blog
 
-Notes I write while reading model releases and running benchmarks: architecture,
-serving, CUDA, and some privacy and security. When a post makes a claim, the
-measurement or source that backs it sits right beside it.
-
 <div class="pb-filters" aria-label="Filter blog posts by tag">
 <span class="pb-filters-label">Topics:</span>
 <button type="button" data-tag="Architecture">Architecture</button>
