@@ -159,8 +159,10 @@
   {# the frame is display: contents except in the compact post header, where it crops to the face #}
   <span class="pb-avatar-frame"><img class="pb-avatar" src="/assets/profile.webp" width="640" height="640"
        alt="Wei-Cheng (Wayne) Chiu" decoding="async" fetchpriority="high" /></span>
-  <p class="pb-name">Wei-Cheng <b>Chiu</b></p>
-  <p class="pb-cjk">邱偉誠</p>
+  {# The name links home (Wayne, 2026-12-15). Root-absolute like the CV link below: the sidebar
+     keeps its first-rendered href across soft navigation. #}
+  <p class="pb-name"><a class="pb-home" href="/" title="Home">Wei-Cheng <b>Chiu</b></a></p>
+  <p class="pb-cjk"><a class="pb-home" href="/" tabindex="-1" aria-hidden="true">邱偉誠</a></p>
   <p class="pb-icons" aria-label="Profile links">
     {# pbb.sh leads the social row with the CV, before every other profile
        link; the icon is academicons' `ai ai-cv`, vendored under

@@ -8,7 +8,7 @@ tags:
   - Evals
   - Security
 ---
-# What a forward deployed engineer needs to know
+# FDE: What a forward deployed engineer needs to know
 
 An agent that works in a demo can still stall before it reaches production at a customer, and the model is seldom what holds it up. The method Anthropic's FDEs use says: "In our experience, the build itself is rarely the long pole. Environment setup, system access, expert availability, scope definition, and sign-off are." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)) Getting past each of these takes skills the model does not supply: choosing a problem the customer will sign off on, getting access to its systems, defining what done means, proving the agent with evals, passing security review, and handing the result to the team that will run it.
 
@@ -567,11 +567,11 @@ Third-party summaries list two more courses in the path as partner-only, Claude 
 
 Cited as:
 
-> Chiu, Wayne. (Dec 2026). What a forward deployed engineer needs to know. wayne.is-a.dev. https://wayne.is-a.dev/blog/forward-deployed-engineering/
+> Chiu, Wayne. (Dec 2026). FDE: What a forward deployed engineer needs to know. wayne.is-a.dev. https://wayne.is-a.dev/blog/forward-deployed-engineering/
 
 ```bibtex
 @article{chiu2026fde,
-  title   = "What a forward deployed engineer needs to know",
+  title   = "FDE: What a forward deployed engineer needs to know",
   author  = "Chiu, Wayne",
   journal = "wayne.is-a.dev",
   year    = "2026",

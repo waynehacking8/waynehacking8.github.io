@@ -360,6 +360,8 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   color: var(--pb-ink);
 }
 .pb-name b { font-weight: 700; letter-spacing: inherit; }
+/* the name links home; it keeps the name's look */
+.pb-side .pb-home, .pb-side .pb-home:hover, .pb-side .pb-home:focus { color: inherit; text-decoration: none; }
 .pb-cjk {
   color: var(--pb-ink);
   font-family: "PB Name CJK", serif;
@@ -456,24 +458,14 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .chip-green { color: #4b7007; }
 .chip-purple { color: #6846b8; }
 
-/* news */
-.pb-news {
-  max-height: 15.5rem;
-  overflow-y: auto;
-  padding-right: 0.5rem;
-  scrollbar-width: thin;
-  scrollbar-color: var(--pb-line) transparent;
-}
-/* A scroll box inside a scrolling page traps a thumb swipe on phones; there
-   the list simply runs at full length. */
-@media (max-width: 1023px) {
-  .pb-news { max-height: none; overflow-y: visible; padding-right: 0; }
-}
+/* news: set small enough to show in full, no scroll box at any width (Wayne, 2026-12-15) */
+.md-typeset .pb-news dd,
+.md-typeset .pb-news dt { font-size: 0.72rem; line-height: 1.5; margin-top: 0; }
 .pb-news dl {
   display: grid;
   grid-template-columns: 5em minmax(0, 1fr);
   column-gap: 0.9em;
-  row-gap: 0.55em;
+  row-gap: 0.4em;
   margin: 0;
 }
 .pb-news dt {
@@ -987,7 +979,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     padding-right: 44px;
     white-space: nowrap;
   }
-  .pb-name::after {
+  .pb-name .pb-home::after {
     content: "邱偉誠";
     font-family: "PB Name CJK", serif;
     font-size: clamp(12px, 4.3vw, 17px);
@@ -1102,7 +1094,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .pb-name { font-size: 16px; white-space: normal; }
   /* nowrap on the ::after keeps 邱偉誠 atomic — without it CJK breaks between
      any two characters and the name split as 邱 / 偉誠 */
-  .pb-name::after { font-size: 10px; white-space: nowrap; }
+  .pb-name .pb-home::after { font-size: 10px; white-space: nowrap; }
 }
 
 

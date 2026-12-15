@@ -29,7 +29,7 @@ measurement or source that backs it sits right beside it.
 <a class="pb-post-card" href="forward-deployed-engineering/" data-tags="Agents,Evals,Security">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/forward-deployed-engineering/fig_fde_skill_map.png" width="2000" height="2029" class="pb-diagram" alt="Diagram: the skills of a forward deployed engineer in three bands. Foundations: know the model, the agent loop and runtimes, tools, skills and MCP. One engagement in seven steps: choose the problem, define done, infrastructure first, design one agent, prove it with evals, security review, go live and hand over. Then the customer's teams: agents in the delivery loop, adoption, and leaving something reusable." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">What a forward deployed engineer needs to know</span>
+<span class="pb-post-title">FDE: What a forward deployed engineer needs to know</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Evals</span><span class="pb-tag pb-tag-red">Security</span></span>
 <span class="pb-post-excerpt">A textbook walk through the FDE job, built from Anthropic's FDE curriculum and practitioners' accounts: how models fail, the agent loop, choosing the problem, defining done, infrastructure, evals, security review, handover and adoption.</span>
 <span class="pb-post-date">2026-12-15</span>
