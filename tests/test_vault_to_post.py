@@ -49,3 +49,26 @@ class LineBreaks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PrivateQuotes(unittest.TestCase):
+    """A post never quotes a vault mirror of a private source (post_copy.PRIVATE_SOURCES)."""
+
+    def setUp(self):
+        import tempfile
+        self.vault = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.vault, "wiki"))
+        with open(os.path.join(self.vault, "wiki/page.md"), "w", encoding="utf-8") as fh:
+            fh.write('---\nsource: https://github.com/bohr109/cs329z-learning-notes/x.md\n---\n'
+                     'Threat modeling starts with what you are building.\n')
+        with open(os.path.join(self.vault, "wiki/public.md"), "w", encoding="utf-8") as fh:
+            fh.write('---\nsource: https://example.com/post\n---\nThreat modeling starts with what you are building.\n')
+
+    def test_quote_from_private_mirror_is_found(self):
+        lines = ['It says "Threat modeling starts with what you are building."']
+        self.assertEqual(v.private_quotes(lines, self.vault, {"wiki/page"}),
+                         ["Threat modeling starts with what you are building."])
+
+    def test_public_source_and_paraphrase_pass(self):
+        self.assertEqual(v.private_quotes(['"Threat modeling starts with what you are building."'], self.vault, {"wiki/public"}), [])
+        self.assertEqual(v.private_quotes(["Threat modeling starts from the system you build."], self.vault, {"wiki/page"}), [])

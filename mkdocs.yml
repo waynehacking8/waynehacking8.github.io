@@ -69,7 +69,7 @@ extra_css:
 # pb-filter.js change, exactly as for extra.css above. Without it a shipped
 # behaviour fix silently keeps running the old script in visitors' browsers.
 extra_javascript:
-  - javascripts/pb-filter.js?v=20261215.1
+  - javascripts/pb-filter.js?v=20261215.5
 
 extra:
   analytics:

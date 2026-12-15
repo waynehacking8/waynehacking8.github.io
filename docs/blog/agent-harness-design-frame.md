@@ -32,13 +32,9 @@ The questions as Jacky recalled them:
 2. "How to evaluate harness when we have to use a new model, for example, if we want to use an open-source model (which usually weaker than frontier model)"
 3. "How to design guardrails?"
 
-Jacky labelled them questions 2, 2.5 and 3. His question 1 is not in the screenshots, so Question 1 below stands in for it with an open design question.
+Jacky labelled them questions 2, 2.5 and 3. His question 1 was not in the posts I collected, so Question 1 below stands in for it with an open design question.
 
 His own reading of why it went badly: the role was staff level. He could not narrow the problem and design a good frame from a staff engineer's angle.
-
-??? note "Original screenshots"
-
-    ![threads-q2-q3](/assets/blog/agent-harness-design-frame/threads-q2-q3.png){ width="300" } ![threads-q2.5](/assets/blog/agent-harness-design-frame/threads-q2.5.png){ width="300" }
 
 ## A five-step answer frame
 
@@ -49,12 +45,12 @@ His own reading of why it went badly: the role was staff level. He could not nar
 
 **Source:** agent threat modeling | [poteto's seven layers](../poteto-seven-layers/#part-2-the-stack)
 
-The frame borrows its order from threat modeling: "Lecture 17 applies four questions: what are we building, what can go wrong, what will we do about it, and did we analyze it adequately?" Each step has one output you can say out loud:
+The frame borrows its order from threat modeling. Lecture 17 asks four things: what we build, what can go wrong, what we do about it, and whether the analysis was good enough. Each step has one output you can say out loud:
 
 1. **Task and success.** One sentence of scope and a done check that can pass or fail. For flight booking: exactly one correct booking in the database, within budget, no double charge.
-2. **Harness parts.** Walk the five design dimensions in the next section. "For an agent, describe the tools, credentials, external inputs, memory, execution environment, and intended task."
+2. **Harness parts.** Walk the five design dimensions in the next section. For an agent, that means writing down its tools, credentials, external inputs, memory, execution environment and intended task.
 3. **Failure modes.** Wrong tool, bad arguments, a retry that books twice, a loop that never stops, instructions injected through a web page or an email.
-4. **Controls by layer.** For each failure, name the highest layer that can stop it, from the shape of the system down to a rule in the prompt. "Record which component enforces each restriction and how a test would demonstrate it."
+4. **Controls by layer.** For each failure, name the highest layer that can stop it, from the shape of the system down to a rule in the prompt. Write down which component enforces each restriction and which test would show that it does.
 5. **Eval and rollout.** Measure before shipping. Every new failure class found here goes back to step 3.
 
 Saying the frame first, before any detail, is itself the staff-level signal Jacky's interviewer was looking for. It also keeps a 45-minute answer from drifting.
@@ -63,21 +59,21 @@ Saying the frame first, before any detail, is itself the staff-level signal Jack
 
 **Source:** agent harness design | context engineering | durable execution and retries
 
-"A harness is the software around the model's observe-act loop." Five design choices decide what the agent can do:
+I treat the harness as the code that wraps the model's observe and act loop. Five design choices decide what the agent can do:
 
 | Design choice | What changes for the agent? | What to say in the interview |
 |---|---|---|
-| Tool surface | "Which actions it can request and how those actions are described." | Few tools, clear names, arguments with a schema, errors that say how to fix the call |
-| History and context | "Which earlier messages, events, files, or memories reach the next model call." | The five context patterns below; what survives compaction |
-| Execution environment | "Whether commands share a persistent session or run independently." | Sandbox per run, no production credentials in it |
-| Control and stopping | "When the loop continues, ends, times out, or asks for approval." | Turn and token budgets, a done check, escalation to a person |
-| Permissions | "Which requested actions may actually execute under the host's policy." | Allow and deny lists enforced by the host, outside the prompt |
+| Tool surface | Which actions the model can ask for, and how each one is described to it | Few tools, clear names, arguments with a schema, errors that say how to fix the call |
+| History and context | What the next model call gets to see of the past: messages, events, files and memories | The five context patterns below; what survives compaction |
+| Execution environment | Whether commands run in one persistent session or each on its own | Sandbox per run, no production credentials in it |
+| Control and stopping | When the loop goes on, stops, times out or waits for someone's approval | Turn and token budgets, a done check, escalation to a person |
+| Permissions | Which of the requested actions the host's policy lets run | Allow and deny lists enforced by the host, outside the prompt |
 
 Three more facts to have ready:
 
-1. Same model, different harness, different result: "The [Terminal-Bench 2 chart (PDF page 86)](https://web.stanford.edu/class/cs329z/slides/lecture05.pdf#page=86) shows that success and cost can vary across harnesses even for the same model."
-2. Context is a design surface, and the system prompt is only one part of it: "It groups the design choices into five patterns that can be combined: a persistent event log, memory offloading, compaction, observation masking, and context isolation ([PDF pages 61-71](https://web.stanford.edu/class/cs329z/slides/lecture06.pdf#page=61))." And "A long history can make the relevant fact harder to use and more expensive to process."
-3. Long runs need durable state: "A retry does not make a bad model answer good." For writes, "A stable deduplication key lets the service that performs the write recognize every retry as the same request: it records the key with the event it created and returns that event when the same key arrives again."
+1. Same model, different harness, different result. The [Terminal-Bench 2 chart (PDF page 86)](https://web.stanford.edu/class/cs329z/slides/lecture05.pdf#page=86) shows success and cost changing from one harness to the next, with the model held the same.
+2. Context is a design surface, and the system prompt is only one part of it. Lecture 6 sorts the design choices into five combinable patterns: a persistent event log, memory offloading, compaction, observation masking and context isolation ([PDF pages 61-71](https://web.stanford.edu/class/cs329z/slides/lecture06.pdf#page=61)). A long history also hurts twice, because the relevant fact gets harder to use and every call costs more.
+3. Long runs need durable state. A retry never turns a bad model answer into a good one. For writes, give each request a stable deduplication key. The service that performs the write records the key with the event it created. When the same key arrives again, the service treats it as a retry of the same request and returns that event. In the flight booking example, this prevents a double charge.
 
 ## Question 2: evals and tool usage
 
@@ -85,13 +81,13 @@ Three more facts to have ready:
 
 Jacky's instinct to scope the question to one scenario (flight booking with calendar, email, flight site and budget tools) was right. The missing part was the layers of evidence:
 
-1. **Outcome first.** "The deliverable or final state supplies outcome evidence; a trajectory can expose intermediate violations or explain a failure." [tau-bench](https://arxiv.org/abs/2406.12045) is the reference point: "The original tau-bench compares final database state to an annotated goal and repeats trials to expose inconsistent success."
-2. **Trajectory second.** Check tool order and arguments. A logged call is not proof of an effect: "A tool-call record establishes that a call occurred, not that the intended state change happened."
-3. **Tools that should not be called.** "BFCL includes function-call matching and tasks where the correct behavior is to abstain." This is poteto's negative control.
-4. **Break the tools on purpose.** Timeouts, 500s, malformed pages. "A timeout on a write tool needs special care: check whether the first call changed state before retrying."
-5. **Repeat.** Report `pass^k` over several runs instead of one lucky run: "Selecting only a lucky result and calling it `pass@1` hides that distinction."
-6. **Grade with code first.** A judge model only for the subjective part, from another vendor, blinded (poteto's Eval playbook). Keep grader failures visible: "Keep unavailable or invalid grading output distinct from approval."
-7. **Do not confuse logs with evals.** "A trace explains what happened; an evaluation decides whether the result was good."
+1. **Outcome first.** The deliverable or the final state is the outcome evidence. A trajectory can reveal violations along the way or explain a failure. [tau-bench](https://arxiv.org/abs/2406.12045) is the reference point. The original version compares the final database state with an annotated goal. It also repeats trials, so inconsistent success shows up.
+2. **Trajectory second.** Check tool order and arguments. A logged call is not proof of an effect. The record shows that the call happened. It does not show that the intended state change happened.
+3. **Tools that should not be called.** BFCL has tasks that match function calls. It also has tasks where the right behavior is to call nothing. This is poteto's negative control.
+4. **Break the tools on purpose.** Timeouts, 500s, malformed pages. Take extra care when a write tool times out. Before you retry, check whether the first call already changed the state.
+5. **Repeat.** Report `pass^k` over several runs instead of one lucky run. Counting success when any one of several attempts succeeds answers a different question from the success rate of a single attempt. If you keep only the lucky run and call it `pass@1`, you blur the two.
+6. **Grade with code first.** A judge model only for the subjective part, from another vendor, blinded (poteto's Eval playbook). Keep grader failures visible. When the grader returns nothing or returns invalid output, that result never counts as a pass.
+7. **Do not confuse logs with evals.** A trace tells you what happened. An evaluation judges whether the result was good.
 
 To test the harness itself, hold the model fixed. Change one harness part at a time: tool descriptions, context policy or stopping rule. That is poteto's ablation with conditions A, B and C, and the same blinding and pre-registration apply.
 
@@ -102,11 +98,11 @@ To test the harness itself, hold the model fixed. Change one harness part at a t
 Jacky's answer, "strong model weak harness, weak model strong harness", is a slogan with no steps. A plan has four steps:
 
 1. **Freeze everything except the model.** Same eval set, same harness version, `pass^k` over several trials, because a weaker model varies more. Pin and record the model snapshot and harness version.
-2. **Separate two kinds of failure.** A model can fail at the task, or fail at the interface: "A model trained to emit a tagged command block may repeat that format in a deployment harness expecting structured function calls, preventing execution even when the intended command is sensible." The course's advice: "Evaluate the model together with its intended harness, and distinguish task competence from compatibility with the action interface."
+2. **Separate two kinds of failure.** A model can fail at the task, or fail at the interface. Say a model was trained to write its commands inside a tagged block. In a harness that expects structured function calls, it may keep writing the tagged block. Nothing runs, even when the command itself makes sense. The course advises evaluating the model together with the harness it will use, and separating task skill from fit with the action interface.
 3. **Find which harness parts the weaker model needs.** Ablate one part at a time. poteto treats rules and skills as temporary bugfixes for model behavior, so a weaker model will need more of them. More of its failures should move into code. Four ways to do that: argument schemas checked before execution, fewer tools per step, retry on a failed validation, and routing the hardest step back to a frontier model. These four are my suggestions. No source gives them.
-4. **Decide on a cost curve.** One score alone hides what a system costs. "The first system has a three-percentage-point higher estimate and costs approximately three times as much per task." Report both. Also: "fewer steps alone does not establish lower cost, and lower cost alone does not establish better task performance."
+4. **Decide on a cost curve.** One score alone hides what a system costs. In the course's example, the first system scores an estimated three percentage points higher and costs about three times as much per task. Report both. Also, fewer steps do not guarantee a lower cost, and a lower cost does not guarantee better task performance.
 
-One trap to name: tuning the harness until the weaker model passes the same eval set overfits to that set. "Repeatedly revising a prompt, harness, or model selection in response to test results uses the test as optimization feedback." Keep a held-out set for the final decision.
+One trap to name: tuning the harness until the weaker model passes the same eval set overfits to that set. If you keep revising the prompt, the harness or the model choice in response to test results, the test becomes your optimization feedback. Keep a held-out set for the final decision.
 
 ## Question 3: guardrails
 
@@ -114,14 +110,14 @@ One trap to name: tuning the harness until the weaker model passes the same eval
 
 Answer with the layers, highest first. For concrete techniques in each layer (property-based testing, mutation testing, TLA+, deterministic simulation and the rest), use [her technique list](../poteto-seven-layers/#her-technique-list-layer-by-layer).
 
-1. **Shape of the system.** Do not give the agent a tool for an irreversible action it does not need. "A fixed tool menu alone is insufficient", though: an allowed tool can still carry a bad value.
-2. **Static checks.** Validate tool arguments against a schema before execution, and check values as well as syntax: "CaMeL's example adds another distinction: an extracted email address can be syntactically valid while being an unauthorized destination."
+1. **Shape of the system.** Do not give the agent a tool for an irreversible action it does not need. A fixed tool menu is not enough on its own, though, because an allowed tool can still carry a bad value.
+2. **Static checks.** Validate tool arguments against a schema before execution, and check values as well as syntax. CaMeL's example shows the gap: an email address pulled out of some content can be well formed and still be a destination nobody authorized.
 3. **Runtime.** Permission checks by the host, budget caps, idempotency keys, and a person approving payment.
-4. **Who holds authority.** "The question is whether the content acquires authority over the agent's behavior." "A legitimate tool can faithfully return malicious content; tool delivery does not make the content trusted."
-5. **Feedback loop.** Red-team and negative-control evals on every change. Know their limit: "An injection test cannot establish safety against every misuse or accidental failure."
-6. **The prompt rule, last.** It helps, but nothing fails when the model skips it. "Skills and model-written plans express desired behavior; their enforcement depends on the execution system."
+4. **Who holds authority.** Ask whether the content gains any authority over what the agent does. A legitimate tool can faithfully hand back malicious content. Arriving through a tool does not make that content trusted.
+5. **Feedback loop.** Red-team and negative-control evals on every change. Know their limit. Passing an injection test does not prove the agent is safe against every misuse or accidental failure.
+6. **The prompt rule, last.** It helps, but nothing fails when the model skips it. Skills and plans the model writes only state the behavior you want. Whether they are enforced depends on the execution system.
 
-[STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats) gives a checklist if the interviewer asks "what else could go wrong": "The lecture adapts **STRIDE** to agents: spoofing authority, tampering with data, repudiation through missing accountability, information disclosure, denial of service, and elevation of privilege."
+[STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats) gives a checklist if the interviewer asks "what else could go wrong". The lecture adapts it to agents. In that version the letters stand for spoofed authority, tampered data, repudiation through missing accountability, information disclosure, denial of service and elevation of privilege.
 
 ## Question 1: design a harness from scratch
 
@@ -133,7 +129,7 @@ Use the frame in order and keep each step short:
 4. A control per failure, with its layer.
 5. The eval plan.
 
-Close with what you would build first: the done check and the eval, before any prompt. If asked about observability: "A useful runtime trace records the proposed tool and arguments, validation result, actual call and result, retries, approval decision, and final state."
+Close with what you would build first: the done check and the eval, before any prompt. If asked about observability, say what a runtime trace should hold. It records the tool and arguments the model proposed, the validation result, and the call that actually ran with its result. It also records any retries, the approval decision and the final state.
 
 ## Follow-up: build or buy a software factory?
 

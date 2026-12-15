@@ -44,7 +44,7 @@ python3 tools/vault_to_post.py "$DIR/Agent harness面試準備.md" agent-harness
   --link "poteto方法論_pstack與名詞解釋=poteto-seven-layers" \
   --link "poteto軟體工廠_先修迴圈再自動化=poteto-software-factory" \
   --drop-section "Your own evidence" \
-  --replace "[!note]- 原文截圖=>[!note]- Original screenshots"
+  --drop-block "threads-q2-q3.png"
 
 SF=raw/articles/poteto-software-factory_2026-12-14
 python3 tools/vault_to_post.py "$DIR/poteto軟體工廠_先修迴圈再自動化.md" poteto-software-factory \

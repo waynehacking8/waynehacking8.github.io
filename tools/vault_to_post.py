@@ -19,7 +19,9 @@ script only converts Obsidian syntax that MkDocs cannot render:
 7. Private material stays in the vault (Wayne, 2026-12-10: no local paths, wstack or other
    notes of our own in a post). --drop-section, --drop-block, --drop-line and --replace remove
    or reword it, and each must match, so a renamed heading fails loudly instead of leaking. An
-   option whose removal leaves the post unchanged fails too, so dead options get deleted.
+   option whose removal leaves the post unchanged fails too, so dead options get deleted. A
+   quotation found in a linked vault mirror of a private source (post_copy.PRIVATE_SOURCES in
+   its front matter `source:`) fails as well: a post quotes only what its reader can open.
    --url points wikilinks to a raw/ copy at the public original (a prefix ending in / maps a
    folder and appends .md). tools/refresh_vault_posts.sh holds the arguments for each post.
 8. Lil'Log-style figures (Wayne, 2026-12-14): an embed followed on the next line by an italic
@@ -49,6 +51,7 @@ import markdown
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import english_only  # noqa: E402
+import post_copy  # noqa: E402
 import md_compat  # noqa: E402
 from markdown.extensions.toc import slugify
 
@@ -238,6 +241,31 @@ def figure_captions(lines, locate=None):
     return out
 
 
+QUOTE = re.compile(r'"([^"\n]{20,}?)"')
+
+
+def private_quotes(lines, vault, targets):
+    """Quotations in the post that appear in a linked vault mirror of a private source (front
+    matter `source:` matching post_copy.PRIVATE_SOURCES): a post quotes only what its reader can open."""
+    texts = []
+    for target in targets:
+        path = os.path.join(vault, target + ".md")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            front = text[: len(text) - len(split_front_matter(text))]
+            if post_copy.PRIVATE_SOURCES.search(front):
+                texts.append(" ".join(text.split()))
+    if not texts:
+        return []
+    found = []
+    for q in QUOTE.findall("\n".join(lines)):
+        q = " ".join(q.split())
+        if any(q in t for t in texts) and q not in found:
+            found.append(q)
+    return found
+
+
 def github_slug(heading):
     """GitHub's anchor for a Markdown heading."""
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
@@ -293,10 +321,13 @@ def main():
     asset_dir = os.path.join(ROOT, "docs/assets/blog", a.slug)
     os.makedirs(asset_dir, exist_ok=True)
 
+    unpublished = set()
+
     def render(opts):
         """The post body for one set of --link, --url and private-material options, and the vault
         files it embeds (copied only for the final render)."""
         embeds = {}
+        unpublished.clear()
 
         def embed(m):
             path, width = m.group(1), m.group(2)
@@ -326,6 +357,7 @@ def main():
                     return f"[{text}]({url}{target[len(prefix):]}.md{gh})"
                 if target == prefix:
                     return f"[{text}]({url})"
+            unpublished.add(target)
             return text
 
         body = strip_private(note, opts["drop_section"], opts["drop_block"], opts["drop_line"], opts["replace"])
@@ -346,6 +378,10 @@ def main():
         note = split_front_matter(fh.read())
     opts = {k: getattr(a, k) for k in ("link", "url", "drop_section", "drop_block", "drop_line", "replace")}
     lines, embeds = render(opts)
+    leaked = private_quotes(lines, a.vault, unpublished)
+    if leaked:
+        raise SystemExit("quotes from a private source (post_copy.PRIVATE_SOURCES); reword them in the note:\n  "
+                         + "\n  ".join(leaked))
     # An option whose removal leaves the post unchanged does nothing, often because it matches
     # only text the post drops anyway (a 中譯 line): stop so it gets deleted instead of piling up.
     for key, items in opts.items():
