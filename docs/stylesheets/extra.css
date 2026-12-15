@@ -414,25 +414,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   flex-shrink: 0;
 }
 .pb-loc .twemoji svg { width: 16px; height: 16px; }
-.pb-quote {
-  color: var(--pb-muted);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 14.4px;
-  font-style: italic;
-  letter-spacing: 0.3px;
-  margin: 20.8px 0 0;
-}
-.pb-quote::before, .pb-quote::after {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 25.6px;
-  line-height: 0;
-  color: var(--pb-link);
-  opacity: 0.6;
-  font-style: normal;
-  vertical-align: -0.25em;
-}
-.pb-quote::before { content: "\201C\2002"; }
-.pb-quote::after { content: "\2002\201D"; }
 
 /* org chips. The label sets the chip's baseline (align-items: baseline), so it sits on the
    line with the text around it; the logo alone is centred. With align-items: center the
@@ -942,8 +923,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     grid-template-columns: 72px minmax(0, 1fr);
     grid-template-areas:
       "avatar name"
-      "avatar social"
-      "avatar quote";
+      "avatar social";
     align-content: center;
     column-gap: 12px;
     row-gap: 2px;
@@ -998,19 +978,9 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   }
   .pb-icons a { width: 32px; height: 32px; }
   .pb-icons .twemoji { width: 16.8px; height: 16.8px; }
-  /* pbb's phone strip is exactly three rows — name, socials, quote. It carries
-     no location line there (that lives in the desktop sidebar), so hiding it
-     here is what keeps the strip at pbb's 129px instead of a fourth row. */
+  /* the phone strip is two rows, name and socials; the location line lives
+     only in the desktop sidebar */
   .pb-loc { display: none; }
-  /* pbb keeps the quote on phones: 12px, marks at 14px */
-  .pb-quote {
-    display: block;
-    grid-area: quote;
-    font-size: 12px;
-    margin: 5px 0 0;
-    text-align: left;
-  }
-  .pb-quote::before, .pb-quote::after { font-size: 14px; }
   body.pb-strip-hidden .pb-side { transform: translateY(-100%); }
   body.pb-strip-hidden .pb-nav-row { top: auto; }
   /* Reduced motion drops the 0.3s slide, not the retract itself — pbb has no
@@ -1057,29 +1027,18 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     min-height: 129px;
   }
 }
-/* Once the strip is wide enough, pbb moves the quote up onto the social row and
-   pushes it to the right edge (its flex row stops wrapping at ~480px). Below
-   that it sits on its own row, which is what the base grid above already does. */
-/* pbb makes this jump at 480px; "making every FLOP count" is ~174px against its
-   ~80px "I speak TeX", so below 560px the icons would wrap and the strip would
-   grow past pbb's 151px. Same layout, moved to where the longer quote fits —
-   measured: the icon row stops wrapping at 580px. */
+/* From 580px the strip avatar grows to a 110px square beside the name and socials
+   (the sidebar has no tagline since 2026-12-15). */
 @media (min-width: 580px) and (max-width: 1023px) {
   /* measured off pbb: from 480px its strip avatar grows 85x88 -> a 110x110
      square and the strip settles at 151px, holding both to 1023px */
   .pb-side {
-    grid-template-columns: 110px minmax(0, 1fr) auto;
+    grid-template-columns: 110px minmax(0, 1fr);
     grid-template-areas:
-      "avatar name   name"
-      "avatar social quote";
+      "avatar name"
+      "avatar social";
   }
   .pb-side img.pb-avatar { width: 110px; height: 110px; }
-  .pb-quote {
-    justify-self: end;
-    align-self: center;
-    margin: 5px 0 0 16px;
-    white-space: nowrap;
-  }
 }
 /* pbb drops the CV icon once the row would crowd (its own breakpoint, to the px) */
 @media (max-width: 370px) {
@@ -1175,9 +1134,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .pb-side--compact .pb-loc { grid-column: 1 / -1; width: auto; margin: 10px 0 0; padding: 0; font-size: 12.5px; color: var(--pb-muted); }
   .pb-side--compact .pb-loc .twemoji { width: 16px; justify-content: flex-start; }
   .pb-side--compact .pb-loc .twemoji svg { width: 12px; height: 12px; }
-  .pb-side--compact .pb-quote { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; letter-spacing: 0; }
-  .pb-side--compact .pb-quote::before,
-  .pb-side--compact .pb-quote::after { font-size: 15px; }
   .pb-side--compact .pb-sidebar-toc-slot { grid-column: 1 / -1; margin-top: 12px; }
   .pb-side--compact .pb-article-toc--desktop { padding-top: 10px; }
   .pb-side--compact .pb-article-toc > p { margin: 0 0 6px; font-size: 12.5px; color: var(--pb-muted); letter-spacing: .02em; }
@@ -1323,15 +1279,6 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 .md-content .md-typeset .admonition-title { margin: 0 0 0.3rem; padding: 0; background: none; font-weight: 700; }
 .md-content .md-typeset .admonition-title::before { display: none; }
 .md-typeset .pb-translation { border-left: 1px solid var(--pb-line); }
-
-/* sidebar quote in the body face, marks set like ordinary punctuation */
-.pb-quote,
-.pb-quote::before,
-.pb-quote::after { font-family: var(--md-text-font); }
-.pb-quote::before,
-.pb-quote::after { font-size: inherit; color: inherit; opacity: 1; vertical-align: baseline; }
-.pb-quote::before { content: "\201C"; }
-.pb-quote::after { content: "\201D"; }
 
 /* About: organisations read as links with their logo, not coloured pills */
 .chip,
@@ -1493,14 +1440,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
   .pb-side.pb-side--post,
   .pb-side.pb-side--post:not(.pb-side--home) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "name" "social" "quote";
-  }
-}
-@media (min-width: 580px) and (max-width: 1023px) {
-  .pb-side.pb-side--post,
-  .pb-side.pb-side--post:not(.pb-side--home) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "name name" "social quote";
+    grid-template-areas: "name" "social";
   }
 }
 .md-typeset a.pb-back,
