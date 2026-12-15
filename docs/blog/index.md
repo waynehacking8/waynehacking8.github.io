@@ -17,6 +17,15 @@ measurement or source that backs it sits right beside it.
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="agentic-kv-cache-on-ssd/" data-tags="Serving,Architecture">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agentic-kv/fig_stack.png" width="2000" height="1487" class="pb-diagram" alt="Diagram: seven layers of the serving stack, from the application and API down to the hardware, each with the techniques it adds once agent KV lives on SSD." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">Why agents put the KV cache on SSD, and what every layer must change</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">A textbook walk from first principles: hit rate, retention, the price of an hour of KV on DRAM and on SSD, and what the API, router, engine, store, model, data path and hardware each change.</span>
+<span class="pb-post-date">2026-12-15</span>
+</span>
+</a>
 <a class="pb-post-card" href="inference-engines-talked-about/" data-tags="Serving">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engines-talked-about/fig_engine_family_tree.png" width="2000" height="1016" class="pb-diagram" alt="Diagram: Strata at the top; Basalt forks Strata for NVIDIA Blackwell and Xolotl is built from it; Basalt-Ada and Adamant fork Basalt for RTX 40 cards, and Halocline starts from a snapshot of Basalt code." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
 <span class="pb-post-body">
