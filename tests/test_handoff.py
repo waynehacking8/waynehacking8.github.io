@@ -1,11 +1,12 @@
-"""docs/HANDOFF.md must fit the SessionStart hook, which injects only its first 9,500 characters.
-Move finished entries to docs/HISTORY.md when this fails. Run: python -m unittest discover -s tests
+"""docs/HANDOFF.md must fit the SessionStart hook. The hook injects 9,500 characters, about 200 of them
+its own prefix with the file path, so the file gets 9,000. Move finished entries to docs/HISTORY.md when
+this fails. Run: python -m unittest discover -s tests
 """
 import os
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIMIT = 9500
+LIMIT = 9000
 
 
 class Handoff(unittest.TestCase):
