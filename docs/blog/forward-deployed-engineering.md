@@ -12,11 +12,25 @@ tags:
 # What a forward deployed engineer needs to know
 *FDE 要會的技能：從 Anthropic 的課程到第一線經驗*
 
-A forward deployed engineer (FDE) is a software engineer who works inside a customer's organization and builds the real system there; selling the product and supporting it from a distance are other roles. Palantir made the role known, and AI vendors now hire for it too ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)).
+An agent that works in a demo can still stall before it reaches production at a customer, and the model is seldom what holds it up. The method Anthropic's FDEs use says: "In our experience, the build itself is rarely the long pole. Environment setup, system access, expert availability, scope definition, and sign-off are." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)) Getting past each of these takes skills the model does not supply: choosing a problem the customer will sign off on, getting access to its systems, defining what done means, proving the agent with evals, passing security review, and handing the result to the team that will run it.
 
 ??? note "中譯"
 
-    Forward deployed engineer（FDE）是在客戶的組織內部工作、在現場建出真正系統的軟體工程師；銷售和遠端支援則是別的角色。<br>
+    一個在 demo 裡跑得好好的 agent，到了客戶那邊仍可能卡在上線之前，而卡住它的很少是模型。<br>
+    Anthropic 的 FDE 所用的方法寫道：「依我們的經驗，建置本身很少是最耗時的環節，環境設定、系統存取、專家的時間、範圍定義和簽核才是。」（[Sticha，2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)）<br>
+    要跨過這些關卡，需要模型給不了的技能：挑一個客戶會簽核的問題、取得它系統的存取權、定義什麼叫完成、用 eval 證明 agent 可用、通過資安審查，再把成果交給要負責營運的團隊。
+
+Covering all of them is the job of the forward deployed engineer (FDE), and those skills are hard to learn from outside: Anthropic's training for the role is not public, and job postings name the outcomes they expect without the skills behind them.
+
+??? note "中譯"
+
+    把這些全部扛起來，是 forward deployed engineer（FDE）的工作；而這些技能很難從外面學到：Anthropic 為這個角色辦的訓練不公開，職缺也只寫出期待的成果，沒寫出背後的技能。
+
+An FDE is a software engineer who works inside a customer's organization and builds the real system there; selling the product and supporting it from a distance are other roles. Palantir made the role known, and AI vendors now hire for it too ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)).
+
+??? note "中譯"
+
+    FDE 是在客戶的組織內部工作、在現場建出真正系統的軟體工程師；銷售和遠端支援則是別的角色。<br>
     Palantir 讓這個角色廣為人知，現在 AI 廠商也在招募這個職位（[Orosz，2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)）。
 
 In October 2026 Anthropic announced the Claude Frontier Academy, which aims to train "10,000 Frontier Deployed Engineers (FDEs) by the end of 2027" ([Anthropic, 2026](https://www.anthropic.com/news/claude-frontier-academy)). The Academy writes frontier where Anthropic's own job postings and the rest of the industry write forward; this post uses FDE for both.
@@ -463,14 +477,13 @@ Anthropic's FDEs run an engagement with a method of "five phases and 13 steps", 
     Anthropic 的 FDE 用一套「五個階段、13 個步驟」的方法帶一個專案，從挑選使用情境一路到上線後讓 agent 持續運作（[Sticha，2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)）。<br>
     這一部分照著這套方法走，但為了教學我改了兩處。
 
-Defining done comes straight after discovery: the method writes acceptance criteria after the architecture, but they decide much of it. Infrastructure and security get sections of their own, drawn from other Notes from the Field articles, and Figure 1 draws them beside the steps: both start in week one and run alongside everything else. The method's step 04, designing the agent platform, covers the MCP servers, the runtime and the supporting infrastructure, so the infrastructure section starts from it. One line from the method sets the tone for all of it: "In our experience, the build itself is rarely the long pole. Environment setup, system access, expert availability, scope definition, and sign-off are."
+Defining done comes straight after discovery: the method writes acceptance criteria after the architecture, but they decide much of it. Infrastructure and security get sections of their own, drawn from other Notes from the Field articles, and Figure 1 draws them beside the steps: both start in week one and run alongside everything else. The method's step 04, designing the agent platform, covers the MCP servers, the runtime and the supporting infrastructure, so the infrastructure section starts from it.
 
 ??? note "中譯"
 
     「定義完成」緊接在探索之後：方法把驗收標準放在架構設計之後，但驗收標準其實決定了架構的大半。<br>
     基礎設施和資安各自成節，內容取自其他幾篇 Notes from the Field 文章；圖 1 把它們畫在步驟旁邊：兩者都從第一週就開始、和其他工作並行。<br>
-    方法的第 04 步「設計 agent 平台」涵蓋 MCP server、runtime 和周邊基礎設施，所以基礎設施那一節從它開始。<br>
-    方法裡有一句話為整件事定下基調：「依我們的經驗，建置本身很少是最耗時的環節，環境設定、系統存取、專家的時間、範圍定義和簽核才是。」
+    方法的第 04 步「設計 agent 平台」涵蓋 MCP server、runtime 和周邊基礎設施，所以基礎設施那一節從它開始。
 
 The table maps the method's steps to the sections below.
 
