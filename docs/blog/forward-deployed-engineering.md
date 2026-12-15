@@ -26,14 +26,14 @@ Covering all of them is the job of the forward deployed engineer (FDE), and thos
 
     把這些全部扛起來，是 forward deployed engineer（FDE）的工作；而這些技能很難從外面學到：Anthropic 為這個角色辦的訓練不公開，職缺也只寫出期待的成果，沒寫出背後的技能。
 
-An FDE is a software engineer who works inside a customer's organization and builds the real system there; selling the product and supporting it from a distance are other roles. Palantir made the role known, and AI vendors now hire for it too ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)).
+An FDE is a software engineer who works inside a customer's organization and builds the real system there. Selling the product and supporting it from a distance are other roles. Palantir made the role known, and AI vendors now hire for it too ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)).
 
 ??? note "中譯"
 
     FDE 是在客戶的組織內部工作、在現場建出真正系統的軟體工程師；銷售和遠端支援則是別的角色。<br>
     Palantir 讓這個角色廣為人知，現在 AI 廠商也在招募這個職位（[Orosz，2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)）。
 
-In October 2026 Anthropic announced the Claude Frontier Academy, which aims to train "10,000 Frontier Deployed Engineers (FDEs) by the end of 2027" ([Anthropic, 2026](https://www.anthropic.com/news/claude-frontier-academy)). The Academy writes frontier where Anthropic's own job postings and the rest of the industry write forward; this post uses FDE for both.
+In October 2026 Anthropic announced the Claude Frontier Academy, which aims to train "10,000 Frontier Deployed Engineers (FDEs) by the end of 2027" ([Anthropic, 2026](https://www.anthropic.com/news/claude-frontier-academy)). The Academy writes frontier where Anthropic's own job postings and the rest of the industry write forward. This post uses FDE for both.
 
 ??? note "中譯"
 
@@ -82,7 +82,7 @@ The courses and articles describe how the work should go. The practitioners desc
     從業者則描述實際上哪裡會出問題。<br>
     當某個說法只靠一個人的經驗，我會明說。
 
-Product tutorials are out of scope. Claude products appear only as examples of a mechanism. One running example ties the sections together. Veridian Global Bank, a fictional bank in Singapore, has a backlog of overdue periodic know-your-customer (KYC) reviews that its regulator flagged at the last inspection, and it wants an FDE; this is the scenario of the Residency's final practical ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=95s)).
+Product tutorials are out of scope. Claude products appear only as examples of a mechanism. One running example ties the sections together. Veridian Global Bank, a fictional bank in Singapore, has a backlog of overdue periodic know-your-customer (KYC) reviews that its regulator flagged at the last inspection, and it wants an FDE. This is the scenario of the Residency's final practical ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=95s)).
 
 ??? note "中譯"
 
@@ -101,8 +101,8 @@ Four terms recur. A periodic review re-checks an existing customer's file. A cus
     Maker-checker 是一個人準備決定、另一個人核准。
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/forward-deployed-engineering/fig_fde_skill_map.png" width="2000" height="2029" alt="The skills in this post. Foundations come first. The six steps of one engagement run in order, while infrastructure requests and the security review run alongside them from week one; the text covers each where its details are first needed. Each box names its main public source; the mapping is mine." class="pb-diagram" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> The skills in this post. Foundations come first. The six steps of one engagement run in order, while infrastructure requests and the security review run alongside them from week one; the text covers each where its details are first needed. Each box names its main public source; the mapping is mine.<span class="pb-cap-src">Image source: drawn by me from the Anthropic Academy courses, <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">Sticha, 2026</a> and <a href="https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build">Bricken, 2026</a>.</span></figcaption>
+  <img src="/assets/blog/forward-deployed-engineering/fig_fde_skill_map.png" width="2000" height="2029" alt="The skills in this post. Foundations come first. The six steps of one engagement run in order, while infrastructure requests and the security review run alongside them from week one. The text covers each where its details are first needed. Each box names its main public source, and the mapping is mine." class="pb-diagram" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> The skills in this post. Foundations come first. The six steps of one engagement run in order, while infrastructure requests and the security review run alongside them from week one. The text covers each where its details are first needed. Each box names its main public source, and the mapping is mine.<span class="pb-cap-src">Image source: drawn by me from the Anthropic Academy courses, <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">Sticha, 2026</a> and <a href="https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build">Bricken, 2026</a>.</span></figcaption>
 </figure>
 
 ??? note "中譯"
@@ -124,7 +124,7 @@ Three things come before the first customer meeting: what the model can and cann
 ### Know the model you are deploying
 *懂你要部署的模型*
 
-Anthropic's course *AI capabilities and limitations* describes a model by four properties: next token prediction, knowledge, working memory and steerability ([Anthropic Academy](https://academy.claude.com/courses/ai-capabilities-and-limitations)). Each property is a range, and the same mechanism produces both the capability and the limit. The course argues that the properties stay stable as models improve; only the boundaries move.
+Anthropic's course *AI capabilities and limitations* describes a model by four properties: next token prediction, knowledge, working memory and steerability ([Anthropic Academy](https://academy.claude.com/courses/ai-capabilities-and-limitations)). Each property is a range, and the same mechanism produces both the capability and the limit. The course argues that the properties stay stable as models improve. Only the boundaries move.
 
 ??? note "中譯"
 
@@ -179,7 +179,7 @@ Drift in a long conversation comes from working memory meeting steerability, so 
     長對話中的偏移來自工作記憶碰上可引導性，所以修法是重新提供 context。<br>
     課程的其他標準修法，是把算術移到 code execution，以及當模型太容易附和錯誤前提時，鼓勵它反駁。
 
-An FDE needs this because customers judge the whole technology by the first failure they see. Naming the cause turns "the AI is unreliable" into a specific fix with an owner, and it lets you set expectations before the demo. The Residency had a session called Diagnosing AI Problems; this course is the closest public material I found.
+An FDE needs this because customers judge the whole technology by the first failure they see. Naming the cause turns "the AI is unreliable" into a specific fix with an owner, and it lets you set expectations before the demo. The Residency had a session called Diagnosing AI Problems, and this course is the closest public material I found.
 
 ??? note "中譯"
 
@@ -318,7 +318,7 @@ The second decision is what goes into the context window on each turn, because y
     第二個決策是每一回合要把什麼放進 context window，因為進出都要付費，而視窗滿了請求就會失敗。
     *Claude Platform 101* 教四種模式：
 
-1. **Just-in-time context.** Load what is needed now and let tools pull in the rest. A compliance agent calls a tool for the one section of a building code it needs and keeps the rest of the code out of its system prompt. You build this pattern yourself; the API has no switch for it.
+1. **Just-in-time context.** Load what is needed now and let tools pull in the rest. A compliance agent calls a tool for the one section of a building code it needs and keeps the rest of the code out of its system prompt. You build this pattern yourself, because the API has no switch for it.
 2. **Compaction.** The API summarizes older turns once the input crosses a threshold. One trap: the output limit applies to the summary too, and a summary cut short still replaces the old turns, so whatever was cut is gone.
 3. **Prompt caching.** Mark the stable parts of a request (the system prompt, the tool definitions, a long document) and reuse them across calls at a fraction of the cost. The lesson's example is a 4,000-token system prompt called 100 times an hour.
 4. **Memory.** A memory tool keeps notes across sessions in storage you implement on your side.
@@ -574,7 +574,13 @@ The checkpoints have a cost. Scoring tens of use cases and chasing readiness tak
     換來的是：第一個 agent 落在技術面和商業面理由都已經成立的工作上，而第一次的成功，才換得到第二個專案。
 
 
-**In the bank case.** Overdue periodic KYC reviews pass the technical half: the work spans the case system, screening results and documents (orchestration); deciding whether a screening hit is the same person, or whether a source of wealth is plausible, takes judgment; the bank's review procedure is written; the output is a disposition memo with evidence; and the trigger (a review past its due date), the input (the customer file) and "done" (a drafted disposition a reviewer can accept or reject) each fit in a sentence.
+**In the bank case.** Overdue periodic KYC reviews pass the technical half:
+
+1. The work spans the case system, screening results and documents (orchestration).
+2. Deciding whether a screening hit is the same person, or whether a source of wealth is plausible, takes judgment.
+3. The bank's review procedure is written.
+4. The output is a disposition memo with evidence.
+5. The trigger (a review past its due date), the input (the customer file) and "done" (a drafted disposition a reviewer can accept or reject) each fit in a sentence.
 
 ??? note "中譯"
 
@@ -588,7 +594,7 @@ Commercially, the backlog carries regulatory pressure, and the return can be est
     用我自己選的說明用數字：假設有 300 件逾期，人工做一次定期審查約三小時，靠人力清完積壓約要 900 個審查工時。<br>
     如果 agent 先整理好每份檔案並起草處置，讓審查人員約一小時就能做決定，同一批積壓約需 300 個審查工時，再加上 agent 的執行成本。
 
-The saving repeats, because higher-risk customers come up for review again; MAS's guidelines give yearly review as an example. Error tolerance is low for sanctions and PEPs, which is acceptable only because the bank already has maker-checker review and QA sampling. The readiness questions are sharper: who settles a disputed case, and do the reviewers have weekly hours for the project while the backlog is still growing?
+The saving repeats, because higher-risk customers come up for review again. MAS's guidelines give yearly review as an example. Error tolerance is low for sanctions and PEPs, which is acceptable only because the bank already has maker-checker review and QA sampling. The readiness questions are sharper: who settles a disputed case, and do the reviewers have weekly hours for the project while the backlog is still growing?
 
 ??? note "中譯"
 
@@ -695,7 +701,17 @@ The trade-off is expert time. Thorough discovery uses hours of the same people w
     用 ARD 空白來排議程，就是把這些時間花得值得的方法。<br>
     範圍太早簽定則是相反的代價：它把你誤解的地方固定下來，之後的 eval 會精準地量錯東西。
 
-**In the bank case.** The practical's nine stakeholders map onto the ARD almost one to one: the COO as sponsor; the Head of Financial Crime Operations, who owns the review workflow and is the natural decision owner; the Deputy MLRO (deputy to the money laundering reporting officer), who owns the critical errors and what must stay human; the Head of Data Platform Engineering, who owns the bank's AI gateway; vendor management, for the screening vendor's contract and limits; a senior KYC analyst who shares the KYC system on screen; a second KYC analyst; the QA lead, whose sampling becomes the baseline; and a platform engineer ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=108s)).
+**In the bank case.** The practical's nine stakeholders map onto the ARD almost one to one ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=108s)):
+
+1. The COO, as sponsor.
+2. The Head of Financial Crime Operations, who owns the review workflow and is the natural decision owner.
+3. The Deputy MLRO (deputy to the money laundering reporting officer), who owns the critical errors and what must stay human.
+4. The Head of Data Platform Engineering, who owns the bank's AI gateway.
+5. Vendor management, for the screening vendor's contract and limits.
+6. A senior KYC analyst, who shares the KYC system on screen.
+7. A second KYC analyst.
+8. The QA lead, whose sampling becomes the baseline.
+9. A platform engineer.
 
 ??? note "中譯"
 
@@ -819,7 +835,7 @@ They are enforced by design: the agent can only draft, a person decides every di
     它們靠設計來保證：agent 只能起草，每一個處置都由人決定，並由程式檢查篩查結果裡的每一個制裁或 PEP 命中，都在草稿裡列為呈報。<br>
     權限：讀取案件系統和篩查結果、儲存草稿註記，除此之外都不行。
 
-The eval then checks that design; it cannot prove a rate. With zero misses in n independent cases, the 95% upper bound on the true miss rate is about 3/n, the "rule of three" ([Hanley and Lippman-Hand, 1983](https://doi.org/10.1001/jama.1983.03330370053031)). Thirty seeded cases without a miss show only that the rate is probably below 10%; showing below 1% takes about 300.
+The eval then checks that design, but it cannot prove a rate. With zero misses in n independent cases, the 95% upper bound on the true miss rate is about 3/n, the "rule of three" ([Hanley and Lippman-Hand, 1983](https://doi.org/10.1001/jama.1983.03330370053031)). Thirty seeded cases without a miss show only that the rate is probably below 10%. Showing below 1% takes about 300.
 
 ??? note "中譯"
 
@@ -896,7 +912,7 @@ The production-ready stack has seven parts. Each is easiest to understand throug
 
     7. **發布 pipeline**：新版本的 agent 會對回歸測試集執行，通過才會升級。
 
-Security, governance and compliance requirements sit around all seven. The article leaves them aside because most enterprises settle them when they first adopt Claude; the security section below covers what is specific to one agent.
+Security, governance and compliance requirements sit around all seven. The article leaves them aside because most enterprises settle them when they first adopt Claude. The security section below covers what is specific to one agent.
 
 ??? note "中譯"
 
@@ -955,7 +971,7 @@ The practical skill is turning this list into requests on day one, each with an 
     | 一位有時間建 harness 的指定工程師 | 建置 agent 的團隊 |
     | 書面的資安、隱私和稽核要求 | 資安、合規、稽核 |
 
-The article also says when to skip most of this. If you are still deciding whether the use case is worth it, build a prototype on mock data; a live demo persuades more than an architecture diagram. A single model call with no tools needs only a spreadsheet of inputs and expected outputs.
+The article also says when to skip most of this. If you are still deciding whether the use case is worth it, build a prototype on mock data, because a live demo persuades more than an architecture diagram. A single model call with no tools needs only a spreadsheet of inputs and expected outputs.
 
 ??? note "中譯"
 
@@ -986,7 +1002,13 @@ The trade-off is between asking for everything before the use case has shown val
     取捨在於：在 use case 證明價值之前就要求一切，可能讓專案停擺；要得太晚，則會在之後讓專案停擺。<br>
     從幾個真實的 use case 開始，是文章提出的出路。
 
-**In the bank case.** The week-one list is: read-only access to the periodic reviews closed in the last two quarters, as a frozen copy; the screening vendor's rate limits; a test case schema agreed with the KYC QA team, with five cases written by its reviewers; a decision that customer data stays inside the bank's network (one of the article's engagements made the same call for eval data holding personal information); and the security team's requirements in writing.
+**In the bank case.** The week-one list:
+
+1. Read-only access to the periodic reviews closed in the last two quarters, as a frozen copy.
+2. The screening vendor's rate limits.
+3. A test case schema agreed with the KYC QA team, with five cases written by its reviewers.
+4. A decision that customer data stays inside the bank's network. One of the article's engagements made the same call for eval data holding personal information.
+5. The security team's requirements in writing.
 
 ??? note "中譯"
 
@@ -1143,7 +1165,7 @@ You can start small: "20-50 simple tasks drawn from real failures is a great sta
     你可以從小處開始：「從真實失敗中取 20 到 50 個簡單任務，就是很好的開始。」<br>
     因為 agent 不是確定性的，你還需要決定在幾次 trial 中，怎樣才算通過。
 
-The guide defines two measures. pass@k is the chance that at least one of k trials succeeds; pass^k is the chance that all k succeed. With a per-trial success rate of 75% and three trials, pass@3 is 1 − 0.25³ ≈ 98%, while pass^3 is 0.75³ ≈ 42%. The guide's rule: "pass@k for tools where one success matters, pass^k for agents where consistency is essential." An agent that drafts compliance decisions belongs in the second group.
+The guide defines two measures. The first, pass@k, is the chance that at least one of k trials succeeds. The second, pass^k, is the chance that all k succeed. With a per-trial success rate of 75% and three trials, pass@3 is 1 − 0.25³ ≈ 98%, while pass^3 is 0.75³ ≈ 42%. The guide's rule: "pass@k for tools where one success matters, pass^k for agents where consistency is essential." An agent that drafts compliance decisions belongs in the second group.
 
 ??? note "中譯"
 
@@ -1164,7 +1186,7 @@ The data matters more than the grader. Anthropic's method builds a golden datase
 1. Freeze inputs as the agent will see them. If production data is messy, the eval data stays messy.
 2. Match production proportions of common paths, edge cases and hard variants.
 3. Keep the rationale with the label, so a failure tells you what to fix.
-4. Version and lock the set; new cases go into the next version.
+4. Version and lock the set. New cases go into the next version.
 5. Keep a held-out set that is never used for tuning, and check it before each release.
 6. Agree on handling sensitive data before any of it moves.
 
@@ -1179,14 +1201,14 @@ The data matters more than the grader. Anthropic's method builds a golden datase
     5. 保留一份從不用來調整的 held-out 集，並在每次發布前檢查它。
     6. 在任何敏感資料移動之前，先談好怎麼處理。
 
-Graders are weighted by what an error costs, because in regulated work "a missed error matters far more than a false alarm". Synthetic data is acceptable for first prototypes, but the method advises against relying on it beyond that; masked historical data keeps the structure and the mess.
+Graders are weighted by what an error costs, because in regulated work "a missed error matters far more than a false alarm". Synthetic data is acceptable for first prototypes, but the method advises against relying on it beyond that. Masked historical data keeps the structure and the mess.
 
 ??? note "中譯"
 
     Grader 依一個錯誤的代價加權，因為在受監管的工作裡，「漏掉一個錯誤，遠比一次誤報嚴重」。<br>
     合成資料可以用在第一批原型，但這套方法建議不要在那之後還依賴它；遮蔽過的歷史資料保留了結構和雜亂。
 
-Improving the agent against the set is called hillclimbing, and it runs as a loop of four steps. Run the full set, with several trials per case. Read the traces with the SMEs. Cluster the failures and fix the most common failure mode first; the most recent case is rarely the most common one.
+Improving the agent against the set is called hillclimbing, and it runs as a loop of four steps. Run the full set, with several trials per case. Read the traces with the SMEs. Cluster the failures and fix the most common failure mode first. The most recent case is rarely the most common one.
 
 ??? note "中譯"
 
@@ -1623,7 +1645,7 @@ Bai's talk argues the other way for an AI platform: FDEs assemble shared platfor
 ## Putting it together: the bank practical
 *綜合演練：銀行的期末實作*
 
-The Residency's final practical runs over 48 hours. It opens with a handover note from an account executive: Veridian Global Bank, a fictional bank in Singapore, has a backlog of overdue KYC reviews and wants an FDE. Discovery means chatting with nine AI-played stakeholders, from the sponsor to an analyst who shares their screen, with a limited number of conversations. A plan is due before any data is released ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=95s)). The bank is fictional; the rules behind it are real.
+The Residency's final practical runs over 48 hours. It opens with a handover note from an account executive: Veridian Global Bank, a fictional bank in Singapore, has a backlog of overdue KYC reviews and wants an FDE. Discovery means chatting with nine AI-played stakeholders, from the sponsor to an analyst who shares their screen, with a limited number of conversations. A plan is due before any data is released ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=95s)). The bank is fictional, but the rules behind it are real.
 
 ??? note "中譯"
 
@@ -1708,7 +1730,7 @@ Former Palantir FDEs answer that the difference is whether the field work flows 
     前 Palantir 的 FDE 回應說，差別在現場的工作有沒有回饋到產品，也就是「留下能重複用的東西」一節畫的那條線。<br>
     誰對取決於公司：如果現場的工作從來不會改變產品，批評者的描述就是準確的。
 
-**Hack fast, or build general?** Qureshi's Palantir FDEs solved the problem and left generalizing to the product team; Bai argues that an FDE function that builds each customer from scratch is a dev shop. Both speak from the vendor's side about the vendor's product, so they do disagree. The condition that decides it is whether someone is paid to generalize later (see "Leave something reusable behind").
+**Hack fast, or build general?** Qureshi's Palantir FDEs solved the problem and left generalizing to the product team. Bai argues that an FDE function that builds each customer from scratch is a dev shop. Both speak from the vendor's side about the vendor's product, so they do disagree. The condition that decides it is whether someone is paid to generalize later (see "Leave something reusable behind").
 
 ??? note "中譯"
 
@@ -1734,7 +1756,7 @@ Former Palantir FDEs answer that the difference is whether the field work flows 
     **一個通才，還是分工？**
     Meurer 的演講放了一則諷刺的綜合職缺：八年 staff 工程師、六年直接銷售、四年解決方案架構師，用來說明這個頭銜吸收了多少種工作（[Meurer，2026](https://ai.engineer/talks/the-dirty-secret-of-forward-deployed-engineering)）。
 
-Anthropic splits the work. Its postings pair FDEs with technical deployment leads, who own scope, baselines, KPIs and executive briefings ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5017903008)), and its FDE managers work with engagement managers who own delivery logistics and stakeholder management ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5099753008)). Splitting works when an engagement is large enough to pay for two people; a small one still needs one person who can do both.
+Anthropic splits the work. Its postings pair FDEs with technical deployment leads, who own scope, baselines, KPIs and executive briefings ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5017903008)), and its FDE managers work with engagement managers who own delivery logistics and stakeholder management ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5099753008)). Splitting works when an engagement is large enough to pay for two people. A small one still needs one person who can do both.
 
 ??? note "中譯"
 
@@ -1784,7 +1806,7 @@ Most of the material is free. The table is my mapping of each skill to free mate
     | 資安與上線設定 | [Deploying Claude Enterprise with confidence](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence) |
     | 導入 | [Driving enterprise adoption of Claude](https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude) |
 
-Third-party summaries list two more courses in the path as partner-only, Claude Platform and Model Foundations and Delivery Methodology; I could not reach the path page or a verified description of either. For readers of Chinese, Fan Bing's free book on the FDE role covers the business side (choosing problems, winning customers, renewals, scaling) with many case studies ([Fan, 2026](https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer)).
+Third-party summaries list two more courses in the path as partner-only, Claude Platform and Model Foundations and Delivery Methodology. I could not reach the path page or a verified description of either. For readers of Chinese, Fan Bing's free book on the FDE role covers the business side (choosing problems, winning customers, renewals, scaling) with many case studies ([Fan, 2026](https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer)).
 
 ??? note "中譯"
 
