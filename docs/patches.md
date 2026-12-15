@@ -15,9 +15,3 @@ It rebuilds from GitHub every 10 minutes and is also an <a class="pb-pr-wall-rss
 ## By project
 
 <!-- patches:projects -->
-
-!!! note "Why I look for these"
-    The bugs I care about most do not crash. A cuDNN path that computed only the
-    first expert group, a `moe_permute` write past the end of its buffer, an attention
-    layout mismatch that corrupted logits on new hardware: each one passed its tests.
-    I found them by reading the kernels, because there was no stack trace to follow.
