@@ -12,8 +12,8 @@ screenshots and JSON results. The feature map is in `features/README.md`.
 
 ## Launch
 
-Needs `mkdocs` from a Python 3.12 venv with `requirements.txt` (the Mac's system python3 3.9 cannot
-install it) and network access (the build hook `hooks/patches.py` fetches the PR wall data).
+Needs `mkdocs` from the repo's `.venv` (Python 3.12 with `requirements.txt`; the Mac's system python3 3.9
+cannot install it) and network access (the build hook `hooks/patches.py` fetches the PR wall data).
 
 ```bash
 .claude/skills/verify-site/scripts/launch.sh 8790

@@ -27,10 +27,7 @@ script only converts Obsidian syntax that MkDocs cannot render:
 8. Lil'Log-style figures (Wayne, 2026-12-14): an embed followed on the next line by an italic
    caption `*Figure N. text (Image source: ...)*` becomes a <figure> with a numbered
    <figcaption>; the source note goes into the pb-cap-src span.
-9. --breaks TITLE keeps one sentence per line inside callouts with that title (the 中譯 boxes,
-   Wayne 2026-12-14): Obsidian shows each line on its own, Python-Markdown would join them,
-   so each line that runs on into another text line gets a <br>.
-10. The post is English only (Wayne, 2026-12-15: 「把中譯都拿掉」). The last step,
+9. The post is English only (Wayne, 2026-12-15: 「把中譯都拿掉」). The last step,
    tools/english_only.py, drops the 中譯 callouts, the Chinese subtitles and every other Chinese
    unit, and keeps the English as it is. The vault note keeps its 中譯.
 
@@ -137,24 +134,8 @@ def merge_group_tables(lines):
     return out
 
 
-PLAIN_TEXT = re.compile(r"^(?![\s>|#`!?*+-]|\d+\.\s|<|\$\$)\S")
-
-
-def keep_line_breaks(body):
-    """Add <br> to each text line that the next text line continues (Obsidian shows a break)."""
-    out = list(body)
-    for k in range(len(out) - 1):
-        if PLAIN_TEXT.match(out[k]) and PLAIN_TEXT.match(out[k + 1]) and not out[k].endswith("<br>"):
-            out[k] += "<br>"
-    return out
-
-
-def convert_callouts(lines, fold_titles=(), break_titles=()):
-    """Turn Obsidian callout blocks into admonitions; recurse for nested callouts.
-
-    Callouts whose title is in fold_titles become collapsed (???) even when open in the vault;
-    in those whose title is in break_titles each line stays a line (keep_line_breaks).
-    """
+def convert_callouts(lines):
+    """Turn Obsidian callout blocks into admonitions; recurse for nested callouts."""
     lines = md_compat.fix(lines)
     out, i = [], 0
     while i < len(lines):
@@ -171,15 +152,11 @@ def convert_callouts(lines, fold_titles=(), break_titles=()):
             inner = lines[i][1:]
             body.append(inner[1:] if inner.startswith(" ") else inner)
             i += 1
-        if fold == "" and title.strip() in fold_titles:
-            fold = "-"
-        if title.strip() in break_titles:
-            body = keep_line_breaks(body)
         marker = {"": "!!!", "-": "???", "+": "???+"}[fold]
         title = title.replace('"', "&quot;")
         out.append(f'{marker} {kind} "{title}"' if title else f"{marker} {kind}")
         out.append("")
-        for b in convert_callouts(body, fold_titles, break_titles):
+        for b in convert_callouts(body):
             out.append(("    " + b) if b.strip() else "")
     return out
 
@@ -313,8 +290,6 @@ def main():
     ap.add_argument("--drop-block", action="append", default=[])
     ap.add_argument("--drop-line", action="append", default=[])
     ap.add_argument("--replace", action="append", default=[], help="'OLD=>NEW'")
-    ap.add_argument("--fold", action="append", default=[], help="callout title to show collapsed")
-    ap.add_argument("--breaks", action="append", default=[], help="callout title whose lines stay lines")
     a = ap.parse_args()
 
     self_name = os.path.splitext(os.path.basename(a.note))[0]
@@ -369,7 +344,7 @@ def main():
             if not in_fence:
                 line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
             lines.append(line)
-        lines = merge_group_tables(convert_callouts(figure_captions(lines, lambda url: embeds.get(url, os.path.join(ROOT, "docs", url.lstrip("/")))), set(a.fold), set(a.breaks)))
+        lines = merge_group_tables(convert_callouts(figure_captions(lines, lambda url: embeds.get(url, os.path.join(ROOT, "docs", url.lstrip("/"))))))
         return english_only.strip(lines), embeds
 
     if not os.path.isfile(os.path.join(ROOT, "docs", a.image.lstrip("/"))):

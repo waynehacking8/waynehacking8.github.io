@@ -1,9 +1,7 @@
 """Draw the explanatory diagrams in blog/mflashkv-ssd-sparse-kv.md.
 
-Writes nine SVGs under docs/assets/blog/mflashkv/ (stdlib only):
-  fig_kitchen.svg      the kitchen analogy: where KV can live, guess-and-fix vs listing two steps ahead
+Writes seven SVGs under docs/assets/blog/mflashkv/ (stdlib only):
   fig_os_analogy.svg   each KV serving design next to its operating system or database counterpart
-  fig_shapes.svg       whole-session reload (LMCache) vs per-step sparse fetch (MFlashKV)
   fig_timings.svg      select-then-read vs Janus vs MFlashKV on one offloaded layer
   fig_tiers.svg        HBM, host DRAM and SSD pool against the KV a serving unit keeps
   fig_softmax_pool.svg average pooling vs Softmax Pool over four index keys (illustrative weights)
@@ -69,44 +67,6 @@ class Svg:
         print(name)
 
 
-def kitchen():
-    s = Svg(1200, 560)
-    s.text(600, 34, "The kitchen version", 24, weight=700)
-    cards = [
-        ("Cutting board = GPU HBM", ["Within reach, fastest", "Tiny and very expensive"]),
-        ("Fridge = host DRAM", ["A few steps away", "Bigger, still costly, one per kitchen"]),
-        ("Warehouse = SSD pool", ["Next building, a slow trip", "Huge, cheap, shared by every kitchen"]),
-    ]
-    for i, (en, lines) in enumerate(cards):
-        x = 40 + i * 380
-        s.rect(x, 90, 360, 170, CARD, COMPUTE_EDGE)
-        s.text(x + 180, 122, en, 19, weight=700)
-        for j, line in enumerate(lines):
-            s.text(x + 180, 178 + j * 40, line, 16)
-    rows = [
-        ("Guess and fix (Janus)", [
-            ("Step 1: cook, guess step 2", COMPUTE_FILL, INK),
-            ("Step 2: real list, some missing", COMPUTE_FILL, INK),
-            ("Run again, chef waits", STALL, INK),
-        ]),
-        ("List two steps ahead (MFlashKV)", [
-            ("Step 1: cook, write step 3's list", COMPUTE_FILL, INK),
-            ("Step 2: cook while the runner fetches", COMPUTE_FILL, INK),
-            ("Step 3: everything is already here", READ, "#ffffff"),
-        ]),
-    ]
-    for r, (en, steps) in enumerate(rows):
-        y = 300 + r * 130
-        s.text(40, y + 4, en, 19, weight=700, anchor="start")
-        for k, (sen, fill, color) in enumerate(steps):
-            x = 40 + k * 380
-            s.rect(x, y + 30, 340, 60, fill, COMPUTE_EDGE if fill != READ else None)
-            s.text(x + 170, y + 60, sen, 17, color, 600)
-            if k < 2:
-                s.line(x + 342, y + 60, x + 378, y + 60, arrow=True)
-    s.save("fig_kitchen.svg")
-
-
 def os_analogy():
     rows = [
         ("All-HBM", "No swap: kill and restart", "Nothing to read; evicted history is recomputed"),
@@ -138,51 +98,6 @@ def os_analogy():
             s.text(x + 12, y + 22, row[k], 17, weight=700 if k == 0 else 400, anchor="start")
         y += 52
     s.save("fig_os_analogy.svg")
-
-
-def shapes():
-    s = Svg(1200, 560)
-    panels = [
-        (40, "Whole-session reload (LMCache, HiCache)"),
-        (620, "Per-step sparse fetch (MFlashKV)"),
-    ]
-    for x, en in panels:
-        s.rect(x, 20, 540, 520, CARD, COMPUTE_EDGE)
-        s.text(x + 270, 52, en, 21, weight=700)
-    # left: one long contiguous session moves as a whole
-    x = 40
-    s.text(x + 30, 120, "DRAM or SSD", 16, anchor="start")
-    s.rect(x + 30, 160, 480, 40, READ, rx=4)
-    s.text(x + 270, 180, "one session's whole KV, read in order", 16, "#ffffff", 600)
-    s.line(x + 270, 206, x + 270, 262, sw=3, arrow=True)
-    s.text(x + 30, 286, "GPU HBM", 16, anchor="start")
-    s.rect(x + 30, 326, 480, 40, COMPUTE_FILL, COMPUTE_EDGE, rx=4)
-    s.text(x + 270, 346, "the whole session must fit here", 16, INK, 600)
-    for j, en in enumerate([
-        "Once per turn, when the session resumes",
-        "Read set known up front: all of it",
-        "Fails when HBM cannot hold the session",
-    ]):
-        s.text(x + 30, 400 + j * 46, en, 15, anchor="start")
-    # right: many small blocks, a scattered few are picked each step
-    x = 620
-    s.text(x + 30, 120, "Remote SSD pool, 4 KiB blocks", 16, anchor="start")
-    picked = {3, 9, 14, 22, 27, 33, 38, 45}
-    for i in range(48):
-        bx, by = x + 30 + (i % 16) * 30, 150 + (i // 16) * 24
-        s.rect(bx, by, 26, 20, READ if i in picked else COMPUTE_FILL, None if i in picked else COMPUTE_EDGE, rx=2, sw=1)
-    s.line(x + 270, 228, x + 270, 262, sw=3, arrow=True)
-    s.text(x + 30, 286, "GPU HBM cache", 16, anchor="start")
-    for i in range(8):
-        s.rect(x + 30 + i * 30, 326, 26, 40, READ, rx=2)
-    s.text(x + 300, 346, "only the picked blocks", 16, INK, 600, anchor="start")
-    for j, en in enumerate([
-        "Every step, every layer, top 128 per query token",
-        "Read set known only when that layer runs",
-        "Must arrive within about one layer",
-    ]):
-        s.text(x + 30, 400 + j * 46, en, 15, anchor="start")
-    s.save("fig_shapes.svg")
 
 
 def timings():
@@ -395,9 +310,7 @@ def nvme_gpu():
 
 
 if __name__ == "__main__":
-    kitchen()
     os_analogy()
-    shapes()
     timings()
     tiers()
     softmax_pool()

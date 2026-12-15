@@ -7,7 +7,7 @@ Structure: About · Experiences · Publications · Projects · Talks · Patches 
 
 ## Run locally
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv && source .venv/bin/activate   # Python 3.12; 3.9 cannot install requirements.txt
 pip install -r requirements.txt
 mkdocs serve            # http://127.0.0.1:8000
 ```

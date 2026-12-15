@@ -4,7 +4,7 @@ The site profile for the blog-writing skill: what is specific to this repo. The 
 skill. Paths are relative to the repo root.
 
 1. **Site**: MkDocs Material with the pb overrides, deployed by GitHub Actions (`.github/workflows/deploy.yml`) on push to main. Read `docs/HANDOFF.md` first. Other sessions may work in the same checkout at the same time.
-2. **Build env**: `$V` is the `bin` of a Python 3.12 venv with `requirements.txt` (the system python3 is too old): `<python3.12> -m venv <scratch>/venv && <scratch>/venv/bin/pip install -r requirements.txt`.
+2. **Build env**: `$V` is `.venv/bin`, the repo's git-ignored Python 3.12 venv with `requirements.txt` (the system python3 is too old). Rebuild it: `<python3.12> -m venv .venv && .venv/bin/pip install -r requirements.txt`.
 3. **Sources and notes**: study notes live in Wayne's Obsidian vault (its location is in his local notes, never in this repo). Save sources under the vault's `raw/articles/<slug>_<date>/`. A note sits in its topic folder, with figures and their scripts in a media folder beside it.
 4. **Publish**: front matter like the other posts, a nav line in `mkdocs.yml`, a card in `docs/blog/index.md`.
    1. Note first: add a block to `tools/refresh_vault_posts.sh` and run it with the vault path. `tools/vault_to_post.py` converts the note and always runs `tools/english_only.py`, so the post loses the 中譯. Drop or replace private lines with its options (`--help`), never by editing the note.

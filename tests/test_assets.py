@@ -1,0 +1,34 @@
+"""Every file under docs/assets is used: some tracked text file names it. An asset nothing names
+is stale and gets deleted (Wayne, 2026-12-15: 「過時的就該刪掉」).
+
+EXTERNAL lists files that only pages outside this repo use. Run: python -m unittest discover -s tests
+"""
+import os
+import subprocess
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEXT = (".md", ".html", ".css", ".js", ".mjs", ".yml", ".yaml", ".txt", ".py", ".sh", ".tex", ".json", ".xml", ".toml")
+EXTERNAL = {
+    # The is-a.dev registration PRs (is-a-dev/register #44117 and #60000) show these screenshots.
+    "docs/assets/previews/portfolio-preview.png",
+    "docs/assets/previews/pr-wall-preview.png",
+}
+
+
+class Assets(unittest.TestCase):
+    def test_every_asset_is_named_somewhere(self):
+        files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
+        corpus = []
+        for f in files:
+            if f.endswith(TEXT) and f != "docs/HISTORY.md":
+                with open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore") as fh:
+                    corpus.append(fh.read())
+        corpus = "\n".join(corpus)
+        stale = [f for f in files if f.startswith("docs/assets/") and not f.endswith(TEXT)
+                 and f not in EXTERNAL and os.path.basename(f) not in corpus]
+        self.assertEqual(stale, [], "unused, delete them:\n" + "\n".join(stale))
+
+
+if __name__ == "__main__":
+    unittest.main()
