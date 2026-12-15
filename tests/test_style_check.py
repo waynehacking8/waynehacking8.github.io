@@ -1,0 +1,62 @@
+"""tools/style_check.py: each rule fires on the mistake it names and stays quiet on what it exempts.
+
+The fixtures come from drafts of the agentic KV post (2026-12-15): an entity's semicolon (Q&amp;A)
+counted as prose, and a sentence starting with "vLLM's" was not split from the one before it.
+"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import style_check  # noqa: E402
+
+
+def rules(text, kind=0):
+    return [r for _, r, _ in style_check.check(text)[kind]]
+
+
+class Errors(unittest.TestCase):
+    def test_semicolon_in_prose(self):
+        self.assertIn("semicolon", rules("The pool fills; it evicts.\n"))
+
+    def test_entity_semicolon_is_not_prose(self):
+        self.assertEqual(rules("See the [DeepInfer Q&amp;A](https://example.com).\n"), [])
+
+    def test_contrast_template(self):
+        self.assertIn("contrast template (X, not Y)", rules("It is a budget, not a guarantee.\n"))
+
+    def test_banned_words(self):
+        self.assertIn("filler verb", rules("We leverage the cache.\n"))
+        self.assertIn("stock emphasis", rules("It's worth noting that hits are cheap.\n"))
+
+    def test_quotes_code_math_and_references_are_exempt(self):
+        text = (
+            'The RFC says "a hint; not a lease".\n\n'
+            "Set `a; b` and \\(x; y\\).\n\n"
+            "## References\n\n1. A paper; another paper.\n"
+        )
+        self.assertEqual(rules(text), [])
+
+
+class Warnings(unittest.TestCase):
+    def test_long_sentence(self):
+        long = " ".join(["word"] * 30) + ".\n"
+        self.assertTrue(any(r.startswith("sentence of 30") for r in rules(long, 1)))
+
+    def test_lowercase_sentence_start_still_splits(self):
+        text = ("UMBP keeps the inclusive copies and removes the blind spot with touch. "
+                "vLLM's connector reports each GPU prefix hit to the pool, which marks those blocks.\n")
+        self.assertEqual(rules(text, 1), [])
+
+    def test_abbreviation_does_not_split(self):
+        self.assertEqual(style_check.sentences("Use a pool, e.g. UMBP. It works."),
+                         ["Use a pool, e.g. UMBP.", "It works."])
+
+    def test_question_only_in_exercises(self):
+        self.assertIn("question outside Exercises", rules("Why does it work?\n", 1))
+        self.assertEqual(rules("## Exercises\n\n1. Why does it work?\n", 1), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
