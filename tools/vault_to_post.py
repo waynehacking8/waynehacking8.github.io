@@ -18,7 +18,8 @@ script only converts Obsidian syntax that MkDocs cannot render:
 6. The vault front matter is replaced with the blog front matter given on the command line.
 7. Private material stays in the vault (Wayne, 2026-12-10: no local paths, wstack or other
    notes of our own in a post). --drop-section, --drop-block, --drop-line and --replace remove
-   or reword it, and each must match, so a renamed heading fails loudly instead of leaking.
+   or reword it, and each must match, so a renamed heading fails loudly instead of leaking. An
+   option whose removal leaves the post unchanged fails too, so dead options get deleted.
    --url points wikilinks to a raw/ copy at the public original (a prefix ending in / maps a
    folder and appends .md). tools/refresh_vault_posts.sh holds the arguments for each post.
 8. Lil'Log-style figures (Wayne, 2026-12-14): an embed followed on the next line by an italic
@@ -32,7 +33,7 @@ script only converts Obsidian syntax that MkDocs cannot render:
    unit, and keeps the English as it is. The vault note keeps its 中譯.
 
 Every other line is copied byte for byte. Usage:
-  python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image FILE \
+  python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image /assets/... \
       --tag Agents --tag Evals [--link "Other note=other-slug" ...] [--url "raw/x/=https://..."] \
       [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"]
 """
@@ -200,8 +201,9 @@ def inline_html(text):
     return out[3:-4] if out.startswith("<p>") and out.endswith("</p>") else out
 
 
-def figure_captions(lines, root=None):
-    """Turn an image line followed by an italic 'Figure N.' line into a captioned <figure>."""
+def figure_captions(lines, locate=None):
+    """Turn an image line followed by an italic 'Figure N.' line into a captioned <figure>.
+    locate(url) gives the image file, whose PNG size goes on the <img>."""
     out, i = [], 0
     while i < len(lines):
         img = IMG_MD.match(lines[i])
@@ -217,7 +219,8 @@ def figure_captions(lines, root=None):
             text = text[: src.start()]
         alt = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text).strip()
         tags = [f'src="{url}"']
-        size = png_size(os.path.join(root, "docs", url.lstrip("/"))) if root else None
+        path = locate(url) if locate else None
+        size = png_size(path) if path and os.path.isfile(path) else None
         if size:
             tags.append('width="%d" height="%d"' % size)
         tags.append(f'alt="{html.escape(alt)}"')
@@ -274,7 +277,7 @@ def main():
     ap.add_argument("--vault", required=True)
     ap.add_argument("--description", required=True)
     ap.add_argument("--date", required=True)
-    ap.add_argument("--image", required=True, help="vault path of the figure used as the social card")
+    ap.add_argument("--image", required=True, help="site path of the card and social image, /assets/...")
     ap.add_argument("--tag", action="append", default=[])
     ap.add_argument("--link", action="append", default=[], help="'Note name=post-slug'")
     ap.add_argument("--url", action="append", default=[], help="'raw/path=public URL' (prefix/ for a folder)")
@@ -286,63 +289,80 @@ def main():
     ap.add_argument("--breaks", action="append", default=[], help="callout title whose lines stay lines")
     a = ap.parse_args()
 
-    links = dict(item.split("=", 1) for item in a.link)
-    urls = [item.split("=", 1) for item in a.url]
     self_name = os.path.splitext(os.path.basename(a.note))[0]
     asset_dir = os.path.join(ROOT, "docs/assets/blog", a.slug)
     os.makedirs(asset_dir, exist_ok=True)
 
-    def asset(vault_path):
-        src = os.path.join(a.vault, vault_path)
-        name = os.path.basename(vault_path)
-        shutil.copyfile(src, os.path.join(asset_dir, name))
-        return f"/assets/blog/{a.slug}/{name}"
+    def render(opts):
+        """The post body for one set of --link, --url and private-material options, and the vault
+        files it embeds (copied only for the final render)."""
+        embeds = {}
 
-    def embed(m):
-        path, width = m.group(1), m.group(2)
-        url = asset(path)
-        alt = os.path.splitext(os.path.basename(path))[0]
-        # Our own draw.io figures (fig_*) are exported with a 6 px border, which shrinks to about
-        # 4 px in the text column; the pb-diagram class gives them a white mat (extra.css).
-        attrs = ([".pb-diagram"] if alt.startswith("fig_") else []) + ([f'width="{width}"'] if width else [])
-        attr = "{ " + " ".join(attrs) + " }" if attrs else ""
-        return f"![{alt}]({url}){attr}"
+        def embed(m):
+            path, width = m.group(1), m.group(2)
+            embeds[f"/assets/blog/{a.slug}/{os.path.basename(path)}"] = os.path.join(a.vault, path)
+            alt = os.path.splitext(os.path.basename(path))[0]
+            # Our own draw.io figures (fig_*) are exported with a 6 px border, which shrinks to about
+            # 4 px in the text column; the pb-diagram class gives them a white mat (extra.css).
+            attrs = ([".pb-diagram"] if alt.startswith("fig_") else []) + ([f'width="{width}"'] if width else [])
+            attr = "{ " + " ".join(attrs) + " }" if attrs else ""
+            return f"![{alt}](/assets/blog/{a.slug}/{os.path.basename(path)}){attr}"
 
-    def wikilink(m):
-        target, heading, label = m.group(1).strip(), m.group(2), m.group(3)
-        name = os.path.basename(target)
-        anchor = "#" + slugify(heading[1:], "-") if heading else ""
-        text = label or (heading[1:] if heading and not target else name or heading[1:])
-        if not target or name == self_name:
-            return f"[{text}]({anchor or '#'})"
-        if name in links:
-            return f"[{text}](../{links[name]}/{anchor})"
-        for prefix, url in urls:
-            if prefix.endswith("/") and target.startswith(prefix):
-                gh = "#" + github_slug(heading[1:]) if heading else ""
-                return f"[{text}]({url}{target[len(prefix):]}.md{gh})"
-            if target == prefix:
-                return f"[{text}]({url})"
-        return text
+        links = dict(item.split("=", 1) for item in opts["link"])
+        urls = [item.split("=", 1) for item in opts["url"]]
 
+        def wikilink(m):
+            target, heading, label = m.group(1).strip(), m.group(2), m.group(3)
+            name = os.path.basename(target)
+            anchor = "#" + slugify(heading[1:], "-") if heading else ""
+            text = label or (heading[1:] if heading and not target else name or heading[1:])
+            if not target or name == self_name:
+                return f"[{text}]({anchor or '#'})"
+            if name in links:
+                return f"[{text}](../{links[name]}/{anchor})"
+            for prefix, url in urls:
+                if prefix.endswith("/") and target.startswith(prefix):
+                    gh = "#" + github_slug(heading[1:]) if heading else ""
+                    return f"[{text}]({url}{target[len(prefix):]}.md{gh})"
+                if target == prefix:
+                    return f"[{text}]({url})"
+            return text
+
+        body = strip_private(note, opts["drop_section"], opts["drop_block"], opts["drop_line"], opts["replace"])
+        lines = []
+        in_fence = False
+        for line in body.split("\n"):
+            if line.lstrip("> ").startswith("```"):
+                in_fence = not in_fence
+            if not in_fence:
+                line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
+            lines.append(line)
+        lines = merge_group_tables(convert_callouts(figure_captions(lines, lambda url: embeds.get(url, os.path.join(ROOT, "docs", url.lstrip("/")))), set(a.fold), set(a.breaks)))
+        return english_only.strip(lines), embeds
+
+    if not os.path.isfile(os.path.join(ROOT, "docs", a.image.lstrip("/"))):
+        raise SystemExit(f"--image not found under docs/: {a.image}")
     with open(a.note, encoding="utf-8") as fh:
-        body = split_front_matter(fh.read())
-    body = strip_private(body, a.drop_section, a.drop_block, a.drop_line, a.replace)
-    lines = []
-    in_fence = False
-    for line in body.split("\n"):
-        if line.lstrip("> ").startswith("```"):
-            in_fence = not in_fence
-        if not in_fence:
-            line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
-        lines.append(line)
-    lines = merge_group_tables(convert_callouts(figure_captions(lines, ROOT), set(a.fold), set(a.breaks)))
-    lines = english_only.strip(lines)
+        note = split_front_matter(fh.read())
+    opts = {k: getattr(a, k) for k in ("link", "url", "drop_section", "drop_block", "drop_line", "replace")}
+    lines, embeds = render(opts)
+    # An option whose removal leaves the post unchanged does nothing, often because it matches
+    # only text the post drops anyway (a 中譯 line): stop so it gets deleted instead of piling up.
+    for key, items in opts.items():
+        for i, item in enumerate(items):
+            try:
+                same = render(dict(opts, **{key: items[:i] + items[i + 1:]}))[0] == lines
+            except SystemExit:
+                same = False
+            if same:
+                raise SystemExit(f"--{key.replace('_', '-')} has no effect on the post, delete it: {item}")
+    for url, src in embeds.items():
+        shutil.copyfile(src, os.path.join(asset_dir, os.path.basename(url)))
 
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')
     front = (f'---\ndescription: "{desc}"\ndate: "{a.date}"\nlanguage: "en"\n'
-             f'image: "https://wayne.is-a.dev{asset(a.image)}"\ntags:\n{tags}---\n')
+             f'image: "https://wayne.is-a.dev{a.image}"\ntags:\n{tags}---\n')
     out = os.path.join(ROOT, "docs/blog", a.slug + ".md")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(front + "\n".join(lines))

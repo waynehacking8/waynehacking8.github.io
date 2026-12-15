@@ -1,7 +1,7 @@
 ---
 description: "Meta-RL as inference over tasks: recurrent policies, gradient adaptation, latent context, structured exploration, and the evaluation mistakes that hide memorization."
 date: "2025-01-11"
-updated: "2026-07-21"
+updated: "2026-12-15"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/meta-rl.webp"
 tags:
@@ -12,16 +12,18 @@ tags:
 
 # Meta-RL: Teaching a Policy to Update Itself Within an Episode
 
-*2025-01-11 · updated 2026-07-21 · reinforcement learning / adaptation*
+*2025-01-11 · updated 2026-12-15 · reinforcement learning / adaptation*
 
 <figure class="pb-article-hero">
   <img src="/assets/blog/meta-rl.webp" alt="DeepMind meta-reinforcement-learning experiment visualization" loading="eager" decoding="async">
   <figcaption>Prefrontal cortex as a meta-RL system<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://deepmind.google/blog/prefrontal-cortex-as-a-meta-reinforcement-learning-system/">Source: Google DeepMind</a></span></figcaption>
 </figure>
 
-Ordinary reinforcement learning looks for one policy in a fixed MDP. Meta-RL adds a layer: the training data is a **task distribution**, and the agent has to infer from a few trajectories on a new task what the dynamics and reward are this time, then change its behavior using the experience within the episode. The weights may stay fixed, but the effective state of the policy has to update. That is what it means to put the learning algorithm inside the agent.
+Ordinary reinforcement learning looks for one policy in a fixed MDP. Meta-RL adds a layer: the training data is a **task distribution**. On a new task, the agent has to infer from a few trajectories what the dynamics and reward are this time. It then changes its behavior with the experience gathered within the episode. The weights may stay fixed, but the effective state of the policy has to update. That is what it means to put the learning algorithm inside the agent.
 
-Three questions follow: where the task information is stored, how adaptation updates it, and how exploration helps identify the task.
+Three questions organize the post: where the task information is stored, how adaptation updates it, and how exploration helps identify the task. The post then lists four evaluation mistakes that hide memorization, and ends with a rule for picking a method and exercises.
+
+A toy task returns in several sections. It is my own illustration and does not come from the cited papers. A two-armed bandit has one paying arm per task: that arm returns 1 on every pull, and the other returns 0. The task is which arm pays, and a fair coin picks it for each task. The agent gets 10 pulls.
 
 ## Problem setup: optimizing over a task distribution
 
@@ -36,7 +38,11 @@ $$
 \tag{1}
 $$
 
-Meta-training tunes $\phi$. It may be an initial set of weights that is easy to fine-tune, a recurrent state update, or an encoder that infers a latent task from context. Meta-testing keeps the new tasks outside the training distribution. Otherwise what you see is memorization, not adaptation.
+Here $J_{\mathcal{T}}$ is the expected return on task $\mathcal{T}$ after adaptation, and the tasks are drawn independently from $p(\mathcal{T})$.
+
+Meta-training tunes $\phi$. Depending on the method, it is a set of initial weights that is easy to fine-tune, a recurrent state update, or a latent-task encoder. Meta-testing keeps the new tasks outside the training distribution. Otherwise the result reflects memorization of the training tasks. It does not show adaptation.
+
+In the bandit, the context $c_{1:k}$ is the first pull and its reward. A rule that ignores the rewards earns 0.5 per pull, or 5 over 10 pulls. An agent that pulls once, sees the reward, then keeps the paying arm earns $0.5+9=9.5$. The whole gain comes from adaptation within the episode.
 
 ## Three routes put the task belief in different places
 
@@ -56,26 +62,25 @@ $$
 \tag{2}
 $$
 
-and then the outer loop makes the updated $\theta'_{\mathcal{T}}$ good across all tasks. What MAML learns is a set of initial parameters that needs only a few gradient steps to adapt to a new task. The difficulty in RL is that both the inner and outer loops carry sampling noise, and the second-order term is expensive. First-order MAML and Reptile trade some exactness for a cheaper approximation.[^maml]
+where $\alpha$ is the step size and $\mathcal{L}_{\mathcal{T}}$ is the loss of task $\mathcal{T}$. The outer loop then makes the updated $\theta'_{\mathcal{T}}$ good across all tasks. What MAML learns is a set of initial parameters that needs only a few gradient steps to adapt to a new task. The difficulty in RL is that both the inner and outer loops carry sampling noise, and the second-order term is expensive. First-order MAML and Reptile trade some exactness for a cheaper approximation.[^maml]
 
 ### RL²: hiding the update rule in the recurrent state
 
 RL² feeds the previous action, reward, termination and the observation into an RNN together. The weights do not change at meta-test time, but the hidden state updates along the trajectory. From the outside it looks like the agent is running an RL algorithm that it learned itself, inside the episode.[^rl2]
 
-An RNN can represent many update rules, but the hidden state is hard to interpret, and experiments struggle to tell whether the network is inferring the task, memorizing a task ID, or exploiting a fixed ordering in the benchmark. Task permutation, held-out dynamics and counterfactual reward tests therefore matter more than average return.
+An RNN can represent many update rules, but its hidden state is hard to interpret. Experiments struggle to tell whether the network is inferring the task, memorizing a task ID, or exploiting a fixed ordering in the benchmark. Task permutation, held-out dynamics and counterfactual reward tests therefore matter more than average return. In the bandit, the hidden state only has to hold one bit: which arm paid.
 
 ### PEARL / VariBAD: maintaining the task belief explicitly
 
-PEARL infers a latent $z$ from context, and the policy acts on $(s,z)$. Sampling different $z$ also gives a form of posterior-sampling exploration.[^pearl] VariBAD writes the belief update of a Bayes-adaptive MDP as a variational inference problem, so the agent learns task inference and control together.[^varibad]
+PEARL infers a latent $z$ from context, and the policy acts on $(s,z)$. Sampling different $z$ also gives a form of posterior-sampling exploration.[^pearl] VariBAD writes the belief update of a Bayes-adaptive MDP as a variational inference problem. The agent then learns task inference and control together[^varibad]. In the bandit, $z$ starts at a 50/50 belief over the two arms and collapses to one arm after the first pull.
 
-These methods make "I'm not sure yet which task this is" part of the model, but they are sensitive to the context distribution. If offline meta-RL trains only on contexts collected by the behavior policy, then at deployment the contexts produced by the new policy may land in regions the encoder has never seen.
+These methods make "I'm not sure yet which task this is" part of the model, but they are sensitive to the context distribution. Suppose offline meta-RL trains only on contexts collected by the behavior policy. At deployment, the contexts produced by the new policy may land in regions the encoder has never seen.
 
 ## Exploration in meta-RL has to identify the task
 
 Ordinary exploration looks for states that may bring high reward. Meta-RL also has to pick the action that best separates the candidate tasks. Even if two actions give the same immediate reward, one of them may make the posterior converge faster and so raise later returns.
 
-MAESN injects episode-consistent structured noise in latent space, so a whole trajectory follows one consistent exploration strategy.[^maesn]
-More generally, the value of exploration can be written as task information gain:
+MAESN injects episode-consistent structured noise in latent space, so a whole trajectory follows one consistent exploration strategy[^maesn]. More generally, the value of exploration can be written as task information gain:
 
 $$
 \text{IG}(a_t)=
@@ -88,7 +93,9 @@ p(\mathcal{T}\mid c_{1:t})
 \tag{3}
 $$
 
-In practice you usually don't optimize this expression directly, but you can use it to check whether exploration generalizes. If the agent only knows what to try on the training tasks, exploration collapses once the reward mapping is swapped.
+Here $c_{1:t+1}$ is the context after action $a_t$ and its outcome, and the expectation runs over what that outcome can be. In practice you usually don't optimize this expression directly, but you can use it to check whether exploration generalizes. If the agent only knows what to try on the training tasks, exploration collapses once the reward mapping is swapped.
+
+In the bandit, the first pull gains one bit, taking the logarithm in Equation (3) to base 2. The posterior goes from 50/50 to a single arm. Every later pull gains nothing.
 
 ## Four problems that evaluations hide most easily
 
@@ -97,7 +104,12 @@ In practice you usually don't optimize this expression directly, but you can use
 3. **Train and test tasks too similar**: varying continuous parameters over a small range can't separate interpolation from real structural generalization.
 4. **Averages hide tail tasks**: the mean return is high, but a few dynamics shifts fail completely. At least report quantiles, worst-group results and seed variation too.
 
-A credible report includes at least: how the held-out tasks were constructed, the return at each trial, the interaction budget used for adaptation, and comparisons against training from scratch, domain randomization and an oracle task-ID policy.
+A credible report includes at least:
+
+- how the held-out tasks were constructed,
+- the return at each trial,
+- the interaction budget used for adaptation,
+- comparisons against training from scratch, domain randomization and an oracle task-ID policy.
 
 ## How I would pick a method
 
@@ -106,10 +118,29 @@ A credible report includes at least: how the held-out tasks were constructed, th
 - You need uncertainty and information-seeking exploration: choose a latent-context or belief-based method, and include posterior calibration in the evaluation.
 - You only have offline data: deal with context shift first. Without coverage, meta-learning will not create evidence for a new task out of nothing.
 
-Evaluation comes back to one question in the end: what did the agent update in its judgment during the first few interactions on a new task? If the experiment can't answer that, even a high final return may only mean the task distribution was memorized.
+Evaluation comes down to what the agent updated in its judgment during the first few interactions on a new task. If the experiment can't answer that, even a high final return may only mean the task distribution was memorized.
 
-[^maml]: [Finn et al., “Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks”](https://proceedings.mlr.press/v70/finn17a.html).
-[^rl2]: [Duan et al., “RL²: Fast Reinforcement Learning via Slow Reinforcement Learning”](https://arxiv.org/abs/1611.02779).
-[^pearl]: [Rakelly et al., “Efficient Off-Policy Meta-Reinforcement Learning via Probabilistic Context Variables”](https://proceedings.mlr.press/v97/rakelly19a.html).
-[^varibad]: [Zintgraf et al., “VariBAD: A Very Good Method for Bayes-Adaptive Deep RL via Meta-Learning”](https://jmlr.org/papers/v22/21-0657.html).
-[^maesn]: [Gupta et al., “Meta-Reinforcement Learning of Structured Exploration Strategies”](https://proceedings.neurips.cc/paper/2018/hash/4de754248c196c85ee4fbdcee89179bd-Abstract.html).
+## Exercises
+
+1. In the bandit, 10 pulls, which arm pays is decided by a fair coin per task. What is the expected return of the adaptive agent, and of a rule that ignores the rewards?
+2. A report shows only the average return per pull, with no per-trial curve. Which of the four evaluation problems is that, and which per-trial numbers would you add for the adaptive agent?
+3. In one benchmark version, tasks where arm 1 pays always last 10 steps, and tasks where arm 2 pays always last 20. Which problem is that, and why does it break the claim of adaptation?
+4. Which of the three routes in the table needs the second-order term, and what does it cost in RL?
+
+??? success "Answers"
+    1. The adaptive agent earns $0.5+9=9.5$. The fixed rule earns $10\times0.5=5$.
+    2. It is problem 2, reporting only the return after adaptation. Add the return at trial 0, trial 1 and trial 2. The adaptive agent earns 0.5 on trial 0 and 1 on every later trial, so the average of 0.95 hides the one-pull cost of exploring.
+    3. It is task leakage. The episode length reveals the paying arm, so a recurrent policy can score well without ever using a reward from its own pulls.
+    4. Gradient-based meta-learning (MAML). The second-order gradient cost is expensive, and the inner and outer loops both carry RL sampling noise.
+
+## Citation
+
+> Chiu, Wayne. (Jan 2025, updated Dec 2026). Meta-RL: Teaching a policy to update itself within an episode. wayne.is-a.dev. https://wayne.is-a.dev/blog/meta-rl/
+
+## References
+
+[^maml]: Finn et al. (2017). [“Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks”](https://proceedings.mlr.press/v70/finn17a.html). ICML 2017.
+[^rl2]: Duan et al. (2016). [“RL²: Fast Reinforcement Learning via Slow Reinforcement Learning”](https://arxiv.org/abs/1611.02779). arXiv 1611.02779.
+[^pearl]: Rakelly et al. (2019). [“Efficient Off-Policy Meta-Reinforcement Learning via Probabilistic Context Variables”](https://proceedings.mlr.press/v97/rakelly19a.html). ICML 2019.
+[^varibad]: Zintgraf et al. (2021). [“VariBAD: A Very Good Method for Bayes-Adaptive Deep RL via Meta-Learning”](https://jmlr.org/papers/v22/21-0657.html). JMLR 22.
+[^maesn]: Gupta et al. (2018). [“Meta-Reinforcement Learning of Structured Exploration Strategies”](https://proceedings.neurips.cc/paper/2018/hash/4de754248c196c85ee4fbdcee89179bd-Abstract.html). NeurIPS 2018.

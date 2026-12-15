@@ -14,7 +14,7 @@
 
 <div class="pb-posts">
 <a class="pb-post-card" href="agentic-kv-cache-on-ssd/" data-tags="Serving,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agentic-kv/fig_stack.png" width="2000" height="1487" class="pb-diagram" alt="Diagram: seven layers of the serving stack, from the application and API down to the hardware, each with the techniques it adds once agent KV lives on SSD." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image"><img src="/assets/blog/agentic-kv/cover-vllm.png" alt="vLLM's chart: KV hit rate and throughput with GPU memory only, a DRAM pool and an NVMe pool" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Why agents put the KV cache on SSD, and what every layer must change</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -23,7 +23,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="forward-deployed-engineering/" data-tags="Agents,Evals,Security">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/forward-deployed-engineering/fig_fde_skill_map.png" width="2000" height="2029" class="pb-diagram" alt="Diagram: the skills of a forward deployed engineer in three bands. Foundations: know the model, the agent loop and runtimes, tools, skills and MCP. One engagement in seven steps: choose the problem, define done, infrastructure first, design one agent, prove it with evals, security review, go live and hand over. Then the customer's teams: agents in the delivery loop, adoption, and leaving something reusable." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image"><img src="/assets/blog/forward-deployed-engineering/cover-anthropic.png" alt="Anthropic's illustration for its article on how its engineers turn ideas into AI agents" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">FDE: What a forward deployed engineer needs to know</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Evals</span><span class="pb-tag pb-tag-red">Security</span></span>
@@ -32,7 +32,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="inference-engines-talked-about/" data-tags="Serving">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engines-talked-about/fig_engine_family_tree.png" width="2000" height="1016" class="pb-diagram" alt="Diagram: Strata at the top; Basalt forks Strata for NVIDIA Blackwell and Xolotl is built from it; Basalt-Ada and Adamant fork Basalt for RTX 40 cards, and Halocline starts from a snapshot of Basalt code." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image"><img src="/assets/blog/inference-engines-talked-about/cover-video.jpg" alt="Video cover listing Ninfer, Basalt-Ada, Seppia, Halocline, Strata and Xolotl around the Qwen logo" width="900" height="579" loading="eager" decoding="async"><span class="pb-image-credit">云八云, YouTube</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">The inference engines people are talking about (December 2026)</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span></span>
@@ -41,7 +41,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="inference-engine-lessons/" data-tags="Serving,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engine-lessons/fig_engine_memory_map.png" width="2000" height="1179" class="pb-diagram" alt="Diagram: hot experts and recent KV in GPU memory, all experts, CPU cores and older KV in host RAM, cold experts and parked sessions on SSD; a missing expert is either copied in over PCIe or computed on the CPU from sent activations." loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engine-lessons/cover-llamacpp.png" alt="llama.cpp logo" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">llama.cpp</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Seven lessons from today's inference engines</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -59,7 +59,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="agent-harness-design-frame/" data-tags="Agents,Security">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png" width="2000" height="819" class="pb-diagram" alt="The answer frame for agent harness interview questions" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image"><img src="/assets/blog/agent-harness-design-frame/cover-cs329z.png" alt="CS329Z slide: the harness can make a big difference, Terminal-Bench 2 cost and success rate by harness" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Stanford CS329Z</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Agent harness interview prep</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-red">Security</span></span>
@@ -68,7 +68,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="poteto-seven-layers/" data-tags="Agents,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.png" width="2000" height="1327" class="pb-diagram" alt="poteto's framework: what you bring, the seven layer stack, the loops and the task flow" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image"><img src="/assets/blog/poteto-seven-layers/cover-talk.jpg" alt="Cover of Lauren Tan's AI Engineer talk" width="1280" height="720" loading="eager" decoding="async"><span class="pb-image-credit">AI Engineer</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">poteto's method: pstack and agent-facing text</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -77,7 +77,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="mflashkv-ssd-sparse-kv/" data-tags="Serving,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv-window.png" alt="Decode timeline with and without a two-layer lookahead for SSD-backed sparse KV" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv/cover-minimax.png" alt="MiniMax logo" width="630" height="630" loading="eager" decoding="async"><span class="pb-image-credit">MiniMax</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">MFlashKV: two-layer lookahead and KV on remote SSDs</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -86,7 +86,7 @@
 </span>
 </a>
 <a class="pb-post-card" href="agent-harness-boundaries/" data-tags="Architecture,Agents,Security">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/agent-runtime/overview.png" alt="Agent runtime architectures of Prime, Hermes and OpenClaw compared" width="1300" height="680" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Wayne</span></span>
+<span class="pb-post-image"><img src="/assets/blog/agent-runtime/cover-hermes.jpg" alt="Hermes Agent launch art" width="1200" height="630" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Nous Research</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Prime, Hermes, OpenClaw: Architecture Choices in Three Agent Runtimes</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-red">Security</span></span>
@@ -178,7 +178,7 @@
 <a class="pb-post-card" href="pentest-intro/" data-tags="Security">
 <span class="pb-post-image"><img src="/assets/blog/kali-2026-2.webp" alt="Kali Linux 2026.2 desktop artwork" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Kali Linux</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">A Pentest Is Not a Scanner: From Authorization Boundaries to Retestable Evidence</span>
+<span class="pb-post-title">Penetration Testing Beyond the Scanner: From Authorization Boundaries to Retestable Evidence</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-red">Security</span></span>
 <span class="pb-post-excerpt">Rules of Engagement before tools, then minimal verification, an evidence chain and acceptance tests to hand each finding to the people fixing it.</span>
 <span class="pb-post-date">2025-01-10</span>

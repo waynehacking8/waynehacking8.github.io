@@ -2,16 +2,77 @@
 description: "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers."
 date: "2026-12-14"
 language: "en"
-image: "https://wayne.is-a.dev/assets/blog/inference-engine-lessons/fig_engine_memory_map.png"
+image: "https://wayne.is-a.dev/assets/blog/inference-engine-lessons/cover-llamacpp.png"
 tags:
   - Serving
   - Architecture
 ---
 # Seven lessons from today's inference engines
 
-New inference engines show up every week, and many are built for one model on one kind of machine ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/README.md?plain=1#L16)). I read the design docs of 23 projects, picked by stars or discussion: llama.cpp, vLLM and SGLang, one-person engines, a few forks and one public log of experiments (list at the end). I skipped the benchmarks. I wanted to see how each one answers two questions once an MoE model is bigger than GPU memory: where do the experts live, and where does the KV cache live?
+When a mixture-of-experts (MoE) model is bigger than GPU memory, an inference engine must decide where the experts live and where the KV cache lives. The KV cache holds the attention keys and values of the tokens so far. New engines show up every week, and many are built for one model on one kind of machine ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/README.md?plain=1#L16)).
 
-**Six questions I now ask any new engine:**
+I read the design docs of 23 projects to see how each one decides. I picked them by stars or discussion. They include llama.cpp, vLLM and SGLang, one-person engines, a few forks and one public log of experiments (list at the end). I skipped the benchmarks. Seven design lessons follow. The Exercises section turns them into six questions to ask any new engine.
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/inference-engine-lessons/fig_engine_memory_map.png" width="2000" height="1179" alt="Where experts and KV live on one machine. A missing expert reaches the GPU in one of two ways. In A, its weights are copied over PCIe. In B, the CPU computes it where it sits and only activations cross. Experts and KV share GPU memory, so each engine also decides which one gives way." class="pb-diagram" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> Where experts and KV live on one machine. A missing expert reaches the GPU in one of two ways. In A, its weights are copied over PCIe. In B, the CPU computes it where it sits and only activations cross. Experts and KV share GPU memory, so each engine also decides which one gives way.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below.</span></figcaption>
+</figure>
+
+## Experts form a working set
+
+Each token uses only a few experts per layer, and the next token often uses the same ones. So an engine can keep a working set of experts on the GPU and page the rest in from host memory, "so expert capacity is bounded by host RAM rather than VRAM" ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L14-L17)). llama.cpp ([MoE cache](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L3)), ktransformers ([hot and cold experts](https://github.com/kvcache-ai/ktransformers/blob/4dc041a4743b47a93503588234ae6f5a52b6cedf/README.md?plain=1#L93)) and Strata ([learned hot set](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/HOW_IT_WORKS.md?plain=1#L14-L15)) do the same.
+
+When the model outgrows RAM, the same idea moves one tier down to the SSD ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/docs/SSD_STREAMING.md?plain=1#L5-L8), [SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L252-L256)). It is the operating system's working set ([Denning, 1968](https://doi.org/10.1145/363095.363141)), with the router as the access pattern.
+
+## Ship weights or ship work, and measure
+
+A missing expert can be copied to the GPU ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L19-L21)). It can also be computed on the CPU where its weights already sit, so "Only activations cross the bus" ([llm.asm](https://github.com/alesha-pro/llm.asm/blob/a0c042172bed5c029fd616431b9a9932c68e557c/00-engine/kernels/gfx1032/MEMORY_PLAN.md?plain=1#L17-L20), [Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/HOW_IT_WORKS.md?plain=1#L27)).
+
+Activations are small, but the CPU computes slower. llama.cpp lets you split the misses between the two, because "The best share depends on the machine, the model and the cache size" ([llama.cpp](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L12)). Measure it on your machine and keep the switch.
+
+## Replay router traces
+
+Router decisions are cheap to log, so a cache policy can be tested offline. llama.cpp replays recorded routing to tune its cache ([llama.cpp](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L41-L43)).
+
+The playbook runs a simulator "before writing engine code: static, random, your policy, Belady" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L77)). Belady's optimal policy ([Belady, 1966](https://doi.org/10.1147/sj.52.0078)) shows the headroom. Count moves as well as hits: "A policy with more hits and many more moves can be slower" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L79)).
+
+## Experts and KV share one budget
+
+Experts and KV share GPU memory, so an engine must choose which gives way. SGLang sizes the KV first by default and gives the experts the rest ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L330-L340)). Basalt does the same. When experts want room back, it parks idle cached conversations, "the longest idle first" ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/docs/architecture/batching.md?plain=1#L100-L119)).
+
+The order is KV that a running request needs, then experts, then KV kept in case a conversation returns. Write this order down. In my reading, it decides whether the engine favours long contexts or fast decoding.
+
+## Cache keys and restore points in agent loops
+
+In an agent loop, reuse depends on the cache key and on where a conversation can resume. MTPLX compared itself with vLLM. "vLLM keys the cache on content, at block granularity, statelessly", so a divergence costs only the blocks after it. "MTPLX keys the cache on session entries with sparse recurrent boundaries" ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L27-L42)).
+
+Because of this, one trailing newline stripped from a tool argument made MTPLX re-read the whole turn ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L43-L49)). Its fix is more restore points ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L71-L76)). Strata saves a checkpoint at the previous turn for the same reason ([Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/MESSAGE_BOUNDARY_CACHE.md?plain=1#L1-L9)).
+
+Key on content. Until then, find what breaks the prefix in your client "before any engine work" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/11-sessions-and-prompt-cache.md?plain=1#L59)).
+
+## State what must stay exact
+
+Precision is spent unevenly: K needs more precision than V ([ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp/blob/bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b/github-data/issues/92%20-%20Bug_%20Quantized%20KV%20cache%20produces%20garbage%20in%20situation%20where%20llama.cpp%20do.md?plain=1#L41-L45)), and Seppia keeps the first and most recent tokens in BF16 ([SealKV](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/docs/sealkv.md?plain=1#L21-L27)).
+
+The better docs also say what must not change. SGLang's paged experts are bit-identical for some formats with deterministic mode on ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L23-L32)). In Basalt "A kernel never picks its arithmetic by row count when that would change a row's bits" ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/docs/architecture/continuous.md?plain=1#L141)).
+
+An adaptive expert cache breaks this, since "A live cache makes output non-deterministic" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L60)). Hence the rule: "For any quality check, freeze the cache content" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L81)).
+
+## Keep the failures
+
+The best docs keep what did not work. The playbook logs each hypothesis with its verdict ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/README.md?plain=1#L3)), such as "A short DeepSeek quant benchmark showed a 27% decode gain. Real generation gained 2%" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/README.md?plain=1#L27)). Kapitsa appends errata instead of rewriting results ([Kapitsa](https://github.com/nace-ai/kapitsa/blob/6c9d22bec173b7163ca155d770e2701445733ddc/bench/results/2026-10-24-m5-pro-flash-next-ssd/README.md?plain=1#L178)).
+
+Strata keeps the test where a shortcut gave an answer that "began with an invented row", and ships that shortcut off ([Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/KVA.md?plain=1#L1-L23)). llama.cpp warns contributors that "AI-written PRs often overstate the gain" ([llama.cpp](https://github.com/ggml-org/llama.cpp/blob/fc235780d02c81c669de93b9af313b1c62fdb3c3/AGENTS.md?plain=1#L188)).
+
+## Old ideas at a lower price
+
+None of this is new. Working sets and Belady come from operating systems. Trace simulation and cache tiers come from computer architecture. Expert offloading ([Eliseev and Mazur, 2023](https://arxiv.org/abs/2312.17238)), CPU experts ([Kamahori et al., 2024](https://arxiv.org/abs/2402.07033)) and paged KV ([Kwon et al., 2023](https://arxiv.org/abs/2309.06180)) come from papers.
+
+What changed is the cost of trying them on one model and one machine ([Gao, 2026](https://edwingao.com/posts/shrinking-half-life-of-an-inference-advantage)). The big projects take the results back: llama.cpp merged a port of a fork's MoE cache four days after the PR opened ([#29887](https://github.com/ggml-org/llama.cpp/pull/29887)).
+
+## Exercises
+
+These are the six questions I now ask any new engine. Pick one project from the list below and answer them from its own docs. Link the line that supports each answer. The questions follow the order of the lessons.
 
 1. Where do the experts live, and what moves on a miss?
 2. How was the cache policy tested?
@@ -19,40 +80,6 @@ New inference engines show up every week, and many are built for one model on on
 4. What is the cache key, and where can a conversation resume?
 5. Which outputs must stay bit-identical?
 6. What did it try that failed?
-
-![fig_engine_memory_map](/assets/blog/inference-engine-lessons/fig_engine_memory_map.png){ .pb-diagram }
-
-## 1. Experts are a working set
-
-Each token uses only a few experts per layer, and the next token often uses the same ones. So the engines keep a working set on the GPU and page the rest in from host memory, "so expert capacity is bounded by host RAM rather than VRAM" ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L14-L17)). llama.cpp ([MoE cache](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L3)), ktransformers ([hot and cold experts](https://github.com/kvcache-ai/ktransformers/blob/4dc041a4743b47a93503588234ae6f5a52b6cedf/README.md?plain=1#L93)) and Strata ([learned hot set](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/HOW_IT_WORKS.md?plain=1#L14-L15)) do the same. When the model outgrows RAM, the same idea moves one tier down to the SSD ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/docs/SSD_STREAMING.md?plain=1#L5-L8), [SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L252-L256)). It is the operating system's working set ([Denning, 1968](https://doi.org/10.1145/363095.363141)), with the router as the access pattern.
-
-## 2. Ship weights or ship work, and measure
-
-A missing expert can be copied to the GPU ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L19-L21)), or computed on the CPU where its weights already sit, so "Only activations cross the bus" ([llm.asm](https://github.com/alesha-pro/llm.asm/blob/a0c042172bed5c029fd616431b9a9932c68e557c/00-engine/kernels/gfx1032/MEMORY_PLAN.md?plain=1#L17-L20), [Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/HOW_IT_WORKS.md?plain=1#L27)). Activations are small, but the CPU computes slower. llama.cpp lets you split the misses between the two, because "The best share depends on the machine, the model and the cache size" ([llama.cpp](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L12)). Measure it on your machine and keep the switch.
-
-## 3. Replay router traces
-
-Router decisions are cheap to log, so a cache policy can be tested offline. llama.cpp replays recorded routing to tune its cache ([llama.cpp](https://github.com/ggml-org/llama.cpp/blob/df459bc3f961a48093f15e6fcf18e55db1ee846e/docs/moe-cache.md?plain=1#L41-L43)). The playbook runs a simulator "before writing engine code: static, random, your policy, Belady" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L77)); Belady's optimal policy ([1966](https://doi.org/10.1147/sj.52.0078)) shows the headroom. Count moves as well as hits: "A policy with more hits and many more moves can be slower" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L79)).
-
-## 4. One budget, three classes
-
-Experts and KV share GPU memory. SGLang sizes the KV first by default and gives the experts the rest ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L330-L340)). Basalt does the same, but when experts want room back, idle cached conversations are parked, "the longest idle first" ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/docs/architecture/batching.md?plain=1#L100-L119)). The order is KV that a running request needs, then experts, then KV kept in case a conversation returns. Write it down: it decides whether the engine favours long contexts or fast decoding.
-
-## 5. In agent loops, identity and restore points
-
-In an agent loop, reuse depends on the cache key and on where a conversation can resume. MTPLX compared itself with vLLM. "vLLM keys the cache on content, at block granularity, statelessly", so a divergence costs only the blocks after it. "MTPLX keys the cache on session entries with sparse recurrent boundaries" ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L27-L42)), so one trailing newline stripped from a tool argument made it re-read the whole turn ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L43-L49)). Its fix is more restore points ([MTPLX](https://github.com/youssofal/MTPLX/blob/3657ab9c106bcea5ec00a9b6b76f9f363c34407b/docs/perf/agent-loop-cache-vs-vllm-20260903.md?plain=1#L71-L76)); Strata saves a checkpoint at the previous turn for the same reason ([Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/MESSAGE_BOUNDARY_CACHE.md?plain=1#L1-L9)). Key on content. Until then, find what breaks the prefix in your client "before any engine work" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/11-sessions-and-prompt-cache.md?plain=1#L59)).
-
-## 6. Say what must stay exact
-
-Precision is spent unevenly: K needs more precision than V ([ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp/blob/bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b/github-data/issues/92%20-%20Bug_%20Quantized%20KV%20cache%20produces%20garbage%20in%20situation%20where%20llama.cpp%20do.md?plain=1#L41-L45)), and Seppia keeps the first and most recent tokens in BF16 ([SealKV](https://github.com/sfumato-ai/seppia/blob/80587d00cd27459cfc9cb71cd83437133e5ad1a9/docs/sealkv.md?plain=1#L21-L27)). The better docs also say what must not change. SGLang's paged experts are bit-identical for some formats with deterministic mode on ([SGLang](https://github.com/sgl-project/sglang/blob/d5e3232126eb741c1125121642ae4f87e08b21b2/docs/docs/advanced_features/paged_experts.mdx?plain=1#L23-L32)), and in Basalt "A kernel never picks its arithmetic by row count when that would change a row's bits" ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/docs/architecture/continuous.md?plain=1#L141)). An adaptive expert cache breaks this, since "A live cache makes output non-deterministic" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L60)). Hence the rule: "For any quality check, freeze the cache content" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/playbook/04-live-expert-cache.md?plain=1#L81)).
-
-## 7. Keep the failures
-
-The best docs keep what did not work. The playbook logs each hypothesis with its verdict ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/README.md?plain=1#L3)), such as "A short DeepSeek quant benchmark showed a 27% decode gain. Real generation gained 2%" ([playbook](https://github.com/alesha-pro/inference-optimization-playbook/blob/8ae16c8eb924a9e4c3d4547f40b173d616104b35/README.md?plain=1#L27)). Kapitsa appends errata instead of rewriting results ([Kapitsa](https://github.com/nace-ai/kapitsa/blob/6c9d22bec173b7163ca155d770e2701445733ddc/bench/results/2026-10-24-m5-pro-flash-next-ssd/README.md?plain=1#L178)). Strata keeps the test where a shortcut gave an answer that "began with an invented row", and ships that shortcut off ([Strata](https://github.com/Niko1221/Strata/blob/68d642db54d4e41054f74ff09d9d173dbcaa446d/docs/KVA.md?plain=1#L1-L23)). llama.cpp warns contributors that "AI-written PRs often overstate the gain" ([llama.cpp](https://github.com/ggml-org/llama.cpp/blob/fc235780d02c81c669de93b9af313b1c62fdb3c3/AGENTS.md?plain=1#L188)).
-
-## Old ideas, new price
-
-None of this is new. Working sets and Belady come from operating systems, trace simulation and cache tiers from computer architecture, and expert offloading ([2023](https://arxiv.org/abs/2312.17238)), CPU experts ([Fiddler](https://arxiv.org/abs/2402.07033)) and paged KV ([PagedAttention](https://arxiv.org/abs/2309.06180)) from papers. What changed is the cost of trying them on one model and one machine ([Wenyao Gao](https://edwingao.com/posts/shrinking-half-life-of-an-inference-advantage)). The big projects take the results back: llama.cpp merged a port of a fork's MoE cache four days after the PR opened ([#29887](https://github.com/ggml-org/llama.cpp/pull/29887)).
 
 ??? info "The 23 projects I read"
 
@@ -72,3 +99,32 @@ None of this is new. Working sets and Belady come from operating systems, trace 
     | [Splash](https://github.com/incoai/splash/tree/2589261feaeb32d6b50e64ae95ca90ea1c9f4e4d) | 4,156 | [qvac-fabric-llm.cpp](https://github.com/tetherto/qvac-fabric-llm.cpp/tree/e89ce354fa05f9452221c77c4175eb7bf6997e34) | 158 |
     | [NInfer](https://github.com/Neroued/ninfer/tree/dc60e8e94c3562386389b3ded024223e7000ffd1) | 3,621 | [SmallTide](https://github.com/raspy135/SmallTide/tree/1eeb36b3a4c363d00d2048b71e0dd91c8b3a69c8) | 97 |
     | [ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp/tree/bc40f75d218eaf8f4256ed5f8d9b87120e8ecb1b) | 3,566 | | |
+
+## Citation
+
+Cited as:
+
+> Chiu, Wayne. (Dec 2026). Seven lessons from today's inference engines. wayne.is-a.dev. https://wayne.is-a.dev/blog/inference-engine-lessons/
+
+```bibtex
+@article{chiu2026engine-lessons,
+  title   = "Seven lessons from today's inference engines",
+  author  = "Chiu, Wayne",
+  journal = "wayne.is-a.dev",
+  year    = "2026",
+  month   = "Dec",
+  url     = "https://wayne.is-a.dev/blog/inference-engine-lessons/"
+}
+```
+
+## References
+
+1. Denning, Peter J. ["The working set model for program behavior"](https://doi.org/10.1145/363095.363141). Communications of the ACM 11(5), 1968.
+2. Belady, L. A. ["A study of replacement algorithms for a virtual-storage computer"](https://doi.org/10.1147/sj.52.0078). IBM Systems Journal 5(2), 1966.
+3. Eliseev, Artyom and Denis Mazur. ["Fast Inference of Mixture-of-Experts Language Models with Offloading"](https://arxiv.org/abs/2312.17238). arXiv 2312.17238, 2023.
+4. Kamahori, Keisuke, Tian Tang, Yile Gu, Kan Zhu and Baris Kasikci. ["Fiddler: CPU-GPU Orchestration for Fast Inference of Mixture-of-Experts Models"](https://arxiv.org/abs/2402.07033). arXiv 2402.07033, 2024.
+5. Kwon, Woosuk et al. ["Efficient Memory Management for Large Language Model Serving with PagedAttention"](https://arxiv.org/abs/2309.06180). arXiv 2309.06180, 2023.
+6. Gao, Wenyao. ["The Shrinking Half-Life of an Inference Advantage"](https://edwingao.com/posts/shrinking-half-life-of-an-inference-advantage). 12 Dec 2026.
+7. llama.cpp. ["llama : add a GPU cache for MoE experts kept in host memory"](https://github.com/ggml-org/llama.cpp/pull/29887), pull request #29887, merged 7 Oct 2026.
+
+The design docs and READMEs of the 23 projects are linked inline, each at the commit I read.

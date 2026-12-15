@@ -35,7 +35,8 @@ BANNED = [
     (r"問題來了", "rhetorical question template (Chinese)"),
 ]
 CONTRAST = [
-    (r",\s+not\s+(a|an|the|just|only|\w+ing|\w+)\b", "contrast template (X, not Y)"),
+    # Lowercase "not" only: a Title Case name such as "Test Behavior, Not Implementation" is a name.
+    (r",\s+(?-i:not)\s+(a|an|the|just|only|\w+ing|\w+)\b", "contrast template (X, not Y)"),
     (r"\bisn'?t about\b[^.]*\bit'?s about\b", "contrast template (not about X, about Y)"),
     (r"\bnot\s+\w+\s*[.,]\s*(it'?s|but)\s", "contrast template (not X. It's Y)"),
     (r"不是[^，。；\n]{1,30}[，,]\s*而是", "contrast template (不是X，而是Y)"),
@@ -57,7 +58,7 @@ def prose(text):
     cut = re.search(r"^## (Citation|References)\b", text, re.M)
     if cut:
         text = text[:cut.start()]
-    for pat in (r"```.*?```", r"<figure.*?</figure>", r"\$\$.*?\$\$"):
+    for pat in (r"```.*?```", r"<figure.*?</figure>", r"<table.*?</table>", r"\$\$.*?\$\$"):
         text = re.sub(pat, blank, text, flags=re.S)
     text = re.sub(r"\\\(.*?\\\)", "X", text)
     text = re.sub(r"`[^`\n]*`", "X", text)
@@ -126,11 +127,10 @@ def check(text, max_words=25):
     """Return (errors, warnings), each a list of (line, rule, snippet)."""
     errors, warnings = [], []
     for line, para, in_ex in paragraphs(prose(text)):
-        low = para.lower()
         if ";" in para:
             errors.append((line, "semicolon", para[max(0, para.index(";") - 40):para.index(";") + 20]))
         for pat, rule in BANNED + CONTRAST:
-            m = re.search(pat, low)
+            m = re.search(pat, para, re.I)
             if m:
                 errors.append((line, rule, para[max(0, m.start() - 30):m.end() + 30]))
         if "?" in para and not in_ex:

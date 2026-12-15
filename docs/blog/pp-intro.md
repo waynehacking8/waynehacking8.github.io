@@ -16,23 +16,23 @@ tags:
 
 <figure class="pb-article-hero">
   <img src="/assets/blog/cuda-platform.webp" alt="NVIDIA CUDA accelerated computing official visual" loading="eager" decoding="async">
-  <figcaption>CUDA accelerated computing platform<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://developer.nvidia.com/cuda-zone">Source: NVIDIA Developer</a></span></figcaption>
+  <figcaption><strong>Figure 1.</strong> The CUDA accelerated computing platform. The sections below cover the part that runs on the GPU: the execution model, the memory hierarchy and synchronization.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/cuda-zone">NVIDIA Developer</a>.</span></figcaption>
 </figure>
 
-This guide starts from the execution model, memory hierarchy and synchronization to explain what CUDA costs in hardware, then uses profiling to decide whether to change data access, synchronization or the kernel configuration. The semantics of the execution model, memory hierarchy and synchronization follow the NVIDIA CUDA C++ Programming Guide. The examples are deliberately shortened, and a production kernel still needs bounds checks and error handling.[^cuda-guide]
+A correct CUDA kernel can still run slowly. Profiling shows whether to change data access, synchronization or the kernel configuration. This guide starts from the execution model, memory hierarchy and synchronization to explain what CUDA costs in hardware. It then uses profiling to make that choice. The semantics of the execution model, memory hierarchy and synchronization follow the [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/). The examples are deliberately shortened, and a production kernel still needs bounds checks and error handling.
 
-## 1. CUDA Basics
+## CUDA Basics
 
-### 1.1 The CUDA Programming Model
+### The CUDA Programming Model
 
-#### 1.1.1 Compute Architecture
+#### Compute Architecture
 CUDA (Compute Unified Device Architecture) is a parallel computing platform and programming model developed by NVIDIA. Its architecture has these parts:
 
 - **Host**: the CPU and its memory
 - **Device**: the GPU and its memory
 - **Execution units**: multiple Streaming Multiprocessors (SMs)
 
-#### 1.1.2 Program Flow
+#### Program Flow
 A typical CUDA program runs like this:
 
 1. Allocate host and device memory
@@ -41,9 +41,9 @@ A typical CUDA program runs like this:
 4. Copy the results from device back to host
 5. Free memory
 
-### 1.2 Writing Kernel Functions
+### Writing Kernel Functions
 
-#### 1.2.1 Function Type Qualifiers
+#### Function Type Qualifiers
 CUDA provides three function type qualifiers:
 
 1. **`__global__`**
@@ -80,7 +80,7 @@ CUDA provides three function type qualifiers:
     }
     ```
 
-#### 1.2.2 Kernel Launch Syntax
+#### Kernel Launch Syntax
 
 A kernel is launched like this:
 
@@ -95,9 +95,9 @@ Parameters:
 - `sharedMemBytes`: dynamic shared memory size (optional)
 - `stream`: the CUDA stream (optional)
 
-### 1.3 The NVCC Compiler
+### The NVCC Compiler
 
-#### 1.3.1 Compilation Flow
+#### Compilation Flow
 What NVCC does:
 
 1. Separate host and device code
@@ -105,7 +105,7 @@ What NVCC does:
 3. Compile the host code
 4. Link all object files
 
-#### 1.3.2 Common Compiler Options
+#### Common Compiler Options
 
 ```bash
 nvcc -arch=sm_70        # target architecture
@@ -123,11 +123,11 @@ Notes on the important options:
 - `-Xptxas`: pass options to the PTX assembler
 - `-maxrregcount`: limit the number of registers per thread
 
-## 2. Memory Management and Optimization
+## Memory Management and Optimization
 
-### 2.1 Memory Types
+### Memory Types
 
-#### 2.1.1 Global Memory
+#### Global Memory
 
 - The largest memory space
 - Accessible by all threads
@@ -146,7 +146,7 @@ float *u_data;
 cudaMallocManaged(&u_data, size);
 ```
 
-#### 2.1.2 Shared Memory
+#### Shared Memory
 
 - Shared by the threads in a block
 - Access speed close to registers
@@ -164,7 +164,7 @@ __global__ void sharedMemKernel()
 }
 ```
 
-#### 2.1.3 Register Memory
+#### Register Memory
 
 - Private to each thread
 - The fastest memory type
@@ -180,12 +180,12 @@ __global__ void registerKernel()
 }
 ```
 
-### 2.2 Unified Memory
+### Unified Memory
 
-#### 2.2.1 Basics
+#### One Address Space
 Unified Memory gives the CPU and GPU one shared virtual address space. The runtime migrates pages on demand and allows allocating more data than a single GPU's physical memory, but page faults can become a performance bottleneck.
 
-#### 2.2.2 Prefetching
+#### Prefetching
 Prefetch the pages to the current GPU first:
 
 ```cpp
@@ -209,7 +209,7 @@ void optimizedPrefetch(float* data, size_t size)
 }
 ```
 
-#### 2.2.3 Access Patterns
+#### Access Patterns
 Adjacent threads should read adjacent addresses:
 
 1. **Coalesced access**
@@ -232,9 +232,9 @@ __global__ void strideAccess(float* data, int stride)
 }
 ```
 
-### 2.3 Memory Optimization Tips
+### Memory Optimization Tips
 
-#### 2.3.1 Alignment
+#### Alignment
 Align the data to reduce split memory transactions:
 
 ```cpp
@@ -254,7 +254,7 @@ void* alignedMalloc(size_t size, size_t alignment)
 }
 ```
 
-#### 2.3.2 Overlapping Tiles
+#### Overlapping Tiles
 Load the halo region a stencil needs:
 
 ```cpp
@@ -279,11 +279,11 @@ __global__ void overlappedKernel(float* in, float* out)
 }
 ```
 
-## 3. Thread Organization and Management
+## Thread Organization and Management
 
-### 3.1 Thread Hierarchy
+### Thread Hierarchy
 
-#### 3.1.1 Grids, Blocks and Threads
+#### Grids, Blocks and Threads
 `dim3` builds 1D, 2D or 3D grids and blocks:
 
 ```cpp
@@ -303,7 +303,7 @@ dim3 block(numThreadsX, numThreadsY, numThreadsZ);
 kernel<<<grid, block>>>(parameters);
 ```
 
-#### 3.1.2 Index Calculation
+#### Index Calculation
 
 Multi-dimensional index calculation:
 
@@ -324,9 +324,9 @@ __global__ void multiDimKernel(float* data)
 }
 ```
 
-### 3.2 Thread Synchronization
+### Thread Synchronization
 
-#### 3.2.1 Synchronization Within a Block
+#### Synchronization Within a Block
 Use `__syncthreads()` to synchronize the threads in a block:
 
 ```cpp
@@ -346,7 +346,7 @@ __global__ void syncKernel(float* data)
 }
 ```
 
-#### 3.2.2 Cooperative Groups
+#### Cooperative Groups
 Cooperative Groups let you write the synchronization scope explicitly in the code:
 
 ```cpp
@@ -369,9 +369,9 @@ __global__ void coopKernel(float* data)
 }
 ```
 
-### 3.3 Tuning the Launch Configuration
+### Tuning the Launch Configuration
 
-#### 3.3.1 Estimating Block Size and Occupancy
+#### Estimating Block Size and Occupancy
 
 The CUDA occupancy API can give a candidate block size first, but the final choice still comes from measurement:
 
@@ -390,7 +390,7 @@ void calculateCandidateConfig(float* data, int N)
 }
 ```
 
-#### 3.3.2 Dynamic Parallelism
+#### Launching Kernels from the Device
 A dynamic parallelism example:
 
 ```cpp
@@ -409,11 +409,11 @@ __global__ void dynamicParallelKernel(float* data, int depth)
 }
 ```
 
-## 4. Profiling and Optimization
+## Profiling and Optimization
 
-### 4.1 Profiling with nsys
+### Profiling with nsys
 
-#### 4.1.1 Basic Profiling
+#### Basic Profiling
 Use `nsys` to collect the timeline and CUDA API statistics:
 
 ```bash
@@ -429,7 +429,7 @@ nsys profile --trace=cuda --force-overwrite true \
              --output=timeline ./myapp
 ```
 
-#### 4.1.2 Reading the Report
+#### Reading the Report
 
 The nsys report contains this key information:
 
@@ -456,9 +456,9 @@ Example report:
     45.3       2,345,678        100     23,456.8    22,345.6     19,876     28,987.6      1,234.5
 ```
 
-### 4.2 Finding Bottlenecks
+### Finding Bottlenecks
 
-#### 4.2.1 Memory Bottlenecks
+#### Memory Bottlenecks
 Measure the host-to-device copy time first:
 
 ```cpp
@@ -477,7 +477,7 @@ cudaEventElapsedTime(&milliseconds, start, stop);
 printf("Memory transfer took %f ms\n", milliseconds);
 ```
 
-#### 4.2.2 Compute Bottlenecks
+#### Compute Bottlenecks
 Estimate arithmetic intensity roughly as FLOPs/byte:
 
 ```cpp
@@ -512,9 +512,9 @@ __global__ void computeKernel(float* data, int N)
 }
 ```
 
-### 4.3 Optimization Strategies
+### Optimization Strategies
 
-#### 4.3.1 Memory Optimization
+#### Memory Optimization
 Put values that get reused into shared memory:
 
 ```cpp
@@ -540,7 +540,7 @@ __global__ void optimizedMemoryKernel(float* data, int N)
 }
 ```
 
-#### 4.3.2 Compute Optimization
+#### Compute Optimization
 When the loop length is fixed, let the compiler unroll the loop:
 
 ```cpp
@@ -565,11 +565,11 @@ __global__ void optimizedComputeKernel(float* data, int N)
 }
 ```
 
-## 5. Streams and Asynchronous Execution
+## Streams and Asynchronous Execution
 
-### 5.1 CUDA Stream Basics
+### CUDA Stream Basics
 
-#### 5.1.1 Creating and Managing Streams
+#### Creating and Managing Streams
 
 ```cpp
 // create several streams
@@ -596,7 +596,7 @@ for(int i = 0; i < 4; i++)
 }
 ```
 
-#### 5.1.2 Stream Callbacks
+#### Stream Callbacks
 
 Run a host callback after the stream completes:
 
@@ -610,9 +610,9 @@ void CUDART_CB callbackFunc(cudaStream_t stream, cudaError_t status, void* userD
 cudaStreamAddCallback(stream, callbackFunc, nullptr, 0);
 ```
 
-### 5.2 Stream Synchronization
+### Stream Synchronization
 
-#### 5.2.1 Event Synchronization
+#### Event Synchronization
 Events create dependencies across streams:
 
 ```cpp
@@ -631,7 +631,7 @@ cudaStreamWaitEvent(stream3, event);
 cudaEventDestroy(event);
 ```
 
-#### 5.2.2 Stream Priorities
+#### Stream Priorities
 Setting a stream priority:
 
 ```cpp
@@ -644,11 +644,11 @@ cudaStreamCreateWithPriority(&highPriorityStream,
                             priority);
 ```
 
-## 6. Advanced Optimization
+## Advanced Optimization
 
-### 6.1 Dynamic Parallelism
+### Recursive Child Kernels
 
-A device-side kernel launches child kernels:
+A device-side kernel launches child kernels with dynamic parallelism:
 
 ```cpp
 __global__ void recursiveKernel(int* data, int depth)
@@ -668,7 +668,7 @@ __global__ void recursiveKernel(int* data, int depth)
 }
 ```
 
-### 6.2 Atomic Operations
+### Atomic Operations
 
 Use atomic operations when several threads update the same location:
 
@@ -687,9 +687,9 @@ __global__ void atomicKernel(int* counter, int* data, int N)
 }
 ```
 
-## 7. Worked Examples
+## Worked Examples
 
-### 7.1 N-Body Simulation
+### N-Body Simulation
 
 The example below computes the forces in an N-body problem:
 
@@ -762,7 +762,7 @@ int main()
 }
 ```
 
-### 7.2 Matrix Multiplication
+### Matrix Multiplication
 
 The matrix multiplication below first moves tiles into shared memory:
 
@@ -802,4 +802,26 @@ void matrixMul(float* A, float* B, float* C, int N)
 }
 ```
 
-[^cuda-guide]: [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/), the main specification source for the execution model, memory hierarchy, synchronization and kernel launch semantics in this post.
+## Exercises
+
+1. Which function type qualifier marks a function that the host launches and the device runs, and what must it return?
+2. In `kernelFunction<<<gridDim, blockDim, sharedMemBytes, stream>>>(parameters)`, which arguments are optional?
+3. A kernel handles N = 1,000,000 elements with 256 threads per block. Compute `gridSize` the way the occupancy example does.
+4. Why does `syncKernel` call `__syncthreads()` twice?
+5. Why can `strideAccess` be slower than `coalescedAccess`?
+6. The occupancy API returns a block size. How far do you trust it?
+7. Where do you start when you suspect a memory bottleneck?
+
+??? success "Answers"
+    1. `__global__`. It must return `void`.
+    2. `sharedMemBytes` and `stream`.
+    3. `gridSize = (N + blockSize - 1) / blockSize = (1,000,000 + 255) / 256 = 3,907` blocks, using integer division. That is 1,000,192 threads, so the kernel needs a bounds check such as `if (idx < N)`.
+    4. The first call makes sure all data is loaded before any thread reads it. The second makes sure all threads have finished reading.
+    5. Adjacent threads should read adjacent addresses. With a stride, they read apart, which may cause uncoalesced access.
+    6. As a candidate. The final choice still comes from measurement.
+    7. Time the host-to-device copy with CUDA events.
+
+## References
+
+1. NVIDIA. [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/). The main specification source for the execution model, memory hierarchy, synchronization and kernel launch semantics in this post.
+2. NVIDIA Developer. [CUDA Platform for Accelerated Computing](https://developer.nvidia.com/cuda-zone). Source of Figure 1.

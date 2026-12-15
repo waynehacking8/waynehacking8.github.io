@@ -2,7 +2,7 @@
 description: "MiniMax's MFlashKV keeps sparse attention KV on a remote SSD pool at close to all-HBM speed. A walk through the chain of problems it solves, from KV size to GPU-driven NVMe reads, with every number checked against the paper."
 date: "2026-12-08"
 language: "en"
-image: "https://wayne.is-a.dev/assets/blog/mflashkv-window.png"
+image: "https://wayne.is-a.dev/assets/blog/mflashkv/cover-minimax.png"
 tags:
   - Architecture
   - KV Cache
@@ -18,13 +18,15 @@ tags:
   <figcaption>Where the KV read lands, with and without lookahead<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span>Wayne, after Figure 8 of the MFlashKV paper</span></figcaption>
 </figure>
 
+An agent that waits for a tool must keep its session's KV cache, or the next turn recomputes the whole history. In MiniMax's DeepSWE traces, a two-machine serving unit holds thousands of such sessions, which take 9.4 to 21.9 TB of KV. That is several times the unit's host memory and far more than its GPU memory[^paper]. A remote SSD pool is the only tier that fits, but one remote read takes tens of microseconds and each layer needs hundreds. MiniMax's MFlashKV closes that gap with a model that picks its blocks two layers early and a GPU that issues the NVMe reads over RDMA. This post follows that chain of problems and fixes, and every number in it follows the paper.
+
 **Follows:** [the animated walkthrough by 轩辕的编程宇宙](https://www.youtube.com/watch?v=jlzn0KLOFik) (Chinese, 22 min)[^video]
 
 **Sources:** the MFlashKV paper and repo[^paper][^repo] | the Janus paper[^janus] | SGLang HiCache[^hicache] | HiSparse[^hisparse] | LMCache docs[^lmcache] | SPDK docs[^spdk]
 
 ## The whole chain at a glance
 
-MFlashKV is easiest to follow as a chain. Each fix leaves a new problem, and the next piece of the design answers it.
+Each fix leaves a new problem, and the next piece of the design answers it.
 
 | Problem | Fix |
 |---|---|
@@ -36,7 +38,7 @@ MFlashKV is easiest to follow as a chain. Each fix leaves a new problem, and the
 | Every read still costs time. | Keep one LRU cache per GPU, warmed with the blocks prefill already picked. |
 | A CPU that issues a flood of tiny reads becomes the bottleneck. | The GPU writes NVMe commands to the remote SSD over RDMA. Neither CPU touches a read. |
 
-## 1 · How much KV agent sessions keep
+## How much KV agent sessions keep
 
 Every token stores a key and a value at every layer. This store is the KV cache, and it grows with the conversation. Sparse attention keeps each step cheap. A small indexer in each layer scores the whole history, and attention reads only the top blocks.
 
@@ -54,7 +56,7 @@ A coding agent reasons, calls a tool, appends the output and repeats. In MiniMax
 | about 100 GB | KV capacity of the all-HBM design (paper Figure 1). Weights take most of the HBM |
 | 3T class | Parameter count of MiniMax-M4 |
 
-## 2 · Storage tiers: capacity, price and read latency
+## Storage tiers: capacity, price and read latency
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/mflashkv/fig_tiers.png" width="1920" height="1200" class="pb-diagram" alt="Three storage tiers against 9.4 to 21.9 TB of KV: GPU HBM holds about 100 GB of KV at 220 dollars per GB and does not fit; host DRAM 4 TB per unit at 10 to 34 dollars per GB is 2.4 to 5.5 times too small; an SSD pool at PB scale and 1.25 dollars per GB fits, but a remote read takes about 66 microseconds" loading="lazy" decoding="async">
@@ -74,7 +76,7 @@ Sparse attention makes the SSD possible. M4 groups 16 consecutive tokens into on
 | 802.1 µs | 16 remote reads completed one after another, close to one 812 µs decode layer |
 | 294 to 311 | Distinct blocks that one request's 1,024 picks land on, per layer and step |
 
-## 3 · Prefetching needs the read set early
+## Prefetching needs the read set early
 
 The usual way to hide a slow read is to start it early, while the GPU computes earlier layers. That works only if the system knows what to fetch before the layer runs. Sparse attention does not give that. Layer 20's blocks come from layer 20's indexer, and that indexer needs layer 20's input.
 
@@ -108,7 +110,7 @@ A pick early enough to hide a remote read is inaccurate, and an accurate pick co
 | 12.4% | True picks a one-layer-back guess omits in the median layer |
 | 47% to 54% | Picks the early guesses omit in the worst layers |
 
-## 4 · Two-layer lookahead: the model picks early
+## Two-layer lookahead: the model picks early
 
 Janus guesses because it treats the model as a fixed black box. MiniMax trains its own model, so it changed the rule that layer 20 picks from layer 20's input.
 
@@ -128,7 +130,7 @@ Each layer has an attention part and an MoE (mixture of experts) part. When laye
   <figcaption><strong>Figure 7.</strong> The indexer for layer ℓ runs beside layer ℓ−2's MoE, and the fetch spans layer ℓ−1.<span class="pb-cap-src">Source: MFlashKV paper, Figure 8.</span></figcaption>
 </figure>
 
-## 5 · A fast, small index
+## A fast, small index
 
 The pick must now finish inside layer ℓ−2's MoE block. But the indexer still scores every position in the history, so its cost grows with context while the MoE time stays fixed. Its index keys also take a large share of each request's HBM.[^paper]
 
@@ -148,7 +150,7 @@ Softmax Pool weights the four keys before it merges them. A learned probe vector
 | 81.8% → 28.2% | RULER-32K multi-key accuracy with a plain average |
 | 4,096 B → 288 B | One block's index, FP16 before and pooled FP4 after |
 
-## 6 · One block, one SSD page
+## One block, one SSD page
 
 An NVMe SSD reads in 4 KiB pages, and a 2 KiB read takes about as long as a 4 KiB read. M4 picks 16-token blocks, so the best case is 4,096 / 16 = 256 bytes per token per layer.
 
@@ -157,9 +159,11 @@ An NVMe SSD reads in 4 KiB pages, and a 2 KiB read takes about as long as a 4 Ki
   <figcaption><strong>Figure 9.</strong> One shared 256-byte vector per token, and 16 tokens per 4 KiB page.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 5.4.</span></figcaption>
 </figure>
 
-MiniMax shaped the model to hit 256 bytes. All 128 query heads share one stored vector per token, and the key and the value share it too. The key uses all 256 dimensions, with rotary position on the first 64. The value uses the last 192. At FP8, one token is 256 bytes. The selection unit, the HBM cache slot and the SSD page now have the same size. One missed block is one aligned read with no wasted bytes.[^paper]
+MiniMax shaped the model to hit 256 bytes. All 128 query heads share one stored vector per token, and the key and the value share it too. The key uses all 256 dimensions, with rotary position on the first 64. The value uses the last 192. At FP8, one token is 256 bytes.
 
-## 7 · One cache pool, warmed from prefill
+The selection unit, the HBM cache slot and the SSD page now have the same size. One missed block is one aligned read with no wasted bytes.[^paper]
+
+## One cache pool, warmed from prefill
 
 Picks repeat heavily. The next step picks about two-thirds of the current blocks again. So each decode GPU gives its spare HBM to one exact LRU pool, which evicts the least recently used block first. Every layer and every request share it. Per-layer or per-request slices of the same total size do worse. The shared pool keeps the worst layers' hit rates highest, and those layers decide whether a batch of misses fits in the fetch window.
 
@@ -180,7 +184,7 @@ Prefill is the pass that reads the whole prompt before decoding starts. It alrea
 | 512 | Prompt tokens whose picks seed the cache |
 | 25% | Fewer decode-time SSD reads after warm-up |
 
-## 8 · Why the CPU becomes the bottleneck
+## Why the CPU becomes the bottleneck
 
 To read an NVMe SSD, a host writes a command into a submission queue (SQ) and writes the controller's doorbell register. The controller writes the data into memory by DMA (direct memory access), with no CPU copy. Then it posts a completion entry into a completion queue (CQ) and raises an interrupt.
 
@@ -197,7 +201,7 @@ At the largest batch the paper ran, each GPU reads 205.9 MB per decode step, abo
 |---|---|
 | 27.8 → 42.4 cores | CPU use when the fio jobs double, with no gain in reads |
 
-## 9 · The GPU issues reads over RDMA
+## The GPU issues reads over RDMA
 
 MFlashKV removes the CPU from each read. A kernel module on the storage node takes control of the NVMe controller. It exposes the queues, the doorbells and one 4 KiB staging slot per queue entry as RDMA memory. RDMA lets one machine read and write another machine's memory through the network card, without that machine's CPU.
 
@@ -213,12 +217,12 @@ A GPU kernel has no interrupt to sleep on. In earlier GPU-driven storage such as
 
 Between the two kernels, the SSD reads and the GPU computes. Batching matters too. Sixteen remote reads completed one by one take 802.1 µs, and sixty-four reads submitted as one batch take 137.0 µs. The miss list and the request count live in GPU memory, so the whole sequence fits in a CUDA graph.[^paper]
 
-## 10 · Results
+## Results
 
 MiniMax replayed 429 real DeepSWE coding-agent sessions on M4.[^paper]
 
 1. **While the KV fits in HBM, offloading costs almost nothing.** At 768 sessions, MFlashKV reaches 99.3% of all-HBM throughput.
-2. **Past that point, all-HBM collapses and MFlashKV keeps scaling.** All-HBM must recompute evicted histories, and its throughput falls from 38.8K tokens/s at 768 sessions to 2.1K at 1,152.
+2. **Past that point, all-HBM collapses and MFlashKV keeps scaling.** All-HBM must recompute evicted histories. Its throughput falls from 38.8K tokens/s at 768 sessions to 2.1K at 1,152.
 3. **Against Janus on the same SSDs,** MFlashKV delivers 1.5 to 1.8 times the throughput at about half the median time per output token.
 4. **Against HiSparse, which keeps the history in host DRAM,** peak end-to-end throughput is 25.3% higher. The paper measures this against a DRAM version of MFlashKV. Its GPU copy kernels read host memory as HiSparse does, from a 1.4 TB store per node. It keeps MFlashKV's lookahead and cache, so it is a stronger baseline than HiSparse itself. At 10 and 20 requests per GPU the two versions are comparable, and the SSD version leads by 1.9% at 40 and 4.1% at 64. Then the DRAM store is full, while the SSD pool keeps admitting larger batches.
 
@@ -227,10 +231,10 @@ MiniMax replayed 429 real DeepSWE coding-agent sessions on M4.[^paper]
   <figcaption><strong>Figure 14.</strong> End-to-end results as concurrency grows past what fits in HBM.<span class="pb-cap-src">Source: MFlashKV paper, Figure 13.</span></figcaption>
 </figure>
 
-## 11 · Limits
+## Limits
 
 1. **The numbers come from MiniMax,** measured on their cluster with their model. Janus was built for append prefill on local SSDs. The paper runs Janus's two-pass schedule on the same adapted M4, for decode over a remote pool, a setting Janus was not designed for.[^janus]
-2. **The repo contains only the I/O engine.**[^repo] It lets GPU (CUDA) and Ascend 950 kernels read and write 4 KiB blocks on NVMe SSDs, under the MIT license. The indexer, the lookahead model, the cache planner and the training recipe are not in it. It is not a plug-in for vLLM or SGLang.
+2. **The repo contains only the I/O engine.**[^repo] It lets GPU (CUDA) and Ascend 950 kernels read and write 4 KiB blocks on NVMe SSDs. The license is MIT. The indexer, the lookahead model, the cache planner and the training recipe are not in it. It is not a plug-in for vLLM or SGLang.
 3. **Most of the gain needs training.** Two-layer lookahead, Softmax Pool and the shared 256-dimension KV are model changes. They do not work on someone else's checkpoint.
 4. **Deployment is heavy.** The remote path needs Hopper-class or newer GPUs and RoCE network cards. The kernel module controls the SSDs while it runs. The repo's Ascend 950 backend reaches only SSDs on the same host.
 
@@ -238,9 +242,9 @@ MiniMax replayed 429 real DeepSWE coding-agent sessions on M4.[^paper]
 
 None of these pieces is new on its own. Prefetching, caching, quantization, page-sized blocks and GPUs that drive NVMe all existed before. MFlashKV lets the storage shape the model: the pick is timed to the SSD's latency, and the KV is sized to the SSD's page. The paper's title calls this model and storage infrastructure co-design.
 
-**Other systems offload KV to SSD too.** LMCache can spill KV to local disk, SGLang HiCache works with outside storage backends, and Janus keeps sparse KV on SSDs.[^lmcache][^hicache] The difference is when the system learns what to read. LMCache and HiCache reload a whole session when it resumes, so the read set is known up front. MFlashKV reads a few hundred scattered blocks per layer per step, and decides about a layer and a half before it needs them.
+**Other systems offload KV to SSD too.** LMCache can spill KV to local disk. SGLang HiCache works with outside storage backends. Janus keeps sparse KV on SSDs.[^lmcache][^hicache] The difference is when the system learns what to read. LMCache and HiCache reload a whole session when it resumes, so the read set is known up front. MFlashKV reads a few hundred scattered blocks per layer per step. It decides about a layer and a half before it needs them.
 
-**MFlashKV does not apply SGLang's design to LMCache.** I read it that way at first, and I was wrong. In the paper, LMCache is related work, and SGLang's HiCache and HiSparse are baselines.
+**Where MFlashKV comes from.** I first read it as SGLang's design applied to LMCache, and I was wrong. In the paper, LMCache is related work, and SGLang's HiCache and HiSparse are baselines.
 
 HiSparse keeps sparse KV in host DRAM and fetches a layer's misses only after that layer has picked. The paper's DRAM baseline reads host memory the way HiSparse does, but keeps MFlashKV's lookahead and cache.[^hisparse] The repo contains no SGLang or LMCache code. The real ancestor is Janus.
 
@@ -253,12 +257,37 @@ HiSparse keeps sparse KV in host DRAM and fetches a layer's misses only after th
 
 The analogy fails in one place. A compiler can insert prefetches because the access pattern is in the code. Which KV blocks a layer wants depends on the content. Here continued training plays the compiler, which is why the method works only on a model you train yourself.
 
-[^video]: 轩辕的编程宇宙, "GPU被卡脖子，MiniMax把KV Cache放到硬盘，绝地反击，一个动画彻底搞懂！", YouTube, 2026-12-10. This post follows its order of topics; the wording, examples and figures here are mine, and every number was rechecked against the paper.
+## Exercises
+
+1. The paper's estimate is 9.4 to 21.9 TB of KV per serving unit, and a unit has 4 TB of host DRAM. By what factor does the KV exceed the DRAM?
+2. HBM costs $220 per GB and an SSD pool $1.25 per GB. How many times cheaper is the SSD?
+3. A model keeps 512 bytes per token and layer, and a block holds 16 tokens. How many tokens fit one 4 KiB SSD page, and how many aligned reads does one missed block need?
+4. Sixteen remote reads that complete one after another take 802.1 µs. Sixty-four reads submitted as one batch take 137.0 µs. What does one read cost in each case?
+5. Without retraining, picks from two layers back cut RULER-32K multi-key accuracy from 81.8% to 70.2%. How many points is that, and what lets MFlashKV use such an early pick as final?
+6. All-HBM throughput falls from 38.8K tokens/s at 768 sessions to 2.1K at 1,152. What share of the throughput is gone?
+
+??? success "Answers"
+    1. 9.4 / 4 = 2.35 and 21.9 / 4 = 5.5, so 2.4 to 5.5 times.
+    2. 220 / 1.25 = 176 times.
+    3. 4,096 / 512 = 8 tokens. A 16-token block is 8,192 bytes, so one missed block needs two aligned reads. The 256-byte token of M4 is what makes it one.
+    4. 802.1 / 16 ≈ 50 µs each in the first case, and 137.0 / 64 ≈ 2.1 µs each in the second. Batching makes each read about 23 times cheaper.
+    5. 81.8 − 70.2 = 11.6 points. MiniMax continued training an intermediate M4 checkpoint on the early input. A training-only KL term keeps the early pick close to what attention wants. The pick is then final, so there is no second pass.
+    6. 2.1 / 38.8 ≈ 5.4%, so about 95% of the throughput is gone.
+
+    (My arithmetic on the numbers above.)
+
+## Citation
+
+> Chiu, Wayne. (Dec 2026). MFlashKV: two-layer lookahead and KV on remote SSDs. wayne.is-a.dev. https://wayne.is-a.dev/blog/mflashkv-ssd-sparse-kv/
+
+## References
+
 [^paper]: Xu et al., "MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving", MiniMax, 2026, `docs/MFlashKV-MiniMax.pdf` in the repo. Used for the design, the figures and every number unless another note says otherwise.
+[^video]: 轩辕的编程宇宙, "GPU被卡脖子，MiniMax把KV Cache放到硬盘，绝地反击，一个动画彻底搞懂！", YouTube, 2026-12-10. This post follows its order of topics. The wording, examples and figures here are mine, and every number was rechecked against the paper.
 [^repo]: [MiniMax-AI/MFlashKV](https://github.com/MiniMax-AI/MFlashKV), MIT license. Used for the I/O engine, hardware requirements and release scope.
 [^janus]: [He et al., "Efficient Agentic LLM Serving over SSD-based Sparse KV Storage"](https://arxiv.org/abs/2609.36938), the Janus paper, as cited and reimplemented in the MFlashKV paper.
-[^msa2]: [Lai et al., "MiniMax Sparse Attention 2"](https://arxiv.org/abs/2612.07395), which the MFlashKV paper points to for model-level ablations and training details.
-[^lmcache]: [LMCache docs, Local storage](https://docs.lmcache.ai/kv_cache/local_storage.html): disk offload is opt-in, and prefetch moves KV from disk into CPU memory.
 [^hicache]: [SGLang HiCache: fast hierarchical KV caching with your favorite storage backends](https://lmsys.org/blog/2025-09-10-sglang-hicache/), LMSYS blog, cited by the MFlashKV paper as a baseline.
 [^hisparse]: [Xie et al., "HiSparse: Scaling sparse-attention decoding with hierarchical KV cache management"](https://arxiv.org/abs/2608.07009). The abstract says HiSparse is merged into upstream SGLang.
+[^lmcache]: [LMCache docs, Local storage](https://docs.lmcache.ai/kv_cache/local_storage.html): disk offload is opt-in, and prefetch moves KV from disk into CPU memory.
 [^spdk]: [SPDK, Getting Started](https://spdk.io/doc/getting_started.html): NVMe devices must be unbound from the native kernel drivers before an SPDK application runs, and `scripts/setup.sh` automates it.
+[^msa2]: [Lai et al., "MiniMax Sparse Attention 2"](https://arxiv.org/abs/2612.07395), which the MFlashKV paper points to for model-level ablations and training details.

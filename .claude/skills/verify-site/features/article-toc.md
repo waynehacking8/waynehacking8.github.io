@@ -26,7 +26,7 @@ collapsible box above the post.
 Preconditions:
 
 - `doctor.sh PORT` prints OK, or the live site is the target.
-- `/blog/inference-engines-talked-about/` exists; it has 16 TOC entries, six of them subsections.
+- `/blog/inference-engines-talked-about/` exists; it has 19 TOC entries, ten of them subsections (2026-12-15).
 
 - **Hard load, two heights.** Load the post at 1470x700 and 1470x900 and scroll to 30, 60 and 90 percent.
   Run `drive.sh BASE scripts/article-toc.mjs verification/runs/DATE-article-toc`. At each stop the box

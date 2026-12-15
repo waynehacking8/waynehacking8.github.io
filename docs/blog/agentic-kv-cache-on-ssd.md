@@ -2,7 +2,7 @@
 description: "A textbook walk through why long agent sessions push the KV cache from GPU memory onto SSD, built up from first principles, and what that changes in every layer of the serving stack: the API, the router, the engine, the KV store, the model, the data path and the hardware."
 date: "2026-12-15"
 language: "en"
-image: "https://wayne.is-a.dev/assets/blog/agentic-kv/fig_stack.png"
+image: "https://wayne.is-a.dev/assets/blog/agentic-kv/cover-vllm.png"
 tags:
   - Serving
   - Architecture
@@ -132,7 +132,7 @@ The vLLM post replayed two recorded agent workloads on their recorded timing:
 
 The vLLM post, citing AMD, reports that over 96% of the AgentX prompt tokens are a prefix that the server has already seen. So almost every token of an agent prompt is a possible hit, and the hit rate controls the cost of serving it.
 
-**Throughput** in the vLLM post counts input and output tokens per second per GPU over all 16 GPUs, cached prompt tokens included, as AgentX reports it.
+**Throughput** in the vLLM post counts input and output tokens per second per GPU, as AgentX reports it. It averages over all 16 GPUs and counts cached prompt tokens too.
 
 ### Why one point of hit rate matters
 
@@ -198,7 +198,7 @@ Figure 4, panel A, draws it as a conveyor.
 
 ### Reuse gaps and the miss curve
 
-Whether half an hour is enough depends on the time between reuses. For each block that a later request reuses, measure the time since its last use. Call that time the **reuse gap**. A pool with retention \(T\) hits every block whose gap is at most \(T\), and misses every block whose gap is longer (Figure 4, panel B). So the extra miss rate of the pool is the share of reused tokens whose gap is longer than \(T\). It is the tail of the gap distribution.
+Whether half an hour is enough depends on the time between reuses. For each block that a later request reuses, measure the time since its last use. Call that time the **reuse gap**. A pool with retention \(T\) hits a block whose gap is at most \(T\) and misses it otherwise (Figure 4, panel B). So the extra miss rate of the pool is the share of reused tokens whose gap is longer than \(T\). It is the tail of the gap distribution.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/fig_reuse_gap.png" width="2000" height="1163" class="pb-diagram" alt="A. A full LRU pool drawn as a conveyor: new and reused KV enters at the newest end at rate R, and a block that nobody uses again reaches the oldest end and is evicted after about C over R. B. Three sessions on a 60 minute time line with a retention of 10 minutes: each turn is followed by a band of 10 minutes in which its KV is still in the pool; gaps of 8 minutes hit, gaps of 25 and 38 minutes miss" loading="lazy" decoding="async">
@@ -357,9 +357,9 @@ Figure 1 splits the same stack into seven layers. In its terms, the control plan
 
 **The mechanism.** The application knows which sessions will come back, and it controls whether their prefixes stay valid. Three mechanisms follow.
 
-The first is a stable prefix. Retention helps only if the next prompt matches the stored prefix token for token, and one changed block changes every hash after it (Figure 2, last row). The providers give the same advice. Anthropic: "Place static content (tool definitions, system instructions, context, examples) at the beginning of your prompt" ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). OpenAI: "Append new messages rather than rewriting earlier turns. Summarization, compaction, or context truncation can change the prefix and reset cache reuse" ([prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)).
+The first is a stable prefix. Retention helps only if the next prompt matches the stored prefix token for token. One changed block changes every hash after it (Figure 2, last row). The providers give the same advice. Anthropic: "Place static content (tool definitions, system instructions, context, examples) at the beginning of your prompt" ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). OpenAI: "Append new messages rather than rewriting earlier turns. Summarization, compaction, or context truncation can change the prefix and reset cache reuse" ([prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)).
 
-An agent that puts a timestamp at the top of its system prompt, reorders its tools, or compacts its history starts each of those turns with a cold prefix.
+An agent that puts a timestamp at the top of its system prompt starts each turn with a cold prefix. Reordering its tools or compacting its history does the same.
 
 The second is priced retention. API providers now sell cache lifetimes.
 
@@ -376,7 +376,7 @@ The third is a retention hint inside the server. vLLM v0.35.0 (December 8, 2026)
 
 **The cost.** Retention that one tenant pays for is capacity that other KV cannot use. Leases that are too generous push out new KV, which is why vLLM keeps leased chunks evictable.
 
-My view: these mechanisms move retention out of the cache's private policy and into an interface between the application and the server. I expect that interface to matter more than any single eviction algorithm, because the application is the only part of the stack that knows the future.
+My view: these mechanisms move retention out of the cache's private policy and into an interface between the application and the server. I expect that interface to matter more than any single eviction algorithm, because only the application knows the future.
 
 ### Routing: send the turn to its KV, or make the KV reachable
 
@@ -396,7 +396,7 @@ A shared pool makes KV reachable from every replica. DeepSeek's 3FS store, [Moon
 
 The vLLM post built layer-wise loading into vLLM for Kimi-K3. On an idle engine it served a single pool hit 14% to 55% faster, for example 0.91 s against 1.32 s. Under load it matched the asynchronous load, because "the loading request starts sooner, and the rest of the batch waits by as much." Overlap inside a batch helps only when the GPU has idle time. Under load, the time one request saves, the others lose.
 
-**Keeping the whole state.** The three kinds of layer state from the background section change what it means for a prefix to be in the cache:
+**Keeping the whole state.** The three kinds of layer state from the background section change what it means for a prefix to be cached:
 
 1. A per-token KV layer (full attention or MLA) can resume at any block boundary.
 2. A linear attention layer can resume only where the engine saved a checkpoint.
@@ -468,7 +468,7 @@ In terms of the formulas, segment cleaning lowers the effective capacity \(C\), 
 
 The damage is larger than one block. Without the GPU's reads, the pool sees each block only when it is written, so its LRU acts like FIFO in write order. For a long session the oldest writes are the start of its prompt: the system prompt, the tools, the first turns. Those blocks are the head of the session's hash chain. The lookup stops at the first missing hash. So when the pool evicts the head, every later block of the session becomes unreachable, even though it is still on the drives. I think this explains why touch, below, cut the tail latency so much.
 
-Storage researchers met the same problem between client caches and disk array caches. Che, Tung and Wang modelled two LRU caches in a row as "a tandem of low-pass filters", where the lower cache sees only what the upper one misses ([Che et al. 2002](https://doi.org/10.1109/JSAC.2002.801752)). Wong and Wilkes showed that an inclusive pair acts only as large as the larger of the two caches. They proposed exclusive caching, where a block lives at one level only. When the client evicts a block, a DEMOTE operation passes it down to the array ([Wong and Wilkes 2002](https://www.usenix.org/legacy/publications/library/proceedings/usenix02/wong.html)).
+Storage researchers met the same problem between client caches and disk array caches. Che, Tung and Wang modelled two LRU caches in a row as "a tandem of low-pass filters" ([Che et al. 2002](https://doi.org/10.1109/JSAC.2002.801752)). The lower cache sees only what the upper one misses. Wong and Wilkes showed that an inclusive pair acts only as large as the larger of the two caches. They proposed exclusive caching, where a block lives at one level only. When the client evicts a block, a DEMOTE operation passes it down to the array ([Wong and Wilkes 2002](https://www.usenix.org/legacy/publications/library/proceedings/usenix02/wong.html)).
 
 UMBP keeps the inclusive copies and removes the blind spot with touch. vLLM's connector reports each GPU prefix hit to the pool, and the pool marks those blocks as recently used (Figure 15, bottom). On Kimi-K3 at 70 sessions, touch cut the 99th percentile TTFT (p99) from 70 to 77 s down to 35 to 43 s. It also added 2.1% and 3.9% to throughput in two tests.
 
@@ -529,7 +529,7 @@ $$
 t_{\text{load}} \approx t_0 + \frac{P \times b}{B}, \qquad t_{\text{recompute}} \approx \frac{P}{v}
 $$
 
-Here \(t_0\) is the fixed cost of a lookup and a transfer setup, \(B\) is the bandwidth of the load path and \(v\) is the prefill speed. Both times grow with \(P\), so the slopes decide. Loading wins for long prefixes only if \(b / B < 1 / v\), that is, if
+Here \(t_0\) is the fixed cost of a lookup and a transfer setup. \(B\) is the bandwidth of the load path, and \(v\) is the prefill speed. Both times grow with \(P\), so the slopes decide. Loading wins for long prefixes only if \(b / B < 1 / v\), that is, if
 
 $$
 B > b \times v
@@ -580,7 +580,7 @@ Vendors are adding tiers for this load. In NVIDIA's hierarchy, local SSDs (G3) b
 KV is derived from the prompt. A store that keeps it for days holds user data for days, and the retention and deletion promises that cover prompts also cover the KV. Three mechanisms appear in the sources.
 
 1. Isolation. vLLM can salt the hash of the first block with a per-request `cache_salt`, "ensuring that only requests with the same salt can reuse cached KV blocks". The design doc names the threat: "timing-based attacks where an adversary could infer cached content by observing latency differences" ([vLLM design doc](https://docs.vllm.ai/en/latest/design/prefix_caching.html)).
-2. A louder timing signal. For a long prefix a hit and a miss differ by seconds (0.84 s against 7.7 s in MoRI's test), and an SSD pool keeps prefixes for hours. Both make a shared prefix easier to probe, so in my view salting matters more on SSD.
+2. A louder timing signal. For a long prefix a hit and a miss differ by seconds (0.84 s against 7.7 s in MoRI's test). An SSD pool keeps prefixes for hours. Both make a shared prefix easier to probe, so in my view salting matters more on SSD.
 3. Encryption at rest. Google keeps evicted prefixes "in encrypted durable storage (SSD)".
 
 ## Putting it together
@@ -594,8 +594,8 @@ The vLLM post ends with a method to size a pool. Here is the method applied to t
     2. **Compute the wear bound.** \(D \ge 24 \text{ h} \times R / E\): 84 TB of drives at \(E = 1\), or 28 TB at \(E = 3\). (Worked example 7 says 83 TB, because the vLLM post uses the unrounded write rate.)
     3. **Read your miss curve.** Measure the reuse gaps of your own traffic. On the AgentX curve, 31 minutes leaves about 1% extra misses, 1 hour 0.7%, 3.2 hours 0.27% and a day 0.03%.
     4. **Compute the capacity bound.** \(C = R \times T\). One hour needs 3.5 TB.
-    5. **Take the larger bound.** At \(E = 1\) the 84 TB of drives already hold a day, so let the pool fill them: \(T \approx 24\) h at no extra drive cost. At \(E = 3\) the 28 TB hold 8 hours, between the 3.2 hour and one day points of the curve.
-    6. **Estimate the throughput.** A day instead of 31 minutes removes about 1% of prompt tokens from the misses, worth roughly 10% of throughput by the fit in Figure 3. That is the vLLM post's estimate, and it chains two fitted models.
+    5. **Take the larger bound.** At \(E = 1\) the 84 TB of drives already hold a day. Let the pool fill them: \(T \approx 24\) h at no extra drive cost. At \(E = 3\) the 28 TB hold 8 hours, between the 3.2 hour and one day points of the curve.
+    6. **Estimate the throughput.** A day instead of 31 minutes removes about 1% of prompt tokens from the misses. By the fit in Figure 3, that is worth roughly 10% of throughput. That is the vLLM post's estimate, and it chains two fitted models.
     7. **Check the bandwidth.** 3.5 TB an hour is about 1 GB/s of sustained writes, plus the reads of every pool hit. In the same-size runs, reads peaked at about 0.64 GB/s.
     8. **Compare with DRAM.** One hour in DRAM is 3.5 TB, about $147,500 at $42.15 per GB. A day is about $3.5 million. The NVMe pool costs about $59,000 over five years.
     9. **Check the scale.** The largest NVMe pool in the vLLM post was 4.6 TB, across two nodes. An 84 TB pool is arithmetic, and the authors plan a distributed version of the pool for it.

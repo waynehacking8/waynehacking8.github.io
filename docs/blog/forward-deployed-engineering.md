@@ -2,7 +2,7 @@
 description: "The skills a forward deployed engineer needs, in the order an engagement uses them: how the model fails, the agent loop, tools and skills, choosing the problem, defining done, infrastructure, evals, security review and handover. Built from Anthropic's FDE curriculum and practitioners' accounts."
 date: "2026-12-15"
 language: "en"
-image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/fig_fde_skill_map.png"
+image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
   - Evals
@@ -12,7 +12,7 @@ tags:
 
 An agent that works in a demo can still stall before it reaches production at a customer, and the model is seldom what holds it up. The method Anthropic's FDEs use says: "In our experience, the build itself is rarely the long pole. Environment setup, system access, expert availability, scope definition, and sign-off are." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)) Getting past each of these takes skills the model does not supply: choosing a problem the customer will sign off on, getting access to its systems, defining what done means, proving the agent with evals, passing security review, and handing the result to the team that will run it.
 
-Covering all of them is the job of the forward deployed engineer (FDE), and those skills are hard to learn from outside: Anthropic's training for the role is not public, and job postings name the outcomes they expect without the skills behind them.
+Covering all of them is the job of the forward deployed engineer (FDE). Those skills are hard to learn from outside. Anthropic's training for the role is not public, and job postings name the outcomes they expect without the skills behind them.
 
 An FDE is a software engineer who works inside a customer's organization and builds the real system there. Selling the product and supporting it from a distance are other roles. Palantir made the role known, and AI vendors now hire for it too ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)).
 
@@ -20,7 +20,7 @@ In October 2026 Anthropic announced the Claude Frontier Academy, which aims to t
 
 The program page describes the job in one sentence: "They choose the problems worth solving, build on the company’s own systems and data, get the work through security review, and change how the teams around them work." The next sentence is "Then they teach others" ([Anthropic, 2026](https://claude.com/programs/frontier-academy)).
 
-That sentence lists outcomes. This post works out the skills behind each outcome, in the order you need them, and for each one explains how it works, why it holds and what it costs.
+That sentence lists outcomes. This post works out the skills behind each outcome, in the order you need them. For each skill it explains how it works, why it holds and what it costs.
 
 The Residency material itself is not public. A participant's video shows the session titles and the final exam scenario ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs)), and that is all I take from it. The rest comes from four public sources:
 
@@ -31,7 +31,7 @@ The Residency material itself is not public. A participant's video shows the ses
 
 The courses and articles describe how the work should go. The practitioners describe where it actually breaks. When a claim rests on one person's story, I say so.
 
-Product tutorials are out of scope. Claude products appear only as examples of a mechanism. One running example ties the sections together. Veridian Global Bank, a fictional bank in Singapore, has a backlog of overdue periodic know-your-customer (KYC) reviews that its regulator flagged at the last inspection, and it wants an FDE. This is the scenario of the Residency's final practical ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=95s)).
+Product tutorials are out of scope. Claude products appear only as examples of a mechanism. One running example ties the sections together. Veridian Global Bank, a fictional bank in Singapore, has a backlog of overdue periodic know-your-customer (KYC) reviews that its regulator flagged at the last inspection. The bank wants an FDE. This is the scenario of the Residency's final practical ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=95s)).
 
 Four terms recur. A periodic review re-checks an existing customer's file. A customer risk rating sets how deep that check goes and how often it comes round. Screening matches customers and the people connected to them against sanctions lists, politically exposed persons (PEPs) and adverse media. Maker-checker means one person prepares a decision and another approves it.
 
@@ -52,7 +52,7 @@ Anthropic's course *AI capabilities and limitations* describes a model by four p
 
 **Knowledge.** What the model knows is frozen at its training cutoff and uneven across topics, thinner where the training data was thin. Web search, retrieval and tools exist to patch those gaps.
 
-**Working memory.** This is the context window, and "This property has a cliff rather than a gradient." Past the limit, content is lost, and "Silent truncation is the failure mode, and you won't always be warned." ([Anthropic Academy](https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory)) Facts buried in the middle of a long input get lost more often than facts at the start or end, and the model does not learn from your corrections.
+**Working memory.** This is the context window, and "This property has a cliff rather than a gradient." Past the limit, content is lost, and "Silent truncation is the failure mode, and you won't always be warned." ([Anthropic Academy](https://academy.claude.com/courses/ai-capabilities-and-limitations/working-memory)) Facts buried in the middle of a long input get lost more often than facts at the start or end. The model does not learn from your corrections.
 
 **Steerability.** Short, concrete instructions that can be checked hold up. Long chains of reasoning drift, and a model can follow the letter of an instruction while missing its point. When an output is literally correct and useless, restating the goal usually fixes it.
 
@@ -64,7 +64,7 @@ An FDE needs this because customers judge the whole technology by the first fail
 
 Every fix has a price. Asking for a supporting quote behind every claim makes answers longer and slower. Supplying context again costs tokens on every call. Moving work into code means someone writes and maintains that code.
 
-**In the bank case.** A review agent drafts a memo that cites a paragraph of Notice 626 from the Monetary Authority of Singapore (MAS) for the review frequency rule, and the paragraph says something else. The number looks right because paragraph numbers in regulations look alike.
+**In the bank case.** A review agent drafts a memo that cites a paragraph of Notice 626 from the Monetary Authority of Singapore (MAS) for the review frequency rule. The paragraph says something else. The number looks right because paragraph numbers in regulations look alike.
 
 That is next token prediction meeting a gap in knowledge. Telling the agent to "be accurate" does nothing. Giving it a tool that returns the text of the Notice, and requiring it to quote the paragraph it relies on, lets a reviewer check the claim in seconds.
 
@@ -93,7 +93,7 @@ Who runs the loop is the first architecture decision. Claude offers three answer
 
 The Agent SDK "gives you the same tools, agent loop, and context management that power Claude Code" ([Claude Docs](https://code.claude.com/docs/en/agent-sdk/overview)). Its control surface is what makes it auditable: allow and deny rules, permission modes, limits on turns and spend, and hooks that "run in your application process, not inside the agent's context window" ([Claude Docs](https://code.claude.com/docs/en/agent-sdk/agent-loop)).
 
-Managed Agents moves the loop and the sandbox to Anthropic. You work with four primitives: an agent (model, system prompt and tools), an environment (where it runs and its network settings), a session (one run of the agent in that environment) and the events you send and read while it runs ([Anthropic Academy](https://academy.claude.com/courses/claude-platform-101)).
+Managed Agents moves the loop and the sandbox to Anthropic. You work with four primitives. An agent is the model, system prompt and tools. An environment covers where it runs and its network settings. A session is one run of the agent in that environment. Events are what you send and read while it runs ([Anthropic Academy](https://academy.claude.com/courses/claude-platform-101)).
 
 Credentials sit in vaults, and the sandbox only holds a placeholder that "is substituted with the real secret at egress" ([Claude Docs](https://platform.claude.com/docs/en/managed-agents/vaults)). A self-hosted version "keeps the managed harness while the agent runs on premises" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)).
 
@@ -111,7 +111,7 @@ The second decision is what goes into the context window on each turn, because y
 
 Production agents usually layer all four.
 
-The third decision is the platform, and it limits the other two. *Claude Platform 101* warns that Amazon Bedrock does not support code execution, Agent Skills or the MCP connector, and that Managed Agents on Bedrock is operated by AWS with a different client. Check the feature list on the customer's cloud before you design around a feature.
+The third decision is the platform, and it limits the other two. *Claude Platform 101* warns that Amazon Bedrock does not support code execution, Agent Skills or the MCP connector. It adds that Managed Agents on Bedrock is operated by AWS with a different client. Check the feature list on the customer's cloud before you design around a feature.
 
 The trade-off across all three options is control against operations. The more of the loop you own, the more you can log and restrict, and the more you have to run.
 
@@ -123,7 +123,7 @@ An agent is only as useful as what it can reach and what it knows how to do. Cla
 
 The rule is about who maintains the integration. You maintain a tool you write. A skill is a set of instructions and may connect to nothing at all. An MCP server is maintained by whoever publishes it, so when their API changes, they update the server and you change nothing.
 
-Inside a large company the rule bends in a useful direction. To the team building one agent, the bank's case system is someone else's system, and its owner can wrap it in an MCP server that every agent in the company shares.
+Inside a large company the rule bends in a useful direction. To the team building one agent, the bank's case system is someone else's system. Its owner can wrap it in an MCP server that every agent in the company shares.
 
 Anthropic's method groups the reads and writes each step needs into servers, "usually one per source system", and asks you to "design tools around the agent's tasks rather than mirroring every API endpoint" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). One tool called `get_overdue_reviews` beats twenty thin wrappers around REST endpoints, because every tool description takes context and every extra choice is a chance to pick the wrong one.
 
@@ -147,7 +147,7 @@ These pieces are what an FDE ships. Anthropic's FDE posting asks candidates to "
 
 Anthropic's FDEs run an engagement with a method of "five phases and 13 steps", from choosing a use case to keeping the agent working after launch ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). This part follows the method with two changes I made for teaching.
 
-Defining done comes straight after discovery: the method writes acceptance criteria after the architecture, but they decide much of it. Infrastructure and security get sections of their own, drawn from other Notes from the Field articles, and Figure 1 draws them beside the steps: both start in week one and run alongside everything else. The method's step 04, designing the agent platform, covers the MCP servers, the runtime and the supporting infrastructure, so the infrastructure section starts from it.
+Defining done comes straight after discovery: the method writes acceptance criteria after the architecture, but they decide much of it. Infrastructure and security get sections of their own, drawn from other Notes from the Field articles. Figure 1 draws them beside the steps: both start in week one and run alongside everything else. The method's step 04, designing the agent platform, covers the MCP servers, the runtime and the supporting infrastructure, so the infrastructure section starts from it.
 
 The table maps the method's steps to the sections below.
 
@@ -163,7 +163,7 @@ The table maps the method's steps to the sections below.
 
 ### Choose the problem worth solving
 
-Most enterprises Anthropic works with have "anywhere from tens to hundreds of proposed agentic use cases", and the FDE's first job is to narrow that list ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). The method uses two checkpoints: is the work agent-shaped, and is the organization ready to build it?
+Most enterprises Anthropic works with have "anywhere from tens to hundreds of proposed agentic use cases", and the FDE's first job is to narrow that list ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). The method uses two checkpoints: whether the work is agent-shaped and whether the organization is ready to build it.
 
 Before scoring a use case, rule out the other solutions. "An ML model is often better for prediction, an OR solver for optimization, plain code for fully deterministic workflows, and a single API call for a one-pass classification or summarization task."
 
@@ -171,19 +171,35 @@ Real processes mix these, so the method judges a process step by step and writes
 
 What is left goes through a checklist with two halves.
 
-1. **Technical shape: can an agent do this well?** Orchestration (several steps and systems, with reasoning between them), judgment (context, ambiguity or policy to interpret), steerability (a written procedure exists or could be written in days), verifiable output (a report, an extraction or a decision memo that can be checked) and definability (the trigger, the inputs and "done" each fit in one sentence).
-2. **Commercial shape: should we build it?** Business value (a measurable outcome), volume and frequency (enough cases to clear an ROI bar once cost per case is included), error tolerance, compensating controls (such as a maker-checker process, so that one missed check does not always lead to an agent error reaching the final output) and durability (still worth having in a year).
+1. **Technical shape: can an agent do this well?** The checklist has five parts:
+    - Orchestration: several steps and systems, with reasoning between them.
+    - Judgment: context, ambiguity or policy to interpret.
+    - Steerability: a written procedure exists or could be written in days.
+    - Verifiable output: a report, an extraction or a decision memo that can be checked.
+    - Definability: the trigger, the inputs and "done" each fit in one sentence.
+2. **Commercial shape: should we build it?** The checklist has five parts:
+    - Business value: a measurable outcome.
+    - Volume and frequency: enough cases to clear an ROI bar once cost per case is included.
+    - Error tolerance.
+    - Compensating controls: such as a maker-checker process, so that one missed check does not always lead to an agent error reaching the final output.
+    - Durability: still worth having in a year.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/forward-deployed-engineering/ext_use_case_grid.png" width="2040" height="1500" alt="Technical fit against commercial fit. The top right gets built first. Each off-diagonal square has one case left to prove: the technical case, or the business case." loading="lazy" decoding="async">
   <figcaption><strong>Figure 4.</strong> Technical fit against commercial fit. The top right gets built first. Each off-diagonal square has one case left to prove: the technical case, or the business case.<span class="pb-cap-src">Image source: <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">Sticha, 2026</a>.</span></figcaption>
 </figure>
 
-A use case can be agent-shaped and valuable and still not be ready. The readiness checkpoint asks for named systems with confirmed credentials and network paths, written procedures and known edge cases, read access to live data, the right people (a business decision owner who can settle disputed cases, experts with weekly time for review, an engineer for the connectors, an executive sponsor) and a security review path that has already started.
+A use case can be agent-shaped and valuable and still not be ready. The readiness checkpoint asks for five things:
+
+1. Named systems with confirmed credentials and network paths.
+2. Written procedures and known edge cases.
+3. Read access to live data.
+4. The right people: a business decision owner who can settle disputed cases, experts with weekly time for review, an engineer for the connectors and an executive sponsor.
+5. A security review path that has already started.
 
 "In our experience, most of the schedule risk in a build sits in this list." A use case that fails here is delayed with a short list of what has to change.
 
-The checkpoints have a cost. Scoring tens of use cases and chasing readiness takes weeks before anything is built, and the checklist says no, or not yet, to sponsors who expected a yes. What they buy is a first agent on work where both the technical and the business case are already made, and a first success is what earns the second engagement.
+The checkpoints have a cost. Scoring tens of use cases and chasing readiness takes weeks before anything is built, and the checklist says no, or not yet, to sponsors who expected a yes. What they buy is a first agent on work where both the technical and the business case are already made. A first success is what earns the second engagement.
 
 **In the bank case.** Overdue periodic KYC reviews pass the technical half:
 
@@ -193,13 +209,13 @@ The checkpoints have a cost. Scoring tens of use cases and chasing readiness tak
 4. The output is a disposition memo with evidence.
 5. The trigger (a review past its due date), the input (the customer file) and "done" (a drafted disposition a reviewer can accept or reject) each fit in a sentence.
 
-Commercially, the backlog carries regulatory pressure, and the return can be estimated before any data arrives. With illustrative numbers that I chose: if 300 files are overdue and a manual periodic review takes about three hours, clearing the backlog by hand costs about 900 reviewer hours. If the agent assembles each file and drafts the disposition so that a reviewer needs about one hour to decide, the same backlog costs about 300 reviewer hours plus the agent's run cost.
+Commercially, the backlog carries regulatory pressure, and the return can be estimated before any data arrives. Take illustrative numbers that I chose. If 300 files are overdue and a manual periodic review takes about three hours, clearing the backlog by hand costs about 900 reviewer hours. If the agent assembles each file and drafts the disposition, a reviewer needs about one hour to decide. The same backlog then costs about 300 reviewer hours plus the agent's run cost.
 
 The saving repeats, because higher-risk customers come up for review again. MAS's guidelines give yearly review as an example. Error tolerance is low for sanctions and PEPs, which is acceptable only because the bank already has maker-checker review and QA sampling. The readiness questions are sharper: who settles a disputed case, and do the reviewers have weekly hours for the project while the backlog is still growing?
 
 ### Run discovery and write the scope
 
-Discovery fills in what the checkpoints need to know, and it is hard because the knowledge of how the work is done "is not written down, and where it is, it is often out of date." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). The method runs deep-dive sessions with subject matter experts (SMEs), watches the workflow end to end, and records baseline metrics: volume, cycle time, error rate and whatever quality measure the team already uses.
+Discovery fills in what the checkpoints need to know, and it is hard because the knowledge of how the work is done "is not written down, and where it is, it is often out of date." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). The method runs deep-dive sessions with subject matter experts (SMEs) and watches the workflow end to end. It records baseline metrics: volume, cycle time, error rate and whatever quality measure the team already uses.
 
 The output is an agent requirements document (ARD), which covers the business problem, the current workflow, the proposed scope, guardrails and human review, success criteria, security, and roles, risks and timeline. The method's advice is to open the ARD on day one, before most sections can be filled, so that its gaps set the agenda for each session. An expert's hour spent on a gap is worth more than an hour of open questions.
 
@@ -217,9 +233,9 @@ When two stakeholders disagree, for example a sponsor who wants throughput and a
 
 Discovery ends in a scope that someone signs. At Anthropic that document belongs to a technical deployment lead who works beside the FDEs. The posting for that role asks for SOWs (statements of work) "with clear scope, milestones, dependencies, success criteria, and value hypotheses", and for leading discovery to "define MVP scope" ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5017903008)).
 
-A value hypothesis is a sentence that can turn out false, such as this one: drafting cuts reviewer time per periodic review from three hours to one, with no rise in QA findings. Its baseline is the number measured during discovery, and the KPI is the same measurement after launch. The scope lists what is out as plainly as what is in, because anything left unsaid is what each stakeholder assumes is included.
+A value hypothesis is a sentence that can turn out false. One example: drafting cuts reviewer time per periodic review from three hours to one, with no rise in QA findings. Its baseline is the number measured during discovery, and the KPI is the same measurement after launch. The scope lists what is out as plainly as what is in, because anything left unsaid is what each stakeholder assumes is included.
 
-The Residency's final practical tested exactly this step, and the participant called it the hardest part: about ten hours of interviews with AI-played stakeholders, where Claude could not yet tell which questions were worth digging into ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=149s)). *AI Fluency for builders* starts its running project the same way, with a lesson in which you write no code at all: decompose the customer's problem first, then decide what AI does at each step ([Anthropic Academy](https://academy.claude.com/courses/ai-fluency-for-builders)).
+The Residency's final practical tested exactly this step. The participant called it the hardest part: about ten hours of interviews with AI-played stakeholders, where Claude could not yet tell which questions were worth digging into ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=149s)). *AI Fluency for builders* starts its running project the same way, with a lesson in which you write no code at all. You decompose the customer's problem first, then decide what AI does at each step ([Anthropic Academy](https://academy.claude.com/courses/ai-fluency-for-builders)).
 
 The trade-off is expert time. Thorough discovery uses hours of the same people who keep the business running. The ARD-gap agenda is how you spend those hours well. A scope signed too early has the opposite cost: it fixes whatever you misunderstood, and the eval later measures the wrong thing precisely.
 
@@ -235,7 +251,7 @@ The trade-off is expert time. Thorough discovery uses hours of the same people w
 8. The QA lead, whose sampling becomes the baseline.
 9. A platform engineer.
 
-With a limited number of conversations, I would start with the Head of Financial Crime Operations (problem, workflow, decision owner), then watch the senior analyst's screen, then talk to the Deputy MLRO, the QA lead and the data platform head, and keep the COO for signing the scope.
+With a limited number of conversations, I would start with the Head of Financial Crime Operations (problem, workflow, decision owner). Then I would watch the senior analyst's screen, and after that talk to the Deputy MLRO, the QA lead and the data platform head. I would keep the COO for signing the scope.
 
 ### Define done before you build
 
@@ -263,17 +279,23 @@ Five of 50 is 10%, so the floor is 90%. If one wrong answer cost $1,000 because 
 
 The course then traces a "Description Chain" from the user's voice to a requirement, a technical spec, an instruction to the AI and the tests. When the code works and the product does not, the break is upstream of the prompt. Finished work is judged through five lenses, correctness, quality, fit, experience and responsibility, and someone makes the call to ship it, fix it or stop it.
 
-The Residency's final practical forced this step into a form: before seeing any data, the participant had to say what he would build first, what he would leave out and why, and how he would test it ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=176s)). That form is a small acceptance-criteria document. "Leave out" is the scope decision, and "how to test" is the first draft of the eval.
+The Residency's final practical forced this step into a form. Before seeing any data, the participant had to say what he would build first, what he would leave out and why, and how he would test it ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=176s)). That form is a small acceptance-criteria document. "Leave out" is the scope decision, and "how to test" is the first draft of the eval.
 
 The trade-off is between locking too early and never locking. A bar agreed before any experiment may be wrong. A bar that is never locked lets every stakeholder move it. Adjusting once on real data and then locking is the compromise.
 
-**In the bank case.** The critical errors, written as things the agent could do: drafting a "clear" disposition on a true sanctions match, failing to escalate a hit on a PEP, and recommending closure while a required document is missing. None of them gets a percentage target, because a percentage admits some misses.
+**In the bank case.** The critical errors, written as things the agent could do:
 
-They are enforced by design: the agent can only draft, a person decides every disposition, and code checks that every sanctions or PEP hit in the screening results appears in the draft as an escalation. Entitlements: read the case system and the screening results, save draft notes, nothing else.
+1. Drafting a "clear" disposition on a true sanctions match.
+2. Failing to escalate a hit on a PEP.
+3. Recommending closure while a required document is missing.
+
+None of them gets a percentage target, because a percentage admits some misses.
+
+They are enforced by design. The agent can only draft, a person decides every disposition, and code checks that every sanctions or PEP hit in the screening results appears in the draft as an escalation. Entitlements: read the case system and the screening results, save draft notes, nothing else.
 
 The eval then checks that design, but it cannot prove a rate. With zero misses in n independent cases, the 95% upper bound on the true miss rate is about 3/n, the "rule of three" ([Hanley and Lippman-Hand, 1983](https://doi.org/10.1001/jama.1983.03330370053031)). Thirty seeded cases without a miss show only that the rate is probably below 10%. Showing below 1% takes about 300.
 
-Routine fields on low-risk files get a floor the Meridian way. With illustrative numbers: if the agent drafts 60 low-risk files a week and the QA team can rework 6 wrong drafts a week, 6 of 60 is 10%, so the floor is 90%.
+Routine fields on low-risk files get a floor the Meridian way. With illustrative numbers, suppose the agent drafts 60 low-risk files a week and the QA team can rework 6 wrong drafts a week. Then 6 of 60 is 10%, so the floor is 90%.
 
 ### Ask for the infrastructure in week one
 
@@ -284,8 +306,8 @@ The same article offers an explanation for why agents spread fastest in software
 The production-ready stack has seven parts. Each is easiest to understand through what goes wrong without it.
 
 1. **Backend access and capacity.** Without an API there is no tool to call. Capacity is the part people forget: internal systems are rate-limited for people clicking, and an agent makes many concurrent calls. Estimate the agent's peak load and load-test a replica before the first production run.
-2. **A test case schema and data intake.** Experts can rarely put years of judgment into words on request, but they can look at one case and say what is wrong with it, as in "that's wrong, a small overage from this supplier is always the freight surcharge." Agree a schema for test cases with them first, and open an approved channel for submitting cases. Then use the business's own records: every closed case already holds an input and a human decision, so a frozen copy of closed cases becomes ground truth before the agent exists. Hide each case's resolution from the agent during evals.
-3. **An MCP gateway.** Without one, every system is a separate integration with its own credential, security review and audit log. A gateway gives the agent one endpoint, checks identity, authorizes each tool, logs every call, and routes eval traffic to the frozen copy and production traffic to the live systems, based on which credential the agent uses.
+2. **A test case schema and data intake.** Experts can rarely put years of judgment into words on request. They can, though, look at one case and say what is wrong with it, as in "that's wrong, a small overage from this supplier is always the freight surcharge." Agree a schema for test cases with them first, and open an approved channel for submitting cases. Then use the business's own records. Every closed case already holds an input and a human decision, so a frozen copy of closed cases becomes ground truth before the agent exists. Hide each case's resolution from the agent during evals.
+3. **An MCP gateway.** Without one, every system is a separate integration with its own credential, security review and audit log. A gateway gives the agent one endpoint. It checks identity, authorizes each tool and logs every call. It routes eval traffic to the frozen copy and production traffic to the live systems, based on which credential the agent uses.
 4. **An agent runtime.** A laptop is fine for a demo. One hundred test cases with five trials each is already 500 runs, and a score from an environment you will not deploy means little. The runtime pins the harness in a container with a network policy, and both evals and production run there.
 5. **An observability platform.** Every run leaves a transcript: each tool call, what came back and what the agent decided next. Stored with the versions that produced it, a transcript is how you explain a failure. Experts need it too, as one page showing the case, the agent's answer, the expected answer and the transcript.
 6. **An evaluation harness.** One command runs every case, grades the results and reports a score. During an eval, the agent's writes go to a log, and the real systems stay untouched.
@@ -333,7 +355,7 @@ The trade-off is between asking for everything before the use case has shown val
 
 Design starts from the process. The method first asks what the end-to-end workflow should look like with an agent in it: some steps disappear, some are added, and some move to people ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)).
 
-The target state is written at the same level of detail as the current state, so SMEs can lay the two side by side and confirm that nothing they do today has been dropped. Only then comes the agent architecture: triggers, tools, decision points, escalation paths, and how the work splits into subagents and tools.
+The target state is written at the same level of detail as the current state. SMEs can then lay the two side by side and confirm that nothing they do today has been dropped. Only then comes the agent architecture: triggers, tools, decision points, escalation paths, and how the work splits into subagents and tools.
 
 Where the path is known in advance, a workflow written in code is simpler and easier to test than an agent. Anthropic's catalog of patterns (prompt chaining, routing, parallelization, orchestrator and workers, evaluator and optimizer) starts from that point and recommends the simplest pattern that works ([Anthropic, 2024](https://www.anthropic.com/engineering/building-effective-agents)).
 
@@ -350,11 +372,15 @@ The article names the usual cause: enterprises "give each team or problem type i
   <figcaption><strong>Figure 7.</strong> Splitting by problem type loses context at every handoff. Splitting by context keeps the work with the agent that already knows it and hands only a self-contained task, such as running the tests, to a separate verifier.<span class="pb-cap-src">Image source: <a href="https://claude.com/blog/building-agents-when-to-fold-subagents-into-your-main-agent-loop">Sarkis, 2026</a>.</span></figcaption>
 </figure>
 
-Subagents still earn their place in three situations, by the same article: when context bloat measurably degrades the single loop, when several tasks need fresh context windows in parallel that can be thrown away afterwards, and when one agent struggles to choose among its tools or holds conflicting instructions.
+Subagents still earn their place in three situations, by the same article:
+
+1. Context bloat measurably degrades the single loop.
+2. Several tasks need fresh context windows in parallel that can be thrown away afterwards.
+3. One agent struggles to choose among its tools or holds conflicting instructions.
 
 Its recipe for existing systems is to "Fold subagents into the main agent one at a time by turning each one's prompts into skills and API calls into MCP tools." This is why the previous sections matter: skills that load on demand are what let one agent cover many case types.
 
-One agent has a cost of its own. It needs every permission that any of its steps needs. When two steps belong to owners who must not share access, that is a sound reason to split, and it is the one reason on the list that a better model will not remove.
+One agent has a cost of its own. It needs every permission that any of its steps needs. When two steps belong to owners who must not share access, that is a sound reason to split. It is the one reason on the list that a better model will not remove.
 
 **In the bank case.** One review agent carries skills per risk tier and for screening dispositions. The due-date calculation and the document checklist are plain code. Adverse media searches across every connected party run as parallel subagents with fresh contexts, each returning a short summary. High-risk files get a separate verifier that checks the draft against the evidence, because the accuracy bar there is the highest.
 
@@ -371,13 +397,13 @@ An eval is a test for an agent, and it has a vocabulary worth learning precisely
 
 *Introduction to evals* explains the three graders as an exam ([Anthropic Academy](https://academy.claude.com/courses/introduction-to-evals)). The teacher writes the exam and its answer key before anyone sits it. A machine grades the multiple-choice part from the key. A teaching assistant grades the essays from a grading guide, and the teacher grades a few essays first before trusting the assistant with the rest.
 
-In eval terms: code checks every field it can check exactly, a model judge with a written rubric grades the free text, and people grade a sample before you trust the judge. Anthropic's evals guide adds that "LLM-as-judge graders should be closely calibrated with human experts" ([Anthropic, 2026](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)).
+In eval terms, code checks every field it can check exactly. A model judge with a written rubric grades the free text. People grade a sample before you trust the judge. Anthropic's evals guide adds that "LLM-as-judge graders should be closely calibrated with human experts" ([Anthropic, 2026](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)).
 
 You can start small: "20-50 simple tasks drawn from real failures is a great start." Because agents are not deterministic, you also need to decide what a pass means across several trials.
 
 The guide defines two measures. The first, pass@k, is the chance that at least one of k trials succeeds. The second, pass^k, is the chance that all k succeed. With a per-trial success rate of 75% and three trials, pass@3 is 1 − 0.25³ ≈ 98%, while pass^3 is 0.75³ ≈ 42%. The guide's rule: "pass@k for tools where one success matters, pass^k for agents where consistency is essential." An agent that drafts compliance decisions belongs in the second group.
 
-The data matters more than the grader. Anthropic's method builds a golden dataset from snapshots of the production systems the agent reads, for every case in a period, served through mock MCP servers shaped like production ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). It sets six rules for the set:
+The data matters more than the grader. Anthropic's method builds a golden dataset from snapshots of the production systems the agent reads, for every case in a period. Mock MCP servers shaped like production serve it ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). It sets six rules for the set:
 
 1. Freeze inputs as the agent will see them. If production data is messy, the eval data stays messy.
 2. Match production proportions of common paths, edge cases and hard variants.
@@ -401,11 +427,11 @@ The evals course adds a rule that saves money: sort the failures and "fix the pr
 
 A line or two in the prompt fixed it: what to return when the report holds no answer, and a supporting quote before each answer. Haiku then scored 100%. Models that clear the floor are compared by cost per completed task, the run cost divided by the tasks done right. "You divide by completed tasks, not by calls", because wrong answers are billed too ([Anthropic Academy](https://academy.claude.com/courses/introduction-to-evals/when-to-use-what-model)).
 
-After launch the eval keeps working in three places. A smoke eval of 10 of the 50 cases, chosen to cover every kind of report, runs on every pull request, with an 88% threshold set as a required check, so a prompt edit that breaks cases cannot merge.
+After launch the eval keeps working in three places. A smoke eval of 10 of the 50 cases, chosen to cover every kind of report, runs on every pull request. An 88% threshold is set as a required check, so a prompt edit that breaks cases cannot merge.
 
-The full suite runs through the Batch API, which costs half as much because nobody waits for it. A nightly sample of live traffic is graded by a judge, an alert fires when a night scores more than two standard deviations below the recent average, and each failure becomes a new case ([Anthropic Academy](https://academy.claude.com/courses/introduction-to-evals/evals-in-production)).
+The full suite runs through the Batch API, which costs half as much because nobody waits for it. A judge grades a nightly sample of live traffic. An alert fires when a night scores more than two standard deviations below the recent average, and each failure becomes a new case ([Anthropic Academy](https://academy.claude.com/courses/introduction-to-evals/evals-in-production)).
 
-The last step before go-live is shadow mode: the agent runs on live cases alongside the current process without acting on its output, and SMEs grade both on the same rubric ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). Shadow mode measures cost and latency on real work and surfaces integration problems that never appear in a test environment.
+The last step before go-live is shadow mode. The agent runs on live cases alongside the current process without acting on its output, and SMEs grade both on the same rubric ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). Shadow mode measures cost and latency on real work and surfaces integration problems that never appear in a test environment.
 
 The trade-off is realism against time. The most realistic data is the slowest to get, which is why the previous section asks for it in week one.
 
@@ -423,11 +449,11 @@ Google's EU endpoint says that "Geographies outside the European Union political
 
 **What is stored, and for how long?** Anthropic states that "retained data is never used for model training without your express permission", and zero data retention (ZDR) is available by contract ([Claude Docs](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention)). ZDR does not cover every feature: "Claude Managed Agents is a stateful resource; session transcripts persist until you delete them."
 
-Your own transcripts count as well. They contain whatever the agent read, so compliance decides where they are stored, who can open them and how long they are kept, and the expert review page has to be hosted inside the customer's network with single sign-on ([Bricken, 2026](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)).
+Your own transcripts count as well. They contain whatever the agent read, so compliance decides where they are stored, who can open them and how long they are kept. The expert review page has to be hosted inside the customer's network with single sign-on ([Bricken, 2026](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)).
 
 **What can the agent touch?** Asking a person before every action protects less than it seems. In Anthropic's measurements, "users approved roughly 93% of permission prompts." Its answer is to contain the environment first: an OS-level sandbox that allows writes only inside the workspace and denies network access by default brought "an 84% reduction in permission prompts" ([Anthropic, 2026](https://www.anthropic.com/engineering/how-we-contain-claude)).
 
-The entitlements from the acceptance criteria become identities and permissions here. Connectors also inherit the user's own access: if a person cannot open a record in the source system, Claude cannot open it through that person's connector either ([Anthropic Academy](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence)). An agent that reads outside text, such as news articles or customer emails, can also read instructions planted in it, so treat retrieved text as data and keep its write access narrow ([Claude Docs](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)).
+The entitlements from the acceptance criteria become identities and permissions here. Connectors also inherit the user's own access: if a person cannot open a record in the source system, Claude cannot open it through that person's connector either ([Anthropic Academy](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence)). An agent that reads outside text, such as news articles or customer emails, can also read instructions planted in it. Treat retrieved text as data and keep its write access narrow ([Claude Docs](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)).
 
 **Who controls the deployment?** *Deploying Claude Enterprise with confidence* frames the company-wide settings as five decisions taken in order: structure and identity, access, governance of customizations, spend, and visibility ([Anthropic Academy](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence)). The order matters because each decision scopes the next.
 
@@ -435,25 +461,25 @@ Groups come first because every other control attaches to them: which surfaces a
 
 The trade-off is capability against exposure. Every restriction removes something the agent could have done, and read-only first delays the value of writes. To argue for a wider permission, bring eval evidence.
 
-**In the bank case.** The bank is regulated by the Monetary Authority of Singapore (MAS). In the first meeting I would ask whether customer data may leave Singapore for inference, then check the bank's cloud and the provider's documentation on where a request may be served, as the Swiss example shows. Transcripts hold personal data, so they stay in the bank's store. The agent writes only draft notes, and the list of human-only actions comes straight from the critical errors.
+**In the bank case.** The bank is regulated by the Monetary Authority of Singapore (MAS). In the first meeting I would ask whether customer data may leave Singapore for inference. Then I would check the bank's cloud and the provider's documentation on where a request may be served, as the Swiss example shows. Transcripts hold personal data, so they stay in the bank's store. The agent writes only draft notes, and the list of human-only actions comes straight from the critical errors.
 
 ### Go live and hand over
 
-Going to production is mostly repointing. The team deploys the MCP servers, containers and runtime from the test environment, points each tool at the production systems with production credentials, connects the agent to the systems around it, builds the trigger and the user interface, and implements the identities and entitlements from the acceptance criteria ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). A smoke test confirms that the agent reaches every tool and can complete one case.
+Going to production is mostly repointing. The team deploys the MCP servers, containers and runtime from the test environment and points each tool at the production systems with production credentials. It connects the agent to the systems around it and builds the trigger and the user interface. It also implements the identities and entitlements from the acceptance criteria ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). A smoke test confirms that the agent reaches every tool and can complete one case.
 
 If the earlier steps were done, the go/no-go decision is "close to mechanical": the approvers confirm a bar they set, with evidence they asked for. The method names the two ways it still stalls: no single decision owner, and operations that are not ready, meaning no named owner, no rollback trigger and no trained team.
 
-Rollout can happen all at once, by case type, or as a time-boxed pilot. A phased rollout starts with the case types where the agent did best in shadow mode. Human review comes down the same way, against evidence agreed in advance. The rollback trigger should be "specific enough for whoever is on call to act on without a meeting." The people working beside the agent need to know what it does, what it does not do, how to escalate and how to override it, and that overriding it is expected.
+Rollout can happen all at once, by case type, or as a time-boxed pilot. A phased rollout starts with the case types where the agent did best in shadow mode. Human review comes down the same way, against evidence agreed in advance. The rollback trigger should be "specific enough for whoever is on call to act on without a meeting." The people working beside the agent need to know what it does and what it does not do. They also need to know how to escalate, how to override it, and that overriding it is expected.
 
 Maintenance has an owner, named before go-live, usually the use case's tech lead together with the SME lead. The owner keeps the runbooks, eval suite, prompts and rollback procedure current, so people other than the original builders can run and change the agent.
 
 Changes to prompts, tools or the model go through the company's normal release process. Live output gets sampled QA, every change gets a regression eval, and alerts watch drift and cost per case. When the procedure changes, the agent's instructions change with it, and decisions made during the build go back into the procedure.
 
-Models change under you too. Anthropic gives "at least 60 days' notice before retirement" for public models ([Claude Docs](https://platform.claude.com/docs/en/about-claude/model-deprecations)), and new models can reject old requests: Claude Opus 5.5 rejects requests that disable thinking, force a tool choice or prefill the answer, and sampling parameters have to be removed ([Claude Docs](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)). With an eval suite in place, "the team can treat a model upgrade as a routine change rather than a project" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)).
+Models change under you too. Anthropic gives "at least 60 days' notice before retirement" for public models ([Claude Docs](https://platform.claude.com/docs/en/about-claude/model-deprecations)). New models can also reject old requests: Claude Opus 5.5 rejects requests that disable thinking, force a tool choice or prefill the answer. Sampling parameters have to be removed ([Claude Docs](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)). With an eval suite in place, "the team can treat a model upgrade as a routine change rather than a project" ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)).
 
 Practitioners are blunt about this phase. Milos Mandic, an FDE at a startup, writes: "A PoC is a magic trick. Production is plumbing." ([Mandic, 2025](https://www.fdehub.org/p/what-fdes-actually-do-all-week)). Natalie Meurer, who leads agent engineering at Sierra after five years at Palantir, traces how the job description kept changing. The write-up of her talk sums up what stays: "Customer accountability is the continuity beneath the changing job description." ([Meurer, 2026](https://ai.engineer/talks/the-dirty-secret-of-forward-deployed-engineering)).
 
-Handover is a trade-off you accept on purpose. You give up control so that the customer can run the system without you, which is what Anthropic's Staff FDE posting asks for: "deliver production systems the customer can operate" ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5449229008)). The cost arrives later: a team that owns the agent will change it in ways you would not, and the runbook and the eval suite are what keep those changes safe.
+Handover is a trade-off you accept on purpose. You give up control so that the customer can run the system without you, which is what Anthropic's Staff FDE posting asks for: "deliver production systems the customer can operate" ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5449229008)). The cost arrives later: a team that owns the agent will change it in ways you would not. The runbook and the eval suite are what keep those changes safe.
 
 **In the bank case.** The agent drafts for every tier from day one, because the higher-risk files are what the regulator flagged, but review comes down tier by tier. At first a reviewer checks every draft. Sampled QA starts with low-risk individual customers once the evidence agreed with the risk team is in, and every high-risk draft keeps a full review. The rollback trigger is concrete: any critical error found in QA sampling pauses the agent. The owners are the tech lead of KYC operations and the QA lead.
 
@@ -465,13 +491,19 @@ The program sentence ends with changing "how the teams around them work" and tea
 
 At Anthropic, Claude "authors about 80% of the code merged into our codebase today" ([Clinton, 2026](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)). Its playbook describes six stages, plan, design, build, test, deploy and maintain, where "human attention concentrates at the gates" between stages ([Claxton, 2026](https://claude.com/resources/articles/the-ai-native-sdlc-playbook)).
 
-The Residency drew this as background agents, each scoped to one job: a trigger (a pull request event, a schedule, a production alert) starts an agent with its own sandbox and credentials, and a gate, a person or CI, decides what happens next ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=30s)). Products now ship this shape: Claude Ship's agents "take a pull request through review, fixes, and an approval decision", while its Steward agent "is designed not to approve or merge pull requests" ([Claude Docs](https://code.claude.com/docs/en/claude-ship)).
+The Residency drew this as background agents, each scoped to one job. A trigger (a pull request event, a schedule, a production alert) starts an agent with its own sandbox and credentials. A gate, a person or CI, decides what happens next ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=30s)). Products now ship this shape: Claude Ship's agents "take a pull request through review, fixes, and an approval decision", while its Steward agent "is designed not to approve or merge pull requests" ([Claude Docs](https://code.claude.com/docs/en/claude-ship)).
 
 *Claude Code in action* teaches the verification habit that goes with it: verify an unattended run in proportion to how little you watched it ([Anthropic Academy](https://academy.claude.com/courses/claude-code-in-action)). Start from the diff, because the agent's summary can be tidy and still hide a change to a file outside the plan. Make the tests a hook, so the agent cannot skip them or only claim to have run them. Have a fresh session with no memory of the work review the change.
 
 Faster code does not speed up delivery by itself. The write-up of a talk by Cognition's deployed engineering lead puts it plainly: "Faster code generation does little for a backlog stuck in review or waiting on tests nobody writes." ([Wu, 2026](https://ai.engineer/talks/how-forward-deployed-engineering-is-done-at-cognition)).
 
-Anthropic's guide to code modernization makes the same point as a method: define the target, define the "certificate" a change must pass to count as correct, and set a promotion policy for how certified changes reach production at the rate agents produce them. The bottleneck moves from producing changes to getting the organization to review and approve them ([Ezekiel and Tonelli, 2026](https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects)).
+Anthropic's guide to code modernization makes the same point as a method with three parts:
+
+1. Define the target.
+2. Define the "certificate" a change must pass to count as correct.
+3. Set a promotion policy for how certified changes reach production at the rate agents produce them.
+
+The bottleneck moves from producing changes to getting the organization to review and approve them ([Ezekiel and Tonelli, 2026](https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects)).
 
 The trade-off is review capacity. Every agent that opens pull requests adds work at a gate that people staff. Adding agents without moving checks into code, as required checks, hooks or a fresh reviewing session, only lengthens the queue at the gate.
 
@@ -481,11 +513,13 @@ The trade-off is review capacity. Every agent that opens pull requests adds work
 
 Training is not enough. The method's advice is that "Explaining how the agent works often does not change how people work." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)). For each group of users, explain why they should use it: what gets easier, what changes in their day, and what stays with them.
 
-A course titled *Driving enterprise adoption of Claude*, the same title as a course that third-party summaries list as partner-only in the FDE path, is readable on Anthropic's public Skilljar site. It structures adoption as three phases ([Anthropic](https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude)). "Activation establishes technical foundations and organizational readiness". Acceleration scales through governance and a Center of Excellence, and Expansion moves to more advanced uses.
+A course titled *Driving enterprise adoption of Claude* is readable on Anthropic's public Skilljar site. Third-party summaries list a course with the same title as partner-only in the FDE path. The course structures adoption as three phases ([Anthropic](https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude)). "Activation establishes technical foundations and organizational readiness". Acceleration scales through governance and a Center of Excellence, and Expansion moves to more advanced uses.
 
-Its toolkit includes a champions program and train-the-trainer sessions, and it treats the productivity J-curve, a dip before the gain, as an expected part of the change. The page does not say why. My reading is that people slow down while they learn a new way of working and before they trust it, so the first weeks cost time that later weeks repay.
+Its toolkit includes a champions program and train-the-trainer sessions, and it treats the productivity J-curve, a dip before the gain, as an expected part of the change. The page does not say why. My reading is that people slow down while they learn a new way of working and before they trust it. The first weeks cost time that later weeks repay.
 
-Measuring adoption needs care. The enterprise course splits signals into breadth, how many people use it, and depth, how much they rely on it, and treats both as diagnostics. "The month you turn a diagnostic into a quota, members optimize for the number instead of the work." ([Anthropic Academy](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence/adoption-signals)). Its example: one department sat flat at about ten percent active. The settings were fine. Most of that department was field staff who had not been trained yet.
+Measuring adoption needs care. The enterprise course splits signals into breadth, how many people use it, and depth, how much they rely on it, and treats both as diagnostics. "The month you turn a diagnostic into a quota, members optimize for the number instead of the work." ([Anthropic Academy](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence/adoption-signals)).
+
+The course's example: one department sat flat at about ten percent active. The settings were fine. Most of that department was field staff who had not been trained yet.
 
 The trade-off is speed against depth. Mandates and quotas push breadth up fast and teach people to perform usage. Champions and visible wins spread more slowly, and the use they create lasts.
 
@@ -503,7 +537,7 @@ Teaching others closes the loop. Skills, runbooks and the review UI are teaching
 
 The trade-off is the oldest argument in the field: solve this customer's problem fast, or build something general. Qureshi describes the Palantir answer: "Your job was to solve the problem, and not worry about overfitting; PD's job was to take whatever you'd built and generalize it" ([Qureshi, 2024](https://nabeelqu.substack.com/p/reflections-on-palantir)).
 
-Bai's talk argues the other way for an AI platform: FDEs assemble shared platform pieces, keep each customer's unique needs in that customer's build, and feed what repeats back into the platform ([Bai, 2026](https://ai.engineer/talks/forward-deployed-engineering-101)). Which answer fits depends on whether someone is paid to generalize later. Palantir had a product team for that. An FDE team without one piles up one-off code that it then has to maintain.
+Bai's talk argues the other way for an AI platform. FDEs assemble shared platform pieces and keep each customer's unique needs in that customer's build. What repeats goes back into the platform ([Bai, 2026](https://ai.engineer/talks/forward-deployed-engineering-101)). Which answer fits depends on whether someone is paid to generalize later. Palantir had a product team for that. An FDE team without one piles up one-off code that it then has to maintain.
 
 **In the bank case.** What stays behind is the MCP server for the case system, the review skills, the eval suite with its review page, and the runbook. The next use case, perhaps transaction monitoring alerts, reuses the same gateway and runtime.
 
@@ -513,11 +547,11 @@ The Residency's final practical runs over 48 hours. It opens with a handover not
 
 In Singapore, MAS Notice 626 requires banks to keep customer due diligence (CDD) current by "undertaking reviews of existing CDD data, documents and information, particularly for higher risk categories of customers" ([MAS, 2025](https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/mas-notice-626.pdf)). The Notice sets no fixed interval. Its guidelines give an example: "Higher risk customers should be subject to more frequent periodic review (e.g. on an annual basis)" ([MAS, 2025](https://www.mas.gov.sg/-/media/amld-amendments---30-june-2025/guidelines-to-mas-notice-626.pdf)).
 
-Read the earlier sections as the plan this exam asks for. Discovery comes first and fixes the scope: the problem is the overdue periodic reviews, with higher-risk files first because those are the regulator's concern, and the Head of Financial Crime Operations settles disputed cases. MAS has already criticized generic reasons for dismissing screening alerts, such as "profile differs" ([MAS, 2022](https://www.mas.gov.sg/-/media/mas-media-library/publications/monographs-or-information-paper/imd/2022/strengthening-aml-cft-name-screening-practices.pdf)), so the quality of each written rationale is part of the bar. Then come the plan form's three questions.
+Read the earlier sections as the plan this exam asks for. Discovery comes first and fixes the scope. The problem is the overdue periodic reviews, with higher-risk files first because those are the regulator's concern. The Head of Financial Crime Operations settles disputed cases. MAS has already criticized generic reasons for dismissing screening alerts, such as "profile differs" ([MAS, 2022](https://www.mas.gov.sg/-/media/mas-media-library/publications/monographs-or-information-paper/imd/2022/strengthening-aml-cft-name-screening-practices.pdf)), so the quality of each written rationale is part of the bar. Then come the plan form's three questions.
 
-1. **What you will build first.** One review agent that assembles each overdue file, checks it against the bank's risk policy and drafts a disposition with its evidence for a reviewer to decide, for every risk tier, with a verifier on high-risk drafts (Figure 8). It runs on the Agent SDK inside the bank, reaches the case system and the screening vendor through the bank's gateway, and can only save draft notes.
+1. **What you will build first.** One review agent assembles each overdue file, checks it against the bank's risk policy and drafts a disposition with its evidence for a reviewer to decide. It covers every risk tier, with a verifier on high-risk drafts (Figure 8). It runs on the Agent SDK inside the bank, reaches the case system and the screening vendor through the bank's gateway, and can only save draft notes.
 2. **What you will leave out, and why.** The final call on true sanctions matches, PEP approvals and keeping a high-risk customer, because those carry reporting duties or need senior management approval. Also out for now: any write to the case system beyond draft notes, and transaction monitoring, which can come later on the same platform.
-3. **How you will test that it works.** Closed reviews from one quarter, frozen with the decision hidden. Code checks the fields and every escalation, a model judge calibrated against QA grades scores the rationale, and seeded critical-error cases run several trials each and are reported as pass^k. The QA team's existing sample of closed reviews gives the human baseline.
+3. **How you will test that it works.** Closed reviews from one quarter, frozen with the decision hidden. Code checks the fields and every escalation. A model judge calibrated against QA grades scores the rationale. Seeded critical-error cases run several trials each and are reported as pass^k. The QA team's existing sample of closed reviews gives the human baseline.
 
 Rollout follows the go-live section: drafts for every tier from day one, a full human review of every high-risk draft throughout, and sampled QA first on low-risk individual customers.
 
@@ -525,7 +559,7 @@ Anthropic's own financial services agents use the same division of labor: a KYC 
 
 MAS's 2026 guidelines on AI risk add the human side: in designing human oversight, a financial institution should "take into account automation bias and decision fatigue" ([MAS, 2026](https://www.mas.gov.sg/-/media/mas-media-library/regulation/guidelines/bd/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions/guidelines-on-artificial-intelligence-risk-management.pdf)). A reviewer who approves fifty clean drafts in a row stops reading the fifty-first. The review screen and the QA sample should be designed with that in mind.
 
-The participant's own lesson was that communication is the core of the job, and that the plan-before-data order, which felt backwards to an engineer, matches how real projects are sold: an architect talks to the customer, writes a statement of work, and the build starts on real data after the signature ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=183s)).
+The participant's own lesson was that communication is the core of the job. His other lesson was that the plan-before-data order felt backwards to an engineer but matches how real projects are sold. An architect talks to the customer, writes a statement of work, and the build starts on real data after the signature ([Zhang, 2026](https://www.youtube.com/watch?v=_ThJwnhdjEs&t=183s)).
 
 ## Where practitioners disagree
 
@@ -539,9 +573,9 @@ Former Palantir FDEs answer that the difference is whether the field work flows 
 
 **On site, or remote?** Palantir alumni push for sitting with users and watching them work. Some startup FDEs handle about ten clients at once ([Mandic, 2025](https://www.fdehub.org/p/what-fdes-actually-do-all-week)). In an interview about OpenAI's FDE team, led by Colin Jarvis, the team would "rather spend 2 or 3 impactful days instead of 4-5 less impactful" on site ([Ojstersek, 2026](https://newsletter.eng-leadership.com/p/inside-openais-forward-deployed-engineer)). My reading is that the phase decides it: discovery and adoption need people in the room, while build and eval work travels well.
 
-**One generalist, or split roles?** Meurer's talk shows a satirical composite job ad, eight years as a staff engineer, six in direct sales and four as a solutions architect, to show how many jobs the title has absorbed ([Meurer, 2026](https://ai.engineer/talks/the-dirty-secret-of-forward-deployed-engineering)).
+**One generalist, or split roles?** Meurer's talk shows a satirical composite job ad: eight years as a staff engineer, six in direct sales and four as a solutions architect. The ad shows how many jobs the title has absorbed ([Meurer, 2026](https://ai.engineer/talks/the-dirty-secret-of-forward-deployed-engineering)).
 
-Anthropic splits the work. Its postings pair FDEs with technical deployment leads, who own scope, baselines, KPIs and executive briefings ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5017903008)), and its FDE managers work with engagement managers who own delivery logistics and stakeholder management ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5099753008)). Splitting works when an engagement is large enough to pay for two people. A small one still needs one person who can do both.
+Anthropic splits the work. Its postings pair FDEs with technical deployment leads, who own scope, baselines, KPIs and executive briefings ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5017903008)). Its FDE managers work with engagement managers who own delivery logistics and stakeholder management ([Anthropic, 2026](https://job-boards.greenhouse.io/anthropic/jobs/5099753008)). Splitting works when an engagement is large enough to pay for two people. A small one still needs one person who can do both.
 
 A caveat on all of this: the practitioner evidence is stories and company-reported numbers. I found no data on how often engagements fail or which skills predict success.
 
@@ -584,6 +618,7 @@ Cited as:
 
 1. Anthropic. ["Claude Frontier Academy"](https://www.anthropic.com/news/claude-frontier-academy). 2 Oct 2026. Program page: [claude.com/programs/frontier-academy](https://claude.com/programs/frontier-academy).
 2. Orosz, Gergely. ["What are Forward Deployed Engineers, and why are they so in demand?"](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers). The Pragmatic Engineer, 12 Aug 2025.
+3. Zhang, Charles. ["I took part in the FDE training Anthropic is investing $100 million in"](https://www.youtube.com/watch?v=_ThJwnhdjEs) (video in Chinese, 4:02, title translated by me). YouTube, 12 Dec 2026.
 4. Anthropic Academy. [AI capabilities and limitations](https://academy.claude.com/courses/ai-capabilities-and-limitations), [AI Fluency for builders](https://academy.claude.com/courses/ai-fluency-for-builders), [Claude Platform 101](https://academy.claude.com/courses/claude-platform-101), [Introduction to Model Context Protocol](https://academy.claude.com/courses/introduction-to-model-context-protocol), [Introduction to agent skills](https://academy.claude.com/courses/introduction-to-agent-skills), [Claude Code 101](https://academy.claude.com/courses/claude-code-101), [Claude Code in action](https://academy.claude.com/courses/claude-code-in-action), [Deploying Claude Enterprise with confidence](https://academy.claude.com/courses/deploying-claude-enterprise-with-confidence), [Introduction to evals](https://academy.claude.com/courses/introduction-to-evals). Read 15 Dec 2026.
 5. Anthropic. ["Driving enterprise adoption of Claude"](https://anthropic.skilljar.com/driving-enterprise-adoption-of-claude). Anthropic Skilljar.
 6. Sticha, Abby. ["How Anthropic's engineers turn ideas into AI agents"](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents). Claude, 7 Dec 2026.
@@ -618,6 +653,7 @@ Cited as:
 35. Monetary Authority of Singapore. ["Strengthening AML/CFT name screening practices"](https://www.mas.gov.sg/-/media/mas-media-library/publications/monographs-or-information-paper/imd/2022/strengthening-aml-cft-name-screening-practices.pdf). 2022.
 36. Monetary Authority of Singapore. ["Guidelines on Artificial Intelligence Risk Management"](https://www.mas.gov.sg/-/media/mas-media-library/regulation/guidelines/bd/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions/guidelines-on-artificial-intelligence-risk-management.pdf). 7 Oct 2026.
 37. Anthropic. ["Agents for financial services"](https://www.anthropic.com/news/finance-agents). 5 May 2026.
+38. Fan, Bing. [Forward Deployed Engineer: The Playbook for Delivering Customer Value in the AI Era](https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer) (in Chinese, title translated by me). GitHub, 2026.
 39. Hanley, J. A. and A. Lippman-Hand. ["If nothing goes wrong, is everything alright?"](https://doi.org/10.1001/jama.1983.03330370053031). JAMA 249(13), 1983.
 40. bravetraveler. [Comment](https://news.ycombinator.com/item?id=48903682) on "What are Forward Deployed Engineers, and why are they so in demand?". Hacker News, Jul 2026.
 

@@ -3,6 +3,7 @@
 The fixtures come from drafts of the agentic KV post (2026-12-15): an entity's semicolon (Q&amp;A)
 counted as prose, and a sentence starting with "vLLM's" was not split from the one before it.
 """
+import glob
 import os
 import sys
 import unittest
@@ -44,6 +45,23 @@ class Errors(unittest.TestCase):
             "## References\n\n1. A paper; another paper.\n"
         )
         self.assertEqual(rules(text), [])
+
+    def test_title_case_name_is_not_a_contrast(self):
+        self.assertEqual(rules("Test Behavior, Not Implementation asks for observable checks.\n"), [])
+
+    def test_html_table_is_exempt(self):
+        text = "<table>\n<tr><td>Test Behavior, Not Implementation</td></tr>\n</table>\n"
+        self.assertEqual(rules(text), [])
+
+
+class Posts(unittest.TestCase):
+    def test_every_post_has_no_errors(self):
+        bad = []
+        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/*.md"))):
+            with open(p, encoding="utf-8") as fh:
+                errors, _ = style_check.check(fh.read())
+            bad += [f"{os.path.basename(p)}:{n}: {rule}: {hit}" for n, rule, hit in errors]
+        self.assertEqual(bad, [], "\n".join(bad))
 
 
 class Warnings(unittest.TestCase):
