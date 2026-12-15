@@ -18,21 +18,13 @@ tags:
   <figcaption><strong>Figure 1.</strong> The serving stack, top down, and what each layer adds once agent KV has to live for minutes to days. The blue line under each layer names the link of the chain it moves. The post builds up to this picture.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 
-At the vLLM Taiwan study group on December 14 we read [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier). In that post, AMD and Embedded LLM ran an agentic KV cache pool on NVMe SSDs and matched a DRAM pool of the same size. Two questions came up in the room, and they make good guiding problems for a chapter on this topic:
+AI agents now run long sessions. Each turn resends the whole conversation, a median of 142K tokens in one recorded set of Claude Code sessions. Between turns the agent waits minutes or hours for tools, builds and people. More than 96% of those prompt tokens are a prefix the server has already computed. If the server still holds that prefix's KV cache when the next turn arrives, it skips most of the prefill. If it has dropped the KV, it computes the whole prompt again. The problem is where to keep the KV of many paused sessions for hours, cheaply, and still load it back fast.
 
-1. SSD is far slower than DRAM. Why did nothing get worse?
-2. Does every model need its own offloading design?
+GPU memory runs out first. On an eight-GPU server, a dense 70B-class model in BF16 has room for the KV of about ten such sessions. Host DRAM holds more, but its cost grows with every hour of KV it keeps. SSD is priced by the bytes written to it. At November 2026 list prices it becomes the cheaper medium once KV must live longer than about 24 minutes. In a recent test, an NVMe pool served agent traffic as well as a DRAM pool of the same size. Moving the KV there changes every layer of the serving stack, from the API that sells cache lifetimes down to drive endurance.
 
-Both have short answers, but the answers make sense only after a few ideas are in place. This post builds those ideas one at a time:
+This post builds that answer from first principles. It explains what the KV cache holds and how agent traffic turns it into session state. It then shows why SSD wins on price and when its slower reads stay hidden. After that it walks through what each layer of the stack changes, and combines the formulas to size a pool. Two questions run through it: why an SSD pool lost nothing against DRAM, and whether every model needs its own offloading design. Exercises with answers close the post.
 
-1. What the KV cache is, what state each kind of layer keeps, and how prefix caching reuses it.
-2. Why agent traffic turns the cache into session state that must survive for minutes or hours, and how retention, reuse gaps and load decide the hit rate.
-3. Why SSD is the cheapest place to keep that state, and when its slower reads stay hidden.
-4. What each layer of the serving stack changes once the state lives there.
-5. A sizing example that combines the formulas, the chain behind all of it, and the answers to the two questions.
-6. Exercises with answers.
-
-You need to know what a transformer layer is. The post defines every other term on first use. I leave out setup guides, vendor comparisons and most benchmark tables, and link the sources instead. Unless a sentence says otherwise, a measurement comes from the vLLM post (AMD and Embedded LLM, 2026). Its authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, one prefill node and one decode node. The KV pool was UMBP, from AMD's MoRI library.
+Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier) (AMD and Embedded LLM, 2026). Its authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, one prefill node and one decode node. The KV pool was UMBP, from AMD's MoRI library. You need to know what a transformer layer is. The post defines every other term on first use and links setup guides and benchmark tables without repeating them.
 
 **Notation.** These symbols appear throughout.
 
@@ -444,7 +436,7 @@ vLLM's hybrid KV cache manager keeps all these state types in GPU memory in one 
   <figcaption><strong>Figure 12.</strong> One page size and one block pool for full attention, sliding window and linear attention state.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-09-08-vllm-agentx">vLLM Team 2026</a>, Figure 4.</span></figcaption>
 </figure>
 
-This answers the study group's second question. All models share the connector interface. The model's layer types decide what a connector must store, and where a turn can resume.
+This answers the second of the two questions from the opening. All models share the connector interface. The model's layer types decide what a connector must store, and where a turn can resume.
 
 ### KV store: old storage ideas on a new workload
 
