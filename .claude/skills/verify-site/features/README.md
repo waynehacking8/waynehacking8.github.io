@@ -33,5 +33,5 @@ in `../SKILL.md`.
 | --- | --- | --- |
 | Article table of contents | `article-toc.md` | `article-toc.mjs` |
 | Blog topic filter | `blog-filter.md` | `blog-filter.mjs` |
-| 中譯 translation boxes | `translation-boxes.md` | `translation-boxes.mjs` |
+| English-only posts | `english-only.md` | `english-only.mjs` |
 | Readability across all pages | `readability.md` | `tools/readability_audit.mjs` |

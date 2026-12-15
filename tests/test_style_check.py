@@ -30,6 +30,13 @@ class Errors(unittest.TestCase):
         self.assertIn("filler verb", rules("We leverage the cache.\n"))
         self.assertIn("stock emphasis", rules("It's worth noting that hits are cheap.\n"))
 
+    def test_chinese_bans(self):
+        # The agentic KV vault note's 中譯 had 「保留一天而不是31分鐘」 (2026-12-15).
+        self.assertIn("contrast template (X而不是Y, X 不等於 Y)", rules("> 保留一天而不是31分鐘。\n"))
+        self.assertIn("contrast template (不是X，而是Y)", rules("這不是快取策略，而是介面。\n"))
+        self.assertIn("stock conclusion (Chinese)", rules("簡單來說，它是一個池。\n"))
+        self.assertEqual(rules("他說「不是X，而是Y」這種句型。\n"), [])
+
     def test_quotes_code_math_and_references_are_exempt(self):
         text = (
             'The RFC says "a hint; not a lease".\n\n'

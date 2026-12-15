@@ -5,9 +5,10 @@ emoji in anything published, never name the workstation GPU model (say "Blackwel
 and no material from the private CS329Z course wiki. No private local detail either (Wayne,
 2026-12-10): home paths, wstack, vault or raw/ copies, "local copy"; tools/refresh_vault_posts.sh
 keeps those parts of the vault notes out of the posts.
-Exception: posts copied verbatim from Wayne's vault notes (tools/vault_to_post.py) keep the notes'
-Chinese translations, at his request on 2026-12-09. The MFlashKV post is bilingual in the same
-format (English paragraphs, 中譯 callouts), at his request on 2026-12-10. VERBATIM lists them.
+Posts copied from vault notes kept the notes' Chinese translations from 2026-12-09 (the MFlashKV
+post from 2026-12-10) until Wayne reversed it on 2026-12-15: 「把中譯都拿掉」. Since then no post is
+exempt; tools/vault_to_post.py drops the Chinese (tools/english_only.py). CJK_NAMES lists the
+Chinese proper names a post may cite: a channel name and a video title as their authors wrote them.
 Usage: python3 tools/post_copy.py [file.md ...]   (default: docs/blog/*.md); exit 1 on a finding.
 """
 import glob
@@ -25,7 +26,14 @@ RULES = [
      re.compile(r"wstack|~/|/Users/|\braw/|local copy|本機副本|\bvault\b|vault 裡|全文存在", re.I)),
 ]
 CHINESE = RULES[2][0]
-VERBATIM = {"poteto-seven-layers.md", "poteto-software-factory.md", "agent-harness-design-frame.md", "mflashkv-ssd-sparse-kv.md", "inference-engine-lessons.md", "inference-engines-talked-about.md", "forward-deployed-engineering.md"}
+VERBATIM = set()
+CJK_NAMES = ("云八云", "轩辕的编程宇宙", "GPU被卡脖子，MiniMax把KV Cache放到硬盘，绝地反击，一个动画彻底搞懂！")
+
+
+def _drop_names(line):
+    for name in CJK_NAMES:
+        line = line.replace(name, "")
+    return line
 
 
 def findings(text: str, skip=()):
@@ -34,7 +42,7 @@ def findings(text: str, skip=()):
         for name, pat in RULES:
             if name in skip:
                 continue
-            m = pat.search(line)
+            m = pat.search(line if name != CHINESE else _drop_names(line))
             if m:
                 yield n, name, m.group(0)
 

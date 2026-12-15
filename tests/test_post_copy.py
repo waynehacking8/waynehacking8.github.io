@@ -34,11 +34,16 @@ class PostCopyRules(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, [r for _, r, _ in post_copy.findings(line)])
 
-    def test_verbatim_notes_keep_chinese_only(self):
-        self.assertEqual(post_copy.skip_for("docs/blog/poteto-seven-layers.md"), {post_copy.CHINESE})
-        self.assertEqual(post_copy.skip_for("docs/blog/other.md"), set())
-        hits = [r for _, r, _ in post_copy.findings("中譯 — x", post_copy.skip_for("poteto-seven-layers.md"))]
-        self.assertEqual(hits, ["dash punctuation"])
+    def test_no_post_keeps_chinese(self):
+        # Wayne, 2026-12-15: 「把中譯都拿掉」. The vault-copy posts lost their exemption.
+        self.assertEqual(post_copy.skip_for("docs/blog/poteto-seven-layers.md"), set())
+        hits = [r for _, r, _ in post_copy.findings("> 中譯", post_copy.skip_for("poteto-seven-layers.md"))]
+        self.assertEqual(hits, [post_copy.CHINESE])
+
+    def test_cited_chinese_names_pass(self):
+        line = "the animated walkthrough by 轩辕的编程宇宙 and the video by 云八云"
+        self.assertEqual(list(post_copy.findings(line)), [])
+        self.assertIn(post_copy.CHINESE, [r for _, r, _ in post_copy.findings("云八云 說")])
 
     def test_hyphens_and_plain_text_pass(self):
         ok = "TensorRT-LLM on a Blackwell workstation, 2026-12-08, pass^k and sm_90 kernels"

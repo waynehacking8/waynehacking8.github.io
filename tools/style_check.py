@@ -8,6 +8,10 @@ sentences longer than --max-words, question marks outside an Exercises section, 
 paragraphs of more than six sentences. Quoted source words, code, math, links, figures,
 tables, headings and everything from "## Citation" on are skipped.
 
+The Chinese bans from AGENTS.md are checked too, so a vault note's 中譯 can be run through it
+(python3 tools/style_check.py NOTE.md). Quotations in 「...」 are skipped like English ones, and the
+English length rules mean little for Chinese lines (AGENTS.md: no word-count rules for Chinese).
+
 Read each hit before changing the text: the contrast rule also matches a plain list such as
 "fixed, partially fixed, not fixed", and a long sentence is fine when a derivation needs it.
 """
@@ -26,11 +30,17 @@ BANNED = [
     (r"\bin short\b", "stock conclusion"),
     (r"\bbottom line\b", "stock conclusion"),
     (r"\bthe simplest mental model\b", "stock conclusion"),
+    (r"值得注意的是|更重要的是|真正的關鍵是|真正的難點是", "stock emphasis (Chinese)"),
+    (r"一句話總結|總而言之|簡單來說", "stock conclusion (Chinese)"),
+    (r"問題來了", "rhetorical question template (Chinese)"),
 ]
 CONTRAST = [
     (r",\s+not\s+(a|an|the|just|only|\w+ing|\w+)\b", "contrast template (X, not Y)"),
     (r"\bisn'?t about\b[^.]*\bit'?s about\b", "contrast template (not about X, about Y)"),
     (r"\bnot\s+\w+\s*[.,]\s*(it'?s|but)\s", "contrast template (not X. It's Y)"),
+    (r"不是[^，。；\n]{1,30}[，,]\s*而是", "contrast template (不是X，而是Y)"),
+    (r"是[^，。；\n]{1,30}[，,]\s*不是", "contrast template (是X，不是Y)"),
+    (r"而不是|不等於", "contrast template (X而不是Y, X 不等於 Y)"),
 ]
 
 
@@ -56,6 +66,7 @@ def prose(text):
     text = html.unescape(text)
     text = re.sub(r'"([^"\n]*)"', quoted, text)
     text = re.sub(r"“([^”\n]*)”", quoted, text)
+    text = re.sub(r"\u300c([^\u300d\n]*)\u300d", quoted, text)
     return text
 
 

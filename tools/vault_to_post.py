@@ -27,6 +27,9 @@ script only converts Obsidian syntax that MkDocs cannot render:
 9. --breaks TITLE keeps one sentence per line inside callouts with that title (the 中譯 boxes,
    Wayne 2026-12-14): Obsidian shows each line on its own, Python-Markdown would join them,
    so each line that runs on into another text line gets a <br>.
+10. The post is English only (Wayne, 2026-12-15: 「把中譯都拿掉」). The last step,
+   tools/english_only.py, drops the 中譯 callouts, the Chinese subtitles and every other Chinese
+   unit, and keeps the English as it is. The vault note keeps its 中譯.
 
 Every other line is copied byte for byte. Usage:
   python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image FILE \
@@ -44,6 +47,7 @@ import sys
 import markdown
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import english_only  # noqa: E402
 import md_compat  # noqa: E402
 from markdown.extensions.toc import slugify
 
@@ -333,6 +337,7 @@ def main():
             line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
         lines.append(line)
     lines = merge_group_tables(convert_callouts(figure_captions(lines, ROOT), set(a.fold), set(a.breaks)))
+    lines = english_only.strip(lines)
 
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')
