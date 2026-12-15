@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block extrahead %}
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-w.png">
   {{ super() }}
   {# The site has one theme. Drop a dark choice saved before 2026-11-16 so Material does not re-apply it. #}
   <script>try { localStorage.removeItem(new URL("{{ base_url }}/", location).pathname.replace(/\/+$/, "/") + ".__palette"); } catch (e) {}</script>
@@ -155,7 +155,7 @@
   </nav>
 {%- endmacro %}
 <div class="pb-grid">
-<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}{% if is_post and page.toc %} pb-side--compact{% endif %}" aria-label="Profile">
+<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}{% if is_post %} pb-side--post{% endif %}{% if is_post and page.toc %} pb-side--compact{% endif %}" aria-label="Profile">
   {# the frame is display: contents except in the compact post header, where it crops to the face #}
   <span class="pb-avatar-frame"><img class="pb-avatar" src="/assets/profile.webp" width="640" height="640"
        alt="Wei-Cheng (Wayne) Chiu" decoding="async" fetchpriority="high" /></span>
@@ -206,6 +206,9 @@
   </nav>
 </div>
 {% if is_post %}
+{# a post page drops the sidebar photo (2026-12-15, Wayne), so the way back to the
+   post list is an explicit control above the title and again after the text #}
+<a class="pb-back" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
 <h1 class="pb-post-title">{{ page.title }}</h1>
 {% endif %}
 {% if is_post and page.toc %}
@@ -220,6 +223,9 @@
 </details>
 {% endif %}
 {{ super() }}
+{% if is_post %}
+<a class="pb-back pb-back--end" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
+{% endif %}
 </div>
 </div>
 {% endblock %}

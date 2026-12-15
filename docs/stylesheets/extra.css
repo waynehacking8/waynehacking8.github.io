@@ -1486,3 +1486,55 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 /* Portrait diagrams (pb-narrow on the figure) are drawn narrow so their labels stay legible
    in a phone column. On wider screens cap them, or one figure would fill the screen height. */
 .md-typeset .pb-article-hero.pb-narrow { max-width: 26rem; margin-inline: auto; }
+
+/* ---------- post pages: no sidebar photo, an explicit way back (2026-12-15) ----------
+   Wayne: on a post the photo goes, and the reader gets a button back to the
+   post list. main.html sets pb-side--post on a full load; pb-filter.js keeps
+   it in step on soft navigation, as it does for pb-side--compact. */
+.pb-side--post .pb-avatar-frame,
+.pb-side--post img.pb-avatar { display: none; }
+@media (min-width: 1024px) {
+  .pb-side.pb-side--compact.pb-side--post { grid-template-columns: minmax(0, 1fr); }
+  .pb-side--compact.pb-side--post :is(.pb-name, .pb-cjk, .pb-icons) { grid-column: 1; }
+}
+@media (max-width: 1023px) {
+  .pb-side.pb-side--post,
+  .pb-side.pb-side--post:not(.pb-side--home) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "social" "quote";
+  }
+}
+@media (min-width: 580px) and (max-width: 1023px) {
+  .pb-side.pb-side--post,
+  .pb-side.pb-side--post:not(.pb-side--home) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name name" "social quote";
+  }
+}
+.md-typeset a.pb-back,
+a.pb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 5px 14px 5px 10px;
+  border: 1px solid var(--pb-line);
+  border-radius: 999px;
+  background: var(--pb-card);
+  color: var(--pb-muted);
+  font-family: var(--pb-ui-font);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.pb-back__arrow { font-size: 15px; transition: transform 0.2s; }
+@media (hover: hover) {
+  .md-typeset a.pb-back:hover,
+  a.pb-back:hover { background: var(--pb-chip-bg); border-color: var(--pb-chip-bg); color: var(--pb-ink); text-decoration: none; }
+  a.pb-back:hover .pb-back__arrow { transform: translateX(-3px); }
+}
+a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px; }
+.md-typeset a.pb-back--end,
+a.pb-back--end { margin: 40px 0 8px; }

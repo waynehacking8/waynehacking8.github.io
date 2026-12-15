@@ -269,6 +269,8 @@
     /* soft navigation keeps the sidebar, so its compact state follows the TOC here */
     var side = slot.closest(".pb-side");
     if (side) side.classList.toggle("pb-side--compact", !!slot.querySelector(".pb-article-toc--desktop"));
+    /* and so does the post state, which hides the photo (main.html sets it on a full load) */
+    if (side) side.classList.toggle("pb-side--post", !!document.querySelector(".pb-main > .pb-post-title"));
   }
 
   function initArticleToc() {
