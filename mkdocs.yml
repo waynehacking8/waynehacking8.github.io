@@ -16,6 +16,7 @@ nav:
   - Blog:
       - blog/index.md
       - blog/agentic-kv-cache-on-ssd.md
+      - blog/forward-deployed-engineering.md
       - blog/agent-harness-design-frame.md
       - blog/poteto-seven-layers.md
       - blog/inference-engines-talked-about.md

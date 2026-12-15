@@ -21,6 +21,12 @@ script only converts Obsidian syntax that MkDocs cannot render:
    or reword it, and each must match, so a renamed heading fails loudly instead of leaking.
    --url points wikilinks to a raw/ copy at the public original (a prefix ending in / maps a
    folder and appends .md). tools/refresh_vault_posts.sh holds the arguments for each post.
+8. Lil'Log-style figures (Wayne, 2026-12-14): an embed followed on the next line by an italic
+   caption `*Figure N. text (Image source: ...)*` becomes a <figure> with a numbered
+   <figcaption>; the source note goes into the pb-cap-src span.
+9. --breaks TITLE keeps one sentence per line inside callouts with that title (the 中譯 boxes,
+   Wayne 2026-12-14): Obsidian shows each line on its own, Python-Markdown would join them,
+   so each line that runs on into another text line gets a <br>.
 
 Every other line is copied byte for byte. Usage:
   python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image FILE \
@@ -28,9 +34,11 @@ Every other line is copied byte for byte. Usage:
       [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"]
 """
 import argparse
+import html
 import os
 import re
 import shutil
+import struct
 import sys
 
 import markdown
@@ -121,10 +129,23 @@ def merge_group_tables(lines):
     return out
 
 
-def convert_callouts(lines, fold_titles=()):
+PLAIN_TEXT = re.compile(r"^(?![\s>|#`!?*+-]|\d+\.\s|<|\$\$)\S")
+
+
+def keep_line_breaks(body):
+    """Add <br> to each text line that the next text line continues (Obsidian shows a break)."""
+    out = list(body)
+    for k in range(len(out) - 1):
+        if PLAIN_TEXT.match(out[k]) and PLAIN_TEXT.match(out[k + 1]) and not out[k].endswith("<br>"):
+            out[k] += "<br>"
+    return out
+
+
+def convert_callouts(lines, fold_titles=(), break_titles=()):
     """Turn Obsidian callout blocks into admonitions; recurse for nested callouts.
 
-    Callouts whose title is in fold_titles become collapsed (???) even when open in the vault.
+    Callouts whose title is in fold_titles become collapsed (???) even when open in the vault;
+    in those whose title is in break_titles each line stays a line (keep_line_breaks).
     """
     lines = md_compat.fix(lines)
     out, i = [], 0
@@ -144,12 +165,69 @@ def convert_callouts(lines, fold_titles=()):
             i += 1
         if fold == "" and title.strip() in fold_titles:
             fold = "-"
+        if title.strip() in break_titles:
+            body = keep_line_breaks(body)
         marker = {"": "!!!", "-": "???", "+": "???+"}[fold]
         title = title.replace('"', "&quot;")
         out.append(f'{marker} {kind} "{title}"' if title else f"{marker} {kind}")
         out.append("")
-        for b in convert_callouts(body, fold_titles):
+        for b in convert_callouts(body, fold_titles, break_titles):
             out.append(("    " + b) if b.strip() else "")
+    return out
+
+
+IMG_MD = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)(?:\{([^}]*)\})?$")
+CAPTION = re.compile(r"^\*(Figure \d+\.)\s+(.*)\*$")
+CAP_SRC = re.compile(r"\s*\((Image source: .*)\)\s*$")
+
+
+def png_size(path):
+    """Width and height of a PNG file, or None for any other file."""
+    with open(path, "rb") as fh:
+        head = fh.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return struct.unpack(">II", head[16:24])
+
+
+def inline_html(text):
+    """Inline Markdown (links, code, emphasis) rendered to HTML without the paragraph tags."""
+    out = markdown.markdown(text)
+    return out[3:-4] if out.startswith("<p>") and out.endswith("</p>") else out
+
+
+def figure_captions(lines, root=None):
+    """Turn an image line followed by an italic 'Figure N.' line into a captioned <figure>."""
+    out, i = [], 0
+    while i < len(lines):
+        img = IMG_MD.match(lines[i])
+        cap = CAPTION.match(lines[i + 1]) if img and i + 1 < len(lines) else None
+        if not cap:
+            out.append(lines[i])
+            i += 1
+            continue
+        _, url, attrs = img.groups()
+        label, text = cap.groups()
+        src = CAP_SRC.search(text)
+        if src:
+            text = text[: src.start()]
+        alt = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text).strip()
+        tags = [f'src="{url}"']
+        size = png_size(os.path.join(root, "docs", url.lstrip("/"))) if root else None
+        if size:
+            tags.append('width="%d" height="%d"' % size)
+        tags.append(f'alt="{html.escape(alt)}"')
+        if attrs and ".pb-diagram" in attrs:
+            tags.append('class="pb-diagram"')
+        tags.append('loading="lazy" decoding="async"')
+        caption = f"<strong>{label}</strong> {inline_html(text.strip())}"
+        if src:
+            caption += f'<span class="pb-cap-src">{inline_html(src.group(1))}</span>'
+        out += ['<figure class="pb-article-hero pb-article-contain">',
+                f"  <img {' '.join(tags)}>",
+                f"  <figcaption>{caption}</figcaption>",
+                "</figure>"]
+        i += 2
     return out
 
 
@@ -201,6 +279,7 @@ def main():
     ap.add_argument("--drop-line", action="append", default=[])
     ap.add_argument("--replace", action="append", default=[], help="'OLD=>NEW'")
     ap.add_argument("--fold", action="append", default=[], help="callout title to show collapsed")
+    ap.add_argument("--breaks", action="append", default=[], help="callout title whose lines stay lines")
     a = ap.parse_args()
 
     links = dict(item.split("=", 1) for item in a.link)
@@ -253,7 +332,7 @@ def main():
         if not in_fence:
             line = WIKILINK.sub(wikilink, EMBED.sub(embed, line))
         lines.append(line)
-    lines = merge_group_tables(convert_callouts(lines, set(a.fold)))
+    lines = merge_group_tables(convert_callouts(figure_captions(lines, ROOT), set(a.fold), set(a.breaks)))
 
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')

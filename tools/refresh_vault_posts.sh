@@ -74,3 +74,12 @@ python3 tools/vault_to_post.py "$VAULT/1_研究/LLM推論專題/最近大家在�
   --image "1_研究/LLM推論專題/attachments/fig_engine_family_tree.png" \
   --link "推理引擎的七個設計啟發=inference-engine-lessons" \
   --tag Serving
+
+python3 tools/vault_to_post.py "$DIR/FDE要會的技能_Anthropic課程與實戰.md" forward-deployed-engineering --fold "中譯" --breaks "中譯" \
+  --vault "$VAULT" --date 2026-12-15 \
+  --description "The skills a forward deployed engineer needs, in the order an engagement uses them: how the model fails, the agent loop, tools and skills, choosing the problem, defining done, infrastructure, evals, security review and handover. Built from Anthropic's FDE curriculum and practitioners' accounts." \
+  --image "4_課程/開發工具與工作流/claude_fde_media/fig_fde_skill_map.png" \
+  --tag Agents --tag Evals --tag Security \
+  --drop-section "Appendix B: Frames from the video" \
+  --drop-section "Appendix C: KYC terms from the final practical" \
+  --drop-section "Appendix D: A note for field application engineers"
