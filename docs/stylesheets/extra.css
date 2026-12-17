@@ -53,6 +53,12 @@
   --pb-ui-font: "Helvetica Neue", Helvetica, Arial, "PingFang TC", sans-serif;
   --md-code-font: var(--pb-mono);
 }
+/* Source Serif 4 is variable with an opsz axis (8..60, mkdocs.yml). Left on auto, the
+   18px body text got the finer high-contrast cut; Wayne prefers the sturdier, wider 13px
+   cut the sidebar TOC shows, so all text uses it (2026-12-17). Playfair has no opsz axis;
+   code opts out so system monospace fonts keep their own. */
+body { font-variation-settings: "opsz" 13; }
+:is(code, pre, kbd, samp) { font-variation-settings: normal; }
 
 /* ---------- light ---------- */
 [data-md-color-scheme="default"] {
