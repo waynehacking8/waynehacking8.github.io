@@ -1457,13 +1457,14 @@ a.pb-back {
   font-weight: 500;
   line-height: 20px;
   text-decoration: none;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background-color 125ms, color 125ms, border-color 125ms;
 }
-.pb-back__arrow { font-size: 15px; transition: transform 0.2s; }
+.pb-back__arrow { font-size: 15px; }
+/* hover inverts like Material's Back to top (same accent colors and 125ms fade); the
+   arrow no longer slides (Wayne, 2026-12-17) */
 @media (hover: hover) {
   .md-typeset a.pb-back:hover,
-  a.pb-back:hover { background: var(--pb-chip-bg); border-color: var(--pb-chip-bg); color: var(--pb-ink); text-decoration: none; }
-  a.pb-back:hover .pb-back__arrow { transform: translateX(-3px); }
+  a.pb-back:hover { background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); color: var(--md-accent-bg-color); text-decoration: none; }
 }
 a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px; }
 /* the top button floats on the title's first line, so the title starts level with it
