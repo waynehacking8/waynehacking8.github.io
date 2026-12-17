@@ -1457,5 +1457,19 @@ a.pb-back {
   a.pb-back:hover .pb-back__arrow { transform: translateX(-3px); }
 }
 a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px; }
+/* the top button floats on the title's first line, so the title starts level with it
+   instead of a button row above it (Wayne, 2026-12-17). No bottom margin: a one-line
+   title (38px line box) still clears the 3px + 32px button. */
+.md-typeset a.pb-back:not(.pb-back--end),
+a.pb-back:not(.pb-back--end) { float: right; margin: 3px 0 0 16px; }
+/* Back to top: centered with auto margins, not Material's translate(-50%). Half of its
+   132.875px width put the text on a fractional device pixel at Windows 125% and 150%
+   scaling, so it stayed blurry until a hover repaint (Wayne, 2026-12-17). The resting
+   state now has no transform; only the hidden state shifts by a whole 4px. [dir] outranks
+   Material's [dir=ltr] .md-top margin and its [dir=rtl] transforms. */
+[dir] .md-top { left: 0; right: 0; width: fit-content; margin-inline: auto; transform: none; }
+[dir] .md-top[hidden] { transform: translateY(4px); }
+/* posts: the title sits 32px under the nav text (20px row padding + 12px), not 60px */
+.pb-nav-row.pb-nav-row--article { margin-bottom: 12px; }
 .md-typeset a.pb-back--end,
 a.pb-back--end { margin: 40px 0 8px auto; }

@@ -208,7 +208,8 @@
 </div>
 {% if is_post %}
 {# a post page drops the sidebar photo (2026-12-15, Wayne), so the way back to the
-   post list is an explicit control above the title and again after the text #}
+   post list is an explicit control floated on the title's first line (2026-12-17)
+   and again after the text #}
 <a class="pb-back" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
 <h1 class="pb-post-title">{{ page.title }}</h1>
 {% endif %}
