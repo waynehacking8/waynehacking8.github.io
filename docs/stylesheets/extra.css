@@ -1469,6 +1469,12 @@ a.pb-back:not(.pb-back--end) { float: right; margin: 3px 0 0 16px; }
    Material's [dir=ltr] .md-top margin and its [dir=rtl] transforms. */
 [dir] .md-top { left: 0; right: 0; width: fit-content; margin-inline: auto; transform: none; }
 [dir] .md-top[hidden] { transform: translateY(4px); }
+/* under 1024px the profile strip comes back on scroll up together with this button and
+   covered it; sit 12px below the strip instead (Wayne, 2026-12-17). Material's JS writes
+   an inline top (its hidden header height + 16px), so only !important can move it. */
+@media (max-width: 1023px) {
+  [dir] .md-top { top: calc(var(--pb-mobile-profile-height, 0px) + 12px) !important; }
+}
 /* posts: the title sits 32px under the nav text (20px row padding + 12px), not 60px */
 .pb-nav-row.pb-nav-row--article { margin-bottom: 12px; }
 .md-typeset a.pb-back--end,
