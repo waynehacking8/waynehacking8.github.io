@@ -1468,9 +1468,11 @@ a.pb-back {
 a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px; }
 /* the top button floats on the title's first line, so the title starts level with it
    instead of a button row above it (Wayne, 2026-12-17). No bottom margin: a one-line
-   title (38px line box) still clears the 3px + 32px button. */
+   title (38px line box) still clears the 3px + 32px button. The title's box still spans
+   the float, and .md-typeset h1 is position: relative, so it painted over the button and
+   took every click; position and z-index lift the button above it (2026-12-17). */
 .md-typeset a.pb-back:not(.pb-back--end),
-a.pb-back:not(.pb-back--end) { float: right; margin: 3px 0 0 16px; }
+a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; margin: 3px 0 0 16px; }
 /* phone: beside the floated button, balanced lines left one word on the first line
    ("FDE:", "TensorRT-"); a 26px title that fills each line reads better (2026-12-17) */
 @media (max-width: 479px) {
