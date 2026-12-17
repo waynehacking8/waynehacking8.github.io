@@ -4,6 +4,12 @@
    violet accents, org chips with real logos, date-pill news.
    ============================================================ */
 
+/* Units: sizes are rem, not px, so the whole site grows with Material's root size (20px,
+   22px from 1600px wide, 24px from 2000px) on a large screen. px numbers in the comments
+   below are at the 20px root. px stays only for borders, outlines, shadows, filters and
+   transforms, where a whole device pixel matters; tests/test_css_units.py enforces it
+   (Wayne, 2026-12-17). */
+
 /* Display face for the CJK name — 莫大毛筆體 (Bakudai Bold), a brush hand.
    Wayne's brief moved twice: the heavy serif was 霸氣 but not artistic, the
    semi-cursive 衡山行書 was 太草. This sits between them — real brush strokes
@@ -118,11 +124,11 @@ body { font-variation-settings: "opsz" 13; }
   flex-wrap: nowrap;
   align-items: baseline;
   /* 0 let the first pill's hover ground butt against the title's last glyph */
-  column-gap: 12px;
+  column-gap: 0.6rem;
   position: static;
   background: var(--pb-card);
-  padding: 20px 40px 20px 24px;
-  margin: 0 -40px 40px -24px;
+  padding: 1rem 2rem 1rem 1.2rem;
+  margin: 0 -2rem 2rem -1.2rem;
 }
 /* the anchor is the flex child, so it carries the no-shrink — without it
    the title breaks mid-word ("Abo/ut") once the pills fill the row */
@@ -130,7 +136,7 @@ body { font-variation-settings: "opsz" 13; }
 .pb-nav-row .pb-page-title { flex: 0 0 auto; }
 /* it's an h1 inside .md-typeset, so it inherits the size and the
    gradient ::after bar; only the flow margins need resetting here */
-.md-typeset .pb-nav-row .pb-page-title { margin: 0; font-size: 30px; line-height: 1.3; }
+.md-typeset .pb-nav-row .pb-page-title { margin: 0; font-size: 1.5rem; line-height: 1.3; }
 .md-typeset .pb-page-title-link,
 .md-typeset .pb-page-title-link:hover { color: inherit; text-decoration: none !important; }
 .pb-nav-tabs {
@@ -148,11 +154,11 @@ body { font-variation-settings: "opsz" 13; }
 }
 .pb-nav-tabs::-webkit-scrollbar { display: none; }
 .pb-nav-link {
-  padding: 6.4px 12.8px;
-  border-radius: 14px;
-  font-size: 14px;
+  padding: 0.32rem 0.64rem;
+  border-radius: 0.7rem;
+  font-size: 0.7rem;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 1rem;
   white-space: nowrap;
   color: var(--pb-muted);
   transition: background 0.2s, color 0.2s;
@@ -185,9 +191,9 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    pbb-style post title below it; only the duplicate Markdown h1 stays hidden. */
 .pb-main h1:not(.pb-page-title):not(.pb-post-title) { display: none; }
 .md-typeset .pb-post-title {
-  margin: 0 0 12px;
+  margin: 0 0 0.6rem;
   color: var(--pb-ink);
-  font-size: 28px;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -236,14 +242,14 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-grid { max-width: 64rem; }
 .md-content__inner {
   background: var(--pb-card);
-  border-radius: 20px;
+  border-radius: 1rem;
   padding: 1.7rem 2.4rem 2.2rem;
   margin-bottom: 1.6rem;
   box-shadow: var(--pb-shadow);
 }
 .md-content__inner:before { display: none; }
 @media (max-width: 48em) {
-  .md-content__inner { padding: 1rem 1rem 1.4rem; border-radius: 14px; }
+  .md-content__inner { padding: 1rem 1rem 1.4rem; border-radius: 0.7rem; }
 }
 
 /* pbb.sh has no right-rail ToC — drop it site-wide (important beats
@@ -267,15 +273,15 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   content: "";
   position: absolute;
   z-index: 1;
-  bottom: -11px;
+  bottom: -0.55rem;
   left: 0;
-  width: 49.92px;
-  height: 5px;
-  border-radius: 8px;
+  width: 2.496rem;
+  height: 0.25rem;
+  border-radius: 0.4rem;
   background: #8f4512;
 }
 .md-typeset h1::after {
-  width: 16px;
+  width: 0.8rem;
   background: #d9822b;
 }
 .md-typeset h2,
@@ -293,13 +299,13 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   background: var(--pb-chip-bg);
   border: 1px solid var(--pb-line);
   box-shadow: none;
-  border-radius: 10px;
+  border-radius: 0.5rem;
   font-size: 0.78rem;
 }
 .md-typeset .admonition-title { background: transparent !important; }
 .md-typeset table:not([class]) {
   border: 1px solid var(--pb-line);
-  border-radius: 10px;
+  border-radius: 0.5rem;
   font-size: 0.78rem;
 }
 .md-typeset table:not([class]) th {
@@ -311,7 +317,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   background: var(--pb-title);
   color: var(--pb-card);
   border: none;
-  border-radius: 8px;
+  border-radius: 0.4rem;
   font-weight: 600;
 }
 .md-typeset .md-button:hover, .md-typeset .md-button--primary:hover {
@@ -351,21 +357,21 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-avatar-frame { display: contents; }
 .pb-side img.pb-avatar {
   width: 79%;
-  height: 180px;
+  height: 9rem;
   object-fit: cover;
   /* square source; keep the face (upper third) in frame */
   object-position: center 8%;
-  border-radius: 6px;
+  border-radius: 0.3rem;
   display: block;
   margin: 0.4rem auto 0;
 }
 .pb-name {
   font-family: "PB Name Latin", Georgia, serif;
   /* Caveat has a healthy x-height and stays legible without oversized swashes. */
-  font-size: 32px;
+  font-size: 1.6rem;
   font-weight: 500;
   letter-spacing: 0;
-  margin: 14px 0 6px;
+  margin: 0.7rem 0 0.3rem;
   color: var(--pb-ink);
 }
 .pb-name b { font-weight: 700; letter-spacing: inherit; }
@@ -376,7 +382,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   font-family: "PB Name CJK", serif;
   /* brush glyphs sit small inside their em box — a couple of px over the
      Latin's optical size evens the two out */
-  font-size: 23px;
+  font-size: 1.15rem;
   letter-spacing: 0.08em;
   margin: 0;
   text-indent: 0.08em;
@@ -387,42 +393,42 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 4px 0;
+  gap: 0.1rem;
+  padding: 0.2rem 0;
   margin: 0;
 }
 .pb-icons a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 0.3rem;
   color: var(--pb-ink);
   transition: color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
 .pb-icons a:hover { color: var(--pb-link); background: var(--pb-chip-bg); text-decoration: none; }
 .pb-icons a:active { transform: scale(0.9); }
-.pb-icons .twemoji { width: 17.6px; height: 17.6px; }
+.pb-icons .twemoji { width: 0.88rem; height: 0.88rem; }
 /* pbb's contact block: a 200px column centred in the sidebar with its text
    left-aligned and the pin sitting in a 2rem gutter */
 .pb-loc {
   display: flex;
   align-items: center;
-  width: 200px;
+  width: 10rem;
   margin: 0 auto;
-  padding: 9.6px 0 0;
-  font-size: 15px;
+  padding: 0.48rem 0 0;
+  font-size: 0.75rem;
   text-align: left;
   color: var(--pb-ink);
 }
 .pb-loc .twemoji {
   display: inline-flex;
   justify-content: center;
-  width: 32px;
+  width: 1.6rem;
   flex-shrink: 0;
 }
-.pb-loc .twemoji svg { width: 16px; height: 16px; }
+.pb-loc .twemoji svg { width: 0.8rem; height: 0.8rem; }
 
 /* org chips. The label sets the chip's baseline (align-items: baseline), so it sits on the
    line with the text around it; the logo alone is centred. With align-items: center the
@@ -439,7 +445,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   line-height: 1.5;
   vertical-align: baseline;
 }
-.chip img { width: 0.95em; height: 0.95em; border-radius: 2px; margin: 0 !important; align-self: center; }
+.chip img { width: 0.95em; height: 0.95em; border-radius: 0.1rem; margin: 0 !important; align-self: center; }
 .chip-teal { color: #087276; }
 .chip-navy { color: #44566c; }
 .chip-blue { color: #285a99; }
@@ -479,7 +485,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   gap: 1rem;
   align-items: center;
   border: 1px solid var(--pb-line);
-  border-radius: 12px;
+  border-radius: 0.6rem;
   padding: 0.75rem 1rem;
   margin: 0.7rem 0;
   transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
@@ -495,7 +501,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-pub-title a { color: inherit; font-weight: inherit; }
 .pb-pub-meta { color: var(--pb-muted); font-size: 0.62rem; margin: 0 0 0.3rem; }
 .pb-pub-meta b { color: var(--pb-ink); font-weight: 600; }
-.pb-pub img { width: 118px; border-radius: 8px; display: block; margin: 0 !important; }
+.pb-pub img { width: 5.9rem; border-radius: 0.4rem; display: block; margin: 0 !important; }
 @media (max-width: 40em) {
   .pb-pub { grid-template-columns: 1fr; }
   .pb-pub img { width: 100%; }
@@ -519,29 +525,29 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-timeline::before {
   content: "";
   position: absolute;
-  left: 13px;
-  top: 16px;
-  bottom: 16px;
-  width: 2px;
+  left: 0.65rem;
+  top: 0.8rem;
+  bottom: 0.8rem;
+  width: 0.1rem;
   background: var(--pb-line);
 }
 .md-typeset .pb-tl-item { display: flex; gap: 1rem; padding: 0.45rem 0; position: relative; }
 .pb-tl-icon {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 1.4rem;
+  height: 1.4rem;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1;
   background: var(--pb-card);
   box-shadow: 0 0 0 4px var(--pb-card);
-  border-radius: 6px;
-  font-size: 16px;
+  border-radius: 0.3rem;
+  font-size: 0.8rem;
   line-height: 1;
 }
-.pb-tl-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
-.pb-tl-body { flex: 1; min-width: 0; margin-top: -2px; }
+.pb-tl-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: 0.3rem; }
+.pb-tl-body { flex: 1; min-width: 0; margin-top: -0.1rem; }
 .md-typeset .pb-tl-body > p { margin: 0.5em 0; }
 .md-typeset .pb-tl-body .pb-tl-title {
   margin: 0;
@@ -568,7 +574,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* Blog index uses real publisher artwork in a compact 16:9 card grid. */
 .pb-posts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: 0.75rem;
   margin-top: 1rem;
 }
@@ -577,7 +583,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--pb-line);
-  border-radius: 6px;
+  border-radius: 0.3rem;
   padding: 0;
   background: var(--pb-card);
   color: inherit;
@@ -685,7 +691,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   margin: 0.5rem 0 1.5rem;
   overflow: hidden;
   border: 1px solid var(--pb-line);
-  border-radius: 8px;
+  border-radius: 0.4rem;
   background: var(--pb-chip-bg);
 }
 .pb-article-hero img {
@@ -777,7 +783,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-article-toc a:hover,
 .pb-article-toc a.pb-toc-active { border-left-color: var(--pb-link); background: color-mix(in srgb, var(--pb-link) 6%, transparent); color: var(--pb-link); font-weight: 650; }
 .pb-article-toc a:focus-visible { outline: 2px solid var(--pb-link); outline-offset: -2px; }
-.md-typeset .pb-article-toc--mobile { display: none; margin: 0 0 1rem; border: 1px solid var(--pb-line); border-radius: 8px; background: var(--pb-card); font-size: inherit; }
+.md-typeset .pb-article-toc--mobile { display: none; margin: 0 0 1rem; border: 1px solid var(--pb-line); border-radius: 0.4rem; background: var(--pb-card); font-size: inherit; }
 .pb-article-toc--mobile summary {
   display: flex;
   min-height: 2.4rem;
@@ -796,8 +802,8 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-article-toc--mobile summary::after { display: none; }
 /* Material styles every <details> as a blue "note" admonition with a pencil
    icon; this one is navigation, so it takes the page's own card instead. */
-.md-typeset details.pb-article-toc--mobile { border: 1px solid var(--pb-line); border-radius: 8px; background: var(--pb-card); box-shadow: none; }
-.md-typeset details.pb-article-toc--mobile > summary { padding: .55rem .72rem; border: 0; border-radius: 8px; background: transparent; }
+.md-typeset details.pb-article-toc--mobile { border: 1px solid var(--pb-line); border-radius: 0.4rem; background: var(--pb-card); box-shadow: none; }
+.md-typeset details.pb-article-toc--mobile > summary { padding: .55rem .72rem; border: 0; border-radius: 0.4rem; background: transparent; }
 .md-typeset details.pb-article-toc--mobile > summary::before { display: none; }
 /* Material indents every nested ol/li (1.25em + .5em per level), which pushed
    second-level entries ~67px in, so they read as centred. The link padding
@@ -830,12 +836,12 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 
 /* ---------- pbb-style interactive tag filters ---------- */
 @media (pointer: coarse) {
-  .pb-filters button { min-height: 32px; padding-inline: .7em; }
+  .pb-filters button { min-height: 1.6rem; padding-inline: .7em; }
 }
 .pb-filters {
   position: relative;
   border: 1px solid var(--pb-line);
-  border-radius: 12px;
+  border-radius: 0.6rem;
   padding: 0.6rem 0.9rem 0.55rem;
   margin: 1rem 0 1.2rem;
   display: flex;
@@ -900,8 +906,8 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
        kills position:sticky on the profile strip inside it. `clip` still
        trims the rounded corners without creating one. */
     overflow: clip;
-    border-radius: 24px;
-    margin: 6.4px 6.4px 1rem;
+    border-radius: 1.2rem;
+    margin: 0.32rem 0.32rem 1rem;
   }
   .pb-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 
@@ -917,22 +923,22 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     background: var(--pb-card);
     transition: transform 0.25s ease;
     text-align: left;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 3.6rem minmax(0, 1fr);
     grid-template-areas:
       "avatar name"
       "avatar social";
     align-content: center;
-    column-gap: 12px;
-    row-gap: 2px;
-    padding: 20px 24px;
+    column-gap: 0.6rem;
+    row-gap: 0.1rem;
+    padding: 1rem 1.2rem;
     border-bottom: 1px solid var(--pb-line);
   }
   .pb-side img.pb-avatar {
     grid-area: avatar;
-    width: 72px;
-    height: 88px;
+    width: 3.6rem;
+    height: 4.4rem;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 0.2rem;
     margin: 0;
     align-self: center;
   }
@@ -945,7 +951,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
      instead of sliding underneath it. */
   .pb-name {
     grid-area: name;
-    font-size: clamp(17px, 5.5vw, 22px);
+    font-size: clamp(0.85rem, 5.5vw, 1.1rem);
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1.3;
@@ -953,15 +959,15 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     /* clears the theme button, which is 36px wide inset 20px from the card
        edge — the old 26px was sized for the previous 32px/14px button and
        let "邱偉誠" slide under it */
-    padding-right: 44px;
+    padding-right: 2.2rem;
     white-space: nowrap;
   }
   .pb-name .pb-home::after {
     content: "邱偉誠";
     font-family: "PB Name CJK", serif;
-    font-size: clamp(12px, 4.3vw, 17px);
+    font-size: clamp(0.6rem, 4.3vw, 0.85rem);
     font-weight: 400;
-    margin-left: 5px;
+    margin-left: 0.25rem;
   }
   .pb-cjk { display: none; }
   /* pbb's phone social row: same 6px-radius buttons as desktop, dropped to
@@ -971,10 +977,10 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     justify-content: flex-start;
     gap: 0;
     padding: 0;
-    margin: 5px 0 0;
+    margin: 0.25rem 0 0;
   }
-  .pb-icons a { width: 32px; height: 32px; }
-  .pb-icons .twemoji { width: 16.8px; height: 16.8px; }
+  .pb-icons a { width: 1.6rem; height: 1.6rem; }
+  .pb-icons .twemoji { width: 0.84rem; height: 0.84rem; }
   /* the phone strip is two rows, name and socials; the location line lives
      only in the desktop sidebar */
   .pb-loc { display: none; }
@@ -988,12 +994,12 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
     body .pb-side,
     body .pb-nav-row { transition: none; }
   }
-  .pb-main { padding: 20px 24px 24px; }
+  .pb-main { padding: 1rem 1.2rem 1.2rem; }
   .pb-nav-row {
     position: static;
     top: auto;
-    margin: 0 -24px 40px;
-    padding: 20px 24px;
+    margin: 0 -1.2rem 2rem;
+    padding: 1rem 1.2rem;
     background: var(--pb-card);
     box-shadow: none;
     transition: none;
@@ -1001,11 +1007,11 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 
   /* pbb's phone type scale: 15px body, 22.4px page title, and pills
      with real touch padding instead of the 12px desktop chips */
-  .md-typeset { font-size: 15px; line-height: 1.6; }
-  .md-typeset .pb-nav-row .pb-page-title { font-size: 22.4px; }
-  .md-typeset h2 { font-size: 18px; }
-  .md-typeset h3 { font-size: 16px; }
-  .pb-nav-link { font-size: 14px; padding: 6.4px 12.8px; border-radius: 16px; }
+  .md-typeset { font-size: 0.75rem; line-height: 1.6; }
+  .md-typeset .pb-nav-row .pb-page-title { font-size: 1.12rem; }
+  .md-typeset h2 { font-size: 0.9rem; }
+  .md-typeset h3 { font-size: 0.8rem; }
+  .pb-nav-link { font-size: 0.7rem; padding: 0.32rem 0.64rem; border-radius: 0.8rem; }
   /* chips match the body text, as on desktop: at 14px "NVIDIA" sat smaller than the
      plain "CUTLASS" link beside it */
 }
@@ -1014,14 +1020,14 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    either collided with the title or ran off the card edge. They take their own
    row under the title instead, with the first pill's text on the title's edge. */
 @media (max-width: 479px) {
-  .pb-nav-row { flex-wrap: wrap; row-gap: 14px; }
-  .pb-nav-tabs { flex: 1 0 100%; margin-left: -12.8px; }
+  .pb-nav-row { flex-wrap: wrap; row-gap: 0.7rem; }
+  .pb-nav-tabs { flex: 1 0 100%; margin-left: -0.64rem; }
 }
 @media (max-width: 579px) {
   .pb-side,
   .pb-side:not(.pb-side--home) {
-    height: 129px;
-    min-height: 129px;
+    height: 6.45rem;
+    min-height: 6.45rem;
   }
 }
 /* From 580px the strip avatar grows to a 110px square beside the name and socials
@@ -1030,12 +1036,12 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   /* measured off pbb: from 480px its strip avatar grows 85x88 -> a 110x110
      square and the strip settles at 151px, holding both to 1023px */
   .pb-side {
-    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     grid-template-areas:
       "avatar name"
       "avatar social";
   }
-  .pb-side img.pb-avatar { width: 110px; height: 110px; }
+  .pb-side img.pb-avatar { width: 5.5rem; height: 5.5rem; }
 }
 /* pbb drops the CV icon once the row would crowd (its own breakpoint, to the px) */
 @media (max-width: 370px) {
@@ -1047,10 +1053,10 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    is the safety net so an even narrower screen wraps the CJK name onto its
    own line instead of sliding underneath the button. */
 @media (max-width: 21em) {
-  .pb-name { font-size: 16px; white-space: normal; }
+  .pb-name { font-size: 0.8rem; white-space: normal; }
   /* nowrap on the ::after keeps 邱偉誠 atomic — without it CJK breaks between
      any two characters and the name split as 邱 / 偉誠 */
-  .pb-name .pb-home::after { font-size: 10px; white-space: nowrap; }
+  .pb-name .pb-home::after { font-size: 0.5rem; white-space: nowrap; }
 }
 
 
@@ -1088,7 +1094,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-article-toc > p { margin: 0 0 .55rem; font-family: var(--pb-ui-font); font-size: .78rem; font-weight: 600; color: var(--pb-ink); }
 .md-typeset .pb-article-toc--desktop > ol { border-left: 1px solid var(--pb-line); }
 .pb-article-toc a {
-  margin-left: -1px;
+  margin-left: -0.05rem;
   padding: .2rem .3rem .2rem .9rem;
   border-left: 2px solid transparent;
   background: none;
@@ -1109,33 +1115,33 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 @media (min-width: 1024px) {
   .pb-side.pb-side--compact {
     display: grid;
-    grid-template-columns: 58px minmax(0, 1fr);
-    column-gap: 12px;
+    grid-template-columns: 2.9rem minmax(0, 1fr);
+    column-gap: 0.6rem;
     align-items: center;
     text-align: left;
   }
   .pb-side--compact .pb-avatar-frame {
     display: block; grid-column: 1; grid-row: 1 / span 3;
-    width: 58px; height: 58px; overflow: hidden; border-radius: 8px;
+    width: 2.9rem; height: 2.9rem; overflow: hidden; border-radius: 0.4rem;
   }
   /* the photo is a wide shot; zoom in on the face for a 58 px thumbnail */
   .pb-side.pb-side--compact img.pb-avatar {
     width: 100%; height: 100%; margin: 0; border-radius: 0;
     object-position: center top; transform: scale(2.1); transform-origin: 54% 17%;
   }
-  .pb-side--compact .pb-name { grid-column: 2; margin: 0; font-size: 21px; line-height: 1.1; }
-  .pb-side--compact .pb-cjk { grid-column: 2; margin: 1px 0 0; font-size: 14px; line-height: 1.2; text-indent: 0; }
-  .pb-side--compact .pb-icons { grid-column: 2; justify-content: flex-start; gap: 0; margin: 2px 0 0 -5px; padding: 0; }
-  .pb-side--compact .pb-icons a { width: 24px; height: 24px; border-radius: 4px; }
-  .pb-side--compact .pb-icons .twemoji { width: 13px; height: 13px; }
-  .pb-side--compact .pb-loc { grid-column: 1 / -1; width: auto; margin: 10px 0 0; padding: 0; font-size: 12.5px; color: var(--pb-muted); }
-  .pb-side--compact .pb-loc .twemoji { width: 16px; justify-content: flex-start; }
-  .pb-side--compact .pb-loc .twemoji svg { width: 12px; height: 12px; }
-  .pb-side--compact .pb-sidebar-toc-slot { grid-column: 1 / -1; margin-top: 12px; }
-  .pb-side--compact .pb-article-toc--desktop { padding-top: 10px; }
-  .pb-side--compact .pb-article-toc > p { margin: 0 0 6px; font-size: 12.5px; color: var(--pb-muted); letter-spacing: .02em; }
-  .pb-side--compact .pb-article-toc a { padding: 3px 6px 3px 12px; font-size: 13px; line-height: 1.35; }
-  .pb-side--compact .pb-article-toc ol ol a { padding-left: 24px; font-size: 12.5px; }
+  .pb-side--compact .pb-name { grid-column: 2; margin: 0; font-size: 1.05rem; line-height: 1.1; }
+  .pb-side--compact .pb-cjk { grid-column: 2; margin: 0.05rem 0 0; font-size: 0.7rem; line-height: 1.2; text-indent: 0; }
+  .pb-side--compact .pb-icons { grid-column: 2; justify-content: flex-start; gap: 0; margin: 0.1rem 0 0 -0.25rem; padding: 0; }
+  .pb-side--compact .pb-icons a { width: 1.2rem; height: 1.2rem; border-radius: 0.2rem; }
+  .pb-side--compact .pb-icons .twemoji { width: 0.65rem; height: 0.65rem; }
+  .pb-side--compact .pb-loc { grid-column: 1 / -1; width: auto; margin: 0.5rem 0 0; padding: 0; font-size: 0.625rem; color: var(--pb-muted); }
+  .pb-side--compact .pb-loc .twemoji { width: 0.8rem; justify-content: flex-start; }
+  .pb-side--compact .pb-loc .twemoji svg { width: 0.6rem; height: 0.6rem; }
+  .pb-side--compact .pb-sidebar-toc-slot { grid-column: 1 / -1; margin-top: 0.6rem; }
+  .pb-side--compact .pb-article-toc--desktop { padding-top: 0.5rem; }
+  .pb-side--compact .pb-article-toc > p { margin: 0 0 0.3rem; font-size: 0.625rem; color: var(--pb-muted); letter-spacing: .02em; }
+  .pb-side--compact .pb-article-toc a { padding: 0.15rem 0.3rem 0.15rem 0.6rem; font-size: 0.65rem; line-height: 1.35; }
+  .pb-side--compact .pb-article-toc ol ol a { padding-left: 1.2rem; font-size: 0.625rem; }
   .pb-side.pb-side--compact .pb-article-toc li { margin: 0; }
   .pb-side.pb-side--compact .pb-article-toc ol ol { margin: 0; }
   /* subsections show under the current section only (pb-filter.js sets pb-toc-open) */
@@ -1219,12 +1225,12 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 dialog.pb-zoom { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(30, 22, 12, .92); }
 dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 .pb-zoom-scroll { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; overflow: auto; padding: 3rem 1rem 1rem; box-sizing: border-box; cursor: zoom-out; }
-.pb-zoom-scroll img { max-width: min(100%, 1600px); max-height: 100%; height: auto; border-radius: 6px; background: #fff; cursor: default; }
+.pb-zoom-scroll img { max-width: min(100%, 1600px); max-height: 100%; height: auto; border-radius: 0.3rem; background: #fff; cursor: default; }
 .pb-zoom-close { position: fixed; top: .6rem; right: .8rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 @media (max-width: 40em) {
   /* phone: show the figure at a readable width and let it scroll sideways */
   .pb-zoom-scroll { align-items: flex-start; justify-content: flex-start; }
-  .pb-zoom-scroll img { max-width: none; width: max(100%, 900px); max-height: none; margin: auto 0; }
+  .pb-zoom-scroll img { max-width: none; width: max(100%, 45rem); max-height: none; margin: auto 0; }
 }
 /* Article figures: the caption sits flush under the image. Material's
    figcaption margin otherwise leaves a band of frame colour between the
@@ -1251,7 +1257,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 /* headings stand on size and space; no underline bars or side bars */
 .md-typeset h1::before,
 .md-typeset h1::after { display: none; }
-.md-typeset .pb-post-title { padding-left: 0; border-left: 0; font-size: 32px; line-height: 1.2; }
+.md-typeset .pb-post-title { padding-left: 0; border-left: 0; font-size: 1.6rem; line-height: 1.2; }
 
 /* nav: text links, the current page in ink with a thin underline */
 .pb-nav-link,
@@ -1392,7 +1398,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 @media (max-width: 40em) {
   .md-content .md-typeset table[data-pb-stack] { display: block; border-bottom: 0; font-size: .85rem; }
   .md-content .md-typeset table[data-pb-stack] thead {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    position: absolute; width: 0.05rem; height: 0.05rem; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
   .md-content .md-typeset table[data-pb-stack] :is(tbody, tr) { display: block; }
   .md-content .md-typeset table[data-pb-stack] tr { padding: .5em 0; border-top: 0 !important; border-bottom: 1px solid var(--pb-line); }
@@ -1445,21 +1451,21 @@ a.pb-back {
   display: flex;
   width: fit-content;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 18px auto;
-  padding: 5px 14px 5px 10px;
+  gap: 0.3rem;
+  margin: 0 0 0.9rem auto;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
   border: 1px solid var(--pb-line);
   border-radius: 999px;
   background: var(--pb-card);
   color: var(--pb-muted);
   font-family: var(--pb-ui-font);
-  font-size: 14px;
+  font-size: 0.7rem;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 1rem;
   text-decoration: none;
   transition: background-color 125ms, color 125ms, border-color 125ms;
 }
-.pb-back__arrow { font-size: 15px; }
+.pb-back__arrow { font-size: 0.75rem; }
 /* hover inverts like Material's Back to top (same accent colors and 125ms fade); the
    arrow no longer slides (Wayne, 2026-12-17) */
 @media (hover: hover) {
@@ -1473,13 +1479,13 @@ a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px
    the float, and .md-typeset h1 is position: relative, so it painted over the button and
    took every click; position and z-index lift the button above it (2026-12-17). */
 .md-typeset a.pb-back:not(.pb-back--end),
-a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; margin: 3px 0 0 16px; }
+a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; margin: 0.15rem 0 0 0.8rem; }
 /* phone: beside the floated button, balanced lines left one word on the first line
    ("FDE:", "TensorRT-"); a 26px title that fills each line reads better (2026-12-17) */
 @media (max-width: 479px) {
   /* line-height 1.25 makes a 32.5px line, taller than the 32px button, so the float
      stays on line 1; at 1.2 it reached into line 2 and left one word there */
-  .md-typeset .pb-post-title { font-size: 26px; line-height: 1.25; text-wrap: pretty; }
+  .md-typeset .pb-post-title { font-size: 1.3rem; line-height: 1.25; text-wrap: pretty; }
   /* the button fills the first line, so the 3px nudge goes */
   .md-typeset a.pb-back:not(.pb-back--end),
   a.pb-back:not(.pb-back--end) { margin-top: 0; }
@@ -1495,9 +1501,9 @@ a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; mar
    covered it; sit 12px below the strip instead (Wayne, 2026-12-17). Material's JS writes
    an inline top (its hidden header height + 16px), so only !important can move it. */
 @media (max-width: 1023px) {
-  [dir] .md-top { top: calc(var(--pb-mobile-profile-height, 0px) + 12px) !important; }
+  [dir] .md-top { top: calc(var(--pb-mobile-profile-height, 0) + 0.6rem) !important; }
 }
 /* posts: the title sits 32px under the nav text (20px row padding + 12px), not 60px */
-.pb-nav-row.pb-nav-row--article { margin-bottom: 12px; }
+.pb-nav-row.pb-nav-row--article { margin-bottom: 0.6rem; }
 .md-typeset a.pb-back--end,
-a.pb-back--end { margin: 40px 0 8px auto; }
+a.pb-back--end { margin: 2rem 0 0.4rem auto; }
