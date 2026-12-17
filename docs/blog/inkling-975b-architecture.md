@@ -12,8 +12,6 @@ tags:
 
 # Inkling 975B: How 5:1 Hybrid Attention Reallocates Compute
 
-*2026-07-20 · updated 2026-12-15 · LLM Architecture / MoE / Multimodal*
-
 <figure class="pb-article-hero">
   <img src="/assets/blog/inkling-cover.png" width="1200" height="630" alt="Official launch key visual for Thinking Machines Lab Inkling" loading="eager" decoding="async">
   <figcaption>Official launch key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://thinkingmachines.ai/news/introducing-inkling/">Source: Thinking Machines Lab</a></span></figcaption>

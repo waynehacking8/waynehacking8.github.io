@@ -12,8 +12,6 @@ tags:
 
 # TensorRT-LLM vs vLLM on 4×H100: The Concurrency Crossover
 
-*2026-05-31 · updated 2026-07-21 · LLM serving / NVIDIA stack*
-
 <figure class="pb-article-hero">
   <img src="/assets/blog/trtllm-triton.webp" alt="NVIDIA TensorRT-LLM and Triton serving architecture" loading="eager" decoding="async">
   <figcaption><strong>Figure 1.</strong> NVIDIA’s illustration for TensorRT-LLM serving: inputs in several formats connect to three model instances. The pipeline the post measures is in the list below.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/scaling-llms-with-nvidia-triton-and-nvidia-tensorrt-llm-using-kubernetes/">NVIDIA Developer</a>.</span></figcaption>

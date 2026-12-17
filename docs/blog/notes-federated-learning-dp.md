@@ -12,8 +12,6 @@ tags:
 
 # FedAvg Under Non-IID Data: What DP-SGD and Secure Aggregation Protect
 
-*2026-05-31 · updated 2026-07-21 · privacy-preserving ML*
-
 <figure class="pb-article-hero">
   <img src="/assets/blog/federated-dp.webp" alt="Google Research figure on federated learning with differential privacy" loading="eager" decoding="async">
   <figcaption><strong>Figure 1.</strong> Federated learning with formal differential-privacy guarantees. Noise perturbs every model update, so the trained model drifts from the unnoised path (black). In Google’s example the DP-FTRL model (blue) ends closer to unnoised training than the DP-SGD model (orange).<span class="pb-cap-src">Source: <a href="https://research.google/blog/federated-learning-with-formal-differential-privacy-guarantees/">Google Research</a>.</span></figcaption>

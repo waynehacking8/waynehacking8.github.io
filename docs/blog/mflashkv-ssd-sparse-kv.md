@@ -1,6 +1,7 @@
 ---
 description: "MiniMax's MFlashKV keeps sparse attention KV on a remote SSD pool at close to all-HBM speed. A walk through the chain of problems it solves, from KV size to GPU-driven NVMe reads, with every number checked against the paper."
 date: "2026-12-08"
+updated: "2026-12-10"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/mflashkv/cover-minimax.png"
 tags:
@@ -10,8 +11,6 @@ tags:
 ---
 
 # MFlashKV: two-layer lookahead and KV on remote SSDs
-
-*2026-12-08, rewritten 2026-12-10 · LLM Serving / Sparse Attention / KV Cache*
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/mflashkv-window.png" width="1200" height="630" alt="Decode timeline for one offloaded layer: without lookahead the SSD read sits before attention; with a two-layer lookahead the indexer runs beside layer l-2's MoE and the read overlaps layer l-1" loading="eager" decoding="async">

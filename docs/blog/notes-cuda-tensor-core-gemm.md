@@ -12,8 +12,6 @@ tags:
 
 # From Naive GEMM to WMMA: Where Each CUDA Kernel Stalls
 
-*2026-05-31 · updated 2026-07-21 · CUDA / GPU kernels*
-
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="eager" decoding="async">
   <figcaption><strong>Figure 1.</strong> WMMA warp-level tile structure. One warp's tile splits into several A, B and accumulator fragments (the 4×2 grid on the right), and each matrix-multiply-accumulate works on one set of fragments.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">NVIDIA Developer</a>.</span></figcaption>

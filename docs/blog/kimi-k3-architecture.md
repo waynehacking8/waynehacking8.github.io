@@ -12,8 +12,6 @@ tags:
 
 # Kimi K3 2.8T: KDA, AttnRes and a 16-of-896 MoE
 
-*2026-07-20 · updated 2026-12-15 · LLM Architecture / Linear Attention / Agentic Coding*
-
 <figure class="pb-article-hero">
   <img src="/assets/blog/kimi-k3-cover.webp" alt="Official Moonshot AI key visual for Kimi K3" loading="eager" decoding="async">
   <figcaption>Official platform key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://www.kimi.com/blog/kimi-k3">Source: Moonshot AI</a></span></figcaption>

@@ -12,8 +12,6 @@ tags:
 
 # Meta-RL: Teaching a Policy to Update Itself Within an Episode
 
-*2025-01-11 · updated 2026-12-15 · reinforcement learning / adaptation*
-
 <figure class="pb-article-hero">
   <img src="/assets/blog/meta-rl.webp" alt="DeepMind meta-reinforcement-learning experiment visualization" loading="eager" decoding="async">
   <figcaption>Prefrontal cortex as a meta-RL system<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://deepmind.google/blog/prefrontal-cortex-as-a-meta-reinforcement-learning-system/">Source: Google DeepMind</a></span></figcaption>

@@ -13,8 +13,6 @@ tags:
 
 # The 0% RAG result failed the harder test
 
-*2026-05-31 · updated 2026-07-21 · RAG / evaluation / grounding*
-
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/rag-architecture.svg" alt="Microsoft single-tenant RAG reference architecture" loading="eager" decoding="async">
   <figcaption><strong>Figure 1.</strong> Single-tenant RAG (retrieval-augmented generation) architecture. The orchestrator joins the application, the databases and vector stores that hold the corpus, and the foundation models that write the answer. The post tests the guard around that generation step.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>

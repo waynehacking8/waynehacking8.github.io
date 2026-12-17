@@ -12,8 +12,6 @@ tags:
 
 # Prime, Hermes, OpenClaw: Architecture Choices in Three Agent Runtimes
 
-*2026-09-15 · updated 2026-12-15 · Agent Systems / Runtime / Security*
-
 <figure id="agent-runtime-overview" class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agent-runtime/overview.png" width="1300" height="680" alt="Hand-drawn runtime architecture comparison of Prime Agent, Hermes Agent and OpenClaw 2.0" loading="eager" decoding="async">
   <figcaption><strong>Figure 1.</strong> How the three runtimes take work proposed by the model, execute tools and keep the state needed later.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway</a>.</span></figcaption>

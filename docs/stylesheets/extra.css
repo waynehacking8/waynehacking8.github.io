@@ -44,20 +44,21 @@
 
 :root {
   --pb-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-  /* Medium-style type: Source Serif for reading (what medium.com sets its story
-     text in), Playfair Display for headlines (closest free stand-in for
-     Medium's GT Super), Helvetica Neue for UI (Medium uses Sohne). */
+  /* One text face, Source Serif 4, for reading and for headlines; Wayne found the
+     Playfair Display headlines ugly (2026-12-17). Helvetica Neue for UI. */
   --md-text-font: "Source Serif 4", "Source Serif Pro", Georgia, Cambria, "Times New Roman",
     "PingFang TC", "Microsoft JhengHei", serif;
-  --pb-head-font: "Playfair Display", Georgia, "PingFang TC", serif;
+  --pb-head-font: "Source Serif 4", "Source Serif Pro", Georgia, "PingFang TC", serif;
   --pb-ui-font: "Helvetica Neue", Helvetica, Arial, "PingFang TC", sans-serif;
   --md-code-font: var(--pb-mono);
 }
 /* Source Serif 4 is variable with an opsz axis (8..60, mkdocs.yml). Left on auto, the
    18px body text got the finer high-contrast cut; Wayne prefers the sturdier, wider 13px
-   cut the sidebar TOC shows, so all text uses it (2026-12-17). Playfair has no opsz axis;
-   code opts out so system monospace fonts keep their own. */
+   cut the sidebar TOC shows, so all text uses it (2026-12-17). Headings go back to auto,
+   which picks the display cut for their size; code opts out so system monospace fonts
+   keep their own. */
 body { font-variation-settings: "opsz" 13; }
+:is(h1, h2, h3, h4, .pb-page-title, .pb-post-title) { font-variation-settings: normal; }
 :is(code, pre, kbd, samp) { font-variation-settings: normal; }
 
 /* ---------- light ---------- */
@@ -252,7 +253,9 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* ---------- typography ---------- */
 .md-typeset { font-size: 0.9rem; line-height: 1.6; letter-spacing: -0.003em; }
 .md-typeset :is(h1, h2, h3, h4), .pb-page-title, .pb-post-title { font-family: var(--pb-head-font); font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: lining-nums; }
-.pb-nav-link { font-family: var(--pb-head-font); font-weight: 700; font-variant-numeric: lining-nums; }
+/* .md-typeset a (500) outranks a bare .pb-nav-link, and 500 is not a downloaded weight, so
+   the links fell to 400 once Playfair (one 700 file) was gone; 600 matches the page label */
+.md-typeset .pb-nav-link, .pb-nav-link { font-family: var(--pb-head-font); font-weight: 600; font-variant-numeric: lining-nums; }
 .md-typeset h1 { font-size: 1.55rem; font-weight: 600; color: var(--pb-ink); margin-bottom: 1em; }
 .md-typeset h2 { font-size: 0.95rem; font-weight: 700; color: var(--pb-ink); margin: 1.6em 0 0.7em; }
 .md-typeset h3 { font-size: 0.8rem; font-weight: 700; margin: 1.2em 0 0.3em; }
@@ -1234,8 +1237,8 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 /* ---------- editorial pass (2026-12-08) ----------
    Wayne asked to strip the template look: no side accent bars, no floating
    rounded card, no hover lift, no coloured pills, no glass. Hierarchy now
-   comes from type size, whitespace and 1px rules. Two text faces (Playfair
-   for headings, Source Serif for everything else; mono only for code) and
+   comes from type size, whitespace and 1px rules. One text face (Source
+   Serif 4 since 2026-12-17; mono only for code) and
    one accent, the link rust. Everything else is ink and muted ink. */
 :root { --pb-ui-font: var(--md-text-font); }
 [data-md-color-scheme="default"] { --pb-page: #faf1dc; }
@@ -1468,6 +1471,16 @@ a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px
    title (38px line box) still clears the 3px + 32px button. */
 .md-typeset a.pb-back:not(.pb-back--end),
 a.pb-back:not(.pb-back--end) { float: right; margin: 3px 0 0 16px; }
+/* phone: beside the floated button, balanced lines left one word on the first line
+   ("FDE:", "TensorRT-"); a 26px title that fills each line reads better (2026-12-17) */
+@media (max-width: 479px) {
+  /* line-height 1.25 makes a 32.5px line, taller than the 32px button, so the float
+     stays on line 1; at 1.2 it reached into line 2 and left one word there */
+  .md-typeset .pb-post-title { font-size: 26px; line-height: 1.25; text-wrap: pretty; }
+  /* the button fills the first line, so the 3px nudge goes */
+  .md-typeset a.pb-back:not(.pb-back--end),
+  a.pb-back:not(.pb-back--end) { margin-top: 0; }
+}
 /* Back to top: centered with auto margins, not Material's translate(-50%). Half of its
    132.875px width put the text on a fractional device pixel at Windows 125% and 150%
    scaling, so it stayed blurry until a hover repaint (Wayne, 2026-12-17). The resting

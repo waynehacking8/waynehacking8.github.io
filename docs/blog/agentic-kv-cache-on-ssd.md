@@ -11,8 +11,6 @@ tags:
 
 # Why agents put the KV cache on SSD, and what every layer must change
 
-*2026-12-15 · LLM Serving / KV Cache / Storage*
-
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/fig_stack.png" width="2000" height="1487" class="pb-diagram" alt="Seven layers of the serving stack, top down, each with its question, the link of the chain it moves, and the techniques it adds once agent KV lives on SSD: application and API (stable prefixes, priced retention, retention hints), routing (session affinity, shared KV pool), inference engine (asynchronous load, layer-wise load, state checkpoints, bounded replay), KV store (write buffer, log segments, touch, write admission), model (compressed KV, fixed-size state, short windows, FP8 KV), data path (direct I/O, GPUDirect, RDMA transfer, admission by length) and hardware (host DRAM, local NVMe, flash tier)" loading="eager" decoding="async">
   <figcaption><strong>Figure 1.</strong> The serving stack, top down, and what each layer adds once agent KV has to live for minutes to days. The blue line under each layer names the link of the chain it moves. The post builds up to this picture.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>

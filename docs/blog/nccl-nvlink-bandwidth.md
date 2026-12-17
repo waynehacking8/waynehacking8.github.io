@@ -13,8 +13,6 @@ tags:
 
 # Where tensor-parallel inference hits the NVLink wall
 
-*2026-05-31 · updated 2026-12-15 · GPU / distributed systems*
-
 <figure class="pb-article-hero">
   <img src="/assets/blog/nccl-cube.webp" alt="NVIDIA NCCL communication stack visualization" loading="eager" decoding="async">
   <figcaption>NCCL communication stack<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://developer.nvidia.com/blog/enabling-fast-inference-and-resilient-training-with-nccl-2-27/">Source: NVIDIA Developer</a></span></figcaption>
