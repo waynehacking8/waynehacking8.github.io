@@ -74,12 +74,14 @@ def _render(config: dict, feed: dict):
     landed: dict[str, str] = config.get("landed") or {}
     picks: dict[str, str] = config.get("picks") or {}
 
-    # Upstream work only: PRs into my own repos are not patches to anyone's stack.
+    # Upstream work only: PRs into my own repos are not patches to anyone's stack,
+    # and neither are the repos listed under `skip`.
+    skip = {repo.lower() for repo in config.get("skip") or []}
     me = feed["user"]["username"].lower()
     prs: dict[str, dict] = {}
     for pr in feed["prs"]:
         bucket = _bucket(pr["state"])
-        if bucket and pr["repo"].split("/")[0].lower() != me:
+        if bucket and pr["repo"].split("/")[0].lower() != me and pr["repo"].lower() not in skip:
             prs[pr["url"]] = {"repo": pr["repo"], "title": pr["title"], "bucket": bucket}
     if not any(pr["bucket"] == "review" or url not in landed for url, pr in prs.items()):
         # A feed that parses but lists nothing is a broken upstream, not a

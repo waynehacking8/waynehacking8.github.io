@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
 from patches import build, cv_macros, tally  # noqa: E402
 
 CONFIG = {
+    "skip": ["Study/notes"],
     "projects": [
         {"name": "vLLM", "url": "u", "logo": "l", "reviewed": True, "repos": {"vllm-project/vllm": None, "vllm-project/llm-compressor": "llm-compressor"}},
         {"name": "NVIDIA", "url": "u", "logo": "l", "repos": {"NVIDIA/cutlass": "CUTLASS"}},
@@ -32,6 +33,7 @@ FEED = {
     "user": {"username": "Me"},
     "prs": [
         pr("me/own-lab", 8, "merged"),
+        pr("study/notes", 6, "merged"),
         pr("vllm-project/vllm", 1, "merged"),
         pr("vllm-project/vllm", 2, "open"),
         pr("vllm-project/vllm", 5, "draft"),
@@ -106,6 +108,10 @@ class BuildTest(unittest.TestCase):
 
     def test_prs_into_my_own_repos_are_not_patches(self):
         self.assertNotIn("own-lab", self.body)
+
+    def test_skipped_repos_are_neither_shown_nor_counted(self):
+        self.assertNotIn("study/notes", self.body)
+        self.assertEqual(tally(CONFIG, FEED)["merged"], 3)
 
 
 class SourceTest(unittest.TestCase):

@@ -26,9 +26,8 @@ In my own time I send patches upstream to the LLM inference stack:
 <a href="https://github.com/sgl-project/sglang"><span class="chip chip-orange"><img src="assets/logos/sglang.png" alt="" width="64" height="64" />SGLang</span></a>,
 <a href="https://github.com/pytorch/pytorch"><span class="chip chip-orange"><img src="assets/logos/pytorch.png" alt="" width="64" height="64" />PyTorch</span></a>,
 <a href="https://github.com/ai-dynamo/dynamo"><span class="chip chip-green"><img src="assets/logos/dynamo.png" alt="" width="64" height="64" />Dynamo</span></a>,
-<a href="https://github.com/NVIDIA"><span class="chip chip-green"><img src="assets/logos/nvidia.png" alt="" width="64" height="64" />NVIDIA</span></a>
-<a href="https://github.com/NVIDIA/cutlass">CUTLASS</a> / <a href="https://github.com/NVIDIA/TensorRT-LLM">TensorRT-LLM</a>, and
-<a href="https://github.com/InternLM/lmdeploy"><span class="chip chip-navy"><img src="assets/logos/internlm.png" alt="" width="64" height="64" />LMDeploy</span></a>.
+<a href="https://github.com/InternLM/lmdeploy"><span class="chip chip-navy"><img src="assets/logos/internlm.png" alt="" width="64" height="64" />LMDeploy</span></a> and
+<a href="https://github.com/LMCache/LMCache"><span class="chip chip-teal"><img src="assets/logos/lmcache.png" alt="" width="64" height="64" />LMCache</span></a>.
 <!-- upstream:merged --> have merged so far, among them Blackwell NVFP4 correctness fixes in FlashInfer and an NCCL broadcast
 fix in PyTorch. The [PR wall](https://prs.wayne.is-a.dev) lists every one and
 updates itself from GitHub.

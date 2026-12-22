@@ -4,8 +4,12 @@
 #
 # A PR that is not listed under `picks` still counts toward its project. A repo
 # that no project claims gets its own group, so new work shows up untouched.
+# Repos under `skip` are not upstream patches and stay out of every count.
 
 source: https://prs.wayne.is-a.dev/api/contributions.json
+
+skip:
+  - bohr109/cs329z-learning-notes  # community study notes
 
 projects:
   - name: FlashInfer
@@ -38,6 +42,10 @@ projects:
     url: https://github.com/sgl-project/sglang
     logo: /assets/logos/sglang.png
     repos: { sgl-project/sglang: null }
+  - name: LMCache
+    url: https://github.com/LMCache/LMCache
+    logo: /assets/logos/lmcache.png
+    repos: { LMCache/LMCache: null }
 
 # PRs that landed outside GitHub's merge button (PyTorch lands through ghstack,
 # so GitHub shows them closed and the feed leaves them out). They count as
