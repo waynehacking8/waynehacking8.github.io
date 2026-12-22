@@ -33,7 +33,7 @@ Sole developer of an enterprise multi-agent RAG platform on DGX hardware, shippe
 <div class="pb-tl-item" markdown>
 <div class="pb-tl-icon"><img src="/assets/logos/advantech.png" alt="" width="64" height="64" /></div>
 <div class="pb-tl-body" markdown>
-<p class="pb-tl-title">AI Agent Engineer</p>
+<p class="pb-tl-title">AI Agent Engineer (Intern)</p>
 <p class="pb-tl-org">Advantech</p>
 <p class="pb-tl-date">Jun 2025 to Aug 2025 · Taipei City, Taiwan · On-site</p>
 
