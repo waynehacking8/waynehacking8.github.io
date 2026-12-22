@@ -31,3 +31,4 @@ for (const width of WIDTHS) {
   out.push({ width, ...r });
 }
 console.log(JSON.stringify(out));
+await task.finish({ keep: [] });

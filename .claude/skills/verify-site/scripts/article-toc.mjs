@@ -96,3 +96,4 @@ await page.screenshot({ path: `${OUT}/toc-phone.png` });
 
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));
+await task.finish({ keep: [] });

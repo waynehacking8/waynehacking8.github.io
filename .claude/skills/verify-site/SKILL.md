@@ -20,7 +20,7 @@ cannot install it) and network access (the build hook `hooks/patches.py` fetches
 ```
 
 It refuses a port that is already in use, builds with `--strict` into `$TMPDIR/verify-site/8790/site`,
-starts `python3 -m http.server` on 127.0.0.1:8790, and prints the run directory once `/sitemap.xml`
+starts a small Python file server on 127.0.0.1:8790, and prints the run directory once `/sitemap.xml`
 answers. A failed build leaves `build.log` in the run directory. Pick another port for a second run.
 
 ## Doctor

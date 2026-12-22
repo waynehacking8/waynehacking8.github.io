@@ -197,3 +197,4 @@ for (const width of WIDTHS) {
 }
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify(report, null, 1));
+await task.finish({ keep: [] });

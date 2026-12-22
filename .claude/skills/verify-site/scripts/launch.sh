@@ -27,7 +27,11 @@ fi
 git -C "$REPO" rev-parse --short HEAD >"$RUN/revision"
 git -C "$REPO" status --porcelain | wc -l | tr -d ' ' >"$RUN/dirty_files"
 
-nohup python3 -m http.server "$PORT" --bind 127.0.0.1 -d "$RUN/site" >"$RUN/server.log" 2>&1 &
+# `python3 -m http.server` queues 5 connections, so a page with many images loses some at random.
+nohup python3 -c 'import functools, http.server as h, sys
+h.ThreadingHTTPServer.request_queue_size = 128
+handler = functools.partial(h.SimpleHTTPRequestHandler, directory=sys.argv[2])
+h.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), handler).serve_forever()' "$PORT" "$RUN/site" >"$RUN/server.log" 2>&1 &
 echo $! >"$RUN/server.pid"
 for _ in $(seq 1 50); do
   if curl -fsS -o /dev/null "http://127.0.0.1:$PORT/sitemap.xml" 2>/dev/null; then

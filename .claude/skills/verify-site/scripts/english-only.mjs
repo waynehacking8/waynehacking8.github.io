@@ -39,3 +39,4 @@ await wait(1000);
 await page.screenshot({ path: `${OUT}/fde-post-top.png` });
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));
+await task.finish({ keep: [] });

@@ -48,3 +48,4 @@ check("?tag= link opens filtered", link.shown === on.shown && link.shownWithoutT
 
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));
+await task.finish({ keep: [] });
