@@ -2,7 +2,7 @@ site_name: Wei-Cheng Chiu
 site_url: https://wayne.is-a.dev/
 site_author: Wei Cheng (Wayne) Chiu
 site_description: >-
-  LLM inference engineer in Taipei. CUDA, TensorRT-LLM, vLLM, SGLang.
+  Field application engineer on LLM infrastructure at Taiwan AILabs, Taipei. vLLM, SGLang, FlashInfer, CUDA.
 
 # Maintainer notes live next to the pages but are never published.
 exclude_docs: |
@@ -118,5 +118,6 @@ plugins:
 
 hooks:
   - hooks/patches.py
+  - hooks/sitemap.py
 
 copyright: "&copy; 2025 to 2026 Wayne Chiu"

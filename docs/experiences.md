@@ -114,5 +114,3 @@ Programming, Cybersecurity.
 </div>
 
 </div>
-
-*(and 3 more, see [LinkedIn](https://www.linkedin.com/in/wei-cheng-chiu/details/certifications/))*
