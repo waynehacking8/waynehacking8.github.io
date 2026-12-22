@@ -24,7 +24,7 @@
 \titleformat{\section}
   {\normalsize\scshape}{}{0em}{}[\vspace{-0.7em}\rule{\textwidth}{0.4pt}]
 \titlespacing{\section}{0pt}{0.55em}{0.25em}
-\linespread{0.98}
+\linespread{0.97}
 
 \newcommand{\link}[2]{\href{#1}{\underline{#2}}}
 
@@ -97,7 +97,7 @@ with \upstreammerged{} patches merged or landed upstream in vLLM, FlashInfer, SG
 \section*{\scshape PROJECTS}
 \begin{tight}
   \item \textbf{Agentic RAG with an evaluation harness}: compared nine ways to catch answers the source does not support, on 200 SQuAD 2.0 questions, half of them unanswerable (\link{https://github.com/waynehacking8/nim-agent-blueprint}{nim-agent-blueprint})
-  \item \textbf{TensorRT-LLM and vLLM benchmarks on H100}: a roofline check flagged the first result as implausible; the config had silently left CUDA graphs off, and the corrected setup took one stream from 162 to 374 tokens per second (\link{https://github.com/waynehacking8/trtllm-triton-serving}{trtllm-triton-serving})
+  \item \textbf{TensorRT-LLM and vLLM benchmarks on H100}: a roofline check flagged the first result as implausible; CUDA graphs were silently off, and the corrected setup took one stream from 162 to 374 tokens per second (\link{https://github.com/waynehacking8/trtllm-triton-serving}{trtllm-triton-serving})
 \end{tight}
 
 \section*{\scshape SKILLS}
