@@ -4,8 +4,8 @@
 % section headings, org/date and role/location on facing margins.
 \documentclass[10pt,letterpaper]{article}
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[Ligatures=NoCommon,BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf,SmallCapsFont=lmromancaps10-regular.otf]
 \usepackage[margin=0.45in]{geometry}
 \usepackage{titlesec}
 \usepackage{enumitem}
@@ -48,7 +48,7 @@
 % ---------- header ----------
 \begin{center}
   {\LARGE Wei Cheng Chiu}\\[0.3em]
-  \textbf{Field Application Engineer}\\[0.25em]
+  \textbf{Field Application Engineer, LLM Infrastructure}\\[0.25em]
   \link{mailto:waynehacking8@gmail.com}{waynehacking8@gmail.com} $|$
   \link{https://www.linkedin.com/in/wei-cheng-chiu/}{linkedin.com/in/wei-cheng-chiu} $|$
   \link{https://github.com/waynehacking8}{github.com/waynehacking8}\\
@@ -56,31 +56,22 @@
   \link{https://prs.wayne.is-a.dev}{prs.wayne.is-a.dev}
 \end{center}
 
-% ---------- summary ----------
+
 \section*{\scshape SUMMARY}
-Field application engineer on LLM infrastructure at Taiwan AILabs. LLM inference performance analysis and optimization on NVIDIA GPUs;
-\textbf{\upstreammerged{} merged/landed patches} upstream in \upstreamwhere.
+Field application engineer deploying on-prem LLM systems. Contributes to open source LLM inference and model serving,
+with \upstreammerged{} patches merged or landed upstream in vLLM, FlashInfer, SGLang, Dynamo and others.
 
-% ---------- skills ----------
-\section*{\scshape TECHNICAL SKILLS}
-\begin{tabular}{@{}p{1.55in}p{5.9in}@{}}
-\textbf{LLM Serving \& GPU} & vLLM, SGLang, TensorRT-LLM, Triton, FlashInfer, NCCL, NVFP4; CUDA, CUTLASS, Nsight \\[0.15em]
-\textbf{Infrastructure} & Linux, Kubernetes, Docker; H100, DGX Spark (GB10), Blackwell workstations \\[0.15em]
-\textbf{Languages} & Python, C/C++, TypeScript, Rust; PyTorch, Hugging Face, FastAPI \\
-\end{tabular}
-
-% ---------- experience ----------
 \section*{\scshape EXPERIENCE}
 
 \entry{Taiwan AILabs}{Jul 2026 to Present}{Field Application Engineer}{Taipei, Taiwan}
 \begin{tight}
-  \item Deploy and operate on-prem LLM systems (\textbf{FedGPT}) on Kubernetes and NVIDIA GPUs, from bare metal to handover
+  \item Deploy and operate on-prem LLM systems (FedGPT) on Kubernetes and NVIDIA GPUs, from bare metal to handover
 \end{tight}
 \vspace{0.25em}
 
 \entry{SYNCROBOTIC}{Sep 2025 to Jun 2026}{Machine Learning Engineer}{New Taipei City, Taiwan}
 \begin{tight}
-  \item \textbf{Sole developer} of an enterprise multi-agent RAG platform on DGX hardware, shipped to \textbf{two customers}
+  \item Sole developer of an enterprise multi-agent RAG platform on DGX hardware, shipped to two customers
 \end{tight}
 \vspace{0.25em}
 
@@ -91,15 +82,31 @@ Field application engineer on LLM infrastructure at Taiwan AILabs. LLM inference
 \vspace{0.25em}
 
 \entry{TSMC (Taiwan Semiconductor Manufacturing Co.)}{May 2021 to Oct 2022}{Facility Engineer (R\&D Alternative Military Service)}{Tainan, Taiwan}
+
+
+\section*{\scshape OPEN SOURCE}
+\textbf{\upstreammerged{} patches merged or landed}: \upstreamgroups{}
 \begin{tight}
-  \item Supported R\&D fab facility operations
+  \item \textbf{FlashInfer}: fixed a race in the CUDA top-k kernels that hung the sampler under sustained load; the stress test that hung in 3 of 3 runs now completes (\link{https://github.com/flashinfer-ai/flashinfer/pull/3615}{\#3615})
+  \item \textbf{FlashInfer}: fixed an NVFP4 attention kernel that applied its correction to the wrong blocks, which the tests could not see; on structured inputs, cosine similarity to the exact result went from 0.41 to 0.98 (\link{https://github.com/flashinfer-ai/flashinfer/pull/3838}{\#3838})
+  \item \textbf{SGLang}: fixed a startup crash of Qwen NVFP4 mixture-of-experts checkpoints on DGX Spark (GB10) by choosing, for each layer, a GPU backend that runs on that chip (\link{https://github.com/sgl-project/sglang/pull/45520}{\#45520})
+  \item \textbf{vLLM}: fixed a 32-bit overflow in a Triton matrix-multiply kernel that read and wrote wrong memory on very large inputs, at no cost for smaller ones (\link{https://github.com/vllm-project/vllm/pull/66200}{\#66200})
+  \item \textbf{Dynamo}: stopped the KV router, written in Rust, from retrying workers already removed in a rollout, about 25 seconds of backoff per rank (\link{https://github.com/ai-dynamo/dynamo/pull/10616}{\#10616})
 \end{tight}
 
-% ---------- open source ----------
-\section*{\scshape OPEN SOURCE}
-\textbf{Patches across the LLM-inference stack}\hfill \upstreammerged{} merged/landed\\
-\textit{\upstreamgroups}\hfill \link{https://prs.wayne.is-a.dev}{prs.wayne.is-a.dev}\\[0.15em]
-% ---------- research ----------
+\section*{\scshape PROJECTS}
+\begin{tight}
+  \item \textbf{Agentic RAG with an evaluation harness}: compared nine ways to catch answers the source does not support, on 200 SQuAD 2.0 questions, half of them unanswerable (\link{https://github.com/waynehacking8/nim-agent-blueprint}{nim-agent-blueprint})
+  \item \textbf{TensorRT-LLM and vLLM benchmarks on H100}: a roofline check flagged the first result as implausible; CUDA graphs were silently off, and turning them on took one stream from 162 to 374 tokens per second (\link{https://github.com/waynehacking8/trtllm-triton-serving}{trtllm-triton-serving})
+\end{tight}
+
+\section*{\scshape SKILLS}
+\textbf{LLM serving}: vLLM, SGLang, TensorRT-LLM, FlashInfer, NVFP4; Kubernetes, Docker, Linux\\[0.1em]
+\textbf{GPU}: CUDA, Triton GPU kernels, CUTLASS, NCCL, Nsight; H100, DGX Spark (GB10), Blackwell workstations\\[0.1em]
+\textbf{Languages}: Python, C, C++, Rust, TypeScript; PyTorch, Hugging Face, FastAPI
+
+% research
+
 \section*{\scshape RESEARCH \& PUBLICATIONS}
 \textbf{SelGrad: Selective Gradient Projection for Efficient Safety Alignment Against Harmful Fine-Tuning},
 first author. \textit{IEEE TDSC}, under review, 2026.
