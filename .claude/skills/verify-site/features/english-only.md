@@ -23,7 +23,7 @@ Preconditions:
 
 - **Load.** Run `drive.sh BASE scripts/english-only.mjs verification/runs/DATE-english-only`. It
   reads every `/blog/.../` page from the sitemap.
-- **Proof.** `english-only.json` has `"pass": true`; `fde-post-top.png` shows the top of the FDE post.
+- **Proof.** `english-only.json` has `"pass": true`.
 
 ## Gotchas
 

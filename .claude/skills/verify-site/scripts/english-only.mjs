@@ -2,12 +2,9 @@
 // article text holds no Chinese except the cited names that tools/post_copy.py allows (CJK_NAMES).
 // Run through drive.sh (it fills __BASE__ and __OUT__). Prints one JSON line: { pass, checks }.
 const BASE = "__BASE__";
-const OUT = "__OUT__";
 // 邱偉誠 is the author name the theme prints on every page; the others are CJK_NAMES.
 const NAMES = ["邱偉誠", "云八云", "轩辕的编程宇宙", "GPU被卡脖子，MiniMax把KV Cache放到硬盘，绝地反击，一个动画彻底搞懂！"];
-const POST = "/blog/forward-deployed-engineering/";
 
-const task = await taskSpace("verify-site english only");
 const page = task.page("p1");
 const checks = [];
 const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail });
@@ -34,9 +31,5 @@ for (const path of posts) {
 }
 check("no 中譯 boxes and no Chinese text in any post", found.length === 0, JSON.stringify(found).slice(0, 600));
 
-await page.goto(`${BASE}${POST}?nc=${Date.now()}`, { timeout: 30000 });
-await wait(1000);
-await page.screenshot({ path: `${OUT}/fde-post-top.png` });
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));
-await task.finish({ keep: [] });

@@ -8,6 +8,7 @@ const BASE = "__BASE__";
 const WIDTHS = [1470, 390];
 
 const task = await taskSpace("blog readability audit");
+try {
 const page = task.page("p1");
 
 const sitemap = await (await fetch(`${BASE}/sitemap.xml?nc=${Date.now()}`)).text();
@@ -197,4 +198,6 @@ for (const width of WIDTHS) {
 }
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify(report, null, 1));
-await task.finish({ keep: [] });
+} finally {
+  await task.finish({ keep: [] });
+}

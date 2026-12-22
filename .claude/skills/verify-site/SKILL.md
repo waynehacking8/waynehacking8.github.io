@@ -37,7 +37,8 @@ wrong. If the build revision is older than your change, relaunch.
 ## Drive
 
 ego-browser is the harness. Its scripts cannot read argv or env, so `drive.sh` substitutes the base URL
-and the evidence directory, runs the script and saves its last JSON line:
+and the evidence directory, runs the script and saves its last JSON line. It also opens the browser
+space, which the script gets as `task`, and closes it when the script ends or throws:
 
 ```bash
 K=.claude/skills/verify-site/scripts

@@ -7,7 +7,6 @@ const BASE = "__BASE__";
 const OUT = "__OUT__";
 const POST = "/blog/inference-engines-talked-about/";
 
-const task = await taskSpace("verify-site article toc");
 const page = task.page("p1");
 const checks = [];
 const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail });
@@ -96,4 +95,3 @@ await page.screenshot({ path: `${OUT}/toc-phone.png` });
 
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));
-await task.finish({ keep: [] });

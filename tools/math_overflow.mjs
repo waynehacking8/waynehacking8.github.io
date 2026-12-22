@@ -13,6 +13,7 @@ const PATH = "__PATH__";
 const WIDTHS = [1470, 390];
 
 const task = await taskSpace("math overflow check");
+try {
 const page = task.page("p1");
 const out = [];
 for (const width of WIDTHS) {
@@ -31,4 +32,6 @@ for (const width of WIDTHS) {
   out.push({ width, ...r });
 }
 console.log(JSON.stringify(out));
-await task.finish({ keep: [] });
+} finally {
+  await task.finish({ keep: [] });
+}

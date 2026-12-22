@@ -2,7 +2,7 @@ site_name: Wei-Cheng Chiu
 site_url: https://wayne.is-a.dev/
 site_author: Wei Cheng (Wayne) Chiu
 site_description: >-
-  Field application engineer on LLM infrastructure at Taiwan AILabs, Taipei. vLLM, SGLang, FlashInfer, CUDA.
+  Field application engineer at Taiwan AILabs, Taipei. LLM infrastructure and inference: vLLM, SGLang, FlashInfer, CUDA.
 
 # Maintainer notes live next to the pages but are never published.
 exclude_docs: |

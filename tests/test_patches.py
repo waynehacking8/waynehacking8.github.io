@@ -99,11 +99,11 @@ class BuildTest(unittest.TestCase):
         _, body, _ = build(CONFIG, feed)
         self.assertIn("Fix &lt;T&gt; in \\[x\\]", body)
 
-    def test_cv_macros_rank_projects_by_merged_count(self):
+    def test_cv_macros_name_projects_and_count_per_repo(self):
         tex = cv_macros(tally(CONFIG, FEED))
         self.assertIn(r"\newcommand{\upstreammerged}{3}", tex)
-        # vLLM 2 merged, pytorch/pytorch 1 (landed); NVIDIA has none merged.
-        self.assertIn(r"\newcommand{\upstreamgroups}{vLLM (2) $\cdot$ pytorch/pytorch (1)}", tex)
+        # vLLM's 2 merged are one per repo, pytorch/pytorch 1 (landed); NVIDIA has none merged.
+        self.assertIn(r"\newcommand{\upstreamgroups}{vLLM (1) $\cdot$ llm-compressor (1) $\cdot$ pytorch/pytorch (1)}", tex)
         self.assertIn(r"\newcommand{\upstreamwhere}{vLLM and pytorch/pytorch}", tex)
 
     def test_prs_into_my_own_repos_are_not_patches(self):

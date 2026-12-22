@@ -13,7 +13,12 @@ case "$BASE" in http://127.0.0.1:*|https://wayne.is-a.dev) ;; *) echo "BASE_URL 
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 NAME="$(basename "$SCRIPT" .mjs)"
-sed -e "s#__BASE__#$BASE#g" -e "s#__OUT__#$OUT#g" "$SCRIPT" | ego-browser nodejs >"$OUT/$NAME.log" 2>&1
+# The browser space is opened and closed here, so a script that throws leaves none behind.
+{
+  echo "const task = await taskSpace(\"verify-site ${NAME//-/ }\"); try {"
+  sed -e "s#__BASE__#$BASE#g" -e "s#__OUT__#$OUT#g" "$SCRIPT"
+  echo '} finally { await task.finish({ keep: [] }); }'
+} | ego-browser nodejs >"$OUT/$NAME.log" 2>&1 || { head -c 600 "$OUT/$NAME.log" >&2; exit 1; }
 # The scripts print one JSON line last; ego-browser may add blank lines after it.
 grep '^{' "$OUT/$NAME.log" | tail -1 >"$OUT/$NAME.json"
 cat "$OUT/$NAME.json"

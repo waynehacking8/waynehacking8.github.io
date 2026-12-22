@@ -5,7 +5,6 @@ const BASE = "__BASE__";
 const OUT = "__OUT__";
 const TAG = "Serving";
 
-const task = await taskSpace("verify-site blog filter");
 const page = task.page("p1");
 const checks = [];
 const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail });
@@ -48,4 +47,3 @@ check("?tag= link opens filtered", link.shown === on.shown && link.shownWithoutT
 
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));
-await task.finish({ keep: [] });
