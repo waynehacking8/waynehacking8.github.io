@@ -1,6 +1,6 @@
 # Blog profile: this site
 
-The site profile for the blog-writing skill: what is specific to this repo. The method lives in the
+The site profile for the wayne-writing skill: what is specific to this repo. The method lives in the
 skill. Paths are relative to the repo root.
 
 1. **Site**: MkDocs Material with the pb overrides, deployed by GitHub Actions (`.github/workflows/deploy.yml`) on push to main. Read `docs/HANDOFF.md` first. Other sessions may work in the same checkout at the same time.

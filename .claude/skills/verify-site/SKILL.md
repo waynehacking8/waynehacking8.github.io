@@ -91,5 +91,4 @@ All in `scripts/`, run from the repo root:
 | `article-toc.mjs`, `blog-filter.mjs`, `english-only.mjs` | feature drives, see `features/` |
 
 The Playwright specs in `verification/*.spec.js` and `toc-patches.spec.js` are older checks that need
-`@playwright/test` and a browser Playwright can launch; on the Mac a hook blocks script-launched
-Chromium, so use the ego-browser scripts there.
+`@playwright/test` and a browser Playwright can launch; on the Mac use the ego-browser scripts.
