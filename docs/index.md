@@ -15,7 +15,7 @@ hide:
 </section>
 
 <section class="pb-latest">
-<h2 id="writing">Writing</h2>
+<h2 id="blog">Blog</h2>
 <!-- blog:latest -->
 <p class="pb-more"><a href="blog/">All posts</a></p>
 </section>
