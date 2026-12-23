@@ -74,7 +74,7 @@
     // Mermaid diagrams render only on a full page load (Material runs them on its own
     // document$ stream, which a .pb-main swap never triggers), so load those pages fully.
     if (newMain.querySelector("pre.mermaid")) return false;
-    if (leaveArticle) leaveArticle.abort();
+    if (leavePage) leavePage.abort();
     normalizeMediaUrls(newMain, url);
     if (window.MathJax && typeof window.MathJax.typesetClear === "function") {
       window.MathJax.typesetClear([curMain]);
@@ -174,13 +174,11 @@
 
   /* The bar at the top of a post: it names the section on screen, its rule fills with the
      reading progress, and it folds out the contents. */
-  var leaveArticle = null;
+  var leavePage = null;
   function initBar() {
-    if (leaveArticle) leaveArticle.abort();
     var bar = document.querySelector(".pb-bar");
     if (!bar) return;
-    leaveArticle = new AbortController();
-    var on = { signal: leaveArticle.signal, passive: true };
+    var on = { signal: leavePage.signal, passive: true };
     var box = bar.querySelector("details");
     var number = bar.querySelector(".pb-bar__n");
     var title = bar.querySelector(".pb-bar__t");
@@ -245,6 +243,14 @@
     });
   }
 
+  function initPeaks() {
+    var drawings = document.querySelectorAll(":is(.pb-peak, .pb-night, .pb-open) > picture > img");
+    if (!drawings.length || matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
+    var signal = leavePage.signal;
+    import("/javascripts/peaks.js?v=20261223.1").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal); })
+      .catch(function (error) { console.warn(error); });
+  }
+
   function initClimb() {
     var climb = document.querySelector("[data-climb]");
     if (!climb || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -255,7 +261,7 @@
     }
     climb.classList.add("is-live");
     fit();
-    window.addEventListener("resize", fit, { signal: leaveArticle.signal });
+    window.addEventListener("resize", fit, { signal: leavePage.signal });
     import(climb.dataset.climb).then(function (scene) { return scene.mount(climb); }).catch(function (error) {
       console.warn(error);
       climb.classList.remove("is-live");
@@ -329,9 +335,12 @@
   }
 
   function init() {
+    if (leavePage) leavePage.abort();
+    leavePage = new AbortController();
     initRouter();
     initBar();
     initClimb();
+    initPeaks();
     renderMath(document.querySelector(".pb-main"));
     breakLongCode(document);
     labelTables(document);

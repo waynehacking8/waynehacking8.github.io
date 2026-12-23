@@ -90,7 +90,7 @@ All in `scripts/`, run from the repo root:
 | `doctor.sh [PORT]` | read-only health and ownership check |
 | `drive.sh BASE_URL SCRIPT.mjs EVIDENCE_DIR` | run one feature script, keep its output |
 | `cleanup.sh [PORT]` | stop this run's server, delete its build |
-| `article-toc.mjs`, `climb.mjs`, `blog-filter.mjs`, `english-only.mjs`, `figures.mjs` | feature drives, see `features/` |
+| `article-toc.mjs`, `climb.mjs`, `peaks.mjs`, `blog-filter.mjs`, `english-only.mjs`, `figures.mjs` | feature drives, see `features/` |
 
 The Playwright specs in `verification/*.spec.js` and `toc-patches.spec.js` are older checks that need
 `@playwright/test` and a browser Playwright can launch; on the Mac use the ego-browser scripts.

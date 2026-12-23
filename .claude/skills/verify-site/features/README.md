@@ -33,6 +33,7 @@ in `../SKILL.md`.
 | --- | --- | --- |
 | Article table of contents | `article-toc.md` | `article-toc.mjs` |
 | Climb that opens the FDE textbook | `climb.md` | `climb.mjs` |
+| Moving drawings of Yushan | `peaks.md` | `peaks.mjs` |
 | Blog topic filter | `blog-filter.md` | `blog-filter.mjs` |
 | English-only posts | `english-only.md` | `english-only.mjs` |
 | Drawn figures | `figures.md` | `figures.mjs` |
