@@ -155,7 +155,6 @@
 <header class="pb-open">
   {% if page.meta.peak %}{% set peak, peak_from = page.meta.peak, page.meta.peak_from %}{% include "partials/peak.html" %}{% endif %}
   <h1 class="pb-page-title">{{ page.title }}</h1>
-  {% if page.meta.lead %}<p class="pb-open__lead">{{ page.meta.lead }}</p>{% endif %}
 </header>
 {% endif %}
 {% endif %}

@@ -2,7 +2,6 @@
 peak: southwest
 peak_from: southwest
 description: Field Application Engineer at Taiwan AILabs, Taipei.
-lead: Field Application Engineer at Taiwan AILabs, Taipei. The one-page version is the <a href="/cv.pdf">CV</a>.
 ---
 
 # Experiences

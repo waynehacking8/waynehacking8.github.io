@@ -47,16 +47,17 @@ FEED = {
 
 class BuildTest(unittest.TestCase):
     def setUp(self):
-        self.summary, self.body, self.warnings = build(CONFIG, FEED)
+        self.body, self.warnings = build(CONFIG, FEED)
 
     def section(self, name):
         start = self.body.index(f">{name}</a>")
         end = self.body.find('<section class="pb-split', start)
         return self.body[start:end if end != -1 else None]
 
-    def test_summary_counts_every_pr_and_landed_ones(self):
+    def test_totals_count_every_pr_and_landed_ones(self):
         # merged: vllm#1, compressor#3, landed pytorch#1; review: vllm#2, #5 draft, cutlass#4, new#7
-        self.assertEqual(self.summary, "**3 merged and 4 in review** as of 2026-11-05")
+        stats = tally(CONFIG, FEED)
+        self.assertEqual((stats["merged"], stats["review"]), (3, 4))
 
     def test_state_comes_from_the_feed_not_the_config(self):
         vllm = self.section("vLLM")
@@ -100,7 +101,7 @@ class BuildTest(unittest.TestCase):
 
     def test_unclaimed_titles_are_escaped(self):
         feed = {**FEED, "prs": FEED["prs"] + [{**pr("a/b", 1, "open"), "title": "Fix <T> in [x]"}]}
-        _, body, _ = build(CONFIG, feed)
+        body, _ = build(CONFIG, feed)
         self.assertIn("Fix &lt;T&gt; in \\[x\\]", body)
 
     def test_cv_macros_name_projects_and_count_per_repo(self):

@@ -608,8 +608,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-open > :is(h1, p) { position: relative; max-width: min(21rem, 42vw); }
 .md-typeset .pb-page-title { margin: 0; font-size: clamp(1.7rem, 1rem + 2.8vw, 2.7rem); line-height: 1.1; letter-spacing: 0.13em; text-transform: uppercase; }
 .md-typeset .pb-open__lead { margin: 1.1rem 0 0; color: var(--pb-muted); font-size: 1.05rem; line-height: 1.5; }
-.pb-open__lead time { white-space: nowrap; }
-.pb-open__lead b { color: var(--pb-ink); font-weight: 600; }
 /* a plain text page keeps the reading column */
 .pb-main--page > :is(p, ul, ol, h2, h3) { max-width: var(--col); }
 
@@ -742,7 +740,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 }
 @media (max-width: 40em) {
   .pb-main--page { padding-bottom: 3rem; }
-  .pb-open { height: auto; margin-top: 0; margin-bottom: 0.5rem; padding: 1.8rem var(--frame) 15rem; }
+  .pb-open { height: auto; margin-top: 0; margin-bottom: 0.5rem; padding: 1.8rem var(--frame) 16.4rem; }
   .pb-open > :is(h1, p) { max-width: none; }
   .md-typeset .pb-open :is(img, canvas) { top: auto; bottom: 0; width: 100%; height: 16.5rem; object-fit: cover; object-position: 50% 0; }
   .pb-peak { height: 34rem; margin-top: 0; }

@@ -71,7 +71,7 @@ theme:
 # 10 minutes and browsers honor it, so an unversioned URL shows stale CSS
 extra_css:
   - https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:ital,wght@0,400;0,600;0,700;1,400&display=swap
-  - stylesheets/extra.css?v=20261223.18
+  - stylesheets/extra.css?v=20261223.19
 
 # same 10-minute GitHub Pages cache applies to JS — bump this ?v= on every
 # pb-filter.js change, exactly as for extra.css above. Without it a shipped

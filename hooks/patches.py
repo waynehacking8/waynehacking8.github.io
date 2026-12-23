@@ -2,7 +2,7 @@
 
 The page used to hard-code which PRs were merged and how many were in review,
 so it drifted every time a PR moved. Now patches.yml only says how repos group
-into projects and which PRs to feature; state, counts and the date come from
+into projects and which PRs to feature; state, and counts come from
 the PR wall's public feed (prs.wayne.is-a.dev) at build time. The deploy
 workflow rebuilds on a schedule, so the page follows GitHub without edits.
 
@@ -15,7 +15,6 @@ from __future__ import annotations
 import html
 import json
 import logging
-import re
 import urllib.request
 from pathlib import Path
 
@@ -24,7 +23,6 @@ import yaml
 log = logging.getLogger("mkdocs.hooks.patches")
 
 CONFIG = Path(__file__).resolve().parent.parent / "patches.yml"
-SUMMARY_MARK = "<!-- patches:summary -->"
 PROJECTS_MARK = "<!-- patches:projects -->"
 MERGED_MARK = "<!-- upstream:merged -->"
 
@@ -60,14 +58,14 @@ def _search(project: dict, terms: str) -> str:
     return f"https://github.com/search?type=pullrequests&q=is%3Apr+{terms}+{repos}"
 
 
-def build(config: dict, feed: dict) -> tuple[str, str, list[str]]:
-    """Return (summary sentence, projects markdown, warnings). Pure: no I/O."""
-    return _render(config, feed)[:3]
+def build(config: dict, feed: dict) -> tuple[str, list[str]]:
+    """Return (projects markdown, warnings). Pure: no I/O."""
+    return _render(config, feed)[:2]
 
 
 def tally(config: dict, feed: dict) -> dict:
     """Totals and merged count per project, for the CV, About and metadata."""
-    return _render(config, feed)[3]
+    return _render(config, feed)[2]
 
 
 def _render(config: dict, feed: dict):
@@ -178,12 +176,10 @@ def _render(config: dict, feed: dict):
         lines.append("</section>")
         blocks.append("\n".join(lines))
 
-    day = feed["generatedAt"][:10]
-    summary = f"**{total['merged']} merged and {total['review']} in review** as of {day}"
     body = "\n\n".join(blocks)
     merged_by_project.sort(key=lambda item: -item[1])  # stable: config order breaks ties
     merged_by_repo.sort(key=lambda item: -item[1])
-    return summary, body, warnings, {**total, "merged_by_project": merged_by_project, "merged_by_repo": merged_by_repo}
+    return body, warnings, {**total, "merged_by_project": merged_by_project, "merged_by_repo": merged_by_repo}
 
 
 def cv_macros(stats: dict) -> str:
@@ -206,10 +202,10 @@ _state: dict = {}
 def _load() -> None:
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     feed = fetch(config["source"])
-    summary, body, warnings, stats = _render(config, feed)
+    body, warnings, stats = _render(config, feed)
     for warning in warnings:
         log.warning(warning)
-    _state.update(summary=summary, body=body, stats=stats)
+    _state.update(body=body, stats=stats)
 
 
 def on_config(config, **_):
@@ -220,14 +216,7 @@ def on_config(config, **_):
 
 
 def on_page_markdown(markdown: str, page, **_):
-    if SUMMARY_MARK in (page.meta.get("lead") or ""):  # shown by the template, so as HTML
-        summary = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", _state["summary"])
-        summary = re.sub(r"\d{4}-\d\d-\d\d", r'<time>\g<0></time>', summary)
-        page.meta["lead"] = page.meta["lead"].replace(SUMMARY_MARK, summary)
-    return (
-        markdown.replace(PROJECTS_MARK, _state["body"])
-        .replace(MERGED_MARK, str(_state["stats"]["merged"]))
-    )
+    return markdown.replace(PROJECTS_MARK, _state["body"])
 
 
 def on_post_build(config, **_):

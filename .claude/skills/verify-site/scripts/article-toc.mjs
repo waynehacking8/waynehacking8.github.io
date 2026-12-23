@@ -107,8 +107,8 @@ check("soft navigation reached the post", soft.path.endsWith(POST) && !soft.busy
 await reading("soft nav 700px");
 await page.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); [...document.querySelectorAll("a.pb-nav-link")].find((a) => a.textContent.trim() === "About").click(); });
 await at("/");
-const about = await page.evaluate(() => ({ path: location.pathname, bars: document.querySelectorAll(".pb-bar").length, portrait: (document.querySelector(".pb-path__photo")?.getBoundingClientRect().height || 0) > 200 }));
-check("soft nav: About has its portrait and no bar", about.path === "/" && !about.bars && about.portrait, JSON.stringify(about));
+const about = await page.evaluate(() => ({ path: location.pathname, bars: document.querySelectorAll(".pb-bar").length, mountain: (document.querySelector(".pb-peak img")?.getBoundingClientRect().height || 0) > 200 }));
+check("soft nav: About has its mountain and no bar", about.path === "/" && !about.bars && about.mountain, JSON.stringify(about));
 for (const [name, path] of [["Experiences", "/experiences/"], ["Patches", "/patches/"], ["Blog", "/blog/"], ["About", "/"]]) {
   await page.evaluate((n) => { scrollTo({ top: 1e6, behavior: "instant" }); [...document.querySelectorAll(".pb-foot a")].find((a) => a.textContent.trim() === n).click(); }, name);
   await at(path);

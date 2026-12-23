@@ -1,7 +1,6 @@
 ---
 peak: northeast
 peak_from: northeast
-lead: Textbook chapters and notes on LLM inference, agents and the work of deploying them.
 ---
 
 # Blog
