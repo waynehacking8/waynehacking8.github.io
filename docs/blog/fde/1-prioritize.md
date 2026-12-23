@@ -339,7 +339,7 @@ The missed-audit cost \(M\) also changes the result. If \(M\) falls from 30 to 1
 
 ### 6.6 Uncertainty
 
-The error rates above come from 8 samples that need an audit and 12 that do not. I sample from a Beta posterior to find the probability that the revised version really is cheaper than today. It is about 30% under a uniform prior and about 53% under a Jeffreys prior (part 6 of the lab). Attach this probability whenever prototype numbers are quoted at the ranking stage. [3. Build, evaluate, prove in production](3-build-evaluate.md) covers sample sizes and intervals.
+The error rates above come from 8 samples that need an audit and 12 that do not. I sample from a Beta posterior to find the probability that the revised version really is cheaper than today. It is about 30% under a uniform prior and about 54% under a Jeffreys prior (part 6 of the lab). Attach this probability whenever prototype numbers are quoted at the ranking stage. [3. Build, evaluate, prove in production](3-build-evaluate.md) covers sample sizes and intervals.
 
 ### [Mid] Example: the first prototype costs more than today
 
@@ -467,7 +467,7 @@ Signals to stop or send a case back (my design):
         Deliver a gap list: which system lacks read access, whom to ask, who pushes it, and when to check back.
 
     5. The sample is too small, so the error rate intervals are wide.
-        The probability that the revised version is really cheaper than today is only about 30% to 53%.
+        The probability that the revised version is really cheaper than today is only about 30% to 54%.
 
 ## Lab 1: route a backlog and price the receipt case
 
@@ -529,7 +529,7 @@ def route(tech, comm, weeks):
 
 
     def main():
-        print("== 1. routing")
+        print("-- 1. routing")
         for name, (t, m, w) in BACKLOG.items():
             dated = all(x is not None for x in w)
             wait = f"parallel {max(w)} wk, serial {sum(w)} wk" if dated else "no date: " + ", ".join(
@@ -538,18 +538,18 @@ def route(tech, comm, weeks):
 
         base = yearly(0.02, 0.03, 0.20)
         perfect = yearly(0, 0, 0)
-        print("\n== 2. value ceiling (USD per year)")
+        print("\n-- 2. value ceiling (USD per year)")
         print(f"current {base:,.0f}  perfect {perfect:,.0f}  ceiling {base - perfect:,.0f}")
 
         c = 0.003
         room = base - yearly(0, 0, c)
-        print("\n== 3. break-even error rates at c = 0.003")
+        print("\n-- 3. break-even error rates at c = 0.003")
         print(f"room {room:,.0f}")
         for fn in (0.0, 0.03, 0.125):
             print(f"fn {fn:6.1%} -> fp must be below {(room - 1_400_000 * fn) / 1_900_000:6.2%}")
 
         rev = yearly(1 / 12, 0.0, c)
-        print("\n== 4. return on the revised prompt (build and run costs are assumptions)")
+        print("\n-- 4. return on the revised prompt (build and run costs are assumptions)")
         print(f"system errors + model {rev:,.0f}  gross saving {base - rev:,.0f}")
         for build in (60_000, 120_000, 240_000):
             cells = []
@@ -560,13 +560,13 @@ def route(tech, comm, weeks):
 
         per_receipt = (base - rev) / N
         need = 40_000 + 120_000 / 2
-        print("\n== 5. break-even volume (run 40k, build 120k recovered in 2 years)")
+        print("\n-- 5. break-even volume (run 40k, build 120k recovered in 2 years)")
         print(f"saving per receipt {per_receipt:.4f}  minimum receipts per year {need / per_receipt:,.0f}")
 
-        print("\n== 6. chance that the true rates really beat the current cost (20 labelled receipts)")
+        print("\n-- 6. chance that the true rates really beat the current cost (20 labelled receipts)")
         for label, a in (("uniform prior", 1.0), ("Jeffreys prior", 0.5)):
             rng = random.Random(7)
-            draws = 100_000
+            draws = 1_000_000
             hit = sum(yearly(rng.betavariate(1 + a, 11 + a), rng.betavariate(a, 8 + a), c) < base for _ in range(draws))
             print(f"{label:15s} {hit / draws:.0%}")
 
@@ -578,34 +578,34 @@ def route(tech, comm, weeks):
 ### Expected output (from a real run)
 
 ```{ .text .wrap }
-== 1. routing
+-- 1. routing
 receipt audit            tech 4.0  comm 3.5  Build    parallel 4 wk, serial 11 wk
 travel date check        tech 3.0  comm 4.0  Redirect parallel 1 wk, serial 4 wk
 contract risk review     tech 4.0  comm 4.0  Delay    no date: process, people
 cash flow forecast       tech 2.5  comm 2.5  Redirect parallel 2 wk, serial 9 wk
 open ended research bot  tech 2.0  comm 2.5  Backlog  no date: systems, process, people
 
-== 2. value ceiling (USD per year)
+-- 2. value ceiling (USD per year)
 current 380,000  perfect 100,000  ceiling 280,000
 
-== 3. break-even error rates at c = 0.003
+-- 3. break-even error rates at c = 0.003
 room 277,000
 fn   0.0% -> fp must be below 14.58%
 fn   3.0% -> fp must be below 12.37%
 fn  12.5% -> fp must be below  5.37%
 
-== 4. return on the revised prompt (build and run costs are assumptions)
+-- 4. return on the revised prompt (build and run costs are assumptions)
 system errors + model 261,333  gross saving 118,667
 build  60k | run 20k: net  98,667 payback  0.6 y | run 40k: net  78,667 payback  0.8 y | run 80k: net  38,667 payback  1.6 y
 build 120k | run 20k: net  98,667 payback  1.2 y | run 40k: net  78,667 payback  1.5 y | run 80k: net  38,667 payback  3.1 y
 build 240k | run 20k: net  98,667 payback  2.4 y | run 40k: net  78,667 payback  3.1 y | run 80k: net  38,667 payback  6.2 y
 
-== 5. break-even volume (run 40k, build 120k recovered in 2 years)
+-- 5. break-even volume (run 40k, build 120k recovered in 2 years)
 saving per receipt 0.1187  minimum receipts per year 842,697
 
-== 6. chance that the true rates really beat the current cost (20 labelled receipts)
+-- 6. chance that the true rates really beat the current cost (20 labelled receipts)
 uniform prior   30%
-Jeffreys prior  53%
+Jeffreys prior  54%
 ```
 
 ### How to check

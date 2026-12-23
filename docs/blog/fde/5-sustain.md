@@ -149,7 +149,7 @@ The longer the review delay, the more a small share is worth. With only immediat
 
 Two more limits apply:
 
-- The SRE Workbook requires a canary to last at least one full cycle of a unit of work. If receipts have a month-end job, a two-day run never sees the month-end receipt mix (inference).
+- For batch-like systems, the SRE Workbook says the canary duration should at minimum span the duration of a single work unit. Separately, if receipts have a month-end job, a two-day run never sees the month-end receipt mix (inference).
 - The [book](https://sre.google/workbook/canarying-releases/) also "strongly advise running only one canary deployment at a time". With two at once, you cannot tell which one produced a signal.
 
 A direct comparison of metrics before and after launch is unreliable. The [book](https://sre.google/workbook/canarying-releases/) notes that "time is one of the biggest sources of change in observed metrics". So the old and new versions should each handle part of the traffic in the same period.
@@ -283,7 +283,7 @@ The MAS guidelines and the NIST AI RMF (AI Risk Management Framework) set these 
 
 - MAS §5.25 lists the ability to roll back to a previous version as part of change management.
 - MAS §5.23 advises considering a kill switch or override mechanism for high-risk AI.
-- MAS §5.3 requires a contingency plan (such as a manual process) for high-risk use cases. Where there is a kill switch, its activation procedure must be tested regularly.
+- MAS §5.3 says high-risk use cases should have a contingency plan (such as a manual process), and the activation procedure of any kill switch should be tested regularly.
 - [NIST AI RMF](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) MANAGE 2.4 requires a way to stop systems that stray from intended use, with responsibility assigned and communicated: "Mechanisms are in place and applied, and responsibilities are assigned and understood, to supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use."
 
 A rollback has two destinations:
@@ -539,7 +539,7 @@ The method requires changes to prompts, tools or models to go through the compan
 | Prompt, few-shot examples, tools | Yes | Yes | Yes | Owner and business |
 | Model, audit rules, data source | Yes | Yes | Yes | Full sign-off per chapter 4 |
 
-Grant's talk argues that any change to the prompt, base model or source APIs needs full revalidation before production use resumes. That is stricter than the table. Regulated customers should take the stricter of the two as their rules require. MAS §5.24 requires alerts and significant changes to trigger revalidation.
+Grant's talk argues that any change to the prompt, base model or source APIs needs full revalidation before production use resumes. That is stricter than the table. Regulated customers should take the stricter of the two as their rules require. MAS §5.24 says alerts and significant changes may also trigger revalidation.
 
 ## 10. [Senior] Retirement
 
@@ -643,7 +643,7 @@ def csp1_theory(p, i, f):
 
 
     def gate():
-        print("== 1. Evidence needed to stop reviewing everything ==")
+        print("-- 1. Evidence needed to stop reviewing everything --")
         print("limit on miss rate 3% (95% one-sided upper bound)")
         print("misses  positives_needed  receipts_needed  days_of_volume")
         for x in (0, 1, 2, 5):
@@ -683,7 +683,7 @@ def csp1_theory(p, i, f):
 
     def csp1():
         i, f = 50, 0.10
-        print("\n== 2. CSP-1 continuous sampling, i=50, f=10% ==")
+        print("\n-- 2. CSP-1 continuous sampling, i=50, f=10% --")
         print("error_p  AFI_theory  AFI_sim  outgoing_theory  outgoing_sim  outgoing_sim_catch70")
         for p in (0.005, 0.02, 0.04, 0.08, 0.14):
             a, o = csp1_theory(p, i, f)
@@ -708,7 +708,7 @@ def csp1_theory(p, i, f):
 
     def alarms():
         n = 100
-        print(f"\n== 3. Alarm rules on {n} reviewed receipts a day, normal {P0:.0%}, degraded {P1:.0%} ==")
+        print(f"\n-- 3. Alarm rules on {n} reviewed receipts a day, normal {P0:.0%}, degraded {P1:.0%} --")
         print("rule               false_alarms_per_year  mean_days_to_detect")
         for k in (13, 15, 17):
             print(f"daily count >= {k:<3}  {365 * tail(k, n, P0):>21.1f}  {1 / tail(k, n, P1):>19.1f}")
@@ -731,7 +731,7 @@ def csp1_theory(p, i, f):
                 break
             n += 1
         extra = P1 - P0
-        print("\n== 4. Canary share, every canary receipt reviewed ==")
+        print("\n-- 4. Canary share, every canary receipt reviewed --")
         print(f"smallest sample: n={n}, stop when disagreements >= {k} "
               f"(false stop {tail(k, n, P0):.1%}, detection {tail(k, n, P1):.1%})")
         print("share  days_to_fill  extra_errors_lag0  extra_errors_lag3days")
@@ -743,7 +743,7 @@ def csp1_theory(p, i, f):
 
 
     def planted():
-        print("\n== 5. Planted errors: share caught by reviewers, 95% Wilson interval ==")
+        print("\n-- 5. Planted errors: share caught by reviewers, 95% Wilson interval --")
         for k, n in ((16, 20), (40, 50), (80, 100)):
             p, z = k / n, 1.96
             d = 1 + z * z / n
@@ -763,7 +763,7 @@ def csp1_theory(p, i, f):
 ### Expected output (from a real run)
 
 ```{ .text .wrap }
-== 1. Evidence needed to stop reviewing everything ==
+-- 1. Evidence needed to stop reviewing everything --
 limit on miss rate 3% (95% one-sided upper bound)
 misses  positives_needed  receipts_needed  days_of_volume
      0                99             1980             0.7
@@ -776,7 +776,7 @@ chance of passing the zero-miss gate (99 positives) by true miss rate:
   true   1.5%:  22.4%
   true   3.0%:   4.9%
 
-== 2. CSP-1 continuous sampling, i=50, f=10% ==
+-- 2. CSP-1 continuous sampling, i=50, f=10% --
 error_p  AFI_theory  AFI_sim  outgoing_theory  outgoing_sim  outgoing_sim_catch70
    0.5%       12.5%    12.6%            0.44%         0.43%                 0.45%
    2.0%       23.4%    23.4%            1.53%         1.54%                 1.73%
@@ -785,7 +785,7 @@ error_p  AFI_theory  AFI_sim  outgoing_theory  outgoing_sim  outgoing_sim_catch7
   14.0%       99.5%    99.4%            0.07%         0.08%                 4.67%
 AOQL (worst outgoing error over all p): 2.16% at p=4.08%
 
-== 3. Alarm rules on 100 reviewed receipts a day, normal 8%, degraded 14% ==
+-- 3. Alarm rules on 100 reviewed receipts a day, normal 8%, degraded 14% --
 rule               false_alarms_per_year  mean_days_to_detect
 daily count >= 13                    20.4                  1.5
 daily count >= 15                     4.9                  2.3
@@ -796,7 +796,7 @@ missed audits seen by a random sample of 100 a day:
   miss rate 3%: 0.15 a day, one every 6.7 days
   miss rate 6%: 0.30 a day, one every 3.3 days
 
-== 4. Canary share, every canary receipt reviewed ==
+-- 4. Canary share, every canary receipt reviewed --
 smallest sample: n=167, stop when disagreements >= 20 (false stop 4.6%, detection 80.5%)
 share  days_to_fill  extra_errors_lag0  extra_errors_lag3days
    1%          6.10                 10                     15
@@ -804,7 +804,7 @@ share  days_to_fill  extra_errors_lag0  extra_errors_lag3days
   25%          0.24                 10                    133
  100%          0.06                 10                    503
 
-== 5. Planted errors: share caught by reviewers, 95% Wilson interval ==
+-- 5. Planted errors: share caught by reviewers, 95% Wilson interval --
 caught 16 of  20: 58% to 92%
 caught 40 of  50: 67% to 89%
 caught 80 of 100: 71% to 87%

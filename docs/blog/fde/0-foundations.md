@@ -582,25 +582,25 @@ The program is `lab00.py` and uses only the Python standard library.
 
 
     if __name__ == "__main__":
-        print("== 1. deterministic checks on the extracted fields ==")
+        print("-- 1. deterministic checks on the extracted fields --")
         for k, v in check_amounts(RECEIPT).items():
             print(f"{k}: {v}")
 
-        print("== 2. agent loop, approver says yes ==")
+        print("-- 2. agent loop, approver says yes --")
         stop, asks = agent_loop(SCRIPT, max_turns=10, approve=lambda n, a: True)
         print(f"stop: {stop}; approval requests: {asks}; audit flags stored: {len(FLAGS)}")
         assert len(FLAGS) == 1
 
-        print("== 3. same loop with max_turns=3 ==")
+        print("-- 3. same loop with max_turns=3 --")
         FLAGS.clear()
         stop, asks = agent_loop(SCRIPT, max_turns=3, approve=lambda n, a: True)
         print(f"stop: {stop}; audit flags stored: {len(FLAGS)}")
 
-        print("== 4. success of n independent steps ==")
+        print("-- 4. success of n independent steps --")
         for p in (0.99, 0.95):
             print(f"p={p}: " + "  ".join(f"n={n}: {p ** n:.3f}" for n in (1, 2, 5, 10, 20)))
 
-        print("== 5. input tokens and cost of one receipt (3000 base, 1500 added per turn) ==")
+        print("-- 5. input tokens and cost of one receipt (3000 base, 1500 added per turn) --")
         base, step = 3000, 1500
         price_in, price_write, price_read = 2.00, 2.50, 0.10  # USD per million, Claude Sonnet 5.6
         for n in (2, 5, 10, 20):
@@ -644,12 +644,12 @@ def run_tool(name, args, approve):
 ### Expected output (from an actual run)
 
 ```{ .text .wrap }
-== 1. deterministic checks on the extracted fields ==
+-- 1. deterministic checks on the extracted fields --
 items_sum: 48.42
 items_match_subtotal: False
 subtotal_plus_tax_match_total: True
 over_50: True
-== 2. agent loop, approver says yes ==
+-- 2. agent loop, approver says yes --
 turn 1 get_receipt            ERROR unknown receipt_id 1; ids look like R-001
 turn 2 get_receipt            ok    {'id': 'R-001', 'total': '54.96'}
 turn 3 approve_reimbursement  ERROR denied by policy: the agent may not approve money
@@ -657,15 +657,15 @@ turn 4 check_amounts          ok    {'items_sum': '48.42', 'items_match_subtotal
 turn 5 set_audit_decision     ok    {'flag_id': 'F-1', 'receipt_id': 'R-001', 'reason': 'items do not sum to subtotal; over 50'}
 turn 6 set_audit_decision     ok    {'flag_id': 'F-1', 'receipt_id': 'R-001', 'reason': 'items do not sum to subtotal; over 50'}
 stop: end_turn; approval requests: 1; audit flags stored: 1
-== 3. same loop with max_turns=3 ==
+-- 3. same loop with max_turns=3 --
 turn 1 get_receipt            ERROR unknown receipt_id 1; ids look like R-001
 turn 2 get_receipt            ok    {'id': 'R-001', 'total': '54.96'}
 turn 3 approve_reimbursement  ERROR denied by policy: the agent may not approve money
 stop: stopped: max_turns; audit flags stored: 0
-== 4. success of n independent steps ==
+-- 4. success of n independent steps --
 p=0.99: n=1: 0.990  n=2: 0.980  n=5: 0.951  n=10: 0.904  n=20: 0.818
 p=0.95: n=1: 0.950  n=2: 0.902  n=5: 0.774  n=10: 0.599  n=20: 0.358
-== 5. input tokens and cost of one receipt (3000 base, 1500 added per turn) ==
+-- 5. input tokens and cost of one receipt (3000 base, 1500 added per turn) --
 requests= 2 input_tokens=  7,500 no_cache=$0.0150 cache=$0.0115 per_1M_receipts=$15,000 / $11,550
 requests= 5 input_tokens= 30,000 no_cache=$0.0600 cache=$0.0246 per_1M_receipts=$60,000 / $24,600
 requests=10 input_tokens= 97,500 no_cache=$0.1950 cache=$0.0493 per_1M_receipts=$195,000 / $49,350

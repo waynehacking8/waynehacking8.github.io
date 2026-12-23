@@ -492,7 +492,7 @@ Random sampling cannot collect enough of a rare situation, so you have to build 
 
 The method advises agreeing the criteria in writing with the approvers before the build. Treat the quality targets as a starting point, adjust them after experiments on real data, and lock them before production testing. The reason is that moving thresholds are a common cause of launch delays. A locked threshold is the gate to go live. It is not a ceiling, and you can keep improving after launch. How to evaluate and how to decide on launch are in [3. Build, evaluate, prove in production](3-build-evaluate.md) and [4. Go live](4-go-live.md).
 
-My design writes two gates into the criteria together: $\Pr(C_{new} < C_{current}) \ge 0.95$, and zero failures on critical errors. It uses a probability instead of a point estimate because results from 20 receipts are not enough to judge. The posterior probability that the revised prototype is really cheaper is only 30% (uniform prior) to 53% (Jeffreys prior).
+My design writes two gates into the criteria together: $\Pr(C_{new} < C_{current}) \ge 0.95$, and zero failures on critical errors. It uses a probability instead of a point estimate because results from 20 receipts are not enough to judge. The posterior probability that the revised prototype is really cheaper is only 30% (uniform prior) to 54% (Jeffreys prior).
 
 ### [Senior] Example: the eval score tells you at lock time that you cannot make it
 
@@ -641,24 +641,24 @@ def lint():
 
 
 if __name__ == "__main__":
-    print("== baseline measurement")
+    print("-- baseline measurement")
     fn_n, fp_n = n_for_width(0.03, 0.015), n_for_width(0.02, 0.005)
     print(f"FN 3% +/-1.5 points: {fn_n} audit-needed receipts, about {round(fn_n / P):,} random receipts")
     print(f"FP 2% +/-0.5 points: {fp_n} no-audit receipts")
-    print("== audit team load per year")
+    print("-- audit team load per year")
     for name, fp, fn in [("current", 0.02, 0.03), ("revised prototype", 1 / 12, 0.0)]:
         print(f"{name:18s} audits={audits(fp, fn):>9,.0f}  cost={cost(fp, fn, CURRENT['c'] if name == 'current' else MODEL_C):>9,.0f}")
-    print("== cost line with a human QA share q")
+    print("-- cost line with a human QA share q")
     for q in (0.0, 0.1, 0.3, 0.6):
         limit = (cost(**CURRENT) - cost(0, 0, MODEL_C, q)) / 1e6
         max_fn = (limit - 1.9 / 12) / 1.4
         print(f"q={q:.0%}  1.9fp+1.4fn <= {limit:.3f}  max fn at fp=1/12: "
               + (f"{max_fn:.1%}" if max_fn >= 0 else "none"))
-    print("== zero-failure sample sizes (95%)")
+    print("-- zero-failure sample sizes (95%)")
     for limit in (0.05, 0.01, 0.001):
         n = n_for_zero(limit)
         print(f"rate < {limit:.1%}: {n:>5} cases, or {round(n / P):>7,} random receipts if the case is 5% of traffic")
-    print("== design lint")
+    print("-- design lint")
     for line in lint():
         print("-", line)
 ```
@@ -668,22 +668,22 @@ if __name__ == "__main__":
 This is the actual output on 2026-12-23.
 
 ```{ .text .wrap }
-== baseline measurement
+-- baseline measurement
 FN 3% +/-1.5 points: 497 audit-needed receipts, about 9,940 random receipts
 FP 2% +/-0.5 points: 3012 no-audit receipts
-== audit team load per year
+-- audit team load per year
 current            audits=   67,500  cost=  380,000
 revised prototype  audits=  129,167  cost=  261,333
-== cost line with a human QA share q
+-- cost line with a human QA share q
 q=0%  1.9fp+1.4fn <= 0.277  max fn at fp=1/12: 8.5%
 q=10%  1.9fp+1.4fn <= 0.257  max fn at fp=1/12: 7.0%
 q=30%  1.9fp+1.4fn <= 0.217  max fn at fp=1/12: 4.2%
 q=60%  1.9fp+1.4fn <= 0.157  max fn at fp=1/12: none
-== zero-failure sample sizes (95%)
+-- zero-failure sample sizes (95%)
 rate < 5.0%:    59 cases, or   1,180 random receipts if the case is 5% of traffic
 rate < 1.0%:   299 cases, or   5,980 random receipts if the case is 5% of traffic
 rate < 0.1%:  2995 cases, or  59,900 random receipts if the case is 5% of traffic
-== design lint
+-- design lint
 - ARD gap: 'security and governance' is empty, put it on the next session's agenda
 - ARD gap: 'roles, risks, and timeline' is empty, put it on the next session's agenda
 - step 'X in handwritten notes' is a fixed rule but built with a model
@@ -696,7 +696,7 @@ rate < 0.1%:  2995 cases, or  59,900 random receipts if the case is 5% of traffi
 
 1. Your output matches the above line by line.
 2. Verify one item by hand: $\ln 0.05 / \ln 0.99 = 298.07$, which rounds up to 299.
-3. After step 2 of Required steps, nothing is printed after `== design lint`.
+3. After step 2 of Required steps, nothing is printed after `-- design lint`.
 
 ## Sources
 

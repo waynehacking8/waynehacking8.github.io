@@ -253,7 +253,7 @@ The two coefficients show the relative importance of the metrics:
 - Each extra percentage point of FN rate adds \$14,000 a year.
 
 Per receipt, a missed audit costs \$28 more than a correct audit.
-That is 14 times the \$2 cost of a wrong referral.
+That extra \$28 is 14 times the \$2 cost of a wrong referral (the full \$30 is 15 times).
 There are 19 times as many receipts that need no audit as receipts that do, so in total FP has the larger effect.
 Looking only at the cost of a single error leads to the opposite conclusion.
 
@@ -490,7 +490,7 @@ The prior matters a lot with small samples, so report two common choices: the un
 
 | Receipts: should audit / should not | Uniform prior | Jeffreys prior |
 | --- | --- | --- |
-| 8 / 12 (Cookbook) | 30% | 53% |
+| 8 / 12 (Cookbook) | 30% | 54% |
 | 24 / 36 | 63% | 78% |
 | 48 / 72 | 84% | 91% |
 | 100 / 150 | 98% | 99% |
@@ -503,7 +503,7 @@ In practice those two numbers have to be measured as well (§9).
 Twenty receipts support continuing the work and do not support a release.
 With a threshold of 95%, you need about 100 cases that should be audited and 150 that should not.
 
-### [Mid] Example: "it is already saving money"
+### [Mid] Example: "this would already be saving us money"
 
 **Observation.**
 After the revision, the cost model reports savings of \$118,667 a year.
@@ -516,8 +516,8 @@ The [Cookbook](https://developers.openai.com/cookbook/examples/partners/eval_dri
 Rewrite the report as follows.
 
 > The point estimate is a saving of \$119,000 a year.
-> On the current sample, the probability that the new system really is cheaper is 30% to 53%.
-> Reaching 95% takes about 230 more labeled receipts.
+> On the current sample, the probability that the new system really is cheaper is 30% to 54%.
+> Reaching 95% takes about 200 more labeled receipts.
 
 The customer's accounting staff do the labeling, so the sample size belongs in the effort estimate at scoping time.
 
@@ -705,7 +705,7 @@ Raising the number of cases to 200 shrinks the inflation and does not remove it.
 
 A held-out set also wears out if you keep looking at it.
 [Dwork et al. (2015)](https://arxiv.org/abs/1506.02629) study how to reuse a holdout safely when later analyses depend on earlier results.
-Their method returns only query answers with added noise.
+Their method only confirms when training and holdout agree, and returns a noisy value when they differ.
 
 On the other side, [Roelofs et al. (2019)](https://papers.nips.cc/paper_files/paper/2019/file/ee39e503b6bedf0c98c388b7e8589aca-Paper.pdf) analyzed over a hundred Kaggle competitions.
 They found little substantial overfitting from test set reuse.
@@ -1030,7 +1030,7 @@ This chapter hands over the following.
 - Step 10 compares humans and the agent without acting. The cost difference only needs review of disagreements, and error rates need stratified spot checks.
 
 The point estimate for the revised version is a saving of \$119,000 a year.
-Twenty receipts support only 30% to 53% confidence in it.
+Twenty receipts support only 30% to 54% confidence in it.
 A larger eval set and shadow mode have to close that gap.
 
 ## Exercises
@@ -1084,7 +1084,7 @@ def wilson(k, n, z=1.96):
     return max(0.0, mid - half), min(1.0, mid + half)
 
 
-def p_cheaper(fp_k, neg, fn_k, pos, per_receipt, baseline, a=1.0, draws=100_000, seed=7):
+def p_cheaper(fp_k, neg, fn_k, pos, per_receipt, baseline, a=1.0, draws=1_000_000, seed=7):
     """Posterior probability that the new system costs less, Beta(a, a) priors."""
     rng, hit = random.Random(seed), 0
     for _ in range(draws):
@@ -1377,10 +1377,10 @@ wilson fn 0/8 (0.0, 0.3244156195108769) fp 1/12 (0.014864709450773478, 0.3538859
 cost range 131243 1229565
 break-even: 1.9*fp + 1.4*fn <= 0.277
 same rates, more receipts (fn 0, fp 1/12), uniform and Jeffreys prior
-  pos=  8 neg= 12  P(cheaper)=0.299 / 0.534
-  pos= 24 neg= 36  P(cheaper)=0.629 / 0.783
-  pos= 48 neg= 72  P(cheaper)=0.841 / 0.910
-  pos=100 neg=150  P(cheaper)=0.978 / 0.989
+  pos=  8 neg= 12  P(cheaper)=0.299 / 0.536
+  pos= 24 neg= 36  P(cheaper)=0.631 / 0.782
+  pos= 48 neg= 72  P(cheaper)=0.842 / 0.911
+  pos=100 neg=150  P(cheaper)=0.978 / 0.988
   pos=200 neg=300  P(cheaper)=0.998 / 0.999
   pos=400 neg=600  P(cheaper)=1.000 / 1.000
 random sampling: expected positives in 20 = 1.0  P(none) = 0.358
