@@ -1225,7 +1225,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 dialog.pb-zoom { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(30, 22, 12, .92); }
 dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 .pb-zoom-scroll { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; overflow: auto; padding: 3rem 1rem 1rem; box-sizing: border-box; cursor: zoom-out; }
-.pb-zoom-scroll img { max-width: min(100%, 1600px); max-height: 100%; height: auto; border-radius: 0.3rem; background: #fff; cursor: default; }
+.pb-zoom-scroll img { max-width: min(100%, 1600px); max-height: 100%; height: auto; border-radius: 0.3rem; background: var(--pb-page); cursor: default; }
 .pb-zoom-close { position: fixed; top: .6rem; right: .8rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 @media (max-width: 40em) {
   /* phone: show the figure at a readable width and let it scroll sideways */
@@ -1357,20 +1357,16 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
   --text-faint: var(--md-default-fg-color--light);  /* only the group rules of vault tables use it */
 }
 
-/* Our draw.io figures (fig_*, class added by tools/vault_to_post.py) are white PNGs cropped
-   with a 6 px border. Scaled into the text column that border is about 4 px, so the outer
-   boxes touch the image edge. Give them a white mat and a 1px rule instead. */
+/* Our draw.io figures (fig_*, class added by tools/vault_to_post.py) are drawn on the paper colour
+   and cropped 6 px outside the outermost shape; the padding keeps their boxes off the text edge. */
 .md-typeset img.pb-diagram {
   display: block;
   box-sizing: border-box;
   width: 100%;
   padding: clamp(0.75rem, 3.5%, 1.75rem);
-  background: #fff;
-  border: 1px solid var(--pb-line);
 }
 .pb-post-image.pb-image-contain img.pb-diagram {
   padding: 1rem;
-  background: #fff;
 }
 .pb-zoom-scroll img.pb-diagram {
   box-sizing: border-box;

@@ -21,9 +21,9 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from drawio import BLUE, BODY, FONT, INK, LINE, MUTED, RED, TINT, Diagram  # noqa: E402
 
-GREY_FILL, GREY_LINE = "#FAF9F5", "#D9D7CF"
+GREY_FILL, GREY_LINE = "#f5e8c9", "#d0b98a"
 HIT = (TINT, LINE)
-MISS = ("#FFFFFF", GREY_LINE)
+MISS = ("#faf1dc", GREY_LINE)
 
 
 def cell(d, x, y, w, h, label, fill, stroke, color=INK, size=14, dashed=0, sw=1.5, align="center"):
@@ -106,11 +106,11 @@ def fig_hybrid_resume(out):
     R = X0 + 3 * step  # the last setting-B save before D: the resume point
     # The two prompts.
     d.text(15, 72, 275, 36, "Turn 1 prompt", size=15, color=INK, bold=True)
-    cell(d, X0, 72, L, 36, "tokens 0 to the end of turn 1", "#FFFFFF", GREY_LINE, color=BODY)
+    cell(d, X0, 72, L, 36, "tokens 0 to the end of turn 1", "#faf1dc", GREY_LINE, color=BODY)
     d.text(15, 116, 275, 36, "Turn 2 prompt, setting B", size=15, color=INK, bold=True)
     cell(d, X0, 116, R - X0, 36, "reused", *HIT, color=BODY)
-    cell(d, R, 116, D - R, 36, "recomputed", "#FCF0ED", "#F2C6BB", color=RED, size=13)
-    cell(d, D, 116, X0 + L - D, 36, "edited history and new tokens", "#FFFFFF", GREY_LINE, color=BODY)
+    cell(d, R, 116, D - R, 36, "recomputed", "#f6dcc6", "#d9a07a", color=RED, size=13)
+    cell(d, D, 116, X0 + L - D, 36, "edited history and new tokens", "#faf1dc", GREY_LINE, color=BODY)
     # Layer rows.
     ys = (196, 276, 356, 436)
     labels = (two("Full attention or MLA layer", "keeps KV for every token"),
@@ -183,7 +183,7 @@ def fig_segments(out):
     # Left: one big file.
     d.text(15, 56, 560, 26, '<span style="font-weight:600">A. One large file</span> (default: 4 GiB)', size=16, color=INK)
     fx = 30
-    cell(d, fx - 8, 96, 16 * (CW + GAP) + 12, CH + 16, "", "#FFFFFF", MUTED, dashed=1)
+    cell(d, fx - 8, 96, 16 * (CW + GAP) + 12, CH + 16, "", "#faf1dc", MUTED, dashed=1)
     blocks(fx, 104, seq, lost=True)
     d.text(15, 186, 560, 70, "To get any space back, the cleaner deletes the whole file and evicts all 6 live blocks in "
            "it: KV that later turns would have hit.", size=15, color=BODY)
@@ -195,7 +195,7 @@ def fig_segments(out):
         part = seq[f * 4:(f + 1) * 4]
         live = part.count("L")
         picked = live == 0
-        cell(d, x - 6, 96, 4 * (CW + GAP) + 8, CH + 16, "", TINT if picked else "#FFFFFF", BLUE if picked else MUTED,
+        cell(d, x - 6, 96, 4 * (CW + GAP) + 8, CH + 16, "", TINT if picked else "#faf1dc", BLUE if picked else MUTED,
              dashed=0 if picked else 1, sw=2 if picked else 1.5)
         blocks(x, 104, part)
         d.text(x - 6, 160, 4 * (CW + GAP) + 8, 20, f"{live} live", size=14, color=BLUE if picked else MUTED, align="center")
@@ -238,12 +238,12 @@ def fig_touch(out):
         ids = {}
         for k, (x, (t, kind)) in enumerate(zip(cols, gpu)):
             if t:
-                fill, stroke, color = {"svc": (TINT, LINE, INK), "risk": ("#FCF0ED", "#F2C6BB", RED)}[kind]
+                fill, stroke, color = {"svc": (TINT, LINE, INK), "risk": ("#f6dcc6", "#d9a07a", RED)}[kind]
                 ids[("g", k)] = cell(d, x, lanes[0], CW, CH, t, fill, stroke, color=color, size=15)
         for k, (x, (t, kind)) in enumerate(zip(cols, pool_steps)):
             if t:
-                fill, stroke, color = {"svc": (TINT, LINE, INK), "risk": ("#FCF0ED", "#F2C6BB", RED),
-                                       "dim": ("#FFFFFF", GREY_LINE, MUTED)}[kind]
+                fill, stroke, color = {"svc": (TINT, LINE, INK), "risk": ("#f6dcc6", "#d9a07a", RED),
+                                       "dim": ("#faf1dc", GREY_LINE, MUTED)}[kind]
                 ids[("p", k)] = cell(d, x, lanes[1], CW, CH, t, fill, stroke, color=color, size=15)
         d.edge(ids[("g", 0)], ids[("p", 0)], "copy", ex=0.5, ey=1, nx=0.5, ny=0, lx=0, ly=0)
         if touch:
@@ -269,11 +269,11 @@ def fig_reuse_gap(out):
     d.text(15, 50, W - 30, 24, '<span style="font-weight:600">A. A full LRU pool as a conveyor</span> '
            "(capacity C, write rate R)", size=16, color=INK)
     X0, X1, Y = 215, 1100, 96
-    cell(d, X0, Y, X1 - X0, 56, "", "#FFFFFF", MUTED, dashed=1)
+    cell(d, X0, Y, X1 - X0, 56, "", "#faf1dc", MUTED, dashed=1)
     n = 24
     for k in range(n):
         x = X0 + 8 + k * (X1 - X0 - 16) / n
-        fill, stroke = (TINT, BLUE) if k not in (5, 13, 19) else ("#FFFFFF", BLUE)
+        fill, stroke = (TINT, BLUE) if k not in (5, 13, 19) else ("#faf1dc", BLUE)
         cell(d, x, Y + 10, (X1 - X0 - 16) / n - 4, 36, "", fill, stroke, sw=1)
     d.text(15, Y, 195, 56, "Newest<br>(enters at rate R)", size=14, color=BODY, align="right")
     d.text(X1 + 8, Y, W - X1 - 20, 56, "Oldest<br>(evicted)", size=14, color=BODY)

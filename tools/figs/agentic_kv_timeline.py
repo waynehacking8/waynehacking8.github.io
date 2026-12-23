@@ -49,10 +49,10 @@ ya = (110, 170)
 wait = 285  # 0.85 s load plus about 2 s of slack, as reported
 for y, src, load in ((ya[0], "DRAM hit", 0.80), (ya[1], "NVMe hit", 0.85)):
     d.text(15, y, 190, 40, src, size=15, color=INK, bold=True)
-    bar(X0, y, wait, 40, "", "#FFFFFF", LINE, dashed=1)
+    bar(X0, y, wait, 40, "", "#faf1dc", LINE, dashed=1)
     bar(X0 + 2, y + 6, load * S, 28, f"{load:.2f}\u00a0s", TINT, LINE)
     d.text(X0 + load * S + 12, y + 6, wait - load * S - 16, 28, "KV loaded, still waiting for a prefill slot", size=13, color=MUTED)
-    bar(X0 + wait, y, 90, 40, "prefill the new turn", "#FAF9F5", "#D9D7CF", align="center")
+    bar(X0 + wait, y, 90, 40, "prefill the new turn", "#f5e8c9", "#d0b98a", align="center")
 tick(X0 + wait + 90, ya[0] - 2, ya[1] + 44, "first token")
 d.text(X0 + wait + 110, ya[0] + 20, W - (X0 + wait + 110) - 15, 70,
        "Same first-token time for both. The load hides because the wait for a slot is longer than the load: "
@@ -62,8 +62,8 @@ d.text(X0 + wait + 110, ya[0] + 20, W - (X0 + wait + 110) - 15, 70,
 yb0 = 270
 d.text(15, yb0, W - 30, 24, '<span style="font-weight:600">B. Idle engine</span> (Kimi-K2.6 on SGLang, one request, '
        "128K-token prefix): no queue, so the load sits on the critical path", size=16, color=INK)
-rows = (("DRAM hit", 0.45, "#FAF9F5", "#D9D7CF", "0.45 s"), ("NVMe hit", 0.84, "#FAF9F5", "#D9D7CF", "0.84 s"),
-        ("Recompute", 7.7, "#FCF0ED", "#F2C6BB", "7.7 s: prefill all 128K tokens again"))
+rows = (("DRAM hit", 0.45, "#f5e8c9", "#d0b98a", "0.45 s"), ("NVMe hit", 0.84, "#f5e8c9", "#d0b98a", "0.84 s"),
+        ("Recompute", 7.7, "#f6dcc6", "#d9a07a", "7.7 s: prefill all 128K tokens again"))
 for k, (src, t, fill, stroke, lab) in enumerate(rows):
     y = yb0 + 50 + k * 60
     d.text(15, y, 190, 40, src, size=15, color=INK, bold=True)
@@ -81,7 +81,7 @@ for s in range(0, 9):
     d.text(X0 + s * S - 20, ya_axis + 4, 40, 18, f"{s} s", size=12, color=MUTED, align="center")
 bar(15, H - 78, 28, 16, "", TINT, LINE)
 d.text(51, H - 82, 300, 24, "a KV load (panel A)", size=14, color=BODY)
-bar(330, H - 78, 28, 16, "", "#FAF9F5", "#D9D7CF")
+bar(330, H - 78, 28, 16, "", "#f5e8c9", "#d0b98a")
 d.text(366, H - 82, 420, 24, "the whole time to first token (panel B)", size=14, color=BODY)
 d.text(15, H - 50, W - 30, 46, "Two different setups. Panel A: the loads are to scale, queue and prefill widths are "
        "schematic. Panel B: to scale, from MoRI's guide. Source: vLLM blog, Skip the DRAM Tier.",

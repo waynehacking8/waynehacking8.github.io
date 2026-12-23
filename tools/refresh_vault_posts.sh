@@ -6,6 +6,7 @@
 # name 中譯 or Chinese words reword the English sentences that pointed at them.
 # Usage: tools/refresh_vault_posts.sh "/path/to/Obsidian Vault"
 set -eu
+# tools/paper.py at the end needs Pillow in the python3 on PATH.
 VAULT=${1:?usage: tools/refresh_vault_posts.sh VAULT}
 DIR="$VAULT/4_課程/開發工具與工作流"
 PS=raw/articles/pstack_2026-12-08
@@ -81,3 +82,6 @@ python3 tools/vault_to_post.py "$DIR/FDE要會的技能_Anthropic課程與實戰
   --drop-section "Appendix D: A note for field application engineers" \
   --replace '["我参加了Anthropic投资一亿美元的FDE培训"](https://www.youtube.com/watch?v=_ThJwnhdjEs) (video, 4:02)=>["I took part in the FDE training Anthropic is investing $100 million in"](https://www.youtube.com/watch?v=_ThJwnhdjEs) (video in Chinese, 4:02, title translated by me)' \
   --replace 'Fan, Bing (范冰). [前线部署工程师：人工智能时代的客户价值交付秘籍](https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer). GitHub, 2026.=>Fan, Bing. [Forward Deployed Engineer: The Playbook for Delivering Customer Value in the AI Era](https://github.com/xdash/FDE-the-Guidance-Book-of-Forward-Deployed-Engineer) (in Chinese, title translated by me). GitHub, 2026.'
+
+# The vault copies keep their white background; tint them like every other blog image.
+python3 tools/paper.py

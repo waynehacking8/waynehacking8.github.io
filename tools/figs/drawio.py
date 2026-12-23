@@ -15,16 +15,16 @@ import urllib.request
 DRAWIO = pathlib.Path.home() / "Applications/draw.io.app/Contents/MacOS/draw.io"
 CACHE = pathlib.Path.home() / ".cache/drawio-icons"
 
-PAPER, INK, BODY, MUTED = "#FFFFFF", "#1F1E1D", "#3D3D3A", "#83827D"
-BLUE, TINT, ZONE, LINE, RED, GRID = "#3A6EA5", "#EDF4FB", "#FAF9F5", "#BFD3EA", "#B14A30", "#EDEBE3"
-PLANNED = "#7C76BC"  # not built yet: dashed, still readable on a projector (3:1 on white)
-ARROW, AMBER = "#8C8B83", "#A87B12"
+PAPER, INK, BODY, MUTED = "#faf1dc", "#3a2c1c", "#4a3a28", "#6b5840"
+BLUE, TINT, ZONE, LINE, RED, GRID = "#8f4512", "#f6dcc6", "#f5e8c9", "#d9a07a", "#B14A30", "#e3d1aa"
+PLANNED = "#a0703c"  # not built yet: dashed, still readable on a projector (3:1 on white)
+ARROW, AMBER = "#8a7454", "#A87B12"
 # The look follows the figures in Anthropic's "Building effective agents": pastel fills with a matching
 # hairline, names in the role colour, thin grey arrows with open heads, no frames around legends.
 # box kind: fill, border, name colour, corner radius
-KINDS = {"svc": ("#F3F2FB", "#C9C5EE", "#574F99", 8), "model": ("#F1F7EA", "#C6DDAE", "#3F6B1F", 8),
-         "ext": ("#FCF0ED", "#F2C6BB", "#A3412A", 24), "opt": ("#FFFFFF", PLANNED, "#574F99", 8),
-         "risk": ("#FDF4DE", "#ECCF85", "#7A5200", 8), "zone": (ZONE, GRID, MUTED, 14)}
+KINDS = {"svc": ("#f2e2bd", "#d0b375", "#7a3a0c", 8), "model": ("#ebe7c3", "#b9b370", "#565417", 8),
+         "ext": ("#f6dcc6", "#d9a07a", "#8f4512", 24), "opt": ("#faf1dc", PLANNED, "#7a3a0c", 8),
+         "risk": ("#f8dfa0", "#c8962e", "#6e4a00", 8), "zone": (ZONE, GRID, MUTED, 14)}
 # edge kind: colour, dashed, width
 EDGES = {"flow": (ARROW, 0, 1.6), "opt": (PLANNED, 1, 1.6), "risk": (AMBER, 1, 1.6), "hot": (RED, 0, 4)}
 FONT = "Open Sans,Noto Sans TC"  # match the host document's fonts; override per project

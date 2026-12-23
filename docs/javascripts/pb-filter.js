@@ -505,7 +505,7 @@
     var big = box.querySelector("img");
     big.src = img.currentSrc || img.src;
     big.alt = img.alt || "";
-    big.classList.toggle("pb-diagram", img.classList.contains("pb-diagram"));  // keep the white mat
+    big.classList.toggle("pb-diagram", img.classList.contains("pb-diagram"));  // keep the padding
     box.showModal();
   }
   document.addEventListener("click", function (e) {

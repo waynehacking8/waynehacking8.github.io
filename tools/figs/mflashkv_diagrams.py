@@ -15,15 +15,15 @@ Block widths in fig_timings are schematic, not measured.
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-BG = "#ffffff"
-INK = "#1f1e1d"
-MUTED = "#83827d"
-CARD = "#faf9f5"
-COMPUTE_FILL = "#f3f2fb"
-COMPUTE_EDGE = "#c9c5ee"
-SELECT = "#574f99"
+BG = "#faf1dc"
+INK = "#3a2c1c"
+MUTED = "#6b5840"
+CARD = "#f5e8c9"
+COMPUTE_FILL = "#f2e2bd"
+COMPUTE_EDGE = "#d0b375"
+SELECT = "#7a3a0c"
 READ = "#b14a30"
-STALL = "#e7e4da"
+STALL = "#ead9b0"
 FONT = "Helvetica Neue, Helvetica, Arial, Microsoft JhengHei, PingFang TC, sans-serif"
 OUT = Path(__file__).resolve().parents[2] / "docs/assets/blog/mflashkv"
 
@@ -46,7 +46,7 @@ class Svg:
             f'font-weight="{weight}" text-anchor="{anchor}" dominant-baseline="middle">{escape(s)}</text>'
         )
 
-    def line(self, x1, y1, x2, y2, color="#8c8b83", sw=1.6, arrow=False, dash=None):
+    def line(self, x1, y1, x2, y2, color="#8a7454", sw=1.6, arrow=False, dash=None):
         s = f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{sw}"'
         if dash:
             s += f' stroke-dasharray="{dash}"'
@@ -59,7 +59,7 @@ class Svg:
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
             f'viewBox="0 0 {self.w} {self.h}">'
             '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
-            f'markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#8c8b83" stroke-width="1.5"/></marker></defs>'
+            f'markerHeight="7" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#8a7454" stroke-width="1.5"/></marker></defs>'
             f'<rect width="100%" height="100%" fill="{BG}"/>'
         )
         OUT.mkdir(parents=True, exist_ok=True)
@@ -93,7 +93,7 @@ def os_analogy():
             y += 64
             continue
         mf = row[0] == "MFlashKV"
-        s.rect(40, y, 1120, 44, CARD if not mf else "#fcf0ed", READ if mf else None, rx=10, sw=2)
+        s.rect(40, y, 1120, 44, CARD if not mf else "#f6dcc6", READ if mf else None, rx=10, sw=2)
         for k, (x, w) in enumerate(cols):
             s.text(x + 12, y + 22, row[k], 17, weight=700 if k == 0 else 400, anchor="start")
         y += 52
@@ -114,7 +114,7 @@ def timings():
             s.text(x + w / 2, y + BAR / 2, label, 16, INK, 600)
         else:
             s.rect(x, y, w - 3, BAR, SELECT if kind == "select" else READ, rx=8)
-            s.text(x + w / 2, y + BAR / 2, label, 16, "#ffffff", 600)
+            s.text(x + w / 2, y + BAR / 2, label, 16, "#faf1dc", 600)
         return x + w
 
     def lane_labels(y, en):
@@ -182,7 +182,7 @@ def tiers():
     ]
     for i, (en, cap, price, verdict, ok) in enumerate(cols):
         x = 30 + i * 305
-        s.rect(x, 90, 290, 410, "#fcf0ed" if ok else CARD, READ if ok else COMPUTE_EDGE, sw=2.5 if ok else 1.5)
+        s.rect(x, 90, 290, 410, "#f6dcc6" if ok else CARD, READ if ok else COMPUTE_EDGE, sw=2.5 if ok else 1.5)
         s.text(x + 145, 136, en, 26, weight=700)
         s.text(x + 145, 196, "Capacity", 18, MUTED, 600)
         s.text(x + 145, 230, cap, 22, weight=600)
@@ -205,7 +205,7 @@ def softmax_pool():
     ]
     for x, en, ws, res in panels:
         sp = en == "Softmax Pool"
-        s.rect(x, 90, 435, 495, "#fcf0ed" if sp else CARD, READ if sp else COMPUTE_EDGE, sw=2.5 if sp else 1.5)
+        s.rect(x, 90, 435, 495, "#f6dcc6" if sp else CARD, READ if sp else COMPUTE_EDGE, sw=2.5 if sp else 1.5)
         s.text(x + 217, 134, en, 26, weight=700)
         if sp:
             s.text(x + 217, 186, "a learned probe scores each key", 18, MUTED, 600)
@@ -215,8 +215,8 @@ def softmax_pool():
             y = 222 + k * 64
             key = t == "Miso"
             s.rect(x + 30, y, 110, 46, READ if key else COMPUTE_FILL, None if key else COMPUTE_EDGE, rx=8)
-            s.text(x + 85, y + 23, t, 22, "#ffffff" if key else INK, 700 if key else 400)
-            s.rect(x + 160, y + 8, 200, 30, "#ffffff", COMPUTE_EDGE, rx=3, sw=1)
+            s.text(x + 85, y + 23, t, 22, "#faf1dc" if key else INK, 700 if key else 400)
+            s.rect(x + 160, y + 8, 200, 30, "#faf1dc", COMPUTE_EDGE, rx=3, sw=1)
             s.rect(x + 160, y + 8, max(4, 200 * w), 30, READ if key else STALL, rx=3)
             s.text(x + 400, y + 23, f"{w:.2f}", 20, INK, 600)
         s.line(x + 217, 482, x + 217, 516, sw=3, arrow=True)
@@ -233,9 +233,9 @@ def page_fit():
     x0, W = 40, 880
     w64 = W * 64 / 256
     s.rect(x0, 200, w64, 56, SELECT, rx=8)
-    s.text(x0 + w64 / 2, 228, "64 dims + RoPE", 19, "#ffffff", 700)
+    s.text(x0 + w64 / 2, 228, "64 dims + RoPE", 19, "#faf1dc", 700)
     s.rect(x0 + w64 + 3, 200, W - w64 - 3, 56, READ, rx=8)
-    s.text(x0 + w64 + (W - w64) / 2, 228, "192 dims", 19, "#ffffff", 700)
+    s.text(x0 + w64 + (W - w64) / 2, 228, "192 dims", 19, "#faf1dc", 700)
     s.line(x0, 186, x0 + W, 186, INK, 2)
     s.text(x0 + W / 2, 170, "used as K: all 256 dims", 18, INK, 600)
     s.line(x0 + w64 + 3, 270, x0 + W, 270, INK, 2)
@@ -244,7 +244,7 @@ def page_fit():
     for i in range(16):
         bx = 40 + i * 55
         s.rect(bx, 400, 50, 60, READ, rx=3)
-        s.text(bx + 25, 430, str(i + 1), 18, "#ffffff", 600)
+        s.text(bx + 25, 430, str(i + 1), 18, "#faf1dc", 600)
     s.rect(36, 394, 888, 72, "none", INK, rx=10, sw=2.5)
     s.line(480, 470, 480, 512, sw=3, arrow=True)
     s.text(480, 540, "= one 4 KiB SSD page = one read, nothing wasted", 22, color=READ, weight=700)
@@ -262,13 +262,13 @@ def nvme_chain(name, title, boxes, steps, footer):
     y = 84
     for i, (en, hot) in enumerate(boxes):
         s.rect(PAD, y, BW, BH, READ if hot else COMPUTE_FILL, None if hot else COMPUTE_EDGE, rx=10)
-        s.text(W / 2, y + BH / 2, en, 21, "#ffffff" if hot else INK, 700)
+        s.text(W / 2, y + BH / 2, en, 21, "#faf1dc" if hot else INK, 700)
         y += BH
         if i < len(steps):
             g = gaps[i]
             s.line(62, y + 4, 62, y + g - 4, sw=2.5, arrow=True)
             s.parts.append(f'<circle cx="62" cy="{y + g / 2 - 6}" r="15" fill="{INK}"/>')
-            s.text(62, y + g / 2 - 5, str(i + 1), 17, "#ffffff", 700)
+            s.text(62, y + g / 2 - 5, str(i + 1), 17, "#faf1dc", 700)
             ty = y + 26
             for line in steps[i]:
                 s.text(96, ty, line, 19, INK, 600, anchor="start")

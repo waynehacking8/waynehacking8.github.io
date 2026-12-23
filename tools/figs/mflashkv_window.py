@@ -8,13 +8,13 @@ Block widths are schematic, not measured.
 from pathlib import Path
 
 W, H = 1200, 630
-BG = "#ffffff"
-INK = "#1f1e1d"
-MUTED = "#83827d"
-COMPUTE_FILL = "#f3f2fb"
-COMPUTE_EDGE = "#c9c5ee"
+BG = "#faf1dc"
+INK = "#3a2c1c"
+MUTED = "#6b5840"
+COMPUTE_FILL = "#f2e2bd"
+COMPUTE_EDGE = "#d0b375"
 # The flat figure palette of drawio.py: purple selects, coral reads.
-SELECT = "#574f99"   # indexer and cache planning
+SELECT = "#7a3a0c"   # indexer and cache planning
 READ = "#b14a30"     # SSD read
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
@@ -48,7 +48,7 @@ def block(x, y, w, label, kind):
         text(x + w / 2, y + BAR_H / 2, label, 22, INK)
     else:
         rect(x, y, w, BAR_H, SELECT if kind == "select" else READ)
-        text(x + w / 2, y + BAR_H / 2, label, 22, "#ffffff", 600)
+        text(x + w / 2, y + BAR_H / 2, label, 22, "#faf1dc", 600)
     return x + w
 
 

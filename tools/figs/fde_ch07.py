@@ -41,22 +41,23 @@ def pipeline():
 
 
 def breakeven():
-    plt.rcParams.update({"font.family": ["DejaVu Sans"], "font.size": 11})
+    plt.rcParams.update({"font.family": ["DejaVu Sans"], "font.size": 11,
+                         **{f"{k}.facecolor": "#faf1dc" for k in ("figure", "axes", "savefig")}})
     fig, ax = plt.subplots(figsize=(9, 6.6), dpi=200)
     limit = 0.277
     xs = [0, limit / 1.9]
-    ax.fill_between(xs, [limit / 1.4, 0], color="#F3F2FB")
-    ax.plot(xs, [limit / 1.4, 0], color="#574F99", lw=2, label="Break-even line")
+    ax.fill_between(xs, [limit / 1.4, 0], color="#f2e2bd")
+    ax.plot(xs, [limit / 1.4, 0], color="#7a3a0c", lw=2, label="Break-even line")
     ax.add_patch(Rectangle((0.015, 0), 0.339, 0.324, fill=False, ec="#B14A30", ls="--", lw=1.5,
                            label="95% range of each rate, 20 receipts"))
-    for x, y, name, color in [(0.02, 0.03, "Current process", "#242424"),
+    for x, y, name, color in [(0.02, 0.03, "Current process", "#3a2c1c"),
                               (1 / 12, 0.0, "gpt-4.1-mini, observed", "#B14A30"),
-                              (1 / 12, 0.125, "First version", "#616161")]:
+                              (1 / 12, 0.125, "First version", "#6b5840")]:
         ax.plot(x, y, "o", color=color, ms=8, clip_on=False, zorder=5)
         ax.annotate(name, (x, y), xytext=(8, 6), textcoords="offset points", color=color,
-                    bbox={"fc": "white", "ec": "none", "pad": 1, "alpha": 0.9})
-    ax.text(0.022, 0.052, "Cheaper than today", color="#574F99")
-    ax.text(0.23, 0.23, "More expensive than today", color="#616161")
+                    bbox={"fc": "#faf1dc", "ec": "none", "pad": 1, "alpha": 0.9})
+    ax.text(0.022, 0.052, "Cheaper than today", color="#7a3a0c")
+    ax.text(0.23, 0.23, "More expensive than today", color="#6b5840")
     ax.set(xlim=(0, 0.4), ylim=(0, 0.35), xlabel="False positive rate (share wrongly sent to audit)",
            ylabel="False negative rate (share of audits missed)", title="Break-even condition of the receipt audit system")
     ax.xaxis.set_major_formatter("{x:.0%}")

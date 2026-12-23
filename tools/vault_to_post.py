@@ -6,7 +6,7 @@ script only converts Obsidian syntax that MkDocs cannot render:
 1. Callouts (`> [!note] title`, `> [!info]- title`, nested ones) become admonitions
    (`!!! note "title"`, collapsible `???`).
 2. Embeds (`![[path|300]]`) become images; the files are copied to docs/assets/blog/<slug>/.
-   Figures named fig_* get the pb-diagram class (white mat, see docs/stylesheets/extra.css).
+   Figures named fig_* get the pb-diagram class (padded, see docs/stylesheets/extra.css).
 3. Wikilinks to a note that is also a post become links to that post (with the heading anchor);
    wikilinks to anything else (raw/ copies, course pages) become their label as plain text.
 4. A table whose first column repeats the same value on consecutive rows (a Group column)
@@ -309,7 +309,7 @@ def main():
             embeds[f"/assets/blog/{a.slug}/{os.path.basename(path)}"] = os.path.join(a.vault, path)
             alt = os.path.splitext(os.path.basename(path))[0]
             # Our own draw.io figures (fig_*) are exported with a 6 px border, which shrinks to about
-            # 4 px in the text column; the pb-diagram class gives them a white mat (extra.css).
+            # 4 px in the text column; the pb-diagram class gives them a padded frame (extra.css).
             attrs = ([".pb-diagram"] if alt.startswith("fig_") else []) + ([f'width="{width}"'] if width else [])
             attr = "{ " + " ".join(attrs) + " }" if attrs else ""
             return f"![{alt}](/assets/blog/{a.slug}/{os.path.basename(path)}){attr}"
