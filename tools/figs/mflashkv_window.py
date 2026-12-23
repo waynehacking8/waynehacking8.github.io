@@ -8,14 +8,14 @@ Block widths are schematic, not measured.
 from pathlib import Path
 
 W, H = 1200, 630
-BG = "#faf1dc"
-INK = "#3a2c1c"      # site ink
-MUTED = "#6b5840"    # site muted ink
-COMPUTE_FILL = "#eadfc3"
-COMPUTE_EDGE = "#b8a47a"
-# Site palette only: ink for selection, the link rust for the read.
-SELECT = "#3a2c1c"   # indexer and cache planning
-READ = "#8f4512"     # SSD read
+BG = "#ffffff"
+INK = "#1f1e1d"
+MUTED = "#83827d"
+COMPUTE_FILL = "#f3f2fb"
+COMPUTE_EDGE = "#c9c5ee"
+# The flat figure palette of drawio.py: purple selects, coral reads.
+SELECT = "#574f99"   # indexer and cache planning
+READ = "#b14a30"     # SSD read
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 
 ATTN, MOE, IDX, RD = 108, 168, 100, 200
@@ -26,7 +26,7 @@ GAP = 2
 out = []
 
 
-def rect(x, y, w, h, fill, edge=None, rx=4, dash=None):
+def rect(x, y, w, h, fill, edge=None, rx=8, dash=None):
     s = f'<rect x="{x}" y="{y}" width="{w - GAP}" height="{h}" rx="{rx}" fill="{fill}"'
     if edge:
         s += f' stroke="{edge}" stroke-width="1.5"'

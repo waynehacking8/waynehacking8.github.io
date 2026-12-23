@@ -21,20 +21,20 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from drawio import BLUE, BODY, FONT, INK, LINE, MUTED, RED, TINT, Diagram  # noqa: E402
 
-GREY_FILL, GREY_LINE = "#F3F3F3", "#9E9E9E"
-HIT = (TINT, BLUE)
+GREY_FILL, GREY_LINE = "#FAF9F5", "#D9D7CF"
+HIT = (TINT, LINE)
 MISS = ("#FFFFFF", GREY_LINE)
 
 
 def cell(d, x, y, w, h, label, fill, stroke, color=INK, size=14, dashed=0, sw=1.5, align="center"):
-    st = (f"rounded=1;arcSize=6;absoluteArcSize=1;html=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
+    st = (f"rounded=1;arcSize=16;absoluteArcSize=1;html=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
           f"strokeWidth={sw};dashed={dashed};fontFamily={FONT};fontSize={size};fontColor={color};align={align};"
           f"verticalAlign=middle;spacingLeft=4;spacingRight=4;")
     return d._vertex(label, st, x, y, w, h)
 
 
 def line(d, x0, y0, x1, y1, color=RED, dashed=1, width=2, arrow=False):
-    end = "endArrow=block;endFill=1;endSize=7;" if arrow else "endArrow=none;"
+    end = "endArrow=open;endFill=0;endSize=8;" if arrow else "endArrow=none;"
     d.cells.append(
         f'<mxCell id="{d._id()}" value="" style="html=1;{end}strokeColor={color};strokeWidth={width};dashed={dashed};" '
         f'edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="{x0}" y="{y0}" as="sourcePoint"/>'
@@ -109,7 +109,7 @@ def fig_hybrid_resume(out):
     cell(d, X0, 72, L, 36, "tokens 0 to the end of turn 1", "#FFFFFF", GREY_LINE, color=BODY)
     d.text(15, 116, 275, 36, "Turn 2 prompt, setting B", size=15, color=INK, bold=True)
     cell(d, X0, 116, R - X0, 36, "reused", *HIT, color=BODY)
-    cell(d, R, 116, D - R, 36, "recomputed", "#FDF3F4", RED, color=RED, size=13)
+    cell(d, R, 116, D - R, 36, "recomputed", "#FCF0ED", "#F2C6BB", color=RED, size=13)
     cell(d, D, 116, X0 + L - D, 36, "edited history and new tokens", "#FFFFFF", GREY_LINE, color=BODY)
     # Layer rows.
     ys = (196, 276, 356, 436)
@@ -238,11 +238,11 @@ def fig_touch(out):
         ids = {}
         for k, (x, (t, kind)) in enumerate(zip(cols, gpu)):
             if t:
-                fill, stroke, color = {"svc": (TINT, BLUE, INK), "risk": ("#FFFFFF", RED, RED)}[kind]
+                fill, stroke, color = {"svc": (TINT, LINE, INK), "risk": ("#FCF0ED", "#F2C6BB", RED)}[kind]
                 ids[("g", k)] = cell(d, x, lanes[0], CW, CH, t, fill, stroke, color=color, size=15)
         for k, (x, (t, kind)) in enumerate(zip(cols, pool_steps)):
             if t:
-                fill, stroke, color = {"svc": (TINT, BLUE, INK), "risk": ("#FFFFFF", RED, RED),
+                fill, stroke, color = {"svc": (TINT, LINE, INK), "risk": ("#FCF0ED", "#F2C6BB", RED),
                                        "dim": ("#FFFFFF", GREY_LINE, MUTED)}[kind]
                 ids[("p", k)] = cell(d, x, lanes[1], CW, CH, t, fill, stroke, color=color, size=15)
         d.edge(ids[("g", 0)], ids[("p", 0)], "copy", ex=0.5, ey=1, nx=0.5, ny=0, lx=0, ly=0)

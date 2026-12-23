@@ -272,24 +272,9 @@ Each step leans on the stack:
 
 **Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | [poteto-mode/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/poteto-mode/SKILL.md)
 
-```mermaid
-flowchart TD
-    A[Your prompt] --> B[poteto-mode]
-    B --> C[Read the Principles section]
-    C --> D{Match the task}
-    D -->|Read-only question| E[Investigation]
-    D -->|Defect| F[Bug fix]
-    D -->|New behavior| G[Feature]
-    D -->|Structure only| H[Refactoring]
-    D -->|Measured slowness| I[Perf issue]
-    D -->|Large work or no match| J[figure-it-out]
-    E --> K[Verify and report]
-    F --> K
-    G --> K
-    H --> K
-    I --> K
-    J --> K
-```
+<figure>
+  <img src="/assets/blog/poteto-seven-layers/fig_flow_router.png" width="2000" height="583" class="pb-diagram" alt="Your prompt goes to poteto-mode, which reads the Principles section and matches the task to a playbook: Investigation, Bug fix, Feature, Refactoring, Perf issue or figure-it-out. Each ends with verify and report.">
+</figure>
 
 ??? info "The 22 playbooks (click to open)"
 
@@ -323,19 +308,9 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 
 **Source:** [guide 04](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/04-design.md)
 
-```mermaid
-flowchart LR
-    A[One task] --> B[Configured panel]
-    B --> C[Candidate 1]
-    B --> D[Candidate 2]
-    B --> E[Candidate N]
-    C --> F[Cross-judge]
-    D --> F
-    E --> F
-    F --> G[Pick a base]
-    G --> H[Graft the best parts]
-    H --> I[Verify]
-```
+<figure>
+  <img src="/assets/blog/poteto-seven-layers/fig_flow_panel.png" width="2000" height="460" class="pb-diagram" alt="One task goes to a configured panel of candidates. A cross-judge compares them, a base is picked, the best parts are grafted onto it and the result is verified.">
+</figure>
 
 | Skill | What it does |
 |---|---|
@@ -415,17 +390,9 @@ Each build playbook supplies the steps you didn't type: "reproduce before fixing
 3. Every stage proves its work and can stop the line.
 4. Repeated failures from transcripts are already tools, skills or checks.
 
-```mermaid
-flowchart TD
-    A[Check the finish condition] --> B[Make the smallest justified change]
-    B --> C[Verify against the real artifact]
-    C --> D{Progress?}
-    D -->|Yes| E[Commit]
-    D -->|No| F[Discard]
-    E --> G[Log one decision row]
-    F --> G
-    G --> A
-```
+<figure>
+  <img src="/assets/blog/poteto-seven-layers/fig_flow_loop.png" width="2000" height="429" class="pb-diagram" alt="A loop: check the finish condition, make the smallest justified change, verify against the real artifact, commit on progress or discard without it, log one decision row, and start again.">
+</figure>
 
 The overnight contract has the goal, the finish condition, permissions and an escape hatch. "A duration is not a finish condition."
 

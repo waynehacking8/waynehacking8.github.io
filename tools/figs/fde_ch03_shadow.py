@@ -3,18 +3,13 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from drawio import Diagram, BLUE, FONT, INK, MUTED, RED, TINT  # noqa: E402
+from drawio import Diagram, INK  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "docs/assets/blog/fde"
 
 
 def box(d, x, y, name, job, kind="svc", w=230):
-    fill, stroke = {"svc": ("#FFFFFF", BLUE), "model": (TINT, BLUE), "ext": ("#FFFFFF", MUTED),
-                    "risk": ("#FFFFFF", RED)}[kind]
-    label = (f'<b>{name}</b><br><font style="font-size:15px">{job}</font>')
-    style = (f"rounded=1;arcSize=6;absoluteArcSize=1;html=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
-             f"strokeWidth=1.5;fontFamily={FONT};fontSize=17;fontColor={INK};align=center;verticalAlign=middle;")
-    return d._vertex(label, style, x, y, w, 80)
+    return d.card(x, y, w, 80, name, job, kind)
 
 
 d = Diagram(1180, 580)

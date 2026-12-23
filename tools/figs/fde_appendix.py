@@ -1,19 +1,13 @@
 """Figure of the FDE appendix post. Run: python tools/figs/fde_appendix.py (needs draw.io, see drawio.py)."""
 import pathlib
 
-from drawio import Diagram, BLUE, FONT, INK, MUTED, RED, TINT
+from drawio import Diagram, INK
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "docs/assets/blog/fde"
 
 
 def box(d, x, y, name, tech, job, kind="svc", w=220, h=120):
-    fill, stroke = {"svc": ("#FFFFFF", BLUE), "model": (TINT, BLUE), "ext": ("#FFFFFF", MUTED),
-                    "risk": ("#FFFFFF", RED)}[kind]
-    label = (f'<b>{name}</b><br><font style="font-size:14px" color="{MUTED}">[{tech}]</font><br>'
-             f'<font style="font-size:15px">{job}</font>')
-    style = (f"rounded=1;arcSize=6;absoluteArcSize=1;html=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
-             f"strokeWidth=1.5;fontFamily={FONT};fontSize=17;fontColor={INK};align=center;verticalAlign=middle;")
-    return d._vertex(label, style, x, y, w, h)
+    return d.card(x, y, w, h, name, job, kind, tech=tech)
 
 
 def right(d, a, b, label):

@@ -8,19 +8,13 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from drawio import Diagram, BLUE, FONT, INK, MUTED, RED, TINT  # noqa: E402
+from drawio import Diagram, INK  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "docs/assets/blog/fde"
 
 
 def box(d, x, y, name, tech, job, kind="svc", w=220):
-    fill, stroke = {"svc": ("#FFFFFF", BLUE), "model": (TINT, BLUE), "ext": ("#FFFFFF", MUTED),
-                    "risk": ("#FFFFFF", RED)}[kind]
-    label = (f'<b>{name}</b><br><font style="font-size:14px" color="{MUTED}">[{tech}]</font><br>'
-             f'<font style="font-size:15px">{job}</font>')
-    style = (f"rounded=1;arcSize=6;absoluteArcSize=1;html=1;whiteSpace=wrap;fillColor={fill};strokeColor={stroke};"
-             f"strokeWidth=1.5;fontFamily={FONT};fontSize=17;fontColor={INK};align=center;verticalAlign=middle;")
-    return d._vertex(label, style, x, y, w, 100)
+    return d.card(x, y, w, 100, name, job, kind, tech=tech)
 
 
 def pipeline():
@@ -51,17 +45,17 @@ def breakeven():
     fig, ax = plt.subplots(figsize=(9, 6.6), dpi=200)
     limit = 0.277
     xs = [0, limit / 1.9]
-    ax.fill_between(xs, [limit / 1.4, 0], color="#EBF3FC")
-    ax.plot(xs, [limit / 1.4, 0], color="#0F6CBD", lw=2, label="Break-even line")
-    ax.add_patch(Rectangle((0.015, 0), 0.339, 0.324, fill=False, ec="#BC2F32", ls="--", lw=1.5,
+    ax.fill_between(xs, [limit / 1.4, 0], color="#F3F2FB")
+    ax.plot(xs, [limit / 1.4, 0], color="#574F99", lw=2, label="Break-even line")
+    ax.add_patch(Rectangle((0.015, 0), 0.339, 0.324, fill=False, ec="#B14A30", ls="--", lw=1.5,
                            label="95% range of each rate, 20 receipts"))
     for x, y, name, color in [(0.02, 0.03, "Current process", "#242424"),
-                              (1 / 12, 0.0, "gpt-4.1-mini, observed", "#BC2F32"),
+                              (1 / 12, 0.0, "gpt-4.1-mini, observed", "#B14A30"),
                               (1 / 12, 0.125, "First version", "#616161")]:
         ax.plot(x, y, "o", color=color, ms=8, clip_on=False, zorder=5)
         ax.annotate(name, (x, y), xytext=(8, 6), textcoords="offset points", color=color,
                     bbox={"fc": "white", "ec": "none", "pad": 1, "alpha": 0.9})
-    ax.text(0.022, 0.052, "Cheaper than today", color="#0F6CBD")
+    ax.text(0.022, 0.052, "Cheaper than today", color="#574F99")
     ax.text(0.23, 0.23, "More expensive than today", color="#616161")
     ax.set(xlim=(0, 0.4), ylim=(0, 0.35), xlabel="False positive rate (share wrongly sent to audit)",
            ylabel="False negative rate (share of audits missed)", title="Break-even condition of the receipt audit system")
