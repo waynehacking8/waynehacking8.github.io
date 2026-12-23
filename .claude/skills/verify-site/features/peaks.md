@@ -8,5 +8,6 @@ position add to it. `docs/javascripts/peaks.js` draws it in WebGL over the `<img
 Run `drive.sh BASE scripts/peaks.mjs verification/runs/DATE-peaks`. `peaks.json` has `"pass": true`.
 
 - Look at the screenshots: a ridge edge has one clean outline, no teeth, no white specks.
+- A click on a drawing does nothing: it is scenery, so the enlarge box of article figures stays shut.
 - Reduced motion, forced colours or no WebGL: only the `<img>`.
 - Bump `?v=` of peaks.js in pb-filter.js, and of pb-filter.js in mkdocs.yml, with every change.

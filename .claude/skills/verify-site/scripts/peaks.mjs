@@ -51,6 +51,19 @@ for (const [w, h] of [[1470, 830], [390, 800]]) {
 }
 
 await size(1470, 830);
+const clicks = [];
+for (const [path, scene] of [["/", ".pb-peak"], ["/", ".pb-night"], ["/blog/", ".pb-open"]]) {
+  await open(path);
+  const at = await page.evaluate((scene) => {
+    const el = document.querySelector(scene); el.scrollIntoView({ block: "center", behavior: "instant" });
+    const box = el.getBoundingClientRect(); return { x: box.x + box.width * .7, y: box.y + box.height * .6 };
+  }, scene);
+  for (const type of ["mousePressed", "mouseReleased"]) await page.cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+  await wait(300);
+  clicks.push(await page.evaluate(([scene, { x, y }]) => ({ scene, opened: !!document.querySelector("dialog[open]"), hit: document.elementsFromPoint(x, y).some((e) => e.matches("img, canvas")) }), [scene, at]));
+}
+check("a click on a drawing does nothing", clicks.every((c) => !c.opened && !c.hit), clicks);
+
 await open("/");
 await watch(".pb-peak > canvas");
 await page.evaluate(() => { document.documentElement.dataset.kept = "1"; });
