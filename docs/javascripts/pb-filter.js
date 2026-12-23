@@ -382,11 +382,11 @@
         });
         if (labels.length >= 3 && longest >= 30) table.setAttribute("data-pb-stack", "");
       }
-      // Any labelled table that does not fit its column, or squeezes a text cell under 5em
+      // Any labelled table that does not fit its column, or squeezes a text or header cell under 5em
       // (a few characters per line), stacks too.
       if (table.hasAttribute("data-pb-stack") || !table.querySelector("td[data-label]")) return;
       var wrap = table.closest(".md-typeset__scrollwrap") || table.parentElement;
-      var squeezed = Array.prototype.some.call(table.querySelectorAll("td[data-label]"), function (td) {
+      var squeezed = Array.prototype.some.call(table.querySelectorAll("thead th, td[data-label]"), function (td) {
         var cs = getComputedStyle(td);
         var inner = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
         return inner / parseFloat(cs.fontSize) < 5 && td.textContent.trim().length > 12;

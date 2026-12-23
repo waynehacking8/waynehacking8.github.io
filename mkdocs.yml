@@ -16,7 +16,15 @@ nav:
   - Blog:
       - blog/index.md
       - blog/agentic-kv-cache-on-ssd.md
-      - blog/forward-deployed-engineering.md
+      - FDE textbook:
+          - blog/forward-deployed-engineering.md
+          - blog/fde/0-foundations.md
+          - blog/fde/1-prioritize.md
+          - blog/fde/2-discover-design.md
+          - blog/fde/3-build-evaluate.md
+          - blog/fde/4-go-live.md
+          - blog/fde/5-sustain.md
+          - blog/fde/appendix.md
       - blog/agent-harness-design-frame.md
       - blog/poteto-seven-layers.md
       - blog/inference-engines-talked-about.md

@@ -1507,3 +1507,6 @@ a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; mar
 .pb-nav-row.pb-nav-row--article { margin-bottom: 0.6rem; }
 .md-typeset a.pb-back--end,
 a.pb-back--end { margin: 2rem 0 0.4rem auto; }
+
+/* Long lab listings wrap: a fenced block marked `.wrap` never scrolls sideways. */
+.md-typeset .wrap pre > code { white-space: pre-wrap; }

@@ -25,9 +25,9 @@
 <a class="pb-post-card" href="forward-deployed-engineering/" data-tags="Agents,Evals,Security">
 <span class="pb-post-image"><img src="/assets/blog/forward-deployed-engineering/cover-anthropic.png" alt="Anthropic's illustration for its article on how its engineers turn ideas into AI agents" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">FDE: What a forward deployed engineer needs to know</span>
+<span class="pb-post-title">FDE: A textbook for the forward deployed engineer</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Evals</span><span class="pb-tag pb-tag-red">Security</span></span>
-<span class="pb-post-excerpt">A textbook walk through the FDE job, built from Anthropic's FDE curriculum and practitioners' accounts: how models fail, the agent loop, choosing the problem, defining done, infrastructure, evals, security review, handover and adoption.</span>
+<span class="pb-post-excerpt">Seven chapters on the five phases of Anthropic's FDE method, worked through one receipt-audit case: tools and permissions, choosing the problem, design, evals, go-live, operation and handover.</span>
 <span class="pb-post-date">2026-12-15</span>
 </span>
 </a>
