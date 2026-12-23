@@ -863,7 +863,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .md-typeset .is-live .climb__lines > li { top: 60%; }
   .climb__hint { display: none; }
   .md-content .md-typeset .climb:not(.is-live) .climb__lines > li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
-  .md-content .md-typeset .climb__still { width: 124%; max-width: none; margin-left: -12%; }
+  .md-content .md-typeset .climb__still { width: 114%; max-width: none; margin-left: -7%; }
   .climb__steps { width: 100%; margin: 0; order: -1; }
   .climb__steps button { flex: 1; }
   .md-typeset .climb__flag span { font-size: 0.62rem; }

@@ -8,7 +8,7 @@ whole map. `overrides/partials/climb.html` holds the content, `docs/javascripts/
 ## Sub-features
 
 - `climb-scroll` shows one line of text per chapter, tied to the scroll position.
-- `climb-controls` are auto-play and pause, skip to the text, and seven step buttons.
+- `climb-controls` are auto-play and pause (mouse, Enter and Space), skip to the text, and seven step buttons.
 - `climb-flags` open their chapter from the whole map.
 - `climb-plain` shows a still and a list of chapter links with less motion, without JavaScript or without WebGL2.
 
@@ -23,6 +23,6 @@ Look at `climb-less-motion.png` and `climb-no-script.png`, and at captures of th
 - Walker and flags have `opacity: 0` in the CSS until the first drawn frame places them; without it they
   flash at the top left on load.
 - A line that is off keeps its last inline opacity; only `.is-on` says whether it shows.
-- After a change to the scene, capture the whole map again for `docs/assets/climb/still.webp` with
-  the page parts and browser extensions hidden, and match its paper to the page (#faf1dc).
+- After a change to the scene, capture the whole map again for `docs/assets/climb/still.webp`
+  (window 1200x876) and `still.phone.webp` (390x700, rows 62 to 402), at 2x or 3x, with the page parts and browser extensions hidden, and match its paper to the page (#faf1dc).
 - Bump `?v=` of climb.js in the partial with every change to it.

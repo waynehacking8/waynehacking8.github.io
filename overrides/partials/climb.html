@@ -8,7 +8,7 @@
   ("4-go-live", "4", "Go live", "Step 11", "Go live: run a go or no-go decision with sign-offs."),
   ("5-sustain", "5", "Sustain", "Steps 12 and 13", "Sustain: roll out, monitor, change models and hand over."),
 ] %}
-<header class="climb" data-climb="/javascripts/climb.js?v=20261223.3">
+<header class="climb" data-climb="/javascripts/climb.js?v=20261223.4">
   <div class="climb__stage">
     <canvas class="climb__canvas" aria-hidden="true"></canvas>
     <div class="climb__marks">
@@ -51,7 +51,7 @@
       <h1 class="pb-post-title">{{ page.title }}</h1>
       <p>From choosing a problem to handing a running system to the team that owns it.</p>
     </div>
-    <img class="climb__still" src="/assets/climb/still.webp" width="1600" height="1168" alt="Pencil drawing of a mountain. A route runs from base camp over the summit to a second peak, with a flag at each of its six chapters.">
+    <picture><source media="(max-width: 759px)" srcset="/assets/climb/still.phone.webp" width="1170" height="1020"><img class="climb__still" src="/assets/climb/still.webp" width="1600" height="1168" alt="Pencil drawing of a mountain. A route runs from base camp over the summit to a second peak, with a flag at each of its six chapters."></picture>
     <ol class="climb__lines" start="0">
       {% for slug, n, name, step, say in stops %}
       <li><p class="climb__say">{{ say }}</p><a class="climb__more" href="/blog/fde/{{ slug }}/">Chapter {{ n }} <span>{{ step }}</span></a></li>

@@ -152,7 +152,7 @@ def workflow(f):
     for a, b in ("ef", "fg", "gh", "hk"):
         f.line(a, b)
     f.run("e", "k", dur=8)
-    f.line("f", "i", s="unsure", dash=True); f.line("g", "j", s="rule hit"); f.line("h", (712, 410), "j", at=0, s="not travel", off=(-12, 5))
+    f.line("f", "i", s="any step unsure", dash=True); f.line("g", "j", s="rule hit"); f.line("h", (712, 410), "j", at=0, s="not travel", off=(-12, 5))
     f.line("k", (852, 494), (280, 494), (280, 410), "i", at=1, s="sample", dash=True, t=0.3)
 
 
@@ -175,13 +175,13 @@ def platform(f):
 
 def pipeline(f):
     n = {"a": ("out", "Receipt photo", "uploaded by staff"), "b": ("model", "Extraction", "photo to fields"), "c": ("model", "Audit decision", "four policy rules"),
-         "e": ("out", "Accounting team", "audits flagged receipts"), "f": ("code", "Field graders", ["9 fields,", "3 line items"]), "g": ("code", "Decision graders", ["5 rules,", "1 reasoning"]),
+         "e": ("out", "Accounting team", "audits flagged receipts"), "f": ("code", "Field graders", ["9 checks by code,", "3 by a model"]), "g": ("code", "Decision graders", ["5 checks by code,", "1 by a model"]),
          "h": ("key", "Release gate", ["in dollars,", "with interval"]), "i": ("out", "Error analysis", ["first", "wrong step"])}
     f.title("The system and where it is measured", "Where the system is measured")
     f.key(KEY + [("key", "decision"), ("sand", "AI system")])
     if f.phone:
         f.lanes(n, [("a", 0), ("b", 0), ("f", 1), ("c", 0), ("e", 1), ("g", 0), ("h", 0), ("i", 0)], [("a", "b"), ("b", "f"), ("b", "c"), ("c", "e"), ("c", "g"), ("g", "h"), ("h", "i")], y=132, bands=[("sand", "b", "c")],
-                extra={"f": "9 fields, 3 line items", "g": "5 rules, 1 reasoning", "h": "false alarms and misses, in dollars", "i": "if blocked: first wrong step"})
+                extra={"f": "9 checks by code, 3 by a model", "g": "5 checks by code, 1 by a model", "h": "false alarms and misses, in dollars", "i": "if blocked: first wrong step"})
         return
     f.put(n, ("a", 70, 160, "above"), ("b", 300, 160, "above"), ("c", 530, 160, "above"), ("e", 820, 160, "above"), ("f", 300, 290, "below"), ("g", 530, 290, "below"), ("h", 700, 290, "below"), ("i", 860, 290, "below"))
     f.band(["b", "c"]); f.line("a", "b", s="image"); f.line("b", "c"); f.text(415, 134, "fields", color=INK, anchor="middle"); f.line("c", "e", s="flag"); f.run("a", "e", dur=8)
@@ -215,7 +215,7 @@ def gate(f):
     f.key([("code", "gate and result"), ("out", "people and evidence"), ("sand", "way to a release")])
     if f.phone:
         f.lanes(n, [("a", 0), ("b", 1), ("c", 2), ("g", 0), ("go", 0), ("h", 1), ("x", 2)], [("a", "g"), ("g", "go"), ("g", "h"), ("g", "x", RISK)], y=132,
-                bands=[("sand", "a", "g", "go")], extra={"g": "one person records the verdict"})
+                bands=[("sand", "a", "g", "go")], extra={"g": ["checks every line,", "one person records the call"]})
         for k, (x, y) in (("b", f.at["b"]), ("c", f.at["c"])):
             f.line(k, (x, f.at["g"][1] - 28), (24, f.at["g"][1] - 28), r=16, arrow=False)
         return
