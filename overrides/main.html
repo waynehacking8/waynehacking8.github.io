@@ -225,6 +225,20 @@
 </details>
 {% endif %}
 {{ super() }}
+{# A series is a nav section inside Blog: its posts link to their neighbours in mkdocs.yml order.
+   Inside .pb-main, so soft navigation swaps it with the page (Material's navigation.footer sits outside). #}
+{% if is_post and page.parent and page.parent.parent %}
+{% set series = page.parent.children %}
+{% set at = series.index(page) %}
+<nav class="pb-series" aria-label="Chapters">
+  {% if at > 0 %}
+  <a class="pb-series__prev" rel="prev" href="/{{ series[at - 1].url }}"><span>← Previous chapter</span>{{ series[at - 1].title }}</a>
+  {% endif %}
+  {% if at + 1 < series | length %}
+  <a class="pb-series__next" rel="next" href="/{{ series[at + 1].url }}"><span>Next chapter →</span>{{ series[at + 1].title }}</a>
+  {% endif %}
+</nav>
+{% endif %}
 {% if is_post %}
 <a class="pb-back pb-back--end" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
 {% endif %}
