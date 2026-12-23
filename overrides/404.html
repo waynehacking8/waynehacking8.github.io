@@ -1,0 +1,11 @@
+{% extends "main.html" %}
+{% block content %}
+<div class="pb-main pb-main--page">
+{% include "partials/pb-nav.html" %}
+<header class="pb-open">
+  {% set peak, peak_from = "northwest", "northwest, its foot in cloud" %}{% include "partials/peak.html" %}
+  <h1 class="pb-page-title">Page not found</h1>
+  <p class="pb-open__lead">There is nothing at this address. The links above and below lead to everything on the site.</p>
+</header>
+</div>
+{% endblock %}

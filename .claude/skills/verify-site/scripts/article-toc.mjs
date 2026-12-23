@@ -54,10 +54,10 @@ async function contents(label, shot) {
   await page.click(".pb-bar__box > summary", { label: "open the contents" });
   await wait(400);
   const s = await page.evaluate(() => {
-    const ol = document.querySelector(".pb-bar__box > ol"), b = ol.getBoundingClientRect();
-    return { open: ol.closest("details").open, bottom: Math.round(b.bottom), right: Math.round(b.right), left: Math.round(b.left), vh: innerHeight, vw: innerWidth, hidden: ol.scrollHeight - ol.clientHeight };
+    const ol = document.querySelector(".pb-bar__fold"), b = ol.getBoundingClientRect();
+    return { open: ol.closest("details").open, bottom: Math.round(b.bottom), right: Math.round(b.right), left: Math.round(b.left), vh: innerHeight, vw: innerWidth, hidden: ol.scrollHeight - ol.clientHeight, sideways: ol.scrollWidth - ol.clientWidth };
   });
-  check(`${label} contents open inside the window`, s.open && s.bottom <= s.vh && s.left >= 0 && s.right <= s.vw, JSON.stringify(s));
+  check(`${label} contents open inside the window`, s.open && s.bottom <= s.vh && s.left >= 0 && s.right <= s.vw && s.sideways <= 1, JSON.stringify(s));
   await page.screenshot({ path: `${OUT}/${shot}.png` });
   return s;
 }
@@ -75,7 +75,7 @@ check("Escape closes the contents", await page.evaluate(() => !document.querySel
 await page.click(".pb-bar__box > summary", { label: "open the contents" });
 await wait(300);
 const jump = await page.evaluate(async () => {
-  const link = document.querySelectorAll(".pb-bar__box > ol > li > a")[2];
+  const link = document.querySelectorAll(".pb-bar__fold > ol > li > a")[2];
   link.click();
   await new Promise((r) => setTimeout(r, 900));
   const h = document.getElementById(decodeURIComponent(link.hash.slice(1))).getBoundingClientRect();
@@ -107,8 +107,20 @@ check("soft navigation reached the post", soft.path.endsWith(POST) && !soft.busy
 await reading("soft nav 700px");
 await page.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); [...document.querySelectorAll("a.pb-nav-link")].find((a) => a.textContent.trim() === "About").click(); });
 await at("/");
-const about = await page.evaluate(() => ({ path: location.pathname, bars: document.querySelectorAll(".pb-bar").length, profile: (document.querySelector(".pb-side")?.getBoundingClientRect().height || 0) > 200 }));
-check("soft nav: About has its profile and no bar", about.path === "/" && !about.bars && about.profile, JSON.stringify(about));
+const about = await page.evaluate(() => ({ path: location.pathname, bars: document.querySelectorAll(".pb-bar").length, portrait: (document.querySelector(".pb-path__photo")?.getBoundingClientRect().height || 0) > 200 }));
+check("soft nav: About has its portrait and no bar", about.path === "/" && !about.bars && about.portrait, JSON.stringify(about));
+for (const [name, path] of [["Experiences", "/experiences/"], ["Patches", "/patches/"], ["Blog", "/blog/"], ["About", "/"]]) {
+  await page.evaluate((n) => { scrollTo({ top: 1e6, behavior: "instant" }); [...document.querySelectorAll(".pb-foot a")].find((a) => a.textContent.trim() === n).click(); }, name);
+  await at(path);
+  const foot = await page.evaluate(() => ({ path: location.pathname, kept: !!window.__kept, y: Math.round(scrollY), nav: document.querySelector(".pb-nav-link.active")?.textContent.trim(), feet: document.querySelectorAll(".pb-foot").length }));
+  check(`footer: ${name} opens softly, from the top`, foot.path === path && foot.kept && foot.y === 0 && foot.nav === name && foot.feet === 1, JSON.stringify(foot));
+}
+
+// 1080p at 150% scaling on Windows leaves a window this short.
+await size(1280, 585);
+await open(POST);
+await reading("short window");
+await contents("short window", "contents-short");
 
 await size(390, 844);
 await open(POST);

@@ -58,7 +58,7 @@ The article also says that it mainly covers the work after the company's AI stra
 The two answers send each use case to one of four routes. The figure below redraws Figure 2 of the article. I added the number of readiness items.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/prioritize-routes.png" width="2000" height="921" alt="A use case passes the agent-shaped check and then the ready-to-build check, ending in Build, Delay, Redirect or Backlog" loading="eager" decoding="async">
+  <img src="/assets/blog/fde/fig_prioritize_routes.svg" alt="A use case passes the agent-shaped check and then the ready-to-build check, ending in Build, Delay, Redirect or Backlog">
   <figcaption><strong>Figure 1.</strong> Follow the yes and no branches: two checkpoints lead to four routes. Only a yes on both gives Build.<span class="pb-cap-src">Redrawn from Figure 2 of <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">Sticha, 2026</a>.</span></figcaption>
 </figure>
 
@@ -164,8 +164,8 @@ Broken into steps, the judgment is as follows.
 | needs_audit | Deterministic | Code | OR of the four flags |
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/prioritize-steps.png" width="2000" height="931" alt="Receipt audit split into two model calls for field extraction and travel judgment, then code for the other checks and the final flag" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 2.</strong> Only the two shaded boxes call a model. The other checks and the final flag are code. This split is my design; the Cookbook prototype uses two model calls, one to extract and one to decide.</figcaption>
+  <img src="/assets/blog/fde/fig_prioritize_steps.svg" alt="Receipt audit split into two model calls for field extraction and travel judgment, then code for the other checks and the final flag">
+  <figcaption><strong>Figure 2.</strong> Only the two red dots call a model. The other checks and the final flag are code. This split is my design; the Cookbook prototype uses two model calls, one to extract and one to decide.</figcaption>
 </figure>
 
 The conclusion for this case is a fixed workflow. The path is known in advance, and the model does not need to decide the next step. The case is still worth taking through step 01, because model calls, evals and the go-live decision work the same way. That does not justify presenting it as an autonomous agent.

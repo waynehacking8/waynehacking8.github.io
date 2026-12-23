@@ -15,6 +15,7 @@ from __future__ import annotations
 import html
 import json
 import logging
+import re
 import urllib.request
 from pathlib import Path
 
@@ -132,34 +133,33 @@ def _render(config: dict, feed: dict):
             if n:
                 merged_by_repo.append((label or project["name"], n))
 
-        if project.get("unclaimed"):
+        shown = [(url, title) for url, title in picks.items() if url in prs and owner[prs[url]["repo"].lower()][0] == i]
+        if not shown:
             # Raw GitHub titles: escape so `<T>` or `[x]` stays text.
             shown = [(url, html.escape(pr["title"]).replace("[", "\\[").replace("]", "\\]")) for url, pr in mine]
-        else:
-            shown = [(url, title) for url, title in picks.items() if url in prs and owner[prs[url]["repo"].lower()][0] == i]
 
         used = {pr["repo"].lower() for _, pr in mine}
         labels = [label for repo, label in project["repos"].items() if label and repo.lower() in used]
-        date = _counts(count["merged"], count["review"])
+        names = ""
         if labels:
             unlabeled = any(label is None and repo.lower() in used for repo, label in project["repos"].items())
-            date += (", including " if unlabeled else " across ") + _join(labels)
+            names = (", including " if unlabeled else " across ") + _join(labels)
+        counts = _counts(count["merged"], count["review"])
+        if count["merged"] and not project.get("unclaimed"):
+            # The count opens the live GitHub search behind it, so a reader can check it at the source.
+            search = _search(project, f"is%3Amerged+author%3A{me}")
+            counts = counts.replace(f"{count['merged']} merged", f'<a href="{search}">{count["merged"]} merged</a>')
 
         lines = [
-            '<div class="pb-tl-item" markdown>',
-            f'<div class="pb-tl-icon"><img src="{project["logo"]}" alt="" width="64" height="64" /></div>',
-            '<div class="pb-tl-body" markdown>',
-            f'<p class="pb-tl-title"><a href="{project["url"]}">{project["name"]}</a></p>',
-            f'<p class="pb-tl-date">{date}</p>',
+            '<section class="pb-split pb-patches" markdown>',
+            f'<div class="pb-project"><img src="{project["logo"]}" alt="" width="64" height="64" />',
+            f'<h2><a href="{project["url"]}">{project["name"]}</a></h2>',
+            f'<p>{counts}{names}</p>',
         ]
-        if not project.get("unclaimed"):
-            # Live GitHub searches, so a reader can check the counts at the source.
-            # A Reviews link only for projects marked `reviewed` in patches.yml,
-            # so no link opens an empty search.
-            links = f'<a href="{_search(project, f"is%3Amerged+author%3A{me}")}">Merged PRs on GitHub</a>'
-            if project.get("reviewed"):
-                links += f' · <a href="{_search(project, f"reviewed-by%3A{me}+-author%3A{me}")}">Reviews on GitHub</a>'
-            lines.append(f'<p class="pb-tl-links">{links}</p>')
+        if project.get("reviewed"):
+            # Only for projects marked `reviewed` in patches.yml, so no link opens an empty search.
+            lines.append(f'<p><a href="{_search(project, f"reviewed-by%3A{me}+-author%3A{me}")}">Reviews</a></p>')
+        lines.append("</div>")
         lines.append("")
         for bucket, heading in (("merged", "Merged"), ("review", "In review")):
             items = [(url, title) for url, title in shown if prs[url]["bucket"] == bucket]
@@ -175,12 +175,12 @@ def _render(config: dict, feed: dict):
                     line += f" ({label})"
                 lines.append(line)
             lines.append("")
-        lines += ["</div>", "</div>"]
+        lines.append("</section>")
         blocks.append("\n".join(lines))
 
     day = feed["generatedAt"][:10]
     summary = f"**{total['merged']} merged and {total['review']} in review** as of {day}"
-    body = '<div class="pb-timeline pb-patches" markdown>\n\n' + "\n\n".join(blocks) + "\n\n</div>"
+    body = "\n\n".join(blocks)
     merged_by_project.sort(key=lambda item: -item[1])  # stable: config order breaks ties
     merged_by_repo.sort(key=lambda item: -item[1])
     return summary, body, warnings, {**total, "merged_by_project": merged_by_project, "merged_by_repo": merged_by_repo}
@@ -220,9 +220,12 @@ def on_config(config, **_):
 
 
 def on_page_markdown(markdown: str, page, **_):
+    if SUMMARY_MARK in (page.meta.get("lead") or ""):  # shown by the template, so as HTML
+        summary = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", _state["summary"])
+        summary = re.sub(r"\d{4}-\d\d-\d\d", r'<time>\g<0></time>', summary)
+        page.meta["lead"] = page.meta["lead"].replace(SUMMARY_MARK, summary)
     return (
-        markdown.replace(SUMMARY_MARK, _state["summary"])
-        .replace(PROJECTS_MARK, _state["body"])
+        markdown.replace(PROJECTS_MARK, _state["body"])
         .replace(MERGED_MARK, str(_state["stats"]["merged"]))
     )
 

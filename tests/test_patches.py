@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
-from patches import build, cv_macros, tally  # noqa: E402
+from patches import _render, build, cv_macros, tally  # noqa: E402
 
 CONFIG = {
     "skip": ["Study/notes"],
@@ -51,7 +51,7 @@ class BuildTest(unittest.TestCase):
 
     def section(self, name):
         start = self.body.index(f">{name}</a>")
-        end = self.body.find('<div class="pb-tl-item"', start)
+        end = self.body.find('<section class="pb-split', start)
         return self.body[start:end if end != -1 else None]
 
     def test_summary_counts_every_pr_and_landed_ones(self):
@@ -60,12 +60,12 @@ class BuildTest(unittest.TestCase):
 
     def test_state_comes_from_the_feed_not_the_config(self):
         vllm = self.section("vLLM")
-        merged, review = vllm.split("In review")
+        merged, review = vllm.split(">In review<")
         self.assertIn("[Short one](https://github.com/vllm-project/vllm/pull/1)", merged)
         self.assertIn("[Short two](https://github.com/vllm-project/vllm/pull/2)", review)
 
     def test_project_line_counts_unpicked_prs_and_names_sub_repos(self):
-        self.assertIn("2 merged, 2 in review, including llm-compressor", self.section("vLLM"))
+        self.assertIn("2 merged</a>, 2 in review, including llm-compressor", self.section("vLLM"))
         self.assertIn("1 in review across CUTLASS", self.section("NVIDIA"))
         self.assertIn("[Compressor](https://github.com/vllm-project/llm-compressor/pull/3) (llm-compressor)", self.section("vLLM"))
 
@@ -73,11 +73,14 @@ class BuildTest(unittest.TestCase):
         vllm = self.section("vLLM")
         self.assertIn("https://github.com/search?type=pullrequests&q=is%3Apr+is%3Amerged+author%3Ame+repo%3Avllm-project/vllm+repo%3Avllm-project/llm-compressor", vllm)
         self.assertIn("reviewed-by%3Ame+-author%3Ame", vllm)
-        self.assertNotIn("Merged PRs on GitHub", self.section("new-org/new-repo"))
+        self.assertNotIn("github.com/search", self.section("new-org/new-repo"))
+
+    def test_no_link_to_an_empty_search(self):
+        self.assertNotIn("is%3Amerged", self.section("NVIDIA"))  # nothing merged there
 
     def test_review_link_only_for_projects_marked_reviewed(self):
-        self.assertIn("Merged PRs on GitHub", self.section("NVIDIA"))
-        self.assertNotIn("Reviews on GitHub", self.section("NVIDIA"))
+        self.assertIn(">Reviews</a>", self.section("vLLM"))
+        self.assertNotIn(">Reviews</a>", self.section("NVIDIA"))
 
     def test_closed_pick_is_dropped_with_a_warning(self):
         self.assertNotIn("Now closed", self.body)
@@ -89,6 +92,7 @@ class BuildTest(unittest.TestCase):
     def test_unclaimed_repo_gets_its_own_group_and_empty_projects_vanish(self):
         self.assertIn("[Raw 7](https://github.com/new-org/new-repo/pull/7)", self.section("new-org/new-repo"))
         self.assertNotIn(">Empty</a>", self.body)
+
 
     def test_empty_feed_fails_instead_of_publishing_zeros(self):
         with self.assertRaises(ValueError):

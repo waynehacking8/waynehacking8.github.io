@@ -15,12 +15,12 @@ import vault_to_post as v  # noqa: E402
 class FigureCaptions(unittest.TestCase):
     def test_image_and_italic_caption_become_a_figure(self):
         out = v.figure_captions([
-            "![fig_x](/assets/blog/s/fig_x.png){ .pb-diagram }",
+            "![fig_x](/assets/blog/s/fig_x.svg)",
             "*Figure 1. Five phases of the job. (Image source: drawn by me from [Sticha, 2026](https://a.b/c).)*",
         ])
         self.assertEqual(out[0], '<figure class="pb-article-hero pb-article-contain">')
         self.assertIn('alt="Five phases of the job."', out[1])
-        self.assertIn('class="pb-diagram"', out[1])
+        self.assertIn('<img src="/assets/blog/s/fig_x.svg" alt=', out[1])
         self.assertEqual(out[2], '  <figcaption><strong>Figure 1.</strong> Five phases of the job.'
                          '<span class="pb-cap-src">Image source: drawn by me from '
                          '<a href="https://a.b/c">Sticha, 2026</a>.</span></figcaption>')
@@ -29,6 +29,46 @@ class FigureCaptions(unittest.TestCase):
     def test_image_without_caption_is_unchanged(self):
         lines = ["![a](/x.png)", "", "*just italics*"]
         self.assertEqual(v.figure_captions(lines), lines)
+
+
+class OwnFigures(unittest.TestCase):
+    """The post shows the site's drawing of a figure, whatever the note shows."""
+
+    SLUG, NAME = "poteto-seven-layers", "fig_flow_loop"
+
+    def test_a_drawing_replaces_each_mermaid_chart(self):
+        body = "a\n\n```mermaid\nflowchart TD\n    A --> B\n```\n\nb"
+        self.assertEqual(v.draw_diagrams(body, [f'{self.NAME}=A "loop".'], self.SLUG),
+                         f'a\n\n<figure>\n  <img src="/assets/blog/{self.SLUG}/{self.NAME}.svg" alt="A &quot;loop&quot;.">\n</figure>\n\nb')
+
+    def test_a_chart_without_a_drawing_stops_the_copy(self):
+        with self.assertRaises(SystemExit):
+            v.draw_diagrams("```mermaid\nx\n```", [], self.SLUG)
+        with self.assertRaises(SystemExit):
+            v.drawing(self.SLUG, "fig_missing")
+
+
+class VaultFiles(unittest.TestCase):
+    """A link or an embed names a file by its name or by the end of its path."""
+
+    def setUp(self):
+        import tempfile
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        for path in ("a/one/SKILL.md", "a/two/SKILL.md", "b/attachments/pic.png", ".trash/pic.png"):
+            os.makedirs(os.path.dirname(os.path.join(tmp.name, path)), exist_ok=True)
+            open(os.path.join(tmp.name, path), "w").close()
+        self.vault = v.Vault(tmp.name)
+
+    def test_found_by_name_by_path_end_and_by_full_path(self):
+        self.assertEqual(self.vault.find("pic.png"), "b/attachments/pic.png")
+        self.assertEqual(self.vault.find("one/SKILL"), "a/one/SKILL.md")
+        self.assertEqual(self.vault.find("a/two/SKILL"), "a/two/SKILL.md")
+        self.assertIsNone(self.vault.find("other"))
+
+    def test_a_name_of_two_files_stops_the_copy(self):
+        with self.assertRaises(SystemExit):
+            self.vault.find("SKILL")
 
 
 class PrivateQuotes(unittest.TestCase):

@@ -107,7 +107,7 @@ The system has two model steps:
 2. Decide from those fields whether to send the receipt to audit.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch07_pipeline.png" width="2000" height="1048" alt="Pipeline of the receipt audit system with graders attached after extraction and after the decision" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_build_pipeline.svg" alt="Pipeline of the receipt audit system with graders attached after extraction and after the decision">
   <figcaption><strong>Figure 1.</strong> The receipt audit system and its measurement points. Note that graders attach to the output of both the extraction step and the decision step.</figcaption>
 </figure>
 
@@ -477,7 +477,7 @@ This range is not a 95% confidence interval for the cost.
 It only shows that the separate uncertainty of the two rates is enough to cover both large savings and a cost that roughly triples.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch07_breakeven.png" width="1800" height="1320" alt="Break-even line of false positive rate against false negative rate, with the 95% ranges from 20 receipts" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_build_breakeven.svg" alt="Break-even line of false positive rate against false negative rate, with the 95% ranges from 20 receipts">
   <figcaption><strong>Figure 2.</strong> The break-even condition. At &#36;0.003 per receipt, the new system is cheaper than today only where <span class="arithmatex">\(1.9f_p+1.4f_n\le0.277\)</span>, and the dashed box from 20 receipts reaches far outside it.</figcaption>
 </figure>
 
@@ -835,7 +835,7 @@ SMEs grade both the agent and the current process with the same rubric.
 - The article advises entering it as early as possible.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch03_shadow.png" width="2000" height="1018" alt="Data flow of shadow mode: both paths get the same case, only the current process acts, and a sample goes to SME review" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_build_shadow.svg" alt="Data flow of shadow mode: both paths get the same case, only the current process acts, and a sample goes to SME review">
   <figcaption><strong>Figure 3.</strong> Data flow and review sampling in shadow mode (my design). Note that the agent path ends in a log and never reaches the systems of record.</figcaption>
 </figure>
 

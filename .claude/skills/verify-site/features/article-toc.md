@@ -21,13 +21,15 @@ out the whole contents list. Reading never writes `#section` anchors into the UR
 ## Driving it with ego-browser
 
 Run `drive.sh BASE scripts/article-toc.mjs verification/runs/DATE-article-toc`. It reads the post at
-1470x700, 1470x900 and 390x844, opens the contents of that post and of the longest one
+1470x700, 1470x900, 390x844 and 1280x585 (a Windows laptop at 150% scaling), opens the contents of that post and of the longest one
 (poteto-seven-layers), follows a contents link and goes through the blog index.
 `article-toc.json` has `"pass": true`; look at `contents-desktop.png`, `contents-longest.png` and
 `contents-phone.png`.
 
 ## Gotchas
 
+- The list has two columns inside `.pb-bar__fold`, and only that box scrolls. A max-height on the columns
+  themselves makes them run sideways in a short window; the `sideways` check covers it.
 - A stuck bar reports the scroll position as its own `offsetTop`. Measure from the element above it,
   or the progress stays at 0; the `progress grows` checks failed on that bug.
 - A title that starts with a digit keeps its own number, so the bar shows none beside it.

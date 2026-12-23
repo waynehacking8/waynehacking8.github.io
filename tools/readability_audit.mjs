@@ -47,7 +47,7 @@ for (const width of WIDTHS) {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       for (let n; (n = walker.nextNode());) {
         const el = n.parentElement;
-        if (!el || inCodeBlock(el) || !visible(el)) continue;
+        if (!el || inCodeBlock(el) || !visible(el) || el.closest(".pb-sr")) continue;
         if (!el.closest("code") && leak.test(n.data)) add("leakedMarkdown", snip(n.data));
         const re = /[A-Za-z0-9][A-Za-z0-9_']*[A-Za-z0-9]/g;
         for (let m; (m = re.exec(n.data));) {
@@ -104,7 +104,8 @@ for (const width of WIDTHS) {
         if (!text) continue;
         const lines = linesOf(el);
         if (lines < 2) continue;
-        if (lh / fs < 1.4 && Number(s.fontWeight) < 600) add("tightLineHeight", `${(lh / fs).toFixed(2)} ${snip(text)}`);
+        // Display text (24 px and up) is set like a heading and needs less.
+        if (lh / fs < (fs >= 24 ? 1.2 : 1.4) && Number(s.fontWeight) < 600) add("tightLineHeight", `${(lh / fs).toFixed(2)} ${snip(text)}`);
         const latin = (text.match(/[\x20-\x7e]/g) || []).length / text.length > 0.8;
         const perLine = text.length / lines;
         if (latin && perLine > 95) add("lineTooLong", `${Math.round(perLine)} chars/line ${snip(text)}`);
@@ -183,11 +184,12 @@ for (const width of WIDTHS) {
         if (passed && bar.scrollWidth > innerWidth + 1) add("barTooWide", `${bar.scrollWidth}>${innerWidth}`);
         if (location.hash) add("hashTracking", location.hash);
       }
-      const box = bar.querySelector("details"), list = box.querySelector("ol");
+      const box = bar.querySelector("details"), list = box.querySelector(".pb-bar__fold");
       if (!bar.querySelector(".pb-bar__n").textContent && bar.querySelector(".pb-bar__t").textContent === "Contents") add("barNamesNothing", "at 0.9");
       box.open = true;
       const b = list.getBoundingClientRect();
       if (b.bottom > innerHeight + 1) add("tocBelowWindow", `${Math.round(b.bottom)}>${innerHeight}`);
+      if (list.scrollWidth > list.clientWidth + 1) add("tocSideways", `${list.scrollWidth}>${list.clientWidth}`);
       if (innerWidth > 1000 && list.scrollHeight > list.clientHeight + 1) add("tocScrolls", `${list.scrollHeight - list.clientHeight}px`);
       box.open = false;
       window.scrollTo({ top: 0, behavior: "instant" });

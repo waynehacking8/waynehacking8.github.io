@@ -149,7 +149,7 @@ The final decision in this case is still correct (the amount exceeds USD 50 and 
 The article also notes that the tooling ecosystem has changed a great deal since then.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch00_modes.png" width="2000" height="1263" alt="Three rows. A single call turns receipt text into a travel label. A workflow runs extract, check amounts, judge policy and audit flag in an order fixed in code. An agent loops between the model and tools until the model stops." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_foundations_modes.svg" alt="Three rows. A single call turns receipt text into a travel label. A workflow runs extract, check amounts, judge policy and audit flag in an order fixed in code. An agent loops between the model and tools until the model stops.">
   <figcaption><strong>Figure 1.</strong> Three control structures. Compare who picks the next step in each row. The middle row is how I split the receipt case (my design). The original prototype is two LLM calls.</figcaption>
 </figure>
 
@@ -349,7 +349,7 @@ An agent is a model using tools in a loop. On each turn, the harness:
 4. Sends the results back.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch00_loop.png" width="2000" height="1028" alt="The model sends tool_use to the harness. The harness asks an approver about writes, passes allowed calls to an MCP server that reads or writes the expense system, and returns a tool_result to the model." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_foundations_loop.svg" alt="The model sends tool_use to the harness. The harness asks an approver about writes, passes allowed calls to an MCP server that reads or writes the expense system, and returns a tool_result to the model.">
   <figcaption><strong>Figure 2.</strong> The agent loop. Follow the numbers: the model only makes a request, and the harness decides whether it runs.</figcaption>
 </figure>
 

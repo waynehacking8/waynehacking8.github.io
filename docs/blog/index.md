@@ -1,7 +1,12 @@
+---
+peak: northeast
+peak_from: northeast
+lead: Textbook chapters and notes on LLM inference, agents and the work of deploying them.
+---
+
 # Blog
 
 <div class="pb-filters" aria-label="Filter blog posts by tag">
-<span class="pb-filters-label">Topics:</span>
 <button type="button" data-tag="Architecture">Architecture</button>
 <button type="button" data-tag="Serving">Serving</button>
 <button type="button" data-tag="CUDA">CUDA</button>
@@ -186,9 +191,5 @@
 </a>
 </div>
 
-<details class="pb-image-sources" markdown>
-<summary>Image sources</summary>
-
 Artwork and diagrams are credited to their original publishers: [Thinking Machines](https://thinkingmachines.ai/news/introducing-inkling/), [Moonshot AI](https://platform.kimi.ai/), [NVIDIA Developer](https://developer.nvidia.com/blog/), [Microsoft Learn](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag), [Google Research](https://research.google/blog/federated-learning-with-formal-differential-privacy-guarantees/), [Google DeepMind](https://deepmind.google/blog/prefrontal-cortex-as-a-meta-reinforcement-learning-system/), and [Kali Linux](https://www.kali.org/blog/kali-linux-2026-2-release/).
-
-</details>
+{ .pb-image-sources }

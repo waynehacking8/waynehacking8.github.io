@@ -39,7 +39,7 @@ His own reading of why it went badly: the role was staff level. He could not nar
 ## A five-step answer frame
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.png" width="2000" height="705" alt="The answer frame: five steps, with the flight booking example under each. A failure class found in step 5 sends you back to step 3." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/agent-harness-design-frame/fig_harness_answer_frame.svg" alt="The answer frame: five steps, with the flight booking example under each. A failure class found in step 5 sends you back to step 3." loading="lazy" decoding="async">
   <figcaption><strong>Figure 1.</strong> The answer frame: five steps, with the flight booking example under each. A failure class found in step 5 sends you back to step 3.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
 </figure>
 

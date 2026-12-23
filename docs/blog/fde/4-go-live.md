@@ -93,7 +93,7 @@ Keep the numerator and denominator together. "FN 0%" and "FN 0/8" are the same o
 Keep OPEN and FAIL apart. FAIL means a measurement showed an unacceptable result, so the work returns to the build stage. OPEN means the data is not yet enough to judge, so the work is to collect evidence.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch04_gate.png" width="2000" height="1066" alt="Flow diagram: locked criteria, evidence and sign-offs feed a gate script, which reports to the decision owner and ends in GO, HOLD or NO-GO" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_golive_gate.svg" alt="Flow diagram: locked criteria, evidence and sign-offs feed a gate script, which reports to the decision owner and ends in GO, HOLD or NO-GO">
   <figcaption><strong>Figure 1.</strong> The go-live gate (my design). See the three exits: any FAIL gives NO-GO, and no FAIL with any OPEN gives HOLD.</figcaption>
 </figure>
 
@@ -226,7 +226,7 @@ At its second checkpoint, the method asks to confirm the security and compliance
 The review starts by drawing where data enters, who can control the content, and what the system can do.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch04_trust.png" width="2000" height="1064" alt="Data flow diagram: the submitter&#x27;s receipt image enters extraction and its text reaches the audit decision, then a rule check, an accountant and the payment system" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_golive_trust.svg" alt="Data flow diagram: the submitter&#x27;s receipt image enters extraction and its text reaches the audit decision, then a rule check, an accountant and the payment system">
   <figcaption><strong>Figure 2.</strong> Trust boundary of the receipt audit (my design). See the red dashed arrows: the submitter controls every word on the paper.</figcaption>
 </figure>
 

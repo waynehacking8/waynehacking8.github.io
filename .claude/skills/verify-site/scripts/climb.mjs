@@ -31,6 +31,11 @@ for (const [w, h] of [[1470, 830], [390, 800]]) {
   await size(w, h);
   await open(POST);
   await drawn();
+  // Before the first drawn frame nothing has a place yet, so walker and flags must be invisible by themselves.
+  const early = await page.evaluate(() => [...document.querySelectorAll(".climb__walker, .climb__flag")].map((e) => {
+    const set = e.style.opacity; e.style.opacity = ""; const o = getComputedStyle(e).opacity; e.style.opacity = set; return o;
+  }));
+  check(`${w}px walker and flags hidden until placed`, early.length === 7 && early.every((o) => o === "0"), early);
   let s = await state();
   check(`${w}px drawn, from the top edge`, s.live && s.drawn && s.stage === 0 && !s.still && s.wide <= 0, s);
   for (let i = 0; i < 7; i++) {

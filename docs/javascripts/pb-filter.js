@@ -86,7 +86,6 @@
     var description = doc.querySelector('meta[name="description"]');
     var currentDescription = document.querySelector('meta[name="description"]');
     if (description && currentDescription) currentDescription.content = description.content;
-    document.body.classList.remove("pb-strip-hidden");
     var hashId = decodeHash(url.hash);
     var target = hashId && document.getElementById(hashId);
     if (target) target.scrollIntoView({ block: "start" });
@@ -94,7 +93,7 @@
     return true;
   }
 
-  function navigate(url, trigger, pushState) {
+  function navigate(url, pushState) {
     if (navigationController) navigationController.abort();
     var controller = new AbortController();
     navigationController = controller;
@@ -109,9 +108,6 @@
       var transition;
       if (document.startViewTransition &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        var title = document.querySelector(".pb-page-title");
-        if (title) title.style.viewTransitionName = "none";
-        if (trigger) trigger.style.viewTransitionName = "pb-title";
         transition = document.startViewTransition(swap).finished;
       } else {
         swap();
@@ -140,7 +136,7 @@
     routerArmed = true;
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a[href]");
-      if (a && !a.matches(".pb-nav-link") && !a.closest(".pb-main")) a = null;
+      if (a && !a.closest(".pb-main, .pb-foot")) a = null;
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 ||
           a.target || a.hasAttribute("download")) return;
       var url = new URL(a.getAttribute("href"), location.href);
@@ -151,12 +147,12 @@
         return;
       }
       e.preventDefault();
-      navigate(url, a.matches(".pb-nav-link") ? a : null, true);
+      navigate(url, true);
     });
     ["pointerover", "focusin"].forEach(function (eventName) {
       document.addEventListener(eventName, function (e) {
         var a = e.target.closest && e.target.closest("a[href]");
-        if (a && !a.matches(".pb-nav-link") && !a.closest(".pb-main")) a = null;
+        if (a && !a.closest(".pb-main, .pb-foot")) a = null;
         if (!a) return;
         var url = new URL(a.href, location.href);
         if (url.origin === location.origin && url.pathname !== location.pathname &&
@@ -166,49 +162,8 @@
       }, { passive: true });
     });
     window.addEventListener("popstate", function () {
-      navigate(new URL(location.href), null, false);
+      navigate(new URL(location.href), false);
     });
-  }
-
-  /* pbb's phone profile strip retracts on scroll-down and returns on
-     scroll-up. Bound once to window, so it survives .pb-main swaps. */
-  var stripArmed = false;
-
-  function syncProfileHeight() {
-    var profile = document.querySelector(".pb-side");
-    if (!profile) return;
-    document.documentElement.style.setProperty(
-      "--pb-mobile-profile-height",
-      profile.offsetHeight + "px"
-    );
-  }
-
-  function initStrip() {
-    /* The sticky label bar uses the rendered profile height just as pbb.sh
-       does, so its restored position stays exact across widths and fonts. */
-    syncProfileHeight();
-    if (stripArmed) return;
-    stripArmed = true;
-    var last = window.scrollY;
-    var ticking = false;
-    window.addEventListener("resize", syncProfileHeight);
-    window.addEventListener("scroll", function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        var y = window.scrollY;
-        var delta = y - last;
-        if (window.innerWidth > 1023 || y < 50) {
-          document.body.classList.remove("pb-strip-hidden");
-        } else if (delta > 5) {
-          document.body.classList.add("pb-strip-hidden");
-        } else if (delta < -5) {
-          document.body.classList.remove("pb-strip-hidden");
-        }
-        last = y;
-        ticking = false;
-      });
-    }, { passive: true });
   }
 
   function decodeHash(hash) {
@@ -231,7 +186,7 @@
     var title = bar.querySelector(".pb-bar__t");
     var end = document.querySelector(".pb-series, .pb-post-meta");
     var parts = Array.from(box.querySelectorAll('a[href^="#"]')).map(function (link) {
-      var top = link.closest(".pb-bar__box > ol > li").firstElementChild;
+      var top = link.closest(".pb-bar__fold > ol > li").firstElementChild;
       return { link: link, section: top, heading: document.getElementById(decodeHash(link.hash)) };
     }).filter(function (part) { return part.heading; });
     var sections = Array.from(new Set(parts.map(function (part) { return part.section; })));
@@ -375,7 +330,6 @@
 
   function init() {
     initRouter();
-    initStrip();
     initBar();
     initClimb();
     renderMath(document.querySelector(".pb-main"));
@@ -395,7 +349,7 @@
     var bar = document.querySelector(".pb-filters");
     if (!bar) return;
     var buttons = bar.querySelectorAll("button[data-tag]");
-    var cards = document.querySelectorAll(".pb-pub[data-tags], .pb-post-card[data-tags]");
+    var cards = document.querySelectorAll(".pb-post-card[data-tags]");
     if (!buttons.length || !cards.length) return;
     var requested = new URL(location.href).searchParams.getAll("tag");
     buttons.forEach(function (btn) {
@@ -468,7 +422,6 @@
     var big = box.querySelector("img");
     big.src = img.currentSrc || img.src;
     big.alt = img.alt || "";
-    big.classList.toggle("pb-diagram", img.classList.contains("pb-diagram"));  // keep the padding
     box.showModal();
   }
   document.addEventListener("click", function (e) {

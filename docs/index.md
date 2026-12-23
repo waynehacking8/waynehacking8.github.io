@@ -6,58 +6,41 @@ hide:
 
 # About
 
-Hi, I'm **Wayne**, a field application engineer on LLM infrastructure at
-<a href="https://ailabs.tw/"><span class="chip chip-teal"><img src="assets/logos/tail.png" alt="" width="64" height="64" />Taiwan AILabs</span></a>,
-where I deploy and run on-prem LLM systems: Kubernetes, the GPU runtime,
-networking, storage, and the model-serving endpoints on top.
-
-Before that I was the only developer on an enterprise multi-agent AI platform at
-<a href="https://syncrobotic.ai/"><span class="chip chip-navy"><img src="assets/logos/syncrobotic.png" alt="" width="64" height="64" />SYNCROBOTIC</span></a>, built internal coding agents at
-<a href="https://www.advantech.com/en"><span class="chip chip-blue"><img src="assets/logos/advantech.png" alt="" width="64" height="64" />Advantech</span></a>,
-and did my R&D alternative military service at <a href="https://www.tsmc.com/english"><span class="chip chip-red"><img src="assets/logos/tsmc.png" alt="" width="64" height="64" />TSMC</span></a>.
-I have an M.S. in Computer Science from
-<a href="https://www.ntust.edu.tw/"><span class="chip chip-red"><img src="assets/logos/ntust.png" alt="" width="64" height="64" />NTUST</span></a>
-(GPA 4.09), where I worked on LLM safety alignment and privacy-preserving ML
-in Prof. Shao-Jui Wang's lab.
-
-In my own time I send patches upstream to the LLM inference stack:
-<a href="https://github.com/flashinfer-ai/flashinfer"><span class="chip chip-purple"><img src="assets/logos/flashinfer.png" alt="" width="64" height="64" />FlashInfer</span></a>,
-<a href="https://github.com/vllm-project/vllm"><span class="chip chip-blue"><img src="assets/logos/vllm.png" alt="" width="64" height="64" />vLLM</span></a>,
-<a href="https://github.com/sgl-project/sglang"><span class="chip chip-orange"><img src="assets/logos/sglang.png" alt="" width="64" height="64" />SGLang</span></a>,
-<a href="https://github.com/pytorch/pytorch"><span class="chip chip-orange"><img src="assets/logos/pytorch.png" alt="" width="64" height="64" />PyTorch</span></a>,
-<a href="https://github.com/ai-dynamo/dynamo"><span class="chip chip-green"><img src="assets/logos/dynamo.png" alt="" width="64" height="64" />Dynamo</span></a>,
-<a href="https://github.com/InternLM/lmdeploy"><span class="chip chip-navy"><img src="assets/logos/internlm.png" alt="" width="64" height="64" />LMDeploy</span></a> and
-<a href="https://github.com/LMCache/LMCache"><span class="chip chip-teal"><img src="assets/logos/lmcache.png" alt="" width="64" height="64" />LMCache</span></a>.
-<!-- upstream:merged --> have merged so far, among them Blackwell NVFP4 correctness fixes in FlashInfer and an NCCL broadcast
-fix in PyTorch. The [PR wall](https://prs.wayne.is-a.dev) lists every one and
-updates itself from GitHub.
-
-## News
-
-<div class="pb-news">
-<dl>
-  <dt>Jul 2026</dt>
-  <dd>Joined <a href="https://ailabs.tw/"><strong>Taiwan AILabs</strong></a>, on-prem LLM deployments (FedGPT).</dd>
-  <dt>Jul 2026</dt>
-  <dd>Put up the <a href="https://prs.wayne.is-a.dev">PR wall</a>, a page that
-      lists every upstream patch and updates itself.</dd>
-  <dt>Apr 2026</dt>
-  <dd>M.S. in Computer Science from <a href="https://www.ntust.edu.tw/"><strong>NTUST</strong></a>, GPA 4.09.</dd>
-  <dt>Sep 2025</dt>
-  <dd>Joined <a href="https://syncrobotic.ai/"><strong>SYNCROBOTIC</strong></a> as the only developer of an
-      enterprise multi-agent platform, shipped to two customers.</dd>
-  <dt>Jun 2025</dt>
-  <dd>Summer at <a href="https://www.advantech.com/en"><strong>Advantech</strong></a> building internal coding agents.</dd>
-  <dt>Dec 2024</dt>
-  <dd><a href="https://learn.nvidia.com/">NVIDIA DLI</a> certificates: Accelerated Computing with CUDA (Python &amp; C/C++).</dd>
-  <dt>Aug 2024</dt>
-  <dd>Started graduate research on LLM security &amp; privacy-preserving ML at
-      <a href="https://www.ntust.edu.tw/">NTUST</a>.</dd>
-</dl>
+<section class="pb-peak">
+<picture><source media="(max-width: 40em)" srcset="assets/home/yushan-west.phone.webp" /><img src="assets/home/yushan-west.webp" alt="Pencil drawing of Yushan, the highest mountain of Taiwan, seen from the west" width="2000" height="1080" decoding="async" fetchpriority="high" /></picture>
+<div>
+<p class="pb-peak__name">Wayne Chiu</p>
+<p>Field application engineer at <a href="https://ailabs.tw/">Taiwan AILabs</a></p>
+<p class="pb-peak__links"><a href="cv.pdf">CV</a> <a href="https://github.com/waynehacking8">GitHub</a> <a href="https://www.linkedin.com/in/wei-cheng-chiu/">LinkedIn</a> <a href="https://x.com/itswaynechiu">X</a> <a href="mailto:waynehacking8@gmail.com">Email</a></p>
 </div>
+</section>
 
-## Misc
+<section class="pb-latest">
+<h2 id="writing">Writing</h2>
+<!-- blog:latest -->
+<p class="pb-more"><a href="blog/">All posts</a></p>
+</section>
 
-I'm from Taiwan and live in Taipei. Outside work I spend more time than I should on
-my Obsidian vault. The views on this site are my own and do not represent those of
-my employer or affiliated institutions.
+<section class="pb-night">
+<picture><source media="(max-width: 40em)" srcset="assets/home/yushan-north.phone.webp" /><img src="assets/home/yushan-north.webp" alt="The same mountain at night, seen from the north" width="2000" height="1080" loading="lazy" decoding="async" /></picture>
+<div>
+<h2 id="upstream">Upstream patches</h2>
+<p><!-- upstream:merged --> fixes merged into the open-source LLM inference stack, from FlashInfer and vLLM to PyTorch.</p>
+<p class="pb-more"><a href="patches/">Patches</a> <a href="https://prs.wayne.is-a.dev">PR wall</a></p>
+</div>
+</section>
+
+<section class="pb-path">
+<img class="pb-path__photo" src="assets/profile.webp" alt="Wei-Cheng (Wayne) Chiu" width="640" height="640" loading="lazy" decoding="async" />
+<div>
+<h2 id="background">Background</h2>
+<ul>
+<li><a href="https://ailabs.tw/"><img src="assets/logos/tail.png" alt="" width="64" height="64" />Taiwan AILabs</a><span>2026 to now</span></li>
+<li><a href="https://syncrobotic.ai/"><img src="assets/logos/syncrobotic.png" alt="" width="64" height="64" />SYNCROBOTIC</a><span>2025 to 2026</span></li>
+<li><a href="https://www.advantech.com/en"><img src="assets/logos/advantech.png" alt="" width="64" height="64" />Advantech</a><span>2025</span></li>
+<li><a href="https://www.ntust.edu.tw/"><img src="assets/logos/ntust.png" alt="" width="64" height="64" />NTUST, M.S. in Computer Science</a><span>2024 to 2026</span></li>
+<li><a href="https://www.tsmc.com/english"><img src="assets/logos/tsmc.png" alt="" width="64" height="64" />TSMC</a><span>2021 to 2022</span></li>
+</ul>
+<p class="pb-more"><a href="experiences/">Experiences</a></p>
+</div>
+</section>

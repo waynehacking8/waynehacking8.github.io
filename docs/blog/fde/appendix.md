@@ -112,7 +112,7 @@ Its practice is a Git repo of Markdown files. Knowledge climbs five levels: ques
 This appendix condenses the ladder into three promotion gates and ends at a product feature (Figure 1).
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_app_ladder.png" width="2000" height="610" alt="Four boxes in a row: custom fix, written record, playbook and product feature, joined by three promotion arrows." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_appendix_ladder.svg" alt="Four boxes in a row: custom fix, written record, playbook and product feature, joined by three promotion arrows.">
   <figcaption><strong>Figure 1.</strong> From a field fix to a product feature. Note that each step has its own condition, and the last one needs an investment decision.</figcaption>
 </figure>
 

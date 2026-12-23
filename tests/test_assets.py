@@ -1,5 +1,6 @@
 """Every file under docs/assets is used: some tracked text file names it. An asset nothing names
-is stale and gets deleted (Wayne, 2026-12-15: 「過時的就該刪掉」).
+is stale and gets deleted (Wayne, 2026-12-15: 「過時的就該刪掉」). fig_x.phone.svg is used when
+fig_x.svg is: hooks/figures.py puts both into the page.
 
 EXTERNAL lists files that only pages outside this repo use. Run: python -m unittest discover -s tests
 """
@@ -21,12 +22,12 @@ class Assets(unittest.TestCase):
         files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
         corpus = []
         for f in files:
-            if f.endswith(TEXT) and f != "docs/HISTORY.md":
+            if f.endswith(TEXT) and f != "docs/HISTORY.md" and os.path.isfile(os.path.join(ROOT, f)):
                 with open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore") as fh:
                     corpus.append(fh.read())
         corpus = "\n".join(corpus)
-        stale = [f for f in files if f.startswith("docs/assets/") and not f.endswith(TEXT)
-                 and f not in EXTERNAL and os.path.basename(f) not in corpus]
+        stale = [f for f in files if f.startswith("docs/assets/") and not f.endswith(TEXT) and os.path.isfile(os.path.join(ROOT, f))
+                 and f not in EXTERNAL and os.path.basename(f).replace(".phone.svg", ".svg") not in corpus]
         self.assertEqual(stale, [], "unused, delete them:\n" + "\n".join(stale))
 
 

@@ -20,6 +20,8 @@ Look at `climb-less-motion.png` and `climb-no-script.png`, and at captures of th
 
 ## Gotchas
 
+- Walker and flags have `opacity: 0` in the CSS until the first drawn frame places them; without it they
+  flash at the top left on load.
 - A line that is off keeps its last inline opacity; only `.is-on` says whether it shows.
 - After a change to the scene, capture the whole map again for `docs/assets/climb/still.webp` with
   the page parts and browser extensions hidden, and match its paper to the page (#faf1dc).

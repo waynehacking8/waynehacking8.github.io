@@ -1,6 +1,6 @@
 ---
 name: verify-site
-description: Drive Wayne's personal site (wayne.is-a.dev, MkDocs Material with the pb overrides) the way a reader does and keep evidence. Use after any change to overrides/, docs/javascripts/, docs/stylesheets/, mkdocs.yml or a blog post's layout, before pushing to main, and after a deploy to check the live site. Covers the article table of contents, the blog topic filter, English-only posts (no 中譯 boxes) and the readability audit.
+description: Drive Wayne's personal site (wayne.is-a.dev, MkDocs Material with the pb overrides) the way a reader does and keep evidence. Use after any change to overrides/, docs/javascripts/, docs/stylesheets/, mkdocs.yml or a blog post's layout, before pushing to main, and after a deploy to check the live site. Covers the article table of contents, the blog topic filter, English-only posts (no 中譯 boxes), the drawn figures and the readability audit.
 ---
 
 # verify-site
@@ -46,6 +46,7 @@ $K/drive.sh http://127.0.0.1:8790 $K/article-toc.mjs verification/runs/$(date +%
 $K/drive.sh http://127.0.0.1:8790 $K/climb.mjs verification/runs/$(date +%F)-climb
 $K/drive.sh http://127.0.0.1:8790 $K/blog-filter.mjs verification/runs/$(date +%F)-blog-filter
 $K/drive.sh http://127.0.0.1:8790 $K/english-only.mjs verification/runs/$(date +%F)-english-only
+$K/drive.sh http://127.0.0.1:8790 $K/figures.mjs verification/runs/$(date +%F)-figures
 mkdir -p verification/runs/$(date +%F)-readability
 sed 's#__BASE__#http://127.0.0.1:8790#' tools/readability_audit.mjs | ego-browser nodejs > verification/runs/$(date +%F)-readability/audit.json
 ```
@@ -53,7 +54,7 @@ sed 's#__BASE__#http://127.0.0.1:8790#' tools/readability_audit.mjs | ego-browse
 Each feature script prints `{ "pass": true|false, "checks": [...] }`; a check that fails names what it
 saw. For the live site, pass `https://wayne.is-a.dev` as the base URL (no launch needed). Handles used:
 `.pb-bar`, `.pb-bar__box`, `a.pb-toc-active`, `.climb`,
-`a.pb-post-card`, `.pb-filters button[data-tag]`, and a box titled `中譯` (english-only.mjs checks there is none).
+`a.pb-post-card`, `.pb-fig`, `.pb-filters button[data-tag]`, and a box titled `中譯` (english-only.mjs checks there is none).
 
 ## Evidence
 
@@ -89,7 +90,7 @@ All in `scripts/`, run from the repo root:
 | `doctor.sh [PORT]` | read-only health and ownership check |
 | `drive.sh BASE_URL SCRIPT.mjs EVIDENCE_DIR` | run one feature script, keep its output |
 | `cleanup.sh [PORT]` | stop this run's server, delete its build |
-| `article-toc.mjs`, `climb.mjs`, `blog-filter.mjs`, `english-only.mjs` | feature drives, see `features/` |
+| `article-toc.mjs`, `climb.mjs`, `blog-filter.mjs`, `english-only.mjs`, `figures.mjs` | feature drives, see `features/` |
 
 The Playwright specs in `verification/*.spec.js` and `toc-patches.spec.js` are older checks that need
 `@playwright/test` and a browser Playwright can launch; on the Mac use the ego-browser scripts.

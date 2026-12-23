@@ -5,8 +5,10 @@ script only converts Obsidian syntax that MkDocs cannot render:
 
 1. Callouts (`> [!note] title`, `> [!info]- title`, nested ones) become admonitions
    (`!!! note "title"`, collapsible `???`).
-2. Embeds (`![[path|300]]`) become images; the files are copied to docs/assets/blog/<slug>/.
-   Figures named fig_* get the pb-diagram class (padded, see docs/stylesheets/extra.css).
+2. Embeds (`![[name|300]]`) become images; the files are copied to docs/assets/blog/<slug>/.
+   A figure of our own (fig_*) stands there already as an SVG in the site's look, drawn by
+   tools/figs/vault_posts.py: the post uses that one, and the note keeps its PNG. The same goes
+   for the note's mermaid charts: --diagram names the drawing for each, in their order.
 3. Wikilinks to a note that is also a post become links to that post (with the heading anchor);
    wikilinks to anything else (raw/ copies, course pages) become their label as plain text.
 4. A table whose first column repeats the same value on consecutive rows (a Group column)
@@ -34,7 +36,8 @@ script only converts Obsidian syntax that MkDocs cannot render:
 Every other line is copied byte for byte. Usage:
   python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image /assets/... \
       --tag Agents --tag Evals [--link "Other note=other-slug" ...] [--url "raw/x/=https://..."] \
-      [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"]
+      [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"] \
+      [--diagram "fig_name=alt text"]
 """
 import argparse
 import html
@@ -56,6 +59,28 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CALLOUT = re.compile(r"^\[!(\w+)\]([-+]?)\s*(.*)$")
 EMBED = re.compile(r"!\[\[([^\]|]+?)(?:\\?\|(\d+))?\]\]")
 WIKILINK = re.compile(r"\[\[([^\]|#]*)(#[^\]|]*)?(?:\\?\|([^\]]*))?\]\]")
+
+
+class Vault:
+    """Finds the file a link or an embed names, as Obsidian does: by its name, or by the end of its path."""
+
+    def __init__(self, root):
+        self.root, self.files = root, {}
+        for folder, dirs, files in os.walk(root):
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+            for name in files:
+                self.files.setdefault(name, []).append(os.path.relpath(os.path.join(folder, name), root))
+
+    def find(self, target):
+        """The path from the vault root of the one file called `target`, or None."""
+        for name in (target, target + ".md"):
+            hits = self.files.get(os.path.basename(name), [])
+            hits = [name] if name in hits else [h for h in hits if ("/" + h).endswith("/" + name)]
+            if len(hits) > 1:
+                raise SystemExit(f"{target!r} names {len(hits)} files in the vault:\n  " + "\n  ".join(sorted(hits)))
+            if hits:
+                return hits[0]
+        return None
 
 
 def split_front_matter(text):
@@ -161,7 +186,7 @@ def convert_callouts(lines):
     return out
 
 
-IMG_MD = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)(?:\{([^}]*)\})?$")
+IMG_MD = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)(?:\{[^}]*\})?$")
 CAPTION = re.compile(r"^\*(Figure \d+\.)\s+(.*)\*$")
 CAP_SRC = re.compile(r"\s*\((Image source: .*)\)\s*$")
 
@@ -173,6 +198,31 @@ def png_size(path):
     if head[:8] != b"\x89PNG\r\n\x1a\n":
         return None
     return struct.unpack(">II", head[16:24])
+
+
+MERMAID = re.compile(r"^```mermaid\n.*?^```$", re.S | re.M)
+
+
+def draw_diagrams(body, diagrams, slug):
+    """Put a drawing ('fig_name=alt text') in the place of each mermaid chart, in order."""
+    charts = len(MERMAID.findall(body))
+    if charts != len(diagrams):
+        raise SystemExit(f"the note has {charts} mermaid charts and --diagram names {len(diagrams)}")
+    rest = iter(diagrams)
+
+    def figure(_):
+        name, alt = next(rest).split("=", 1)
+        return f'<figure>\n  <img src="{drawing(slug, name)}" alt="{html.escape(alt)}">\n</figure>'
+
+    return MERMAID.sub(figure, body)
+
+
+def drawing(slug, name):
+    """The site path of one of our own figures, which has to be there."""
+    url = f"/assets/blog/{slug}/{name}.svg"
+    if not os.path.isfile(os.path.join(ROOT, "docs", url.lstrip("/"))):
+        raise SystemExit(f"no drawing {url}: add it to tools/figs/vault_posts.py")
+    return url
 
 
 def inline_html(text):
@@ -192,7 +242,7 @@ def figure_captions(lines, locate=None):
             out.append(lines[i])
             i += 1
             continue
-        _, url, attrs = img.groups()
+        _, url = img.groups()
         label, text = cap.groups()
         src = CAP_SRC.search(text)
         if src:
@@ -204,8 +254,6 @@ def figure_captions(lines, locate=None):
         if size:
             tags.append('width="%d" height="%d"' % size)
         tags.append(f'alt="{html.escape(alt)}"')
-        if attrs and ".pb-diagram" in attrs:
-            tags.append('class="pb-diagram"')
         tags.append('loading="lazy" decoding="async"')
         caption = f"<strong>{label}</strong> {inline_html(text.strip())}"
         if src:
@@ -290,12 +338,14 @@ def main():
     ap.add_argument("--drop-block", action="append", default=[])
     ap.add_argument("--drop-line", action="append", default=[])
     ap.add_argument("--replace", action="append", default=[], help="'OLD=>NEW'")
+    ap.add_argument("--diagram", action="append", default=[], help="'fig_name=alt text', one per mermaid chart")
     a = ap.parse_args()
 
     self_name = os.path.splitext(os.path.basename(a.note))[0]
     asset_dir = os.path.join(ROOT, "docs/assets/blog", a.slug)
     os.makedirs(asset_dir, exist_ok=True)
 
+    vault = Vault(a.vault)
     unpublished = set()
 
     def render(opts):
@@ -306,13 +356,15 @@ def main():
 
         def embed(m):
             path, width = m.group(1), m.group(2)
-            embeds[f"/assets/blog/{a.slug}/{os.path.basename(path)}"] = os.path.join(a.vault, path)
-            alt = os.path.splitext(os.path.basename(path))[0]
-            # Our own draw.io figures (fig_*) are exported with a 6 px border, which shrinks to about
-            # 4 px in the text column; the pb-diagram class gives them a padded frame (extra.css).
-            attrs = ([".pb-diagram"] if alt.startswith("fig_") else []) + ([f'width="{width}"'] if width else [])
-            attr = "{ " + " ".join(attrs) + " }" if attrs else ""
-            return f"![{alt}](/assets/blog/{a.slug}/{os.path.basename(path)}){attr}"
+            alt, ext = os.path.splitext(os.path.basename(path))
+            if alt.startswith("fig_"):
+                return f"![{alt}]({drawing(a.slug, alt)})"
+            url = f"/assets/blog/{a.slug}/{alt}{ext}"
+            source = vault.find(path)
+            if not source:
+                raise SystemExit(f"embed not found in the vault: {path}")
+            embeds[url] = os.path.join(a.vault, source)
+            return f"![{alt}]({url})" + (f'{{ width="{width}" }}' if width else "")
 
         links = dict(item.split("=", 1) for item in opts["link"])
         urls = [item.split("=", 1) for item in opts["url"]]
@@ -326,6 +378,11 @@ def main():
                 return f"[{text}]({anchor or '#'})"
             if name in links:
                 return f"[{text}](../{links[name]}/{anchor})"
+            found = vault.find(target)
+            if not found:
+                print(f"no file in the vault for the link [[{target}]]", file=sys.stderr)
+                return text
+            target = os.path.splitext(found)[0]
             for prefix, url in urls:
                 if prefix.endswith("/") and target.startswith(prefix):
                     gh = "#" + github_slug(heading[1:]) if heading else ""
@@ -336,6 +393,7 @@ def main():
             return text
 
         body = strip_private(note, opts["drop_section"], opts["drop_block"], opts["drop_line"], opts["replace"])
+        body = draw_diagrams(body, opts["diagram"], a.slug)
         lines = []
         in_fence = False
         for line in body.split("\n"):
@@ -351,7 +409,7 @@ def main():
         raise SystemExit(f"--image not found under docs/: {a.image}")
     with open(a.note, encoding="utf-8") as fh:
         note = split_front_matter(fh.read())
-    opts = {k: getattr(a, k) for k in ("link", "url", "drop_section", "drop_block", "drop_line", "replace")}
+    opts = {k: getattr(a, k) for k in ("link", "url", "drop_section", "drop_block", "drop_line", "replace", "diagram")}
     lines, embeds = render(opts)
     leaked = private_quotes(lines, a.vault, unpublished)
     if leaked:

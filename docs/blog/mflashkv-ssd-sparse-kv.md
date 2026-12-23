@@ -13,7 +13,7 @@ tags:
 # MFlashKV: two-layer lookahead and KV on remote SSDs
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv-window.png" width="1200" height="630" alt="Decode timeline for one offloaded layer: without lookahead the SSD read sits before attention; with a two-layer lookahead the indexer runs beside layer l-2's MoE and the read overlaps layer l-1" loading="eager" decoding="async">
+  <img src="/assets/blog/mflashkv/fig_window.svg" alt="Decode timeline for one offloaded layer: without lookahead the SSD read sits before attention; with a two-layer lookahead the indexer runs beside layer l-2's MoE and the read overlaps layer l-1" loading="eager" decoding="async">
   <figcaption>Where the KV read lands, with and without lookahead<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span>Wayne, after Figure 8 of the MFlashKV paper</span></figcaption>
 </figure>
 
@@ -58,7 +58,7 @@ A coding agent reasons, calls a tool, appends the output and repeats. In MiniMax
 ## Storage tiers: capacity, price and read latency
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv/fig_tiers.png" width="1920" height="1200" class="pb-diagram" alt="Three storage tiers against 9.4 to 21.9 TB of KV: GPU HBM holds about 100 GB of KV at 220 dollars per GB and does not fit; host DRAM 4 TB per unit at 10 to 34 dollars per GB is 2.4 to 5.5 times too small; an SSD pool at PB scale and 1.25 dollars per GB fits, but a remote read takes about 66 microseconds" loading="lazy" decoding="async">
+  <img src="/assets/blog/mflashkv/fig_tiers.svg" alt="Three storage tiers against 9.4 to 21.9 TB of KV: GPU HBM holds about 100 GB of KV at 220 dollars per GB and does not fit; host DRAM 4 TB per unit at 10 to 34 dollars per GB is 2.4 to 5.5 times too small; an SSD pool at PB scale and 1.25 dollars per GB fits, but a remote read takes about 66 microseconds" loading="lazy" decoding="async">
   <figcaption><strong>Figure 2.</strong> Only the SSD pool fits, and it is the cheapest tier. Its cost is read latency.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 1 and Table 1.</span></figcaption>
 </figure>
 
@@ -95,7 +95,7 @@ MiniMax tried this on M4 and found three problems.[^paper]
 A pick early enough to hide a remote read is inaccurate, and an accurate pick comes too late.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv/fig_timings.png" width="2400" height="1280" class="pb-diagram" alt="Three schematic timelines for one offloaded layer: select then read leaves the GPU waiting; Janus guesses before layer l minus 1, prefetches, then waits on fix reads; MFlashKV selects beside layer l minus 2's MoE and hides the read behind layer l minus 1" loading="lazy" decoding="async">
+  <img src="/assets/blog/mflashkv/fig_timings.svg" alt="Three schematic timelines for one offloaded layer: select then read leaves the GPU waiting; Janus guesses before layer l minus 1, prefetches, then waits on fix reads; MFlashKV selects beside layer l minus 2's MoE and hides the read behind layer l minus 1" loading="lazy" decoding="async">
   <figcaption><strong>Figure 4.</strong> Where the wait goes in each design. Block widths are schematic.<span class="pb-cap-src">Drawn by Wayne, after Figures 2 and 8 of the MFlashKV paper.</span></figcaption>
 </figure>
 
@@ -136,7 +136,7 @@ The pick must now finish inside layer ℓ−2's MoE block. But the indexer still
 The fix is a smaller index. Merge every four adjacent index keys into one, and the indexer scores a quarter as many positions. A plain average fails. A key token next to three filler tokens keeps only a quarter of its weight.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv/fig_softmax_pool.png" width="1920" height="1280" class="pb-diagram" alt="Merging four index keys for the tokens my, cat, is and Miso: an average gives each key weight 0.25, so Miso keeps 25 percent; Softmax Pool scores each key with a learned probe and gives Miso weight 0.84; the weights are illustrative" loading="lazy" decoding="async">
+  <img src="/assets/blog/mflashkv/fig_softmax_pool.svg" alt="Merging four index keys for the tokens my, cat, is and Miso: an average gives each key weight 0.25, so Miso keeps 25 percent; Softmax Pool scores each key with a learned probe and gives Miso weight 0.84; the weights are illustrative" loading="lazy" decoding="async">
   <figcaption><strong>Figure 8.</strong> An average dilutes the one key that matters. Softmax Pool keeps its weight. The weights are illustrative.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 
@@ -154,7 +154,7 @@ Softmax Pool weights the four keys before it merges them. A learned probe vector
 An NVMe SSD reads in 4 KiB pages, and a 2 KiB read takes about as long as a 4 KiB read. M4 picks 16-token blocks, so the best case is 4,096 / 16 = 256 bytes per token per layer.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv/fig_page_fit.png" width="1920" height="1240" class="pb-diagram" alt="One token's stored vector has 256 dimensions in FP8, 256 bytes: the first 64 dimensions carry rotary position, the key uses all 256 and the value uses the last 192; 16 tokens of 256 bytes make 4,096 bytes, one 4 KiB SSD page and one read" loading="lazy" decoding="async">
+  <img src="/assets/blog/mflashkv/fig_page_fit.svg" alt="One token's stored vector has 256 dimensions in FP8, 256 bytes: the first 64 dimensions carry rotary position, the key uses all 256 and the value uses the last 192; 16 tokens of 256 bytes make 4,096 bytes, one 4 KiB SSD page and one read" loading="lazy" decoding="async">
   <figcaption><strong>Figure 9.</strong> One shared 256-byte vector per token, and 16 tokens per 4 KiB page.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 5.4.</span></figcaption>
 </figure>
 
@@ -187,8 +187,8 @@ Prefill is the pass that reads the whole prompt before decoding starts. It alrea
 
 To read an NVMe SSD, a host writes a command into a submission queue (SQ) and writes the controller's doorbell register. The controller writes the data into memory by DMA (direct memory access), with no CPU copy. Then it posts a completion entry into a completion queue (CQ) and raises an interrupt.
 
-<figure class="pb-article-hero pb-article-contain pb-narrow">
-  <img src="/assets/blog/mflashkv/fig_nvme_cpu.png" width="880" height="1456" class="pb-diagram" alt="The usual remote read path: the storage CPU writes the command and rings the doorbell, the SSD writes the page into host memory by DMA and the CPU takes the interrupt, then the CPU forwards the data to GPU HBM; a CPU works on every 4 KiB read" loading="lazy" decoding="async">
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/mflashkv/fig_nvme_cpu.svg" alt="The usual remote read path: the storage CPU writes the command and rings the doorbell, the SSD writes the page into host memory by DMA and the CPU takes the interrupt, then the CPU forwards the data to GPU HBM; a CPU works on every 4 KiB read" loading="lazy" decoding="async">
   <figcaption><strong>Figure 12.</strong> On the usual path, a CPU works on every read.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 3.</span></figcaption>
 </figure>
 
@@ -204,8 +204,8 @@ At the largest batch the paper ran, each GPU reads 205.9 MB per decode step, abo
 
 MFlashKV removes the CPU from each read. A kernel module on the storage node takes control of the NVMe controller. It exposes the queues, the doorbells and one 4 KiB staging slot per queue entry as RDMA memory. RDMA lets one machine read and write another machine's memory through the network card, without that machine's CPU.
 
-<figure class="pb-article-hero pb-article-contain pb-narrow">
-  <img src="/assets/blog/mflashkv/fig_nvme_gpu.png" width="880" height="1684" class="pb-diagram" alt="MFlashKV's read path: the GPU's issue kernel writes the command and rings the doorbell over RDMA, the SSD fetches the command and writes the page into a staging slot, and the finish kernel reads the page back into GPU HBM over RDMA; neither CPU touches a read" loading="lazy" decoding="async">
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/mflashkv/fig_nvme_gpu.svg" alt="MFlashKV's read path: the GPU's issue kernel writes the command and rings the doorbell over RDMA, the SSD fetches the command and writes the page into a staging slot, and the finish kernel reads the page back into GPU HBM over RDMA; neither CPU touches a read" loading="lazy" decoding="async">
   <figcaption><strong>Figure 13.</strong> In MFlashKV the GPU drives the remote queue.<span class="pb-cap-src">Drawn by Wayne, from the MFlashKV paper, Section 7 and Figure 12.</span></figcaption>
 </figure>
 
@@ -250,7 +250,24 @@ HiSparse keeps sparse KV in host DRAM and fetches a layer's misses only after th
 **The picture I keep in my head** is virtual memory. HBM is RAM, the SSD pool is swap, and a 4 KiB block is a page. Janus is a hardware prefetcher that guesses from outside the program. MFlashKV is a compiler that inserts prefetch instructions, so the program announces its own accesses. SPDK likewise gives NVMe queues to something other than the kernel driver.[^spdk]
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv/fig_os_analogy.png" width="2400" height="1520" class="pb-diagram" alt="Table pairing each KV serving design with an operating system or database idea: all-HBM is no swap, LMCache and HiCache are whole-process swap, HiSparse is demand paging backed by DRAM, Janus is a hardware prefetcher, MFlashKV is compiler-inserted software prefetch; components map to B-tree pages, a unified page cache and SPDK plus RDMA" loading="lazy" decoding="async">
+  <table>
+    <thead><tr><th>Design</th><th>OS or database analogy</th><th>What decides the read</th></tr></thead>
+    <tbody>
+      <tr><td>All-HBM</td><td>No swap: kill and restart</td><td>Nothing to read; evicted history is recomputed</td></tr>
+      <tr><td>LMCache, HiCache</td><td>Whole-process swap in</td><td>Whole session, known when it resumes</td></tr>
+      <tr><td>HiSparse</td><td>Demand paging backed by DRAM</td><td>The layer's own indexer, then fetch</td></tr>
+      <tr><td>Janus</td><td>Hardware prefetcher</td><td>Guess from an earlier layer, fix misses</td></tr>
+      <tr><td>MFlashKV</td><td>Compiler-inserted software prefetch</td><td>Trained selection two layers early</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Component of MFlashKV</th><th>OS or database analogy</th><th>What it removes</th></tr></thead>
+    <tbody>
+      <tr><td>16-token block = 4 KiB</td><td>B-tree node sized to a disk page</td><td>Partial-page reads</td></tr>
+      <tr><td>One exact-LRU pool per GPU</td><td>Unified page cache, buffer pool</td><td>Fixed per-layer quotas</td></tr>
+      <tr><td>GPU rings remote doorbells</td><td>SPDK user-space NVMe plus RDMA</td><td>A CPU on every I/O</td></tr>
+    </tbody>
+  </table>
   <figcaption><strong>Figure 15.</strong> Each design next to the operating system or database idea it resembles.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 

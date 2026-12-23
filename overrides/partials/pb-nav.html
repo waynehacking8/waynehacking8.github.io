@@ -1,0 +1,9 @@
+{# The same row on every page: the name at the left, the four pages at the right. #}
+<div class="pb-nav-row">
+  <a class="pb-byline" href="{{ '.' | url }}">Wei-Cheng <b>Chiu</b><span lang="zh-Hant">邱偉誠</span></a>
+  <nav class="pb-nav-tabs" aria-label="Primary navigation">
+    {% for item in nav %}
+      <a class="pb-nav-link{% if item.active %} active{% endif %}" href="{{ (item.children | first).url | url if item.children else item.url | url }}"{% if page and item == page %} aria-current="page"{% endif %}>{{ item.title }}</a>
+    {% endfor %}
+  </nav>
+</div>

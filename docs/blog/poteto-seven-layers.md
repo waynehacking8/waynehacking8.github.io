@@ -38,7 +38,7 @@ The main text runs from here to Exercises and takes about 20 minutes. Each list 
 ## The framework
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.png" width="2000" height="1327" alt="The four parts, seven layers and three loops as one system. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. /correct moves a repeated mistake into a layer, /no-prose prunes layer 7, and the Eval playbook decides whether text stays. The seven layers come from her talk (post 12, below). The four parts and the place of each skill are my own grouping." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.svg" alt="The four parts, seven layers and three loops as one system. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. /correct moves a repeated mistake into a layer, /no-prose prunes layer 7, and the Eval playbook decides whether text stays. The seven layers come from her talk (post 12, below). The four parts and the place of each skill are my own grouping." loading="lazy" decoding="async">
   <figcaption><strong>Figure 1.</strong> The four parts, seven layers and three loops as one system. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. /correct moves a repeated mistake into a layer, /no-prose prunes layer 7, and the Eval playbook decides whether text stays. The seven layers come from her talk (<a href="https://x.com/poteto/status/2130046873268334977">post 12</a>, below). The four parts and the place of each skill are my own grouping.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
 </figure>
 
@@ -273,7 +273,7 @@ Each step leans on the stack:
 **Source:** [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) | [poteto-mode/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/poteto-mode/SKILL.md)
 
 <figure>
-  <img src="/assets/blog/poteto-seven-layers/fig_flow_router.png" width="2000" height="583" class="pb-diagram" alt="Your prompt goes to poteto-mode, which reads the Principles section and matches the task to a playbook: Investigation, Bug fix, Feature, Refactoring, Perf issue or figure-it-out. Each ends with verify and report.">
+  <img src="/assets/blog/poteto-seven-layers/fig_flow_router.svg" alt="Your prompt goes to poteto-mode, which reads the Principles section and matches the task to a playbook: Investigation, Bug fix, Feature, Refactoring, Perf issue or figure-it-out. Each ends with verify and report.">
 </figure>
 
 ??? info "The 22 playbooks (click to open)"
@@ -309,7 +309,7 @@ Large, cross-cutting or unattended work, or a task no playbook fits, routes to `
 **Source:** [guide 04](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/04-design.md)
 
 <figure>
-  <img src="/assets/blog/poteto-seven-layers/fig_flow_panel.png" width="2000" height="460" class="pb-diagram" alt="One task goes to a configured panel of candidates. A cross-judge compares them, a base is picked, the best parts are grafted onto it and the result is verified.">
+  <img src="/assets/blog/poteto-seven-layers/fig_flow_panel.svg" alt="One task goes to a configured panel of candidates. A cross-judge compares them, a base is picked, the best parts are grafted onto it and the result is verified.">
 </figure>
 
 | Skill | What it does |
@@ -391,7 +391,7 @@ Each build playbook supplies the steps you didn't type: "reproduce before fixing
 4. Repeated failures from transcripts are already tools, skills or checks.
 
 <figure>
-  <img src="/assets/blog/poteto-seven-layers/fig_flow_loop.png" width="2000" height="429" class="pb-diagram" alt="A loop: check the finish condition, make the smallest justified change, verify against the real artifact, commit on progress or discard without it, log one decision row, and start again.">
+  <img src="/assets/blog/poteto-seven-layers/fig_flow_loop.svg" alt="A loop: check the finish condition, make the smallest justified change, verify against the real artifact, commit on progress or discard without it, log one decision row, and start again.">
 </figure>
 
 The overnight contract has the goal, the finish condition, permissions and an escape hatch. "A duration is not a finish condition."

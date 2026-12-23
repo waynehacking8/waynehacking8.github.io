@@ -247,7 +247,8 @@ export async function mount(root) {
     return { el, f, p: along(f) };
   });
   const walker = root.querySelector(".climb__walker");
-  const legs = walker.querySelectorAll("[data-leg]");
+  const body = walker.querySelector("[data-body]"), arms = walker.querySelectorAll("[data-arm]"), poles = walker.querySelectorAll("[data-pole]");
+  const legs = [...walker.querySelectorAll("[data-leg]")].map((leg) => ["hip", "knee", "ankle"].map((j) => leg.querySelector(`[data-${j}]`)));
   const steps = [...root.querySelectorAll(".climb__steps button")];
   const play = root.querySelector("[data-play]");
 
@@ -276,6 +277,31 @@ export async function mount(root) {
     return { at, az, el, d: c.d, contour: c.contour };
   };
 
+  /* One stride is one turn of `turn`; `stride` runs from 0 (standing) to 1 (walking). Joint angles
+     follow a normal gait, and the hip rises and falls so that the lower boot is always on the ground. */
+  const bump = (x, w) => { x -= Math.round(x); return Math.exp(-x * x / (2 * w * w)); };
+  const rad = Math.PI / 180, GROUND = 119;
+  function walk(turn, stride) {
+    let drop = 0;
+    legs.forEach((joints, i) => {
+      const t = turn + i / 2;
+      const hip = (i ? 4 : -4) * (1 - stride) + stride * (11 + 23 * Math.cos(2 * Math.PI * t));
+      const knee = 3 + stride * (50 * bump(t - 0.74, 0.1) + 12 * bump(t - 0.13, 0.08));
+      const sole = stride * (34 * bump(t - 0.6, 0.08) + 14 * bump(t - 0.76, 0.08) - 12 * bump(t, 0.05));
+      const shin = knee - hip, angles = [-hip, knee, sole - shin];
+      joints.forEach((el, k) => el.setAttribute("transform", `rotate(${angles[k].toFixed(1)})`));
+      const ankle = 25 * Math.cos(hip * rad) + 21 * Math.cos(shin * rad);
+      [-5, 10].forEach((x) => { drop = Math.max(drop, ankle + x * Math.sin(sole * rad) + 9 * Math.cos(sole * rad)); });
+    });
+    body.setAttribute("transform", `translate(24 ${(GROUND - drop).toFixed(2)})`);
+    arms.forEach((arm, i) => {
+      const swing = -8 + stride * 17 * Math.cos(2 * Math.PI * (turn + i / 2)), a = (swing + 9) * rad;
+      arm.setAttribute("transform", `rotate(${swing.toFixed(1)})`);
+      const hand = drop + 37 - 17.6 * Math.sin(a) - 11 * Math.cos(a);
+      poles[i].setAttribute("transform", `rotate(${(Math.acos(clamp(hand / 84)) / rad - swing - 9).toFixed(1)})`);
+    });
+  }
+
   function draw(now) {
     frame = 0;
     if (!root.isConnected) { quit.abort(); gl.getExtension("WEBGL_lose_context")?.loseContext(); return; }
@@ -301,8 +327,8 @@ export async function mount(root) {
     const d = Math.exp(lerp(Math.log(a.d), Math.log(b.d), t)) * far;
     const eye = [at[0] + d * Math.sin(az) * Math.cos(el), at[1] + d * Math.sin(el), at[2] + d * Math.cos(az) * Math.cos(el)];
     eye[1] = Math.max(eye[1], H(eye[0], eye[2]) + 0.1);
-    /* the picture stands right of the text, or above it on a phone */
-    const vp = camera(eye, at, aspect, narrow ? 0 : 0.34 - 0.12 * whole, narrow ? 0.26 : -0.02);
+    /* the picture stands right of the text, or above it on a phone; a short window lifts it so that the trail clears the buttons */
+    const vp = camera(eye, at, aspect, narrow ? 0 : 0.34 - 0.12 * whole, narrow ? 0.26 : (1 - whole) * Math.max(0, 168 / Hh - 0.12) - 0.02);
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -350,11 +376,12 @@ export async function mount(root) {
       flag.el.classList.toggle("is-named", whole > 0.5);
       flag.el.inert = whole < 0.5;
     });
-    const s = project(vp, me), step = f * T * 1.35, ahead = project(vp, along(Math.min(1, f + 0.006)));
-    const tall = clamp(0.052 * unit / s.w, 15, 84);
-    walker.style.transform = `translate(${(s.x * W).toFixed(1)}px, ${(s.y * Hh).toFixed(1)}px) translate(-50%, -100%) scale(${(tall / 72 * (ahead.x < s.x - 1e-4 ? -1 : 1)).toFixed(3)}, ${(tall / 72).toFixed(3)})`;
+    const s = project(vp, me), ahead = project(vp, along(Math.min(1, f + 0.006)));
+    const tall = clamp(0.056 * unit / s.w, 18, 96), leg = (p - 1) % 1;
+    marks.style.setProperty("--tall", `${(tall * 1.42).toFixed(1)}px`);  /* the pennant flies above his head */
+    walker.style.transform = `translate(${(s.x * W).toFixed(1)}px, ${(s.y * Hh).toFixed(1)}px) translate(-50%, -98%) scale(${(tall / 122 * (ahead.x < s.x - 1e-4 ? -1 : 1)).toFixed(3)}, ${(tall / 122).toFixed(3)})`;
     walker.style.opacity = shown.toFixed(3);
-    legs.forEach((leg, i) => leg.setAttribute("transform", `rotate(${(Math.sin(step + i * Math.PI) * 24).toFixed(1)} 18 44)`));
+    walk(f * T * 0.16, p <= 1 || p >= LAST - 1 ? 0 : smooth(0.22, 0.32, leg) * (1 - smooth(0.78, 0.88, leg)));
 
     const gone = smooth(0.12, 0.5, p);
     head.style.opacity = 1 - gone; head.style.transform = `translateY(${-24 * gone}px)`; head.inert = gone > 0.9;

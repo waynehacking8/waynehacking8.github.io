@@ -35,4 +35,5 @@ in `../SKILL.md`.
 | Climb that opens the FDE textbook | `climb.md` | `climb.mjs` |
 | Blog topic filter | `blog-filter.md` | `blog-filter.mjs` |
 | English-only posts | `english-only.md` | `english-only.mjs` |
+| Drawn figures | `figures.md` | `figures.mjs` |
 | Readability across all pages | `readability.md` | `tools/readability_audit.mjs` |

@@ -253,7 +253,7 @@ Before you design the architecture, the method asks you to think through what th
 The method also advises writing it at the same level of detail as the current workflow. SMEs can then compare the two side by side and confirm that nothing done today is missing.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fde_ch02_workflow.png" width="2000" height="1033" alt="Top: the current workflow, where the accounting team reads every receipt. Bottom: the target workflow with field extraction, code rules, a model travel check, a QA queue, an audit queue and auto approval." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_design_workflow.svg" alt="Top: the current workflow, where the accounting team reads every receipt. Bottom: the target workflow with field extraction, code rules, a model travel check, a QA queue, an audit queue and auto approval.">
   <figcaption><strong>Figure 1.</strong> The current workflow and the target workflow designed in this chapter. See that only the flagged, unsure and sampled receipts still reach people.</figcaption>
 </figure>
 
@@ -354,7 +354,7 @@ The platform in the method has three parts:
 For the first build, the method advises designing it together with the use case. Later agents in the same business unit reuse it. Do not build one platform per use case.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fde_ch02_platform.png" width="2000" height="981" alt="The orchestrator, model calls, proxy and token service sit inside the agent runtime. The receipt image enters from outside as untrusted input, and the proxy calls the Expense MCP and Queue MCP servers." class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_design_platform.svg" alt="The orchestrator, model calls, proxy and token service sit inside the agent runtime. The receipt image enters from outside as untrusted input, and the proxy calls the Expense MCP and Queue MCP servers.">
   <figcaption><strong>Figure 2.</strong> Platform and permission boundary of the case (my design). See that untrusted input enters at one point and every tool call passes through the proxy. The proxy sits outside the sandbox, and every tool call leaves through it. The figure omits the connection to the model API.</figcaption>
 </figure>
 

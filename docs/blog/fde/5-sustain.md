@@ -177,7 +177,7 @@ In her AI Engineer talk [The agent works. Does anyone trust it?](https://ai.engi
 Figure 1 rewrites this order as a rollout path for the receipt case (my design). Every gate needs evidence agreed in advance.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch05_rollout.png" width="2000" height="850" alt="Four gated review stages, with an alarm path to a rollback trigger and the last good state" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_sustain_rollout.svg" alt="Four gated review stages, with an alarm path to a rollback trigger and the last good state">
   <figcaption><strong>Figure 1.</strong> Review reduction and rollback. See that each cut in review passes a gate, while an alarm goes straight back to the last good state.</figcaption>
 </figure>
 
@@ -491,7 +491,7 @@ The SRE Book defines a postmortem as a written record of an incident. It covers 
 The method requires errors found by reviewers to enter the golden dataset, so that the next change is tested against them. Figure 2 shows this loop.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_fde_ch05_loop.png" width="2000" height="782" alt="Operations loop from the live agent through sampled QA, evals and release, then back" class="pb-diagram" loading="lazy" decoding="async">
+  <img src="/assets/blog/fde/fig_sustain_loop.svg" alt="Operations loop from the live agent through sampled QA, evals and release, then back">
   <figcaption><strong>Figure 2.</strong> The operations loop. See that a live error becomes a case in the fixed eval set, and every later change must pass it.</figcaption>
 </figure>
 

@@ -1,0 +1,41 @@
+{# Replaces Material's footer. It sits outside .pb-main, so soft navigation keeps it: its links
+   are root-absolute and keep working from every page. #}
+<footer class="pb-foot">
+  <div class="pb-foot__in">
+    <div class="pb-foot__cols">
+      <div>
+        <p class="pb-foot__name">Wei-Cheng <b>Chiu</b><span lang="zh-Hant">邱偉誠</span></p>
+        <p>Taipei, Taiwan (UTC+8)</p>
+        <p>The views on this site are my own and do not represent those of my employer or affiliated institutions.</p>
+      </div>
+      <div>
+        <h2>Pages</h2>
+        <ul>
+          {% for item in nav %}
+          <li><a href="/{{ (item.children | first).url if item.children else item.url }}">{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h2>Work</h2>
+        <ul>
+          <li><a href="/cv.pdf">CV</a></li>
+          <li><a href="https://prs.wayne.is-a.dev">PR wall</a></li>
+          <li><a href="https://prs.wayne.is-a.dev/feed.xml">PR feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          {% for link in config.extra.social %}
+          <li><a href="{{ link.link }}">{{ link.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="pb-foot__end">
+      <span>{{ config.copyright }}</span>
+      <span>Built with <a href="https://squidfunk.github.io/mkdocs-material/">Material for MkDocs</a></span>
+    </div>
+  </div>
+</footer>

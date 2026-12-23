@@ -34,5 +34,13 @@ class CssUnits(unittest.TestCase):
         self.assertEqual(bad, [], "use rem (px / 20) for these:\n" + "\n".join(bad))
 
 
+    def test_comments_are_closed(self):
+        """A comment that lost its opening or its end silently switches off the rule after it."""
+        with open(CSS, encoding="utf-8") as fh:
+            src = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), fh.read(), flags=re.S)
+        bad = [src.count("\n", 0, m.start()) + 1 for m in re.finditer(r"/\*|\*/", src)]
+        self.assertEqual(bad, [], "extra.css: half a comment on these lines")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -146,50 +146,19 @@
     {% endif %}
   {% endfor %}
 {%- endmacro %}
-<div class="pb-grid">
-<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}" aria-label="Profile">
-  <img class="pb-avatar" src="/assets/profile.webp" width="640" height="640"
-       alt="Wei-Cheng (Wayne) Chiu" decoding="async" fetchpriority="high" />
-  {# The name links home (Wayne, 2026-12-15). Root-absolute like the CV link below: the sidebar
-     keeps its first-rendered href across soft navigation. #}
-  <p class="pb-name"><a class="pb-home" href="/" title="Home">Wei-Cheng <b>Chiu</b></a></p>
-  <p class="pb-cjk"><a class="pb-home" href="/" tabindex="-1" aria-hidden="true">邱偉誠</a></p>
-  <p class="pb-icons" aria-label="Profile links">
-    {# pbb.sh leads the social row with the CV, before every other profile
-       link; the icon is academicons' `ai ai-cv`, vendored under
-       overrides/.icons since Material ships only material/fontawesome. #}
-    {# pbb links its CV icon straight at /cv.pdf; no HTML CV page exists there.
-       Root-absolute, NOT `| url`: soft navigation swaps only .pb-main, so the
-       sidebar keeps the href it was first rendered with, and a relative one
-       would resolve against the new path (/experiences/cv.pdf) and 404. #}
-    <a class="pb-icon-cv" href="/cv.pdf" aria-label="Open CV" title="CV"><span class="twemoji">{% include ".icons/academicons/cv.svg" %}</span></a>
-    <a href="https://github.com/waynehacking8" aria-label="GitHub profile" title="GitHub"><span class="twemoji">{% include ".icons/fontawesome/brands/github.svg" %}</span></a>
-    <a href="https://www.linkedin.com/in/wei-cheng-chiu/" aria-label="LinkedIn profile" title="LinkedIn"><span class="twemoji">{% include ".icons/fontawesome/brands/linkedin.svg" %}</span></a>
-    <a href="https://x.com/itswaynechiu" aria-label="X profile" title="X"><span class="twemoji">{% include ".icons/fontawesome/brands/x-twitter.svg" %}</span></a>
-    <a href="mailto:waynehacking8@gmail.com" aria-label="Send email" title="Email"><span class="twemoji">{% include ".icons/fontawesome/solid/envelope.svg" %}</span></a>
-    <a href="https://prs.wayne.is-a.dev/feed.xml" aria-label="PR feed" title="PR feed"><span class="twemoji">{% include ".icons/fontawesome/solid/square-rss.svg" %}</span></a>
-  </p>
-  <p class="pb-loc"><span class="twemoji">{% include ".icons/fontawesome/solid/location-dot.svg" %}</span> Taipei, Taiwan · UTC+8</p>
-</section>
-<div class="pb-main{% if is_post %} pb-main--post{% endif %}">
-{# The current page leaves the tab list and becomes the label at the left (pbb.sh). A post has no
-   profile rail, so there the name stands at the left and all four pages at the right. Each link
-   keeps its own view-transition-name and slides to its new slot. #}
-<div class="pb-nav-row{% if is_post %} pb-nav-row--article{% endif %}">
-  {% if is_post %}
-  <a class="pb-byline" href="/">Wei-Cheng <b>Chiu</b></a>
-  {% else %}
-  <a class="pb-page-title-link" href="{{ page.url | url }}"><h1 class="pb-page-title">{{ page.title if page and page.title else config.site_name }}</h1></a>
-  {% endif %}
-  <nav class="pb-nav-tabs" aria-label="Primary navigation">
-    {% for item in nav %}
-      {% if is_post or not item.active %}
-      {% set item_url = (item.children | first).url if item.children else item.url %}
-      <a class="pb-nav-link{% if item.active %} active{% endif %}" style="view-transition-name: pb-tab-{{ item.title | lower | replace(' ', '-') }}" href="{{ item_url | url }}">{{ item.title }}</a>
-      {% endif %}
-    {% endfor %}
-  </nav>
-</div>
+<div class="pb-main {{ 'pb-main--post' if is_post else 'pb-main--page' }}">
+{% include "partials/pb-nav.html" %}
+{% if not is_post %}
+{% if page.is_homepage %}
+<h1 class="pb-page-title pb-sr">{{ page.title }}</h1>
+{% else %}
+<header class="pb-open">
+  {% if page.meta.peak %}{% set peak, peak_from = page.meta.peak, page.meta.peak_from %}{% include "partials/peak.html" %}{% endif %}
+  <h1 class="pb-page-title">{{ page.title }}</h1>
+  {% if page.meta.lead %}<p class="pb-open__lead">{{ page.meta.lead }}</p>{% endif %}
+</header>
+{% endif %}
+{% endif %}
 {% if is_post %}
 {% if page.meta.hero == "climb" %}
 {% include "partials/climb.html" %}
@@ -206,7 +175,7 @@
   <div class="pb-bar__row">
     <details class="pb-bar__box">
       <summary><span class="pb-bar__n"></span><span class="pb-bar__t">Contents</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary>
-      <ol>{{ render_article_toc(page.toc) }}</ol>
+      <div class="pb-bar__fold"><ol>{{ render_article_toc(page.toc) }}</ol></div>
     </details>
     <a class="pb-bar__back" href="{{ 'blog/' | url }}">All posts</a>
   </div>
@@ -235,6 +204,5 @@
 </dl>
 <a class="pb-back pb-back--end" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
 {% endif %}
-</div>
 </div>
 {% endblock %}
