@@ -6,7 +6,7 @@ description: Drive Wayne's personal site (wayne.is-a.dev, MkDocs Material with t
 # verify-site
 
 The site is static: `mkdocs build --strict` writes HTML, and pb-filter.js adds the behaviour (soft
-navigation, the sidebar table of contents, the blog filter, phone tables). Verification builds the
+navigation, the contents bar of a post, the climb, the blog filter, phone tables). Verification builds the
 working tree, serves the build on a port this run owns, drives it in ego-browser, and keeps
 screenshots and JSON results. The feature map is in `features/README.md`.
 
@@ -43,6 +43,7 @@ space, which the script gets as `task`, and closes it when the script ends or th
 ```bash
 K=.claude/skills/verify-site/scripts
 $K/drive.sh http://127.0.0.1:8790 $K/article-toc.mjs verification/runs/$(date +%F)-article-toc
+$K/drive.sh http://127.0.0.1:8790 $K/climb.mjs verification/runs/$(date +%F)-climb
 $K/drive.sh http://127.0.0.1:8790 $K/blog-filter.mjs verification/runs/$(date +%F)-blog-filter
 $K/drive.sh http://127.0.0.1:8790 $K/english-only.mjs verification/runs/$(date +%F)-english-only
 mkdir -p verification/runs/$(date +%F)-readability
@@ -51,7 +52,7 @@ sed 's#__BASE__#http://127.0.0.1:8790#' tools/readability_audit.mjs | ego-browse
 
 Each feature script prints `{ "pass": true|false, "checks": [...] }`; a check that fails names what it
 saw. For the live site, pass `https://wayne.is-a.dev` as the base URL (no launch needed). Handles used:
-`.pb-sidebar-toc-slot .pb-article-toc--desktop`, `a.pb-toc-active`, `.pb-article-toc--mobile`,
+`.pb-bar`, `.pb-bar__box`, `a.pb-toc-active`, `.climb`,
 `a.pb-post-card`, `.pb-filters button[data-tag]`, and a box titled `中譯` (english-only.mjs checks there is none).
 
 ## Evidence
@@ -88,7 +89,7 @@ All in `scripts/`, run from the repo root:
 | `doctor.sh [PORT]` | read-only health and ownership check |
 | `drive.sh BASE_URL SCRIPT.mjs EVIDENCE_DIR` | run one feature script, keep its output |
 | `cleanup.sh [PORT]` | stop this run's server, delete its build |
-| `article-toc.mjs`, `blog-filter.mjs`, `english-only.mjs` | feature drives, see `features/` |
+| `article-toc.mjs`, `climb.mjs`, `blog-filter.mjs`, `english-only.mjs` | feature drives, see `features/` |
 
 The Playwright specs in `verification/*.spec.js` and `toc-patches.spec.js` are older checks that need
 `@playwright/test` and a browser Playwright can launch; on the Mac use the ego-browser scripts.

@@ -146,19 +146,10 @@
     {% endif %}
   {% endfor %}
 {%- endmacro %}
-{% macro render_desktop_article_toc(items) -%}
-  <nav class="pb-article-toc pb-article-toc--desktop" aria-label="Table of contents">
-    <p>Table of Contents</p>
-    <ol>
-    {{ render_article_toc(items) }}
-    </ol>
-  </nav>
-{%- endmacro %}
 <div class="pb-grid">
-<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}{% if is_post %} pb-side--post{% endif %}{% if is_post and page.toc %} pb-side--compact{% endif %}" aria-label="Profile">
-  {# the frame is display: contents except in the compact post header, where it crops to the face #}
-  <span class="pb-avatar-frame"><img class="pb-avatar" src="/assets/profile.webp" width="640" height="640"
-       alt="Wei-Cheng (Wayne) Chiu" decoding="async" fetchpriority="high" /></span>
+<section class="pb-side{% if page and page.is_homepage %} pb-side--home{% endif %}" aria-label="Profile">
+  <img class="pb-avatar" src="/assets/profile.webp" width="640" height="640"
+       alt="Wei-Cheng (Wayne) Chiu" decoding="async" fetchpriority="high" />
   {# The name links home (Wayne, 2026-12-15). Root-absolute like the CV link below: the sidebar
      keeps its first-rendered href across soft navigation. #}
   <p class="pb-name"><a class="pb-home" href="/" title="Home">Wei-Cheng <b>Chiu</b></a></p>
@@ -179,50 +170,47 @@
     <a href="https://prs.wayne.is-a.dev/feed.xml" aria-label="PR feed" title="PR feed"><span class="twemoji">{% include ".icons/fontawesome/solid/square-rss.svg" %}</span></a>
   </p>
   <p class="pb-loc"><span class="twemoji">{% include ".icons/fontawesome/solid/location-dot.svg" %}</span> Taipei, Taiwan · UTC+8</p>
-  <div class="pb-sidebar-toc-slot">
-  {% if is_post and page.toc %}
-  {{ render_desktop_article_toc(page.toc) }}
-  {% endif %}
-  </div>
 </section>
-<div class="pb-main">
-<!-- pbb.sh page-nav-row: the current section label sits at left and the
-     remaining primary destinations sit at right. An article keeps "Blog" in
-     this sticky row while its own title remains part of the scrolling body. -->
+<div class="pb-main{% if is_post %} pb-main--post{% endif %}">
+{# The current page leaves the tab list and becomes the label at the left (pbb.sh). A post has no
+   profile rail, so there the name stands at the left and all four pages at the right. Each link
+   keeps its own view-transition-name and slides to its new slot. #}
 <div class="pb-nav-row{% if is_post %} pb-nav-row--article{% endif %}">
-  {% set label_title = "Blog" if is_post else (page.title if page and page.title else config.site_name) %}
-  {% set label_url = "blog/" if is_post else page.url %}
-  <a class="pb-page-title-link" href="{{ label_url | url }}"><h1 class="pb-page-title">{{ label_title }}</h1></a>
+  {% if is_post %}
+  <a class="pb-byline" href="/">Wei-Cheng <b>Chiu</b></a>
+  {% else %}
+  <a class="pb-page-title-link" href="{{ page.url | url }}"><h1 class="pb-page-title">{{ page.title if page and page.title else config.site_name }}</h1></a>
+  {% endif %}
   <nav class="pb-nav-tabs" aria-label="Primary navigation">
-    {# pbb.sh behavior: the current page leaves the tab list and becomes the
-       title at the far left; the remaining pages keep canonical order. Each
-       pill carries a stable per-page view-transition-name so reordering
-       slides pills to their new slots instead of cutting. #}
     {% for item in nav %}
-      {% if not item.active %}
+      {% if is_post or not item.active %}
       {% set item_url = (item.children | first).url if item.children else item.url %}
-      <a class="pb-nav-link" style="view-transition-name: pb-tab-{{ item.title | lower | replace(' ', '-') }}" href="{{ item_url | url }}">{{ item.title }}</a>
+      <a class="pb-nav-link{% if item.active %} active{% endif %}" style="view-transition-name: pb-tab-{{ item.title | lower | replace(' ', '-') }}" href="{{ item_url | url }}">{{ item.title }}</a>
       {% endif %}
     {% endfor %}
   </nav>
 </div>
 {% if is_post %}
-{# a post page drops the sidebar photo (2026-12-15, Wayne), so the way back to the
-   post list is an explicit control floated on the title's first line (2026-12-17)
-   and again after the text #}
-<a class="pb-back" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
-<h1 class="pb-post-title">{{ page.title }}</h1>
+{% if page.meta.hero == "climb" %}
+{% include "partials/climb.html" %}
+{% else %}
+<header class="pb-post-head">
+  <a class="pb-back" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
+  <h1 class="pb-post-title">{{ page.title }}</h1>
+  {% if page.meta.description %}<p class="pb-post-lead">{{ page.meta.description }}</p>{% endif %}
+</header>
 {% endif %}
-{% if is_post and page.toc %}
-<template class="pb-article-toc-template">
-{{ render_desktop_article_toc(page.toc) }}
-</template>
-<details class="pb-article-toc pb-article-toc--mobile">
-  <summary>Table of Contents <span aria-hidden="true">⌄</span></summary>
-  <ol>
-  {{ render_article_toc(page.toc) }}
-  </ol>
-</details>
+{# The contents, in a bar that stays at the top while reading and names the section on screen
+   (pb-filter.js). Without the script it is a plain fold-out list. #}
+<nav class="pb-bar" aria-label="Contents">
+  <div class="pb-bar__row">
+    <details class="pb-bar__box">
+      <summary><span class="pb-bar__n"></span><span class="pb-bar__t">Contents</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary>
+      <ol>{{ render_article_toc(page.toc) }}</ol>
+    </details>
+    <a class="pb-bar__back" href="{{ 'blog/' | url }}">All posts</a>
+  </div>
+</nav>
 {% endif %}
 {{ super() }}
 {# A series is a nav section inside Blog: its posts link to their neighbours in mkdocs.yml order.
@@ -231,15 +219,20 @@
 {% set series = page.parent.children %}
 {% set at = series.index(page) %}
 <nav class="pb-series" aria-label="Chapters">
-  {% if at > 0 %}
-  <a class="pb-series__prev" rel="prev" href="/{{ series[at - 1].url }}"><span>← Previous chapter</span>{{ series[at - 1].title }}</a>
-  {% endif %}
   {% if at + 1 < series | length %}
-  <a class="pb-series__next" rel="next" href="/{{ series[at + 1].url }}"><span>Next chapter →</span>{{ series[at + 1].title }}</a>
+  <a class="pb-series__next" rel="next" href="/{{ series[at + 1].url }}"><span>Next chapter</span><b>{{ series[at + 1].title }}</b><i aria-hidden="true">→</i></a>
+  {% endif %}
+  {% if at > 0 %}
+  <a class="pb-series__prev" rel="prev" href="/{{ series[at - 1].url }}"><span>Previous chapter</span><b>{{ series[at - 1].title }}</b><i aria-hidden="true">←</i></a>
   {% endif %}
 </nav>
 {% endif %}
 {% if is_post %}
+<dl class="pb-post-meta">
+  {% if page.meta.date %}<div><dt>Published</dt><dd>{{ page.meta.date }}</dd></div>{% endif %}
+  {% if page.meta.updated and page.meta.updated != page.meta.date %}<div><dt>Updated</dt><dd>{{ page.meta.updated }}</dd></div>{% endif %}
+  {% if page.meta.tags %}<div><dt>Topics</dt><dd>{{ page.meta.tags | join(", ") }}</dd></div>{% endif %}
+</dl>
 <a class="pb-back pb-back--end" href="{{ 'blog/' | url }}"><span class="pb-back__arrow" aria-hidden="true">←</span> All posts</a>
 {% endif %}
 </div>

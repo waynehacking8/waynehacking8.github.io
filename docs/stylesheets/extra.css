@@ -354,7 +354,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    proportion and object-position keeps the head in frame under the crop.
    NOTE: sizes here are px, not rem — Material's root is 20px, not pbb's 16px,
    so rem values from pbb's stylesheet would come out 25% too large. */
-.pb-avatar-frame { display: contents; }
 .pb-side img.pb-avatar {
   width: 79%;
   height: 9rem;
@@ -753,85 +752,11 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-typeset .footnote-backref { margin-left: .25em; font-family: var(--pb-mono); }
 
 /* Article navigation: synchronized into the desktop profile rail by JS. */
-.pb-sidebar-toc-slot { margin-top: 1.05rem; }
-.pb-article-toc { min-width: 0; text-align: left; }
-.pb-article-toc--desktop {
-  max-height: min(42vh, 23rem);
-  padding-top: .72rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-  border-top: 1px solid var(--pb-line);
-  scrollbar-width: thin;
-}
-/* sentence case in the body face: a tracked mono caps label read as template chrome */
-.pb-article-toc > p { margin: 0 0 .5rem; color: var(--pb-ink); font-size: .68rem; font-weight: 600; line-height: 1.45; }
-.md-typeset .pb-article-toc ol,
-.md-typeset .pb-article-toc ol ol { margin: 0; padding: 0; list-style: none; }
-.pb-article-toc li { margin: 0; }
-.pb-article-toc a {
-  display: block;
-  padding: .28rem .35rem .28rem .6rem;
-  border-left: 2px solid transparent;
-  color: var(--pb-muted);
-  font-size: .68rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  text-decoration: none;
-  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
-}
-.pb-article-toc ol ol a { padding-left: 1rem; font-size: .6rem; line-height: 1.5; }
-.pb-article-toc a:hover,
-.pb-article-toc a.pb-toc-active { border-left-color: var(--pb-link); background: color-mix(in srgb, var(--pb-link) 6%, transparent); color: var(--pb-link); font-weight: 650; }
-.pb-article-toc a:focus-visible { outline: 2px solid var(--pb-link); outline-offset: -2px; }
-.md-typeset .pb-article-toc--mobile { display: none; margin: 0 0 1rem; border: 1px solid var(--pb-line); border-radius: 0.4rem; background: var(--pb-card); font-size: inherit; }
-.pb-article-toc--mobile summary {
-  display: flex;
-  min-height: 2.4rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: .55rem .72rem;
-  cursor: pointer;
-  color: var(--pb-ink);
-  font-size: .7rem;
-  font-weight: 600;
-  line-height: 1.4;
-  list-style: none;
-}
-.pb-article-toc--mobile summary::-webkit-details-marker { display: none; }
-.pb-article-toc--mobile summary::marker { content: ""; }
-.pb-article-toc--mobile summary::after { display: none; }
-/* Material styles every <details> as a blue "note" admonition with a pencil
-   icon; this one is navigation, so it takes the page's own card instead. */
-.md-typeset details.pb-article-toc--mobile { border: 1px solid var(--pb-line); border-radius: 0.4rem; background: var(--pb-card); box-shadow: none; }
-.md-typeset details.pb-article-toc--mobile > summary { padding: .55rem .72rem; border: 0; border-radius: 0.4rem; background: transparent; }
-.md-typeset details.pb-article-toc--mobile > summary::before { display: none; }
-/* Material indents every nested ol/li (1.25em + .5em per level), which pushed
-   second-level entries ~67px in, so they read as centred. The link padding
-   already carries the hierarchy. */
-.md-typeset .pb-article-toc ol li,
-.md-typeset .pb-article-toc ol ol { margin-left: 0; }
-.md-typeset .pb-article-toc--mobile a { justify-content: flex-start; }
-/* the glyph rendered as a plain "v" / "^"; a drawn chevron reads as a control */
-.pb-article-toc--mobile summary span { width: .4rem; height: .4rem; margin-right: .2rem; border-right: 2px solid var(--pb-muted); border-bottom: 2px solid var(--pb-muted); font-size: 0; transform: translateY(-2px) rotate(45deg); transition: transform .16s ease; }
-.pb-article-toc--mobile[open] summary span { transform: translateY(2px) rotate(225deg); }
-.pb-article-toc--mobile[open] > ol { max-height: min(52vh, 22rem); padding: .15rem .45rem .55rem; overflow-y: auto; }
-.pb-article-toc--mobile a { display: flex; min-height: 2.2rem; align-items: center; padding-block: .4rem; font-size: .7rem; }
-.pb-article-toc--mobile ol ol a { font-size: .64rem; }
-.md-typeset :is(h2, h3)[id] { scroll-margin-top: 6.5rem; }
-@media (max-width: 1023px) {
-  .pb-sidebar-toc-slot { display: none; }
-  .pb-article-toc--desktop { display: none; }
-  .md-typeset .pb-article-toc--mobile { display: block; }
-  .md-typeset :is(h2, h3)[id] { scroll-margin-top: 7.5rem; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .md-typeset a.pb-post-card,
   .pb-post-image img { transition: none; }
   .md-typeset a.pb-post-card:hover,
   .pb-post-card:hover .pb-post-image img { transform: none; }
-  .pb-article-toc a,
-  .pb-article-toc--mobile summary span { transition: none; }
 }
 
 /* ---------- pbb-style interactive tag filters ---------- */
@@ -1084,71 +1009,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-post-card .pb-post-excerpt { font-size: 0.75rem; }
 .md-typeset .footnote { font-size: 0.8rem; }
 
-/* ---------- article table of contents (pbb.sh style, 2026-11-17) ----------
-   One rail down the left, sections flush to it, subsections indented, the
-   current section marked by colour and a bar on the rail. No boxes. */
-/* max-height is a fallback: pb-filter.js sets the box to the height left under
-   the profile, so the sticky rail fits the window. A 12rem floor pushed the
-   last entries below the screen on laptop-height windows (2026-12-14). */
-.pb-article-toc--desktop { max-height: calc(100vh - 22rem); min-height: 6rem; padding-top: .9rem; }
-.pb-article-toc > p { margin: 0 0 .55rem; font-family: var(--pb-ui-font); font-size: .78rem; font-weight: 600; color: var(--pb-ink); }
-.md-typeset .pb-article-toc--desktop > ol { border-left: 1px solid var(--pb-line); }
-.pb-article-toc a {
-  margin-left: -0.05rem;
-  padding: .2rem .3rem .2rem .9rem;
-  border-left: 2px solid transparent;
-  background: none;
-  font-family: var(--pb-ui-font);
-  font-size: .72rem;
-  font-weight: 400;
-  line-height: 1.4;
-  overflow-wrap: normal;
-}
-.pb-article-toc ol ol a { padding-left: 1.7rem; font-size: .68rem; line-height: 1.4; }
-.pb-article-toc a:hover { background: none; border-left-color: transparent; color: var(--pb-ink); font-weight: 400; }
-.pb-article-toc a.pb-toc-active { background: none; border-left-color: var(--pb-link); color: var(--pb-link); font-weight: 600; }
-.pb-article-toc--mobile li a { border-left: 0; }
-/* Article pages: a small profile header (photo left, name, CJK name and links right, then location
-   and motto in one small line each) so the table of contents under it shows whole and reads at a
-   glance (2026-12-14, Wayne: shrink the whole profile, then "not small or refined enough").
-   main.html sets the class on a full load; pb-filter.js keeps it in step on soft navigation. */
-@media (min-width: 1024px) {
-  .pb-side.pb-side--compact {
-    display: grid;
-    grid-template-columns: 2.9rem minmax(0, 1fr);
-    column-gap: 0.6rem;
-    align-items: center;
-    text-align: left;
-  }
-  .pb-side--compact .pb-avatar-frame {
-    display: block; grid-column: 1; grid-row: 1 / span 3;
-    width: 2.9rem; height: 2.9rem; overflow: hidden; border-radius: 0.4rem;
-  }
-  /* the photo is a wide shot; zoom in on the face for a 58 px thumbnail */
-  .pb-side.pb-side--compact img.pb-avatar {
-    width: 100%; height: 100%; margin: 0; border-radius: 0;
-    object-position: center top; transform: scale(2.1); transform-origin: 54% 17%;
-  }
-  .pb-side--compact .pb-name { grid-column: 2; margin: 0; font-size: 1.05rem; line-height: 1.1; }
-  .pb-side--compact .pb-cjk { grid-column: 2; margin: 0.05rem 0 0; font-size: 0.7rem; line-height: 1.2; text-indent: 0; }
-  .pb-side--compact .pb-icons { grid-column: 2; justify-content: flex-start; gap: 0; margin: 0.1rem 0 0 -0.25rem; padding: 0; }
-  .pb-side--compact .pb-icons a { width: 1.2rem; height: 1.2rem; border-radius: 0.2rem; }
-  .pb-side--compact .pb-icons .twemoji { width: 0.65rem; height: 0.65rem; }
-  .pb-side--compact .pb-loc { grid-column: 1 / -1; width: auto; margin: 0.5rem 0 0; padding: 0; font-size: 0.625rem; color: var(--pb-muted); }
-  .pb-side--compact .pb-loc .twemoji { width: 0.8rem; justify-content: flex-start; }
-  .pb-side--compact .pb-loc .twemoji svg { width: 0.6rem; height: 0.6rem; }
-  .pb-side--compact .pb-sidebar-toc-slot { grid-column: 1 / -1; margin-top: 0.6rem; }
-  .pb-side--compact .pb-article-toc--desktop { padding-top: 0.5rem; }
-  .pb-side--compact .pb-article-toc > p { margin: 0 0 0.3rem; font-size: 0.625rem; color: var(--pb-muted); letter-spacing: .02em; }
-  .pb-side--compact .pb-article-toc a { padding: 0.15rem 0.3rem 0.15rem 0.6rem; font-size: 0.65rem; line-height: 1.35; }
-  .pb-side--compact .pb-article-toc ol ol a { padding-left: 1.2rem; font-size: 0.625rem; }
-  .pb-side.pb-side--compact .pb-article-toc li { margin: 0; }
-  .pb-side.pb-side--compact .pb-article-toc ol ol { margin: 0; }
-  /* subsections show under the current section only (pb-filter.js sets pb-toc-open) */
-  .pb-side--compact .pb-article-toc--desktop li > ol { display: none; }
-  .pb-side--compact .pb-article-toc--desktop li.pb-toc-open > ol { display: block; }
-}
-
 /* ---------- article body, modelled on Lil'Log and Medium (2026-11-17) ----------
    Content carries the page: equations sit centred on the paper, tables are
    ruled not filled, headings get space instead of underline bars. */
@@ -1196,7 +1056,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-content .md-typeset .md-typeset__scrollwrap { margin-inline: 0; padding: 0; }
 .md-content .md-typeset .admonition-title::before { background-color: var(--pb-link); }
 .md-content .md-typeset .admonition-title { border: 0; }
-.pb-article-toc ol ol ol a { padding-left: 2.5rem; font-size: .66rem; }
 
 .md-typeset .pb-news dt { font-size: 0.72rem; }
 .pb-filters-label { font-size: 0.72rem; }
@@ -1207,7 +1066,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    into even lines; body text avoids one-word last lines. */
 .md-typeset figcaption, .md-typeset figcaption .pb-cap-src,
 .md-typeset :is(h1, h2, h3, h4), .pb-post-title, .pb-page-title,
-.pb-article-toc a, .pb-post-card .pb-post-excerpt, .md-typeset th { text-wrap: balance; }
+.pb-post-card .pb-post-excerpt, .md-typeset th { text-wrap: balance; }
 .md-typeset :is(p, li, td, blockquote, dd) { text-wrap: pretty; }
 /* Material caps captions at 24rem, which broke one-line sources in two. */
 .md-typeset figcaption { max-width: 40rem; margin-inline: auto; }
@@ -1346,10 +1205,6 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 }
 .pb-image-sources summary { font-family: var(--md-text-font); }
 
-/* mobile table of contents: a ruled row, not a box */
-.md-typeset details.pb-article-toc--mobile,
-.md-typeset .pb-article-toc--mobile { border-width: 1px 0; border-radius: 0; background: none; }
-
 /* Posts copied verbatim from Obsidian notes (tools/vault_to_post.py) keep the vault's
    inline styles, which use Obsidian's theme variables; map them to the site palette. */
 .md-typeset {
@@ -1424,68 +1279,6 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
    in a phone column. On wider screens cap them, or one figure would fill the screen height. */
 .md-typeset .pb-article-hero.pb-narrow { max-width: 26rem; margin-inline: auto; }
 
-/* ---------- post pages: no sidebar photo, an explicit way back (2026-12-15) ----------
-   Wayne: on a post the photo goes, and the reader gets a button back to the
-   post list. main.html sets pb-side--post on a full load; pb-filter.js keeps
-   it in step on soft navigation, as it does for pb-side--compact. */
-.pb-side--post .pb-avatar-frame,
-.pb-side--post img.pb-avatar { display: none; }
-@media (min-width: 1024px) {
-  .pb-side.pb-side--compact.pb-side--post { grid-template-columns: minmax(0, 1fr); }
-  .pb-side--compact.pb-side--post :is(.pb-name, .pb-cjk, .pb-icons) { grid-column: 1; }
-}
-@media (max-width: 1023px) {
-  .pb-side.pb-side--post,
-  .pb-side.pb-side--post:not(.pb-side--home) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "name" "social";
-  }
-}
-.md-typeset a.pb-back,
-a.pb-back {
-  /* right-aligned (Wayne, 2026-12-15) */
-  display: flex;
-  width: fit-content;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0 0 0.9rem auto;
-  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
-  border: 1px solid var(--pb-line);
-  border-radius: 999px;
-  background: var(--pb-card);
-  color: var(--pb-muted);
-  font-family: var(--pb-ui-font);
-  font-size: 0.7rem;
-  font-weight: 500;
-  line-height: 1rem;
-  text-decoration: none;
-  transition: background-color 125ms, color 125ms, border-color 125ms;
-}
-.pb-back__arrow { font-size: 0.75rem; }
-/* hover inverts like Material's Back to top (same accent colors and 125ms fade); the
-   arrow no longer slides (Wayne, 2026-12-17) */
-@media (hover: hover) {
-  .md-typeset a.pb-back:hover,
-  a.pb-back:hover { background: var(--md-accent-fg-color); border-color: var(--md-accent-fg-color); color: var(--md-accent-bg-color); text-decoration: none; }
-}
-a.pb-back:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px; }
-/* the top button floats on the title's first line, so the title starts level with it
-   instead of a button row above it (Wayne, 2026-12-17). No bottom margin: a one-line
-   title (38px line box) still clears the 3px + 32px button. The title's box still spans
-   the float, and .md-typeset h1 is position: relative, so it painted over the button and
-   took every click; position and z-index lift the button above it (2026-12-17). */
-.md-typeset a.pb-back:not(.pb-back--end),
-a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; margin: 0.15rem 0 0 0.8rem; }
-/* phone: beside the floated button, balanced lines left one word on the first line
-   ("FDE:", "TensorRT-"); a 26px title that fills each line reads better (2026-12-17) */
-@media (max-width: 479px) {
-  /* line-height 1.25 makes a 32.5px line, taller than the 32px button, so the float
-     stays on line 1; at 1.2 it reached into line 2 and left one word there */
-  .md-typeset .pb-post-title { font-size: 1.3rem; line-height: 1.25; text-wrap: pretty; }
-  /* the button fills the first line, so the 3px nudge goes */
-  .md-typeset a.pb-back:not(.pb-back--end),
-  a.pb-back:not(.pb-back--end) { margin-top: 0; }
-}
 /* Back to top: centered with auto margins, not Material's translate(-50%). Half of its
    132.875px width put the text on a fractional device pixel at Windows 125% and 150%
    scaling, so it stayed blurry until a hover repaint (Wayne, 2026-12-17). The resting
@@ -1499,22 +1292,269 @@ a.pb-back:not(.pb-back--end) { float: right; position: relative; z-index: 1; mar
 @media (max-width: 1023px) {
   [dir] .md-top { top: calc(var(--pb-mobile-profile-height, 0) + 0.6rem) !important; }
 }
-/* posts: the title sits 32px under the nav text (20px row padding + 12px), not 60px */
-.pb-nav-row.pb-nav-row--article { margin-bottom: 0.6rem; }
-.md-typeset a.pb-back--end,
-a.pb-back--end { margin: 2rem 0 0.4rem auto; }
-
 /* Long lab listings wrap: a fenced block marked `.wrap` never scrolls sideways. */
 .md-typeset .wrap pre > code { white-space: pre-wrap; }
 
-/* ---------- series: previous / next chapter at the end of a post ---------- */
-.pb-series { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 2.4rem 0 1.2rem; }
-.pb-series a { display: block; padding: .7rem .9rem; border: 1px solid var(--pb-line); border-radius: .4rem;
-  color: var(--md-default-fg-color); font-size: .78rem; line-height: 1.4; }
-.pb-series a span { display: block; color: var(--pb-muted); font-size: .66rem; }
-.pb-series a:hover, .pb-series a:focus-visible { border-color: currentColor; }
-.pb-series__next { grid-column: 2; text-align: right; }
+
+/* ---------- posts: one reading column ----------
+   After anthropic.com/institute/scaling-agents: no rail beside the text, a large title in
+   regular weight, a narrow text column that figures and tables step out of, and a bar that
+   names the section on screen. */
+:root { --ease: cubic-bezier(0.165, 0.84, 0.44, 1); }
+.pb-grid:has(> .pb-main--post) { display: block; }
+.pb-grid:has(> .pb-main--post) > .pb-side { display: none; }
+.md-container { overflow-x: clip; }
+.md-content__inner:has(.pb-main--post) { margin: 0; padding: 0; overflow: visible; }
+.pb-main--post {
+  --col: min(33rem, 100vw - 2.4rem);
+  /* the outer edge that the name, the bar and the climb share */
+  --frame: max(1.2rem, 50vw - 29rem);
+  /* what a figure or table may take on each side of the text */
+  --wide: clamp(0rem, (100vw - 33rem) / 2 - 2rem, 6.5rem);
+  max-width: var(--col);
+  margin-inline: auto;
+  padding: 0 0 2rem;
+}
+@media (min-width: 1024px) {
+  .md-content .md-typeset:has(.pb-main--post) { font-size: 0.95rem; line-height: 1.62; }
+}
+.md-content .md-typeset .pb-main--post > :is(figure:not(.pb-narrow), .md-typeset__scrollwrap, .highlight, div.arithmatex, pre),
+.md-content .md-typeset .pb-main--post > p:has(> img:only-child) { width: auto; max-width: none; margin-inline: calc(-1 * var(--wide)); }
+
+/* name at the left, the four pages at the right */
+.pb-main--post > .pb-nav-row { position: relative; z-index: 2; margin: 0 calc(50% - 50vw + var(--frame)); padding: 1.1rem 0; background: none; }
+.md-typeset a.pb-byline { flex: 0 0 auto; color: var(--pb-ink); font: 500 1.25rem/1.2 "PB Name Latin", Georgia, serif; white-space: nowrap; }
+.md-typeset a.pb-byline:hover { color: var(--pb-link); text-decoration: none; }
+.pb-main--post .pb-nav-link { padding: 0.32rem 0; }
+.pb-main--post .pb-nav-tabs { gap: 1.3rem; }
+
+.pb-post-head { margin: 3.6rem calc(-1 * var(--wide)) 3rem 0; }
+.md-typeset .pb-post-head .pb-post-title,
+.md-typeset .climb__head .pb-post-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 0.9rem + 3.1vw, 2.7rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.md-typeset .pb-post-lead { word-break: keep-all; max-width: var(--col); margin: 1.1rem 0 0; color: var(--pb-muted); font-size: 1.05rem; line-height: 1.5; text-wrap: pretty; }
+
+/* the way back to the list: right of the title (Wayne, 2026-12-15 and 2026-12-17) */
+.md-typeset a.pb-back {
+  display: flex; width: fit-content; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.65rem;
+  border: 1px solid var(--pb-line); border-radius: 999px;
+  color: var(--pb-muted); font-size: 0.7rem; font-weight: 400; line-height: 1rem; text-decoration: none;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.pb-post-head > .pb-back { float: right; position: relative; z-index: 1; margin: 0.45rem 0 0 1.6rem; }
+.md-typeset a.pb-back--end { margin: 2rem 0 0 auto; }
+@media (hover: hover) {
+  .md-typeset a.pb-back:hover { background: var(--pb-title); border-color: var(--pb-title); color: var(--pb-card); text-decoration: none; }
+}
+
+/* the bar */
+.pb-bar {
+  --read: 0;
+  position: sticky; top: 0; z-index: 20;
+  width: 100vw; margin: 0 0 2.6rem calc(50% - 50vw);
+  border-bottom: 1px solid var(--pb-line);
+  background: var(--pb-page);
+}
+.pb-bar::after {
+  content: ""; position: absolute; inset: auto 0 -0.05rem; height: 0.05rem;
+  background: var(--pb-link); transform: scaleX(var(--read)); transform-origin: 0 50%;
+}
+.pb-bar__row { display: flex; align-items: baseline; gap: 1.5rem; margin-inline: var(--frame); }
+.md-typeset .pb-bar__box { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: inherit; overflow: visible; }
+.md-typeset .pb-bar__box:is(:focus-within, [open]) { box-shadow: none; }
+.md-typeset .pb-bar__box > summary {
+  display: flex; align-items: baseline; gap: 0.7rem; width: fit-content; max-width: 100%;
+  margin: 0; padding: 0.62rem 0; border: 0; background: none;
+  color: var(--pb-ink); font-size: 0.75rem; font-weight: 400; line-height: 1.4; cursor: pointer; list-style: none;
+}
+.md-typeset .pb-bar__box > summary::before,
+.md-typeset .pb-bar__box > summary::after,
+.pb-bar__box > summary::-webkit-details-marker { display: none; }
+.md-typeset .pb-bar__box > summary:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 2px; }
+.pb-bar__n { color: var(--pb-link); font-variant-numeric: tabular-nums lining-nums; }
+.pb-bar__n:empty { display: none; }
+.pb-bar__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-bar svg { flex: none; width: 0.6rem; height: 0.6rem; fill: none; stroke: currentColor; stroke-width: 1.2; transition: transform 0.4s var(--ease); }
+.pb-bar__box[open] svg { transform: rotate(180deg); }
+.md-typeset .pb-bar__back { visibility: hidden; opacity: 0; transition: opacity 0.4s var(--ease), visibility 0.4s; flex: none; color: var(--pb-muted); font-size: 0.7rem; font-weight: 400; }
+.md-typeset .pb-bar__box > ol {
+  position: absolute; top: 100%; left: 0; right: 0;
+  max-height: calc(100vh - 3rem); overflow-y: auto; overscroll-behavior: contain;
+  margin: 0; padding: 1.4rem var(--frame) 1.8rem;
+  border-bottom: 1px solid var(--pb-line); background: var(--pb-page);
+  columns: 18rem; column-gap: 3rem;
+  animation: pb-unfold 0.45s var(--ease);
+}
+@keyframes pb-unfold { from { opacity: 0; transform: translateY(-0.4rem); } }
+.md-typeset .pb-bar ol { list-style: none; }
+.md-content .md-typeset .pb-bar ol li { margin: 0; break-inside: avoid; }
+.md-typeset .pb-bar ol ol { margin: 0 0 0.35rem; padding: 0 0 0 1rem; }
+.md-typeset .pb-bar li a { display: block; padding: 0.22rem 0; color: var(--pb-ink); font-size: 0.75rem; font-weight: 400; line-height: 1.4; }
+.md-typeset .pb-bar ol ol a { color: var(--pb-muted); font-size: 0.68rem; }
+.md-typeset .pb-bar li a:is(:hover, .pb-toc-active) { color: var(--pb-link); text-decoration: none; }
+.md-typeset .pb-main--post :is(h2, h3, h4)[id] { scroll-margin-top: 4rem; }
+.md-main:has(.pb-bar) .md-top { top: 3.2rem !important; }
+
+.md-typeset .pb-bar.is-stuck .pb-bar__back { visibility: visible; opacity: 1; }
+
+/* text */
+.md-content .md-typeset .pb-main--post > h2 { margin: 3.2rem 0 0.9rem; font-size: 1.55rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+.md-content .md-typeset .pb-main--post > h3 { margin: 2rem 0 0.5rem; font-size: 1.12rem; font-weight: 600; }
+.pb-main--post :is(p, li, td, dd, figcaption, blockquote) a:not([class], .pb-bar a) {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 0.05rem no-repeat;
+  font-weight: 400; text-decoration: none;
+  transition: background-size 0.4s var(--ease);
+}
+@media (hover: hover) {
+  .pb-main--post :is(p, li, td, dd, figcaption, blockquote) a:not([class], .pb-bar a):hover { background-position: 100% 100%; background-size: 0 0.05rem; text-decoration: none; }
+}
+.pb-main--post > figure { margin-block: 2.4rem; }
+.md-typeset .pb-main--post figcaption { max-width: 38rem; padding-top: 0.7rem; }
+
+/* end of a post: chapters as ruled rows, then the facts about the post */
+.pb-series { margin: 4rem calc(-1 * var(--wide)) 0; border-bottom: 1px solid var(--pb-line); }
+.md-typeset .pb-series a {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; align-items: baseline; column-gap: 1rem;
+  padding: 1.1rem 0; border-top: 1px solid var(--pb-line); color: var(--pb-ink); text-decoration: none;
+  transition: color 0.3s var(--ease);
+}
+.pb-series span { color: var(--pb-muted); font-size: 0.75rem; }
+.md-typeset .pb-series b { font-size: 1rem; font-weight: 400; line-height: 1.3; }
+.md-typeset .pb-series__next b { font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+.pb-series i { font-style: normal; transition: transform 0.4s var(--ease); }
+@media (hover: hover) {
+  .md-typeset .pb-series a:hover { color: var(--pb-link); }
+  .pb-series__next:hover i { transform: translateX(0.3rem); }
+  .pb-series__prev:hover i { transform: translateX(-0.3rem); }
+}
+.md-typeset .pb-post-meta { margin: 3rem 0 0; font-size: 0.75rem; line-height: 1.5; }
+.pb-post-meta > div { display: grid; grid-template-columns: 8.5rem 1fr; padding: 0.5rem 0; border-top: 1px solid var(--pb-line); }
+.pb-post-meta > div:last-child { border-bottom: 1px solid var(--pb-line); }
+.md-typeset .pb-post-meta dt { color: var(--pb-muted); }
+.md-typeset .pb-post-meta dd { margin: 0; }
+
+.pb-ease { transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.pb-await { opacity: 0; transform: translateY(1rem); }
+
 @media (max-width: 599px) {
-  .pb-series { grid-template-columns: 1fr; }
-  .pb-series__next { grid-column: 1; order: -1; }
+  .pb-main--post > .pb-nav-row { flex-wrap: nowrap; padding: 0.8rem 0; }
+  .pb-main--post .pb-nav-tabs { flex: 0 0 auto; margin-left: auto; gap: 0.55rem; }
+  .pb-main--post .pb-nav-link { padding-inline: 0; font-size: 0.62rem; }
+  .md-typeset a.pb-byline { font-size: 0.9rem; }
+  .pb-post-head { display: flex; flex-direction: column; margin-block: 1.2rem 1.8rem; }
+  .pb-post-head > .pb-back { float: none; align-self: flex-end; margin: 0 0 1.2rem; }
+  .md-typeset .pb-post-lead { font-size: 0.9rem; }
+  .pb-bar { margin-bottom: 1.8rem; }
+  .md-content .md-typeset .pb-main--post > h2 { margin-top: 2.4rem; font-size: 1.25rem; }
+  .md-content .md-typeset .pb-main--post > h3 { font-size: 1rem; }
+  .md-typeset .pb-series a { grid-template-columns: minmax(0, 1fr) auto; }
+  .pb-series span { grid-column: 1 / -1; }
+  .md-typeset .pb-series__next b { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-main--post *, .pb-main--post *::before { transition: none !important; animation: none !important; }
+}
+
+/* ---------- blog list ---------- */
+.md-typeset a.pb-post-card { grid-template-columns: minmax(0, 1fr) 10rem; gap: 2.2rem; padding: 1.7rem 0; }
+.md-typeset .pb-post-card .pb-post-title { font-size: 1.3rem; font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; transition: color 0.3s var(--ease); }
+.pb-post-card .pb-post-excerpt { font-size: 0.8rem; line-height: 1.55; }
+.pb-post-image img { filter: sepia(0.12); }
+/* the newest post leads */
+.pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child { grid-template-columns: minmax(0, 1fr) 15rem; padding-top: 0.6rem; border-top: 0; }
+.pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child .pb-post-title { font-size: 1.9rem; line-height: 1.12; letter-spacing: -0.02em; }
+.pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child .pb-post-excerpt { font-size: 0.9rem; }
+@media (max-width: 40em) {
+  .md-typeset a.pb-post-card,
+  .pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .md-typeset .pb-post-card .pb-post-title { font-size: 1.15rem; }
+  .pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child .pb-post-title { font-size: 1.45rem; }
+}
+
+/* ---------- the climb: opening of the FDE textbook ----------
+   Base: a title, a still and the chapters as a list. .is-live (climb.js): one screen that
+   stays while the page scrolls past it, and the scroll walks the route. */
+.climb { position: relative; width: 100vw; margin: 0 0 0 calc(50% - 50vw); }
+.climb__stage { margin-inline: var(--frame); }
+.climb :is(canvas, .climb__marks, .climb__controls) { display: none; }
+.climb__head { padding: 2rem 0 1rem; }
+.md-typeset .climb__head p { max-width: 24rem; margin: 1.1rem 0 0; color: var(--pb-muted); font-size: 1.05rem; line-height: 1.5; }
+.climb__still { display: block; width: 100%; height: auto; }
+.md-content .md-typeset .climb__lines { margin: 1.5rem 0 3rem; padding: 0; list-style: none; }
+.md-content .md-typeset .climb__lines > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; margin: 0 !important; padding: 0.7rem 0; border-top: 1px solid var(--pb-line); }
+.md-typeset .climb__lines p { margin: 0; }
+.climb__more { font-size: 0.75rem; }
+.climb__more span { color: var(--pb-muted); }
+
+.climb.is-live { height: 860vh; }
+.is-live .climb__stage { position: sticky; top: 0; margin: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.is-live .climb__still { display: none; }
+.is-live .climb__canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--ease); }
+.is-drawn .climb__canvas { opacity: 1; }
+.is-live .climb__marks { display: block; position: absolute; inset: 0; pointer-events: none; }
+.is-live :is(.climb__head, .climb__lines) {
+  position: absolute; left: var(--frame); margin: 0 !important; width: min(21rem, 100vw - 2.4rem); margin: 0; padding: 0;
+}
+.is-live .climb__head { top: 24%; will-change: opacity, transform; }
+.md-typeset .is-live .climb__head .pb-post-title { font-size: clamp(1.9rem, 1rem + 3vw, 3.1rem); }
+.md-typeset .is-live .climb__lines { top: 0; height: 100%; pointer-events: none; }
+.md-typeset .is-live .climb__lines > li { position: absolute; top: 28%; left: 0; width: 100%; display: none; padding: 0; border: 0; margin: 0 !important; }
+.md-typeset .is-live .climb__lines > li.is-on { display: block; }
+.md-typeset .is-live .climb__say { font-size: clamp(1.15rem, 0.8rem + 1.2vw, 1.6rem); line-height: 1.28; letter-spacing: -0.01em; text-wrap: pretty; }
+.climb__say span { opacity: 0; }
+.md-typeset .is-live .climb__more { display: inline-block; margin-top: 1rem; opacity: var(--more, 0); pointer-events: auto; }
+.climb__more:is(a) span::before { content: ""; display: inline-block; width: 1.4rem; height: 0.05rem; margin: 0 0.6rem 0.28em; background: currentColor; }
+
+.climb__walker { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; fill: var(--pb-ink); overflow: visible; }
+.climb__flag { position: absolute; left: 0; top: 0; }
+.climb__flag i { position: absolute; left: -0.025rem; bottom: 0; width: 0.05rem; height: 3.3rem; background: var(--pb-ink); transform: scaleY(var(--grow, 0)); transform-origin: 50% 100%; }
+.climb__flag i::after { content: ""; position: absolute; left: 0; top: 0; width: 0.95rem; height: 0.62rem; background: #b14a30; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.md-typeset .climb__flag span {
+  position: absolute; left: 50%; bottom: 2.2rem; transform: translateX(-50%);
+  color: var(--pb-ink); font-size: 0.75rem; font-weight: 400; line-height: 1.2; white-space: nowrap;
+  opacity: 0; transition: opacity 0.6s var(--ease), color 0.3s var(--ease);
+  -webkit-text-stroke: 0.25rem color-mix(in srgb, var(--pb-page) 88%, transparent); paint-order: stroke fill;
+}
+.md-typeset .climb__flag b { color: #b14a30; font-weight: 600; }
+.climb__flag.is-named i { height: 1.8rem; }
+.climb__flag.is-named { pointer-events: auto; }
+.climb__flag.is-named span { opacity: 1; }
+.climb__flag:hover span { color: var(--pb-link); }
+
+.is-live .climb__controls {
+  position: absolute; left: var(--frame); right: var(--frame); bottom: 1.6rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem;
+  color: var(--pb-muted); font-size: 0.7rem; line-height: 1rem;
+}
+.climb__controls button { padding: 0.2rem 0; color: inherit; font: inherit; cursor: pointer; transition: color 0.3s var(--ease); }
+.climb__controls button:hover { color: var(--pb-link); }
+.climb__controls button:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 3px; }
+.climb__controls svg { width: 0.6rem; height: 0.6rem; margin-right: 0.45rem; fill: none; stroke: currentColor; stroke-width: 1; vertical-align: -0.03rem; }
+.climb__controls .i-pause, .is-playing .i-play { display: none; }
+.is-playing .i-pause { display: inline; }
+.climb__hint { transition: opacity 0.6s var(--ease); }
+.is-started .climb__hint { opacity: 0; }
+.climb__steps { display: flex; gap: 0.3rem; margin-left: auto; }
+.climb__steps button { position: relative; width: 2.2rem; height: 1.4rem; padding: 0; }
+.climb__steps button::before, .climb__steps button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 0.1rem; background: color-mix(in srgb, var(--pb-ink) 22%, transparent); }
+.climb__steps button::after { background: #b14a30; transform: scaleX(var(--fill, 0)); transform-origin: 0 50%; }
+
+@media (max-width: 759px) {
+  .is-live .climb__head { top: 59%; }
+  .md-typeset .is-live .climb__head .pb-post-title { font-size: 1.65rem; }
+  .md-typeset .is-live .climb__head p { margin-top: 0.7rem; font-size: 0.85rem; line-height: 1.4; }
+  .md-typeset .is-live .climb__lines > li { top: 60%; }
+  .climb__hint { display: none; }
+  .md-content .md-typeset .climb:not(.is-live) .climb__lines > li { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .md-content .md-typeset .climb__still { width: 124%; max-width: none; margin-left: -12%; }
+  .climb__steps { width: 100%; margin: 0; order: -1; }
+  .climb__steps button { flex: 1; }
+  .md-typeset .climb__flag span { font-size: 0.62rem; }
 }

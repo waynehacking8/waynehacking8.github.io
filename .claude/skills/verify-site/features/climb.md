@@ -1,0 +1,26 @@
+# The climb that opens the FDE textbook
+
+`/blog/forward-deployed-engineering/` (front matter `hero: climb`) opens with a drawn mountain that
+fills the first screen. Scrolling walks the route past six flags, one per chapter, and ends on the
+whole map. `overrides/partials/climb.html` holds the content, `docs/javascripts/climb.js` the scene,
+`tools/figs/climb/bake.mjs` makes the height map, the shading and the route.
+
+## Sub-features
+
+- `climb-scroll` shows one line of text per chapter, tied to the scroll position.
+- `climb-controls` are auto-play and pause, skip to the text, and seven step buttons.
+- `climb-flags` open their chapter from the whole map.
+- `climb-plain` shows a still and a list of chapter links with less motion, without JavaScript or without WebGL2.
+
+## Driving it with ego-browser
+
+Run `drive.sh BASE scripts/climb.mjs verification/runs/DATE-climb`. `climb.json` has `"pass": true`.
+Look at `climb-less-motion.png` and `climb-no-script.png`, and at captures of the scene itself at
+1470 and 390 px: the script checks states and boxes, not looks.
+
+## Gotchas
+
+- A line that is off keeps its last inline opacity; only `.is-on` says whether it shows.
+- After a change to the scene, capture the whole map again for `docs/assets/climb/still.webp` with
+  the page parts and browser extensions hidden, and match its paper to the page (#faf1dc).
+- Bump `?v=` of climb.js in the partial with every change to it.

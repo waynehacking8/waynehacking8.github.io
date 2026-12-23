@@ -74,13 +74,12 @@
     // Mermaid diagrams render only on a full page load (Material runs them on its own
     // document$ stream, which a .pb-main swap never triggers), so load those pages fully.
     if (newMain.querySelector("pre.mermaid")) return false;
-    disconnectArticleToc();
+    if (leaveArticle) leaveArticle.abort();
     normalizeMediaUrls(newMain, url);
     if (window.MathJax && typeof window.MathJax.typesetClear === "function") {
       window.MathJax.typesetClear([curMain]);
     }
     curMain.replaceWith(newMain);
-    syncSidebarToc(true);
     document.title = doc.title;
     var canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = url.href;
@@ -120,7 +119,7 @@
       }
       return transition.then(function () {
         init();
-        var heading = document.querySelector(".pb-page-title");
+        var heading = document.querySelector(".pb-page-title, .pb-post-title");
         if (heading) {
           heading.setAttribute("tabindex", "-1");
           heading.focus({ preventScroll: true });
@@ -174,32 +173,7 @@
   /* pbb's phone profile strip retracts on scroll-down and returns on
      scroll-up. Bound once to window, so it survives .pb-main swaps. */
   var stripArmed = false;
-  var articleTocObserver = null;
-  var articleTocScroll = null;
-  var articleTocMedia = window.matchMedia("(min-width: 1024px)");
-  var articleTocMediaArmed = false;
-  var articleTocFit = null;
 
-  /* The profile rail is sticky, so the whole rail must fit the window: a long
-     table of contents otherwise runs below the screen and only comes into view
-     when the page ends and the rail scrolls up (Wayne, 2026-12-14). The
-     desktop TOC box gets the height left under the profile and scrolls inside;
-     the active entry is kept in view. */
-  function fitDesktopToc(box) {
-    var side = document.querySelector(".pb-side");
-    if (!box || !side) return;
-    var top = parseFloat(getComputedStyle(side).top) || 0;
-    var offset = box.getBoundingClientRect().top - side.getBoundingClientRect().top;
-    box.style.maxHeight = Math.max(120, window.innerHeight - top - offset - 16) + "px";
-  }
-
-  function keepTocLinkInView(box, link) {
-    if (!box || !link || box.scrollHeight <= box.clientHeight) return;
-    var b = box.getBoundingClientRect();
-    var r = link.getBoundingClientRect();
-    if (r.top < b.top + 8) box.scrollTop -= b.top + 8 - r.top;
-    else if (r.bottom > b.bottom - 8) box.scrollTop += r.bottom - (b.bottom - 8);
-  }
   function syncProfileHeight() {
     var profile = document.querySelector(".pb-side");
     if (!profile) return;
@@ -243,107 +217,95 @@
     catch (error) { return hash.slice(1); }
   }
 
-  function disconnectArticleToc() {
-    if (articleTocObserver) {
-      articleTocObserver.disconnect();
-      articleTocObserver = null;
-    }
-    if (articleTocScroll) {
-      window.removeEventListener("scroll", articleTocScroll);
-      articleTocScroll = null;
-    }
-    document.querySelectorAll('.pb-article-toc a').forEach(function (link) {
-      link.classList.remove("pb-toc-active");
-      link.removeAttribute("aria-current");
-    });
-  }
-
-  function syncSidebarToc(clearWhenMissing) {
-    var slot = document.querySelector(".pb-sidebar-toc-slot");
-    if (!slot) return;
-    var template = document.querySelector(".pb-main > .pb-article-toc-template");
-    if (template && (clearWhenMissing || !slot.firstElementChild)) {
-      slot.replaceChildren(template.content.firstElementChild.cloneNode(true));
-    }
-    else if (clearWhenMissing) slot.replaceChildren();
-    /* soft navigation keeps the sidebar, so its compact state follows the TOC here */
-    var side = slot.closest(".pb-side");
-    if (side) side.classList.toggle("pb-side--compact", !!slot.querySelector(".pb-article-toc--desktop"));
-    /* and so does the post state, which hides the photo (main.html sets it on a full load) */
-    if (side) side.classList.toggle("pb-side--post", !!document.querySelector(".pb-main > .pb-post-title"));
-  }
-
-  function initArticleToc() {
-    disconnectArticleToc();
-    syncSidebarToc(false);
-    var toc = articleTocMedia.matches
-      ? document.querySelector(".pb-sidebar-toc-slot .pb-article-toc--desktop")
-      : document.querySelector(".pb-main .pb-article-toc--mobile");
-    if (!toc) return;
-    var desktopBox = articleTocMedia.matches ? toc : null;
-    if (articleTocFit) window.removeEventListener("resize", articleTocFit);
-    articleTocFit = null;
-    if (desktopBox) {
-      articleTocFit = function () { fitDesktopToc(desktopBox); };
-      articleTocFit();
-      window.addEventListener("resize", articleTocFit);
-      /* the name and CJK web fonts can land after this and change the profile height */
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(articleTocFit);
-    }
-    var links = toc.querySelectorAll('a[href^="#"]');
-    if (!links.length) return;
-    var byId = new Map();
-    links.forEach(function (link) {
-      var id = decodeHash(link.hash);
-      if (!byId.has(id)) byId.set(id, []);
-      byId.get(id).push(link);
-    });
-    var headings = Array.from(byId.keys()).map(function (id) {
-      return document.getElementById(id);
-    }).filter(Boolean);
-    var setActive = function (id) {
-      links.forEach(function (link) {
-        var active = decodeHash(link.hash) === id;
-        link.classList.toggle('pb-toc-active', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-        if (active) keepTocLinkInView(desktopBox, link);
+  /* The bar at the top of a post: it names the section on screen, its rule fills with the
+     reading progress, and it folds out the contents. */
+  var leaveArticle = null;
+  function initBar() {
+    if (leaveArticle) leaveArticle.abort();
+    var bar = document.querySelector(".pb-bar");
+    if (!bar) return;
+    leaveArticle = new AbortController();
+    var on = { signal: leaveArticle.signal, passive: true };
+    var box = bar.querySelector("details");
+    var number = bar.querySelector(".pb-bar__n");
+    var title = bar.querySelector(".pb-bar__t");
+    var end = document.querySelector(".pb-series, .pb-post-meta");
+    var parts = Array.from(box.querySelectorAll('a[href^="#"]')).map(function (link) {
+      var top = link.closest(".pb-bar__box > ol > li").firstElementChild;
+      return { link: link, section: top, heading: document.getElementById(decodeHash(link.hash)) };
+    }).filter(function (part) { return part.heading; });
+    var sections = Array.from(new Set(parts.map(function (part) { return part.section; })));
+    var current;
+    function update() {
+      var line = bar.offsetHeight + 0.3 * window.innerHeight, now = null;
+      parts.forEach(function (part) { if (part.heading.getBoundingClientRect().top <= line) now = part; });
+      /* a stuck bar reports the scroll position as its own, so measure what stands above it */
+      var from = bar.previousElementSibling.getBoundingClientRect().bottom + window.scrollY;
+      var to = end.getBoundingClientRect().top + window.scrollY - window.innerHeight;
+      bar.style.setProperty("--read", Math.min(1, Math.max(0, (window.scrollY - from) / Math.max(1, to - from))).toFixed(4));
+      bar.classList.toggle("is-stuck", bar.getBoundingClientRect().top <= 0);
+      if (now === current) return;
+      current = now;
+      parts.forEach(function (part) {
+        part.link.classList.toggle("pb-toc-active", part === now);
+        if (part === now) part.link.setAttribute("aria-current", "location");
+        else part.link.removeAttribute("aria-current");
       });
-      /* Only the current section's subsections are listed, so even long posts need no scrolling;
-         mark the current entry's list item and its ancestors open. */
-      toc.querySelectorAll("li.pb-toc-open").forEach(function (li) { li.classList.remove("pb-toc-open"); });
-      var current = toc.querySelector("a.pb-toc-active");
-      for (var li = current && current.parentElement; li && toc.contains(li); li = li.parentElement) {
-        if (li.tagName === "LI") li.classList.add("pb-toc-open");
-      }
-      if (current) keepTocLinkInView(desktopBox, current);
-    };
-    if (headings[0]) setActive(headings[0].id);
-    if (!headings.length || typeof IntersectionObserver === "undefined") return;
-    var update = function () {
-      var current = headings[0];
-      headings.forEach(function (heading) {
-        if (heading.getBoundingClientRect().top <= 150) current = heading;
-      });
-      if (current) setActive(current.id);
-    };
-    articleTocObserver = new IntersectionObserver(update, { rootMargin: '-120px 0px -65% 0px' });
-    headings.forEach(function (heading) { articleTocObserver.observe(heading); });
-    /* A jump (scrollbar drag, End key) can carry a heading past the observer's band without
-       ever intersecting it, so a scroll listener settles the current section too. */
+      /* a title that brings its own number keeps it */
+      var text = now ? now.section.textContent.trim() : "Contents";
+      number.textContent = now && !/^\d/.test(text) ? String(sections.indexOf(now.section) + 1).padStart(2, "0") : "";
+      title.textContent = text;
+    }
     var pending = false;
-    articleTocScroll = function () {
+    function queue() {
       if (pending) return;
       pending = true;
       requestAnimationFrame(function () { pending = false; update(); });
-    };
-    window.addEventListener("scroll", articleTocScroll, { passive: true });
+    }
+    window.addEventListener("scroll", queue, on);
+    window.addEventListener("resize", queue, on);
+    document.addEventListener("click", function (e) {
+      if (box.open && (!box.contains(e.target) || e.target.closest("a"))) box.open = false;
+    }, on);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && box.open) { box.open = false; box.firstElementChild.focus(); }
+    }, on);
+    update();
   }
 
-  function initArticleTocMedia() {
-    if (articleTocMediaArmed) return;
-    articleTocMediaArmed = true;
-    articleTocMedia.addEventListener("change", initArticleToc);
+  /* Figures and tables below the fold ease in once, when the reader reaches them. */
+  function initReveal() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        seen.unobserve(entry.target);
+        entry.target.classList.remove("pb-await");
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".pb-main--post > :is(figure, .md-typeset__scrollwrap), .pb-main--post > p > img").forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add("pb-ease", "pb-await");
+      seen.observe(el);
+    });
+  }
+
+  function initClimb() {
+    var climb = document.querySelector("[data-climb]");
+    if (!climb || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    /* the first screen lies under the name row and starts at the top edge of the page */
+    function fit() {
+      climb.style.marginTop = "0";
+      climb.style.marginTop = -(climb.getBoundingClientRect().top + window.scrollY) + "px";
+    }
+    climb.classList.add("is-live");
+    fit();
+    window.addEventListener("resize", fit, { signal: leaveArticle.signal });
+    import(climb.dataset.climb).then(function (scene) { return scene.mount(climb); }).catch(function (error) {
+      console.warn(error);
+      climb.classList.remove("is-live");
+      climb.style.marginTop = "";
+    });
   }
 
   /* On a phone, a table with three or more text-heavy columns squeezes each
@@ -414,11 +376,12 @@
   function init() {
     initRouter();
     initStrip();
-    initArticleTocMedia();
-    initArticleToc();
+    initBar();
+    initClimb();
     renderMath(document.querySelector(".pb-main"));
     breakLongCode(document);
     labelTables(document);
+    initReveal();
     document.querySelectorAll("nav.md-code__nav").forEach(function (nav, index) {
       nav.setAttribute("aria-label", "Code block " + (index + 1) + " actions");
     });

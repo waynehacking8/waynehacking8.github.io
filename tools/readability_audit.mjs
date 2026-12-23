@@ -166,30 +166,31 @@ for (const width of WIDTHS) {
       }
       return out;
     });
-    // 17. Desktop article TOC runs below the window, or the current section's entry
-    // is out of view, while the page scrolls (the sticky rail must fit the window).
+    // 17. The contents bar of a post leaves the top of the window, or names no section, while the page scrolls.
     // 18. A section anchor lands in the URL while reading (navigation.tracking).
-    // 19. The desktop TOC needs its own scrollbar (Wayne wants every post's TOC whole on screen).
+    // 19. The unfolded contents run below the window, or need their own scrollbar on a desktop.
     const toc = await page.evaluate(async () => {
-      const box = document.querySelector(".pb-sidebar-toc-slot .pb-article-toc--desktop");
-      if (!box || box.getBoundingClientRect().height === 0) return {};
+      const bar = document.querySelector(".pb-bar");
+      if (!bar) return {};
       const out = {};
       const add = (k, v) => { (out[k] ||= []).push(v); };
       for (const f of [0.3, 0.6, 0.9]) {
-        window.scrollTo(0, f * (document.documentElement.scrollHeight - innerHeight));
-        await new Promise((r) => setTimeout(r, 600));
-        const b = box.getBoundingClientRect();
-        const side = document.querySelector(".pb-side").getBoundingClientRect();
-        if (side.top >= 0 && b.bottom > innerHeight + 1) add("tocBelowWindow", `${Math.round(b.bottom)}>${innerHeight} at ${f}`);
-        const act = box.querySelector("a.pb-toc-active");
-        if (act && side.top >= 0) {
-          const a = act.getBoundingClientRect();
-          if (a.top < b.top - 1 || a.bottom > b.bottom + 1) add("tocActiveHidden", act.textContent.trim().slice(0, 40));
-        }
+        window.scrollTo({ top: f * (document.documentElement.scrollHeight - innerHeight), behavior: "instant" });
+        await new Promise((r) => setTimeout(r, 200));
+        const top = bar.getBoundingClientRect().top;
+        const passed = bar.previousElementSibling.getBoundingClientRect().bottom < 0;
+        if (passed && Math.abs(top) > 1) add("barNotAtTop", `${Math.round(top)} at ${f}`);
+        if (passed && bar.scrollWidth > innerWidth + 1) add("barTooWide", `${bar.scrollWidth}>${innerWidth}`);
         if (location.hash) add("hashTracking", location.hash);
-        if (box.scrollHeight > box.clientHeight + 1) add("tocScrolls", `${box.scrollHeight - box.clientHeight}px at ${f}`);
       }
-      window.scrollTo(0, 0);
+      const box = bar.querySelector("details"), list = box.querySelector("ol");
+      if (!bar.querySelector(".pb-bar__n").textContent && bar.querySelector(".pb-bar__t").textContent === "Contents") add("barNamesNothing", "at 0.9");
+      box.open = true;
+      const b = list.getBoundingClientRect();
+      if (b.bottom > innerHeight + 1) add("tocBelowWindow", `${Math.round(b.bottom)}>${innerHeight}`);
+      if (innerWidth > 1000 && list.scrollHeight > list.clientHeight + 1) add("tocScrolls", `${list.scrollHeight - list.clientHeight}px`);
+      box.open = false;
+      window.scrollTo({ top: 0, behavior: "instant" });
       return out;
     });
     for (const [k, v] of Object.entries(toc)) (issues[k] ||= []).push(...v);

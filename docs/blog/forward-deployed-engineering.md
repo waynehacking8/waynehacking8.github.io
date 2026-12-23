@@ -3,6 +3,7 @@ description: "A textbook for the forward deployed engineer, organized by the fiv
 date: "2026-12-15"
 updated: "2026-12-23"
 language: "en"
+hero: climb
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -14,10 +15,6 @@ tags:
 An agent that works in a demo can still stall before it reaches production at a customer. The method Anthropic's forward deployed engineers (FDEs) use says: "In our experience, the build itself is rarely the long pole. Environment setup, system access, expert availability, scope definition, and sign-off are." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents))
 
 An FDE is a software engineer who works inside a customer's organization and builds the real system there ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)). The job runs from choosing a problem to handing a running system to the team that owns it. This textbook covers that whole path, one chapter for each phase.
-
-![Map of the textbook: foundations at base camp, then prioritize, discover and design, build and prove, go live and sustain, with an appendix](../assets/blog/fde/fde_map.png)
-
-*Figure 1. The route through the textbook. The five numbered stops are the phases of the method.*
 
 ## The backbone
 
