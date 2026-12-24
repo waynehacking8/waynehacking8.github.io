@@ -121,8 +121,8 @@ const tab = (page) => {
       const a = await state(); await page.click(many, { label: "add requests" }); await settled();
       const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("Many requests"), [a.count, b.count]);
     } },
-    { post: "meta-rl", steps: 5, has: [["0 of 10", "Nothing inside changes"], ["0 of 10", "9 of 10", "arm 2 pays"], ["arm 1: 0%", "arm 2: 100%"], ["9 of 10", "policy"], ["10 of 10", "Reads a hint"]], async own() {
-      await next(); await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView({ block: "center" }));
+    { post: "meta-rl", steps: 5, has: [["0 of 10", "Weightsfixed"], ["0 of 10", "9 of 10", "state: arm 2"], ["Belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "Reads a hint"]], async own() {
+      await next(); await page.evaluate(() => document.querySelector(".scene .toy").scrollIntoView({ block: "center" }));
       await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
       const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();

@@ -1,83 +1,147 @@
-/* The opening picture of the meta-RL post: the reader says which of two arms pays, and a rule that ignores the
-   rewards pulls ten times beside an agent that adapts. Each step keeps what the agent learned in another place.
-   The bandit is the post's own toy task. */
-import { mix, part, path, player, steps, text } from "/javascripts/scene.js";
+/* The opening picture of the meta-RL post: two arms as two machines, of which the reader says which one pays, and an
+   agent that pulls ten times. Each step keeps what the agent learned in another place: a box it sets down, the lever
+   of its belief, the cogs of its weights, or nowhere because a hint gave the task away. The two rows of buttons are
+   the pulls of a rule that ignores the rewards and of the agent. The bandit is the post's own toy task. */
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
-const PULLS = 10, FIRST = .9, EACH = .16;  // seconds: the first pull is slow, it is the one that teaches
-const ARM = [104, 296];  // where the two arms stand
+const PULLS = 10, EACH = .24, LEAN = .75, SUNK = -.11;  // SUNK: the button all under the floor
+const ARM = [-2.7, .7], STAND = [-1.3, -.7], LEVER = [-1.9, -.1], BACK = -1.6, WEIGHTS = 2.95;
+const ROWS = [.45, 1.6], NARROW = [.55, 2], pad = (i) => -2.15 + i * .44, TOP = 2.05, NAMES = -3.34;
+const GRADIENT = [.6, .27, .13];  // three steps, each smaller than the last
+const COGS = [[-.26, -.27], [.26, .12], [-.26, .51]];  // on the roof of the weights
 
-export function mount(root) {
-  const svg = root.querySelector("svg"), play = player(root);
-  let pays = 1, step = 0;
-  const dot = (x, y, r, c) => `<circle class="${c}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
-  const box = (x, y, w, h, c) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-  const knob = (x, y, turn) => dot(x, y, 11, "a") + path([[x, y], [x + 10 * Math.sin(turn), y - 10 * Math.cos(turn)]], "goal", 1);
-
-  /* What changes inside the agent. `know` runs from 0 (nothing yet) to 1, `t` is the clock. */
-  const inside = (know, t) => {
-    const arm = `arm ${pays + 1}`;
-    if (step === 0) return text(8, 108, "Weights", "strong") + [0, 1, 2, 3].map((i) => knob(106 + i * 32, 103, -.6 + i * .5)).join("")
-      + text(8, 148, "Nothing inside changes", "mute");
-    if (step === 1 || step === 4) {
-      // The loop: the state is handed from each pull to the next.
-      const a = Math.min(t, FIRST + EACH * 9) * 5, cx = 268, cy = 130;
-      const loop = `<ellipse class="wire" cx="${cx}" cy="${cy}" rx="92" ry="31"/>` + dot(cx + 92 * Math.cos(a), cy + 31 * Math.sin(a), 5, "ball");
-      return text(8, 108, "Weights", "strong") + [0, 1, 2, 3].map((i) => knob(20 + i * 30, 132, -.6 + i * .5)).join("") + text(8, 166, "fixed", "mute")
-        + loop + box(cx - 60, cy - 17, 120, 34, "a") + text(cx, cy + 5, know > .5 ? `${arm} pays` : "state: ?", "say") + text(cx, 93, "Recurrent state", "say");
-    }
-    if (step === 2) {
-      const share = mix(.5, pays ? 0 : 1, know), x = 20, w = 360;
-      return text(8, 104, "Belief: which arm pays?", "strong") + box(x, 112, w * share, 30, "data") + box(x + w * share, 112, w * (1 - share), 30, "launch") + box(x, 112, w, 30, "wire")
-        + path([[x + w * share, 108], [x + w * share, 146]], "hot", 1)
-        + text(x, 163, `arm 1: ${Math.round(share * 100)}%`) + text(x + w, 163, `arm 2: ${100 - Math.round(share * 100)}%`, "end");
-    }
-    // Three gradient steps, each smaller than the last.
-    const lean = (pays ? 1 : -1) * know, y = 150;
-    return text(8, 104, "Weights", "strong") + [0, 1, 2, 3, 4, 5].map((i) => knob(108 + i * 34, 99, -.6 + i * .3 + lean * (i % 2 ? 1.3 : .8))).join("")
-      + path([[20, y], [380, y]], "wire", 1) + path([[200, y - 9], [200, y + 9]], "wire", 1) + dot(200 + 172 * lean, y, 9, "ball")
-      + text(20, y - 14, "arm 1", "mute") + text(380, y - 14, "arm 2", "mute end") + text(200, y - 14, "policy", "say");
-  };
-
-  // The arms stay in the page, so a press and the keyboard focus survive the redraws.
-  svg.innerHTML = text(8, 13, "You decide which arm pays", "mute") + ARM.map((x, i) => `<g class="layer" data-arm="${i}" role="button" tabindex="0" aria-label="Make arm ${i + 1} the paying arm">`
-    + box(x - 72, 22, 144, 52, "a") + dot(x + 46, 48, 12, "ball") + text(x - 58, 46, `arm ${i + 1}`, "strong") + text(x - 58, 65, "") + "</g>").join("") + "<g></g>";
-  const arms = [...svg.querySelectorAll("[data-arm]")], rest = svg.lastChild;
-
-  const draw = () => {
-    arms.forEach((g, i) => {
-      const [face, coin, , says] = g.children, on = pays === i;
-      g.setAttribute("aria-pressed", on);
-      face.setAttribute("class", on ? "a" : "side"); coin.style.display = on ? "" : "none";
-      says.setAttribute("class", on ? "no strong" : "mute"); says.textContent = `pays ${on ? 1 : 0}`;
-    });
-    const leak = step === 4;
-    play(FIRST + EACH * (PULLS - 1) + .3, (t) => {
-      const done = t < FIRST ? 0 : Math.min(PULLS, 1 + Math.floor((t - FIRST) / EACH));
-      // What the agent knows: before the first pull for a leak, after it otherwise.
-      const know = leak ? part(t, .05, .5) : step === 3 ? [0, 1, 2].reduce((sum, i) => sum + [.6, .27, .13][i] * part(t, FIRST + i * .3, FIRST + i * .3 + .22), 0) : part(t, FIRST, FIRST + .4);
-      const fixed = Array.from({ length: PULLS }, () => 0), adapts = fixed.map((_, i) => i ? pays : leak ? pays : 0);
-      const row = (y, name, pulls, shown) => {
-        const got = pulls.slice(0, shown).filter((a) => a === pays).length;
-        return text(8, y, name, "strong") + text(392, y, shown ? `${got} of ${shown === PULLS ? PULLS : shown}` : "", "end strong")
-          + pulls.map((a, i) => {
-            const x = 25 + i * 38.9, hit = a === pays;
-            return i < shown ? dot(x, y + 22, 14, hit ? "ball" : "a") + text(x, y + 27, a + 1, "say") : dot(x, y + 22, 14, "rest");
-          }).join("");
-      };
-      // The first pull travels to its arm.
-      const flight = leak || step === 0 || t >= FIRST ? "" : dot(mix(25, ARM[0], part(t, .1, FIRST)), mix(292, 74, part(t, .1, FIRST)), 9, "ball");
-      const hint = leak && t < .7 ? dot(mix(ARM[pays], 268, part(t, 0, .6)), mix(74, 116, part(t, 0, .6)), 7, "ball") : "";
-      rest.innerHTML = inside(know, t)
-        + row(206, "Ignores the rewards", fixed, done)
-        + (step === 0 ? "" : row(270, leak ? "Reads a hint" : "Adapts", adapts, done))
-        + flight + hint;
-    });
-  };
-  const go = steps(root, (to) => { step = to; draw(); });
-  const choose = (arm) => { if (arm !== pays) { pays = arm; draw(); } };
-  arms.forEach((g, i) => {
-    g.onclick = () => choose(i);
-    g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(i); } };
+export async function mount(root) {
+  const choose = [...root.querySelectorAll("button[data-arm]")], average = root.querySelector("[data-avg]");
+  // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
+  const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(74vw, 32svh)" : ""; };
+  phone.addEventListener("change", low); low();
+  const world = await stage(root.querySelector(".toy"), () => (phone.matches ? { from: [0, 44], at: [-.2, 1.45, .2], wide: 9.3 } : { from: [0, 33], at: [-.2, .85, 0], wide: 9.4 }),
+    { cast: ["/assets/toys/metarl.glb", "/assets/toys/courier.glb"], reach: 7 });
+  const levers = ARM.map((x, a) => {
+    world.put("machine", [x, 0, BACK], { scale: 1.1, tap: `a${a}` });
+    return world.put("lever", [LEVER[a], 0, -.4], { scale: 1.6, tap: `a${a}` });
   });
+  world.put("machine", [WEIGHTS, 0, BACK], { scale: 1.1 });
+  const cogs = COGS.map(([x, z]) => world.put("cog", [WEIGHTS + x, 1.54, BACK + z], { scale: .6 }));
+  const policy = world.put("lever", [WEIGHTS, 0, -.15], { scale: 2.1 });
+  const hint = world.put("hint", [0, -2, -1], { scale: .85 });
+  const robot = world.actor("courier", [STAND[0], 0, -.75], { scale: 1.9 }), state = world.put("state", [0, -2, 0], { scale: .75 });
+  // Each place of a row has the button that paid and the one that missed; only one of the two is shown.
+  const rows = ROWS.map((z) => Array.from({ length: PULLS }, (_, i) => ({ paid: world.put("paid", [pad(i), 0, z], { scale: 1.3 }), miss: world.put("miss", [pad(i), 0, z], { scale: 1.3 }), hit: true, y: SUNK })));
+
+  let pays = 1, step = 0, t = 0;
+  const now = { x: STAND[0], lean: 0, turn: 0, hold: 0, hint: 0, walk: 0 };
+
+  /* What the agent does in this step: the arm and the time of each of its ten pulls, and when it knows the task. */
+  function plan() {
+    const leak = step === 4, fixed = step === 0;
+    const know = fixed ? Infinity : leak ? .5 : step === 3 ? 2 : 1.25;
+    const first = leak ? (pays ? 2.1 : 1.3) : .8;
+    const later = fixed ? first + EACH : leak ? first + EACH : (step === 3 ? 2.3 : 1.6) + (pays ? .9 : 0);
+    return { know, arm: (i) => fixed || (!i && !leak) ? 0 : pays, at: (i) => i ? later + (i - 1) * EACH : first };
+  }
+  const long = () => plan().at(PULLS - 1) + .8;
+  // The rule that ignores the rewards has played once the first step is over.
+  const pulled = (row, i) => row ? step > 0 && t >= plan().at(i) : step > 0 || t >= plan().at(i);
+  const paid = (row, i) => (row ? plan().arm(i) : 0) === pays;
+  const gradient = () => step === 3 ? GRADIENT.reduce((sum, s, i) => sum + s * part(t, 1 + i * .4, 1.3 + i * .4), 0) : 0;
+
+  function goals() {
+    const { know, arm, at } = plan();
+    let next = 0; while (next < PULLS - 1 && t > at(next) + .12) next++;
+    const to = step !== 0 && t > know + (step === 3 ? .1 : .2) ? STAND[pays] : STAND[step === 4 ? 0 : arm(next)];
+    const side = pays ? 1 : -1;
+    const lean = step === 0 ? -1 : step === 3 ? side * gradient() : t >= know ? side : 0;
+    return { x: to, lean, turn: gradient() * 4, hold: +((step === 1 || step === 4) && t >= know), hint: +(step === 4) };
+  }
+  const toward = (v, to, by) => v + Math.sign(to - v) * Math.min(Math.abs(to - v), by);
+  function move(dt) {
+    t = Math.min(long(), t + dt);
+    const g = goals(), was = now.x;
+    now.x = toward(now.x, g.x, dt * .8);
+    now.walk = toward(now.walk, +(Math.abs(now.x - was) > 1e-4), dt * 6);
+    now.lean = toward(now.lean, g.lean, dt * 2.5); now.turn = mix(now.turn, g.turn, 1 - Math.exp(-dt * 8));
+    now.hold = toward(now.hold, g.hold, dt * 1.6); now.hint = toward(now.hint, g.hint, dt * 1.8);
+    rows.forEach((row, r) => row.forEach((o, i) => {
+      // A button changes its color only while it is down.
+      const want = paid(r, i), up = pulled(r, i);
+      if (o.y <= SUNK + 1e-4) o.hit = want;
+      o.y = toward(o.y, up && o.hit === want ? 0 : SUNK, dt * .8);
+    }));
+  }
+  function settle() {
+    t = long();
+    const g = goals();
+    Object.assign(now, { x: g.x, lean: g.lean, turn: g.turn, hold: g.hold, hint: g.hint, walk: 0 });
+    rows.forEach((row, r) => row.forEach((o, i) => { o.hit = paid(r, i); o.y = pulled(r, i) ? 0 : SUNK; }));
+  }
+
+  function show() {
+    const { arm, at } = plan();
+    // How far into a pull each machine's lever is.
+    const down = [0, 0]; let pulling = 0;
+    for (let i = 0; i < PULLS; i++) {
+      const k = (t - at(i) + .1) / .22;
+      if (k > 0 && k < 1) { down[arm(i)] = Math.sin(k * Math.PI); pulling = Math.max(pulling, down[arm(i)]); }
+    }
+    levers.forEach((o, a) => { o.joint("handle").rotation.z = (a ? 1 : -1) * (.35 - .8 * down[a]); });
+    // The cogs turn and grow with each gradient step: the weights are no longer what they were.
+    const size = .6 + .14 * now.turn / 4;
+    cogs.forEach((o, i) => {
+      o.scale.setScalar(size); o.position.set(WEIGHTS + COGS[i][0] * size / .6, 1.44 + .15 * size, BACK + COGS[i][1] * size / .6);
+      o.rotation.y = (i % 2 ? -1 : 1) * now.turn + (i % 2 ? .3 : 0);
+    });
+    policy.joint("handle").rotation.z = -LEAN * now.lean;
+    hint.position.set(ARM[pays] + (pays ? 1 : -1.2), mix(-1.3, 0, part(now.hint, 0, 1)), -1.1);
+    // The robot faces the reader, turned towards the lever it pulls.
+    const near = (now.x - STAND[0]) / (STAND[1] - STAND[0]), face = mix(-1, 1, near);
+    robot.position.x = now.x; robot.rotation.y = mix(face, Math.sign(STAND[pays] - STAND[0] || 1) * 1.2, now.walk);
+    // What the state holds leaves the machine and is set down between the arms, on the side the agent is not on.
+    const k = part(now.hold, 0, 1), from = ARM[step === 4 ? pays : 0];
+    state.visible = k > .001;
+    state.position.set(mix(from, STAND[0] + STAND[1] - STAND[pays], k), mix(.3, 0, k) + Math.sin(k * Math.PI) * .8, mix(BACK, -1.15, k));
+    robot.act("walk", now.walk); robot.act("interact-right", (1 - now.walk) * pulling); robot.act("idle", (1 - now.walk) * (1 - pulling));
+    const z = phone.matches ? NARROW : ROWS;
+    rows.forEach((row, r) => row.forEach((o) => { o.paid.position.z = o.miss.position.z = z[r]; }));
+    for (const row of rows) for (const o of row) {
+      o.paid.visible = o.hit; o.miss.visible = !o.hit;
+      (o.hit ? o.paid : o.miss).slide("button", "y", o.y);
+    }
+    name();
+  }
+
+  function name() {
+    const knows = now.hold > .5;
+    ARM.forEach((x, a) => world.say(`arm${a}`, `Arm ${a + 1}<br><small>pays ${+(pays === a)}</small>`, [x, TOP, BACK]));
+    world.say("agent", `Agent<br><small>${step === 1 || step === 4 ? `state: ${knows ? `arm ${pays + 1}` : "?"}` : "10 pulls"}</small>`, [(ARM[0] + ARM[1]) / 2, TOP, BACK]);
+    world.say("weights", `Weights<br><small>${step === 3 ? "3 gradient steps" : "fixed"}</small>`, [WEIGHTS, TOP, BACK]);
+    const two = Math.round((now.lean + 1) * 50), share = two >= 50 ? `arm 2: ${two}%` : `arm 1: ${100 - two}%`;
+    world.say("policy", `${step === 2 ? "Belief" : "Policy"}<br><small>${two === 50 ? "50 : 50" : share}</small>`, [WEIGHTS, 0, .2], "toy__below");
+    world.say("hint", now.hint > .9 ? "Hint" : "", [ARM[pays] + (pays ? 1 : -1.2), 1.25, -1.1], "toy__hot");
+    const titles = ["Fixed rule", step === 4 ? "Reads a hint" : "Adapts"];
+    rows.forEach((row, r) => {
+      let shown = 0, got = 0;
+      row.forEach((o) => { if (o.y > SUNK / 2) { shown++; got += o.hit; } });
+      world.say(`row${r}`, `${titles[r]}<br><small>${shown ? `${got} of ${shown}` : "no pulls yet"}</small>`, [NAMES, 0, (phone.matches ? NARROW : ROWS)[r] + .3]);
+    });
+  }
+
+  function words() {
+    choose.forEach((b, a) => b.setAttribute("aria-pressed", pays === a));
+    average.textContent = step === 0 ? "5 of 10" : step === 4 ? "10 of 10" : "9.5 of 10";
+    if (world.still.matches) settle();
+    world.wake();
+  }
+  const go = steps(root, (to) => { step = to; t = 0; words(); });
+  const set = (arm) => { if (arm !== pays) { pays = arm; t = 0; words(); } };
+  choose.forEach((b, a) => { b.onclick = () => set(a); });
+  const { canvas } = world, under = (e) => { const tap = world.under(e); return tap ? +tap.slice(1) : -1; };
+  canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = under(e) >= 0 ? "pointer" : ""; });
+  canvas.addEventListener("click", (e) => { const a = under(e); if (a >= 0) set(a); });
+
   go(0);
+  const frame = (dt) => { if (dt) move(dt); robot.live(dt); show(); };
+  world.play(frame);
+  root.toy = { world, state: () => ({ pays, step, t }), frame: (seconds = 1 / 60) => { for (let s = 0; s < seconds; s += 1 / 60) move(1 / 60); frame(1 / 60); world.draw(); } };
 }
