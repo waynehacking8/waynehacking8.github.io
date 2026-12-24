@@ -5,7 +5,7 @@
 import { stage } from "/javascripts/toys.js";
 import { mix, part, steps } from "/javascripts/scene.js";
 
-const RATE = .3, START = [44, 262], CLIP = 46;
+const RATE = .3, START = [140, 250], CLIP = 46;
 const SHAPE = [[1, .1, .5], [.12, 1, .2], [.9, .16, -.7], [.2, .8, 1.1]];  // how steep each loss is along its two axes, and their turn
 const NEAR = [[214, 88], [156, 134], [209, 174], [268, 132]], FAR = [[118, 52], [196, 232], [352, 226], [338, 74]];
 const STEPS = [[0, 30, ""], [100, 30, ""], [100, 1, ""], [100, 30, "noise"], [100, 30, "mask"]];  // how far apart, local steps, protection
