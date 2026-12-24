@@ -109,7 +109,7 @@ const tab = (page) => {
       await slide(3); let s = await state(); check("kimi: reading less keeps less", s.words.includes("3 and 3"), s.words);
       await next();
       // The first column, taken by its floor and pulled up.
-      const [x, y] = await page.evaluate(() => { const root = document.querySelector(".scene"); root.querySelector(".toy").scrollIntoView({ block: "center" }); const { world } = root.toy, a = world.spot([-3.85, .34, -1.6]), c = world.canvas.getBoundingClientRect(); return [c.x + a[0] * c.width, c.y + a[1] * c.height]; });
+      const [x, y] = await page.evaluate(() => { const root = document.querySelector(".scene"); root.querySelector(".toy").scrollIntoView({ block: "center" }); const { world } = root.toy, a = world.spot([-3.85, .34, -2]), c = world.canvas.getBoundingClientRect(); return [c.x + a[0] * c.width, c.y + a[1] * c.height]; });
       await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 100); await page.mouse.move(x, y - 200); await page.mouse.up(); await settled(); s = await state(); check("kimi: pulling a channel back keeps the word in it", s.words.includes("still in 1 of 4") && s.on[0] === 3, s.words);
     } },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
@@ -137,7 +137,7 @@ const tab = (page) => {
       check("experts: an arrow key gives the experts a slot back and stays on the slider", await page.evaluate(() => document.activeElement.dataset.in === "room" && document.activeElement.value === "4"), "4 slots");
     } },
     { post: "inference-engines-talked-about", steps: 4, has: [["6 of 18", "on a Mac", "M3 or newer"], ["Strata's", "family"], ["8 of 18", "on RTX 40", "lots of RAM"], ["3 of 18", "on a server"]], async own() {
-      const lit = () => page.evaluate(() => [...document.querySelectorAll(".scene svg text.strong")].map((t) => t.textContent).slice(0, -1).filter((w) => !/ of 18|^on |^with /.test(w)).join(", "));
+      const lit = () => page.evaluate(() => document.querySelector(".scene [data-list]").textContent.replace(/ \([^)]*\)/g, ""));
       // Who runs where, as the post's table and last section say it.
       for (const [pick, names] of [
         ["mac", "Strata, ds4, MTPLX, Splash, Kapitsa, llama.cpp"], ["rtx50", "Xolotl, Strata, Basalt, NInfer, NInfer-all, Seppia, llama.cpp"],
@@ -145,7 +145,7 @@ const tab = (page) => {
         ["gtx", "NInfer-all, llama.cpp"], ["spark", "Strata, Basalt, NInfer, ds4, llama.cpp"], ["amd", "Strata, llama.cpp"], ["cpu", "openset-llm, llama.cpp"], ["server", "llama.cpp, vLLM, SGLang"],
       ]) {
         await page.click(`.scene [data-pick='${pick}']`, { label: `pick ${pick}` });
-        await until((pick) => document.querySelector(`.scene [data-pick='${pick}']`).getAttribute("aria-pressed") === "true" && document.querySelector(".scene svg .ball"), pick); await settled();
+        await until((pick) => document.querySelector(`.scene [data-pick='${pick}']`).getAttribute("aria-pressed") === "true" && document.querySelector(".scene [data-list]").textContent, pick); await settled();
         const seen = await lit(), s = await state();
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }

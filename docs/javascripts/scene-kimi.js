@@ -5,8 +5,9 @@ import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
 const COUNT = 8, MARK = 3, FADE = .15, ALL = 9;  // words; the one to remember; what is left at a channel's reach; "forgets nothing"
-const PITCH = 1.2, ROW = 2.1, BACK = -1.6, PAD = .172, PACE = .45;  // from word to word; the depths; a pad's top; seconds a word takes
+const PITCH = 1.2, ROW = 2.1, BACK = -2, PAD = .172, PACE = .45;  // from word to word; the depths; a pad's top; seconds a word takes
 const TALL = .55;  // the height of one box at scale one
+const LEAD = 1.02, CARRY = .2;  // the reader stands just past the word, and its pair leaves a moment later
 const HIGH = 1, MORE = .19;  // the height of the whole early word in a column, and of each newer word on top of it
 const STEPS = [null, [2, 2, 2, 2], [ALL, ALL, ALL, ALL], [1, 2, 4, ALL]];  // reach of each channel, in words
 const atX = (i) => (i - (COUNT - 1) / 2) * PITCH, colX = (c) => (c - 1.5) * 2.1 - .7;  // the columns leave the right end to the reader
@@ -15,7 +16,7 @@ export async function mount(root) {
   const sizeIn = root.querySelector("[data-in=size]"), sizeOut = root.querySelector("[data-size]");
   const reachIn = [...root.querySelectorAll("[data-in=reach]")], reachOut = [...root.querySelectorAll("[data-reach]")];
   const box = root.querySelector(".toy");
-  const world = await stage(box, (wide) => wide > 600 ? { from: [3, 38], at: [0, .7, 0], wide: 12.5 } : { from: [2, 42], at: [0, .7, .2], wide: 10.6 },
+  const world = await stage(box, (wide) => wide > 600 ? { from: [3, 38], at: [0, .7, 0], wide: 12.5 } : { from: [2, 42], at: [.45, .7, .2], wide: 11.2 },
     { cast: ["/assets/toys/worker.glb", "/assets/toys/experts.glb", "/assets/toys/kimi.glb"], reach: 7 });
   let full = true, reach = [...STEPS[1]], shown = [...reach], size = COUNT, t = 0, held = null;
 
@@ -34,14 +35,14 @@ export async function mount(root) {
   pads.end();
   stretch(pads, [...Array(COUNT).keys()].filter((i) => i !== MARK).map((i) => [[atX(i), 0, ROW], [1.85, PAD * 1.1 / TALL, 2.2]]));
   world.put("gone", [atX(MARK), 0, ROW], { scale: 1.1 });
-  const reader = world.actor("worker", [atX(0), 0, .75], { scale: 1.7 });
+  const reader = world.actor("worker", [atX(0) + LEAD, 0, .75], { scale: 1.7 });
   /* The boxes: the words, a key and a value of each kept in a wall, and the four columns of the state. */
   const boxes = world.many("kvbox", COUNT * 3 + 4, "tall"), rust = world.many("mark", 7, "tall");
   const floors = world.many("plate", 4, "tall");
   const TOP = PAD * 2;  // a column's floor
 
   let head = 0, state = 0;  // the word being read, with its share; how far the state has taken the wall's place
-  const whole = () => (size - 1) * PACE + .6;
+  const whole = () => (size - 1) * PACE + .8;
   function move(dt) {
     t = Math.min(whole(), t + dt);
     const still = world.still.matches, ease = still ? 1 : 1 - Math.exp(-dt * 7);
@@ -49,7 +50,7 @@ export async function mount(root) {
     state = mix(state, +!full, ease);
     shown = shown.map((n, c) => mix(n, reach[c], ease));
     const walking = !still && head < size - 1 ? 1 : 0;
-    reader.position.x = mix(reader.position.x, atX(head), still ? 1 : 1 - Math.exp(-dt * 10));
+    reader.position.x = mix(reader.position.x, atX(head) + LEAD, still ? 1 : 1 - Math.exp(-dt * 10));
     reader.act("holding-both", 1 - walking); reader.act("idle", walking); reader.live(dt);
   }
 
@@ -65,10 +66,10 @@ export async function mount(root) {
     const last = Math.floor(head + 1e-6), wall = 1 - state;
     boxes.begin(); rust.begin(); floors.begin();
     for (let i = 0; i < COUNT; i++) if (read(i) > .01) (i === MARK ? rust : boxes).add([atX(i), PAD * 1.1, ROW], 0, 1.1 * read(i));
-    // Each kept pair leaves the word, passes over the reader and lands on the wall, one after another.
+    // Each kept pair leaves the word behind the reader and lands on the wall as one stack, one pair after another.
     for (let i = 0; i < COUNT; i++) [0, 1].forEach((j) => {
-      const k = part(t, i * PACE + j * .12, i * PACE + .5 + j * .12), s = 1.1 * wall * part(k, 0, .15);
-      if (s > .02) (i === MARK ? rust : boxes).add([atX(i), mix(PAD * 1.1, j * .606, k) + Math.sin(Math.PI * k) * 2.4, mix(ROW, BACK, k)], 0, s);
+      const k = part(t, i * PACE + CARRY, i * PACE + CARRY + .5), s = 1.1 * wall * part(k, 0, .15);
+      if (s > .02) (i === MARK ? rust : boxes).add([atX(i), mix(PAD * 1.1, 0, k) + j * .606 * part(k, 0, .15) + Math.sin(Math.PI * k) * .7, mix(ROW, BACK, k)], 0, s);
     });
     // The stacks go in last, so that stretch() finds them at the end of each batch.
     const high = [[], [], []];
@@ -81,13 +82,19 @@ export async function mount(root) {
     boxes.end(); rust.end(); floors.end();
     stretch(rust, high[0]); stretch(boxes, high[1]); stretch(floors, high[2]);
 
-    world.say("early", "early word", [atX(MARK), 0, ROW + .55], "toy__below toy__hot");
-    // The names of the channels wait until the reader has walked through their place.
+    const still = reach.filter((r) => left(r, MARK) > .25).length, lost = !full && seen() && !still;
+    // Names on one line of the screen: the camera looks a little from the side, so the ground they stand on slopes.
+    const narrow = box.clientWidth <= 600, slope = Math.tan((narrow ? 2 : 3) * Math.PI / 180), line = (x, z) => [x, 0, z - x * slope];
+    const name = (key, words, under, at, kind = "toy__below") => world.say(key, words && `${words}<br><small>${under}</small>`, at, kind);
+    name("early", "early word", lost ? "gone" : "", line(atX(MARK), ROW + .55), lost ? "toy__below toy__late" : "toy__below");
+    name("text", "the text", `${size} words`, line(atX(.5), ROW + .55));
+    // The names behind wait until the reader has walked through their place.
+    const done = head >= size - 1;
+    name("kept", full && done && state < .5 ? "kept" : "", `${size} keys, ${size} values`, line(0, BACK + .75));
     for (let c = 0; c < 4; c++) {
       const r = reach[c], words = r >= ALL ? "keeps all" : `${Math.round(r)} word${Math.round(r) > 1 ? "s" : ""}`;
-      world.say(`reach${c}`, full || state < .5 || head < size - 1 ? "" : words, [colX(c), 0, BACK + 1.4], "toy__below");
+      name(`reach${c}`, !full && state >= .5 && done ? `${narrow ? "ch." : "channel"} ${c + 1}` : "", words, line(colX(c), BACK + 1.15));
     }
-    const still = reach.filter((r) => left(r, MARK) > .25).length;
     put(out.first, full ? "Token 1,000,000" : "Early word");
     put(out.then, full ? "reads 999,999" : seen() ? `still in ${still} of 4` : "not read yet");
     put(out.more, full ? box.clientWidth > 600 ? "Keys and values kept" : "Keys and values" : "State");
