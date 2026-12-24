@@ -1,23 +1,23 @@
-# waynehacking8.github.io
+# wayne.is-a.dev
 
-Personal website / portfolio for **Wei Cheng (Wayne) Chiu** — built with
-[MkDocs Material](https://squidfunk.github.io/mkdocs-material/).
+The personal site of Wei Cheng (Wayne) Chiu, built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/).
 
-Structure: About · Experiences · Publications · Projects · Talks · Patches · Blog.
+| Folder | What it holds |
+| --- | --- |
+| `docs/` | the pages and everything that is published |
+| `overrides/` | our templates |
+| `hooks/` | what the build adds: live counts, icons, figures, versions |
+| `cv/` | the source of the CV |
+| `tools/` | makes what is in `docs/`: posts, figures, fonts, research |
+| `tests/` | the unit tests |
+| `wiki/` | how each part works, which files it owns and what checks it |
+| `.claude/skills/verify-site/` | the browser checks |
 
-## Run locally
 ```bash
-python3.12 -m venv .venv && source .venv/bin/activate   # Python 3.12; 3.9 cannot install requirements.txt
-pip install -r requirements.txt
-mkdocs serve            # http://127.0.0.1:8000
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/mkdocs serve                                # http://127.0.0.1:8000
+.venv/bin/python -m unittest discover -s tests
+.claude/skills/verify-site/scripts/check.sh           # needs ego-browser, or npm ci in its scripts/ci folder
 ```
 
-## Verify
-`.claude/skills/verify-site/` builds the working tree, serves it on a local port and drives
-it in ego-browser (table of contents, blog filter, translation boxes, readability audit),
-keeping screenshots and results under `verification/runs/`. Start with its `SKILL.md`.
-
-## Deploy
-A push to `main` triggers `.github/workflows/deploy.yml`, which builds the site with
-`mkdocs build --strict` and publishes it with `actions/deploy-pages`. The published site is
-https://wayne.is-a.dev/.
+A push to `main` is built, checked and published by `.github/workflows/deploy.yml`.
