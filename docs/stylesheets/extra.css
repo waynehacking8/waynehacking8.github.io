@@ -855,6 +855,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .scene .ring.clip { stroke: var(--pb-ink); stroke-dasharray: 3 3; }
 .scene .goal { fill: none; stroke: var(--pb-ink); stroke-width: 2.4; }
 .scene .masked { stroke-dasharray: 5 4; }
+.scene--engines .scene__try button { flex: 1 0 30%; }
 
 .scene:not(.is-live) .scene__try { display: none; }
 .scene__try { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; align-items: center; max-width: 30rem; margin-top: 0.8rem; font-size: 0.8rem; }
@@ -875,6 +876,8 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .md-typeset .is-live .scene__title { margin: 0.1rem 0 0.35rem; font-size: 1.3rem; }
   .md-typeset .scene.is-live li p:last-child { font-size: 0.85rem; line-height: 1.5; }
   .scene__steps { margin-top: 0.4rem; }
+  .scene--engines:has(.scene__try) svg { max-height: 44svh; }
+  .scene--engines .scene__try button { flex-basis: 18%; }
 }
 
 /* ---------- the climb: opening of the FDE textbook ----------

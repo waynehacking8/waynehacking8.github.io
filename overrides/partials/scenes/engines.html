@@ -1,0 +1,32 @@
+{# Opening picture of the engines post (front matter `hero: engines`), drawn by javascripts/scene-engines.js. #}
+<figure class="scene scene--engines" data-scene="/javascripts/scene-engines.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 340 310" font-size="13" role="img" aria-label="Eighteen inference engines as lines from the month each started, with forks from Strata and Basalt. Picking a machine lights the engines that run on it."></svg>
+    <div class="scene__try">
+      <button type="button" data-pick="mac" aria-pressed="false">Mac</button>
+      <button type="button" data-pick="rtx50" aria-pressed="false">RTX 50</button>
+      <button type="button" data-pick="rtx40" aria-pressed="false">RTX 40</button>
+      <button type="button" data-pick="rtx30" aria-pressed="false">RTX 3090</button>
+      <button type="button" data-pick="gtx" aria-pressed="false">GTX 8 GB</button>
+      <button type="button" data-pick="spark" aria-pressed="false">DGX Spark</button>
+      <button type="button" data-pick="amd" aria-pressed="false">AMD card</button>
+      <button type="button" data-pick="cpu" aria-pressed="false">No GPU</button>
+      <button type="button" data-pick="server" aria-pressed="false">GPU server</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Which engine runs on your machine?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Most fit one kind of machine</p><p>Each line starts when its engine did: vLLM and llama.cpp in 2023, SGLang in 2024, the rest in 2026.</p></li>
+      <li><p class="scene__title">Five grew from Strata's code</p><p>Basalt and Xolotl come from Strata, Basalt-Ada and Adamant from Basalt. Halocline took code from both.</p></li>
+      <li><p class="scene__title">Your machine narrows the list</p><p>Pick a machine. A lit line runs on it, and a red note says what else it takes.</p></li>
+      <li><p class="scene__title">Many users need a server</p><p>For many users at once, use vLLM or SGLang. For everything else, there is llama.cpp.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Pick a machine to light the engines that run on it, as this post lists them. An engine may run on more than is lit.<span class="pb-cap-src">Image source: drawn by me from the READMEs cited below.</span></figcaption>
+</figure>

@@ -108,6 +108,20 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector('.scene [data-drag="kv"]').focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector('.scene [data-drag="kv"]').getAttribute("aria-valuenow") === "4"); await settled();
       check("experts: an arrow key moves the wall and stays on it", await page.evaluate(() => document.activeElement.dataset.drag === "kv" && document.activeElement.getAttribute("aria-valuenow") === "4"), "4 slots");
     } },
+    { post: "inference-engines-talked-about", steps: 4, has: [["18 engines,", "Dec 2026"], ["Strata's", "family"], ["8 of 18", "on RTX 40", "4090, 110 GB RAM"], ["3 of 18", "on a server"]], async own() {
+      const lit = () => page.evaluate(() => [...document.querySelectorAll(".scene svg text.strong")].map((t) => t.textContent).slice(0, -1).filter((w) => !/ of 18|^on |^with /.test(w)).join(", "));
+      // Who runs where, as the post's table and last section say it.
+      for (const [pick, names] of [
+        ["mac", "Strata, ds4, MTPLX, Splash, Kapitsa, llama.cpp"], ["rtx50", "Strata, Basalt, NInfer, NInfer-all, Seppia, llama.cpp"],
+        ["rtx40", "Xolotl, Strata, Basalt-Ada, Adamant, Halocline, NInfer-all, Seppia, llama.cpp"], ["rtx30", "Strata, NInfer-all, Seppia, llm.asm, llama.cpp"],
+        ["gtx", "NInfer-all, llama.cpp"], ["spark", "Strata, Basalt, NInfer, ds4, llama.cpp"], ["amd", "Strata, llama.cpp"], ["cpu", "openset-llm, llama.cpp"], ["server", "llama.cpp, vLLM, SGLang"],
+      ]) {
+        await page.click(`.scene [data-pick='${pick}']`, { label: `pick ${pick}` });
+        await until((pick) => document.querySelector(`.scene [data-pick='${pick}']`).getAttribute("aria-pressed") === "true" && document.querySelector(".scene svg .ball"), pick); await settled();
+        const seen = await lit(), s = await state();
+        check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
+      }
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };

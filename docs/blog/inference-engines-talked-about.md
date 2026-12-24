@@ -5,6 +5,7 @@ language: "en"
 image: "https://wayne.is-a.dev/assets/blog/inference-engines-talked-about/cover-video.jpg"
 tags:
   - Serving
+hero: engines
 ---
 # The inference engines people are talking about (December 2026)
 

@@ -85,6 +85,7 @@ python3 tools/vault_to_post.py "$NOTE" inference-engines-talked-about \
   --image "/assets/blog/inference-engines-talked-about/cover-video.jpg" \
   --link "推理引擎的七個設計啟發=inference-engine-lessons" \
   --replace "Each box names the GPUs the engine targets and what it adds.=>The notes name the GPUs each engine targets and what it adds." \
+  --hero engines \
   --tag Serving
 
 # The vault copies keep their white background; tint them like every other blog image.
