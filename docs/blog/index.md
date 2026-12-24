@@ -17,6 +17,15 @@ peak_from: northeast
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="one-engineer-many-agents/" data-tags="Agents,Architecture">
+<span class="pb-post-image"><img src="/assets/blog/one-engineer-many-agents/cover-claude-dev.png" alt="The cover of Anthropic's article How the Claude Code team does code review" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">How Many Agents One Engineer Can Run</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">Past a certain number, another coding agent only waits for the same person. A small queueing model shows where that limit lies, and what each of Boris Cherny's twelve Claude Code habits does to it.</span>
+<span class="pb-post-date">2026-12-25</span>
+</span>
+</a>
 <a class="pb-post-card" href="vllm-b12x-fc2-input-scale/" data-tags="Serving,CUDA">
 <span class="pb-post-image"><img src="/assets/blog/vllm-b12x/cover-vllm.png" alt="The vLLM logo" width="2400" height="1260" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
 <span class="pb-post-body">
