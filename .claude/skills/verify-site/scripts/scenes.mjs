@@ -69,10 +69,12 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView()); await page.click(".scene .name[data-step='4']", { label: "open the fourth layer" }); await settled();
       const s = await state(); check("poteto: a click on a layer opens it", s.count === "5 of 10" && s.on[0] === 4, s.count);
     } },
-    { post: "nccl-nvlink-bandwidth", steps: 5, has: [["launch 23.1 μs", "One all-reduce: 23.1 μs"], ["One all-reduce: 23.1 μs", "nothing saved"], ["One all-reduce: 13.7 μs", "was 23.1 μs"], ["launch 23.1 μs", "data 45.8 μs"], ["data 1.47 ms", "was 2.96 ms"]], async own() {
+    { post: "nccl-nvlink-bandwidth", steps: 5, has: [["23.1 μs", "0.02 μs"], ["23.1 μs", "0.01 μs"], ["13.7 μs", "23.1 μs"], ["68.9 μs", "45.8 μs"], ["1.49 ms", "1.47 ms", "2.96 ms"]], async own() {
       const said = await page.evaluate(() => document.querySelector(".scene ol").textContent);
       check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
-      await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
+      await slide(24); let s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
+      await slide(30); s = await state(); check("nccl: a 1 GB message is all data", s.words.includes("2.93 ms") && s.on[0] === 4, s.words);
+      await slide(13); await pull("graph", 0, 0); s = await state(); check("nccl: a tap on the robot records a graph", s.words.includes("13.7 μs") && s.on[0] === 2, s.words);
     } },
     { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["kept 5 minutes", "$12,000", "about $59,000"], ["kept 31 minutes", "$76,000"], ["kept a day", "$3.5 million"]], async own() {
       const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
