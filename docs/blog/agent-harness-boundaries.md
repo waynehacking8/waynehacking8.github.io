@@ -3,6 +3,7 @@ description: "Following one long task, a comparison of how three agent runtimes 
 date: "2026-09-15"
 updated: "2026-12-15"
 language: "en"
+hero: boundaries
 image: "https://wayne.is-a.dev/assets/blog/agent-runtime/cover-hermes.jpg"
 tags:
   - Architecture
@@ -12,14 +13,14 @@ tags:
 
 # Prime, Hermes, OpenClaw: Architecture Choices in Three Agent Runtimes
 
-<figure id="agent-runtime-overview" class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agent-runtime/fig_overview.svg" alt="Runtime architecture comparison of Prime Agent, Hermes Agent and OpenClaw 2.0" loading="eager" decoding="async">
-  <figcaption><strong>Figure 1.</strong> How the three runtimes take work proposed by the model, execute tools and keep the state needed later.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway</a>.</span></figcaption>
-</figure>
-
 A long agent task is a chain of handoffs, and the runtime boundary forms at each one. The model proposes an action, an external program runs it, and the result has to come back as context the next model call can use. If the task stops halfway, the system must also know what already ran. Three agent runtimes arrange this differently: Prime Agent, Hermes Agent and OpenClaw. Each puts the handoffs in different components, with different owners for the loop, the state and the permission checks.
 
 This post follows one program-repair task through the three. It compares where control lives, how state survives, where tool permission ends and which work can run in parallel. It then gives a four-line deployment review, and exercises apply that review.
+
+<figure id="agent-runtime-overview" class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/agent-runtime/fig_overview.svg" alt="Runtime architecture comparison of Prime Agent, Hermes Agent and OpenClaw 2.0" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> How the three runtimes take work proposed by the model, execute tools and keep the state needed later.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway</a>.</span></figcaption>
+</figure>
 
 ## The agent harness and its runtime
 

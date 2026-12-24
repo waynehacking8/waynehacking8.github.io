@@ -101,6 +101,13 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
       check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
     } },
+    { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["result not written", "files changed", "? kernel state", "? child registry", "? file side effects"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
+      await page.click(".scene [data-run]:nth-child(2)", { label: "pick Hermes" }); await next(); await settled();
+      let s = await state(); check("boundaries: Hermes has four things to confirm", ["? session write", "? index", "? memory scope", "? terminal backend"].every((x) => s.words.includes(x)), s.words);
+      await page.click(".scene [data-stop='0'] .reach", { label: "break at the model call" }); await settled();
+      s = await state(); check("boundaries: a break at the model call leaves the files alone", s.words.includes("files unchanged") && s.on[0] === 1, s.words);
+      await page.click(".scene [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
