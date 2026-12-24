@@ -1,0 +1,12 @@
+{
+  "name": "Wei-Cheng Chiu",
+  "short_name": "Wayne Chiu",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#faf1dc",
+  "theme_color": "#faf1dc",
+  "icons": [
+    { "src": "/assets/favicon-yushan.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/assets/icon-yushan-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
