@@ -855,6 +855,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .scene .ring.clip { stroke: var(--pb-ink); stroke-dasharray: 3 3; }
 .scene .goal { fill: none; stroke: var(--pb-ink); stroke-width: 2.4; }
 .scene .masked { stroke-dasharray: 5 4; }
+.scene .slop { fill: none; stroke: var(--pb-page); stroke-width: 1.4; }
 
 .scene:not(.is-live) .scene__try { display: none; }
 .scene__try { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; align-items: center; max-width: 30rem; margin-top: 0.8rem; font-size: 0.8rem; }

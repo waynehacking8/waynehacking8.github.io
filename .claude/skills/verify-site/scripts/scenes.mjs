@@ -101,6 +101,11 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
       check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
     } },
+    { post: "poteto-software-factory", steps: 4, has: [["you ask", "writes only", "you keep up"], ["auto", "writes only", "the heap keeps growing"], ["you ask", "writes and checks", "nothing waits for you"], ["auto", "writes and checks", "nothing waits for you"]], async own() {
+      const own = ".scene__try button";
+      await slide(2); let s = await state(); check("factory: the trigger alone grows the heap", s.on[0] === 1 && s.words.includes("the heap keeps growing"), s.words);
+      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && s.words.includes("nothing waits for you"), s.words);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };

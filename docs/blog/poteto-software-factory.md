@@ -2,6 +2,7 @@
 description: "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next."
 date: "2026-12-14"
 language: "en"
+hero: factory
 image: "https://wayne.is-a.dev/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png"
 tags:
   - Agents

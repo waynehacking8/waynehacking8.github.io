@@ -62,6 +62,7 @@ python3 tools/vault_to_post.py "$NOTE" poteto-software-factory \
   --description "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
   --image "/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" \
   --tag Agents --tag Architecture --tag Evals \
+  --hero factory \
   --link "poteto方法論_pstack與名詞解釋=poteto-seven-layers" \
   --link "Agent harness面試準備=agent-harness-design-frame" \
   --replace " ([[stream-quote-check_2026-12-14|the check]])=>" \
