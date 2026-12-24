@@ -52,3 +52,9 @@ rag factory kits/factory wrong=box-small:11.2>9.3,15.2>9.3 sound=box-small:11.2>
 rag-people people kits/people judge=character-robot@idle,interact-right judge-other=character-robot:5.3>9.2@idle,interact-right reader=character-female-a@idle,emote-yes,emote-no
 sampling factory kits/factory source=machine-window:9.3>11.3 bin=hopper-high-round:9.3>11.3
 sampling-flag factory kits/minigolf flag=flag-red:9.3>5.1,9.2>5.1
+fed-model people kits/people model=character-robot@idle,walk
+fed-a people kits/people a=character-female-b@idle,walk
+fed-b people kits/people b=character-male-b@idle,walk
+fed-c people kits/people c=character-female-d@idle,walk
+fed-d people kits/people d=character-male-e@idle,walk
+fed-dot factory kits/factory dot=button-floor-round:5.3>13.2,13.3>13.2

@@ -96,9 +96,9 @@ const tab = (page) => {
       await page.click(".scene [data-gate='1']", { label: "switch on the second gate" }); await settled();
       const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("stops 53") && s.words.includes("14 of 104"), s.words);
     } },
-    { post: "notes-federated-learning-dp", steps: 5, has: [["Settles on"], ["Settles beside"], ["Settles on"], ["Settles beside"], ["Settles beside"]], async own() {
-      const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
-      await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
+    { post: "notes-federated-learning-dp", steps: 5, has: [["point?Yes"], ["point?No, beside it"], ["point?Yes"], ["point?No, beside it"], ["point?No, beside it"]], async own() {
+      const goal = async () => String(await page.evaluate(() => document.querySelector(".scene").toy.state().best)), before = await goal();
+      await pull("c", 60, -30); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
     } },
     { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess ℓ", "fix reads", "GPU waits for the fix"], ["GPU waits never", "Window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
       await slide(1100); let s = await state(); check("mflashkv: a long read shows as waiting", s.words.includes("GPU waits 1100 µs"), s.words);
