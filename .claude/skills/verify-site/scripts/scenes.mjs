@@ -239,9 +239,13 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
   await page.evaluate(() => {
     window.__frames = new Set(); const svg = document.querySelector(".scene svg");
     new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
+    // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
+    const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
+    performance.now = () => from + (now() - from) / 10;
+    window.requestAnimationFrame = (draw) => frame(() => draw(performance.now()));
     document.querySelector(".scene [data-next]").click();
   });
-  // A jump is one or two pictures. How many a second there are depends on the machine.
+  // A jump is one or two pictures at any speed.
   await until(() => window.__frames.size > 3);
   const frames = await page.evaluate(() => window.__frames.size);
   check(`${post}: a step plays`, frames > 3, `${frames} pictures`);
