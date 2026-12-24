@@ -15,13 +15,24 @@ const EACH = 5, SLIPS = N / EACH, COINS = 9, TOP = 0.55, SHEET = 0.06;  // one s
 const DESK = [-2.6, 0, 0.1], CABINET = [2.75, 0, 0.1], VIA = [0.3, 0.95, 0.75];  // VIA: in front of the checks
 // Fanned piles, so that every sheet shows its first line: five to a pile on the desk, two piles on the cabinet. The
 // cabinet fills from the last slip down, so a slip that comes back is always the top one.
-const onDesk = (i) => [DESK[0] - 1.17 + Math.floor(i / 5) * 0.78, TOP + (i % 5) * SHEET, DESK[2] - 0.28 + (i % 5) * 0.14];
+const onDesk = (i, column = Math.floor(i / 5), row = i % 5) => [DESK[0] - 1.17 + column * 0.78, TOP + row * SHEET, DESK[2] - 0.28 + row * 0.14];
 const onCabinet = (i) => { const m = SLIPS - 1 - i; return [CABINET[0] - 0.42 + (m % 2) * 0.84, TOP + Math.floor(m / 2) * SHEET, CABINET[2] - 0.3 + Math.floor(m / 2) * 0.07]; };
 const LINES = [-0.34, -0.19, -0.04];
+// A person who hands a check over walks round behind to the desk and stays there, full size. `way` is that walk. The
+// machine comes in from behind, out of the picture.
 const CHECKS = [
-  { key: "rules", at: [-0.35, 0, -0.55], machine: "code", scale: 1.5 },
-  { key: "travel", at: [1, 0, -0.55], machine: "robot", scale: 1.5 },
+  { key: "rules", at: [-0.35, 0, -0.55], machine: "code", scale: 1.5, way: [[-0.35, -1.45], [DESK[0] + 1.1, -1.25]] },
+  { key: "travel", at: [1, 0, -0.55], machine: "robot", scale: 1.5, way: [[1, -2.1], [DESK[0] - 1.1, -2.1], [DESK[0] - 1.1, -1.25]] },
 ];
+const BACK = -8;  // as far behind as is out of the picture
+/* Where `k` of the way along a path of [x, z] points is, and which way it heads there. */
+function along(points, k) {
+  const legs = points.slice(1).map((b, i) => Math.hypot(b[0] - points[i][0], b[1] - points[i][1]));
+  let left = k * legs.reduce((a, b) => a + b, 0), i = 0;
+  while (i < legs.length - 1 && left > legs[i]) left -= legs[i++];
+  const [a, b] = [points[i], points[i + 1]], t = Math.min(1, left / legs[i]);
+  return { x: mix(a[0], b[0], t), z: mix(a[1], b[1], t), heading: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+}
 
 export async function mount(root) {
   const slider = root.querySelector("input"), out = root.querySelector("[data-unsure]"), buttons = [...root.querySelectorAll("button[data-check]")];
@@ -45,8 +56,11 @@ export async function mount(root) {
   // How many receipts people handle, and how many slips on the desk stand for them.
   const handled = () => both() ? FLAGGED + unsure : N;
   const stays = () => Math.round(handled() / EACH);
-  const kindOf = (i) => !both() ? "slip" : i >= stays() ? "slip-ok" : i < Math.round(FLAGGED / EACH) ? "slip-audit" : "slip-unsure";
-  const placeOf = (i) => i < stays() ? onDesk(i) : onCabinet(i);
+  const kindOf = (i) => !both() ? "slip" : i >= stays() ? "slip-ok" : i < red ? "slip-audit" : "slip-unsure";
+  const red = Math.round(FLAGGED / EACH);
+  // Once both checks are handed over, the flagged have a pile of their own, beside the ones the model is unsure of.
+  const deskOf = (i) => !both() ? onDesk(i) : i < red ? onDesk(i, 0, i) : onDesk(i, 1 + Math.floor((i - red) / 5), (i - red) % 5);
+  const placeOf = (i) => i < stays() ? deskOf(i) : onCabinet(i);
   const slips = Array.from({ length: SLIPS }, (_, i) => ({ i, kind: kindOf(i), to: placeOf(i), from: placeOf(i), at: placeOf(i), k: 1, next: kindOf(i) }));
 
   /* Sends every slip whose place or state has changed, one after another: off the desk from the last, back from the first. */
@@ -60,14 +74,14 @@ export async function mount(root) {
     for (const s of slips) {
       if (s.k >= 1) continue;
       s.k = Math.min(1, s.k + dt / 0.85); if (s.k <= 0) continue;
-      const k = part(s.k, 0, 1), far = Math.abs(s.to[0] - s.from[0]) > 2;
+      const k = part(s.k, 0, 1), far = (s.to[0] > 0) !== (s.from[0] > 0);
       // A slip that changes sides passes the checks; one that stays only hops.
       s.at = s.from.map((v, a) => { const line = mix(v, s.to[a], k); return far ? line + 4 * k * (1 - k) * (VIA[a] - (s.from[a] + s.to[a]) / 2) : line + (a === 1 ? 0.2 * Math.sin(k * Math.PI) : 0); });
       if (s.k >= 0.5) s.kind = s.next;
       flying++;
     }
     busy = mix(busy, flying ? 1 : 0, 1 - Math.exp(-dt * 6));
-    hand.forEach((v, i) => { hand[i] = v + Math.sign(+handed[i] - v) * Math.min(Math.abs(+handed[i] - v), dt / 1.3); });
+    hand.forEach((v, i) => { hand[i] = v + Math.sign(+handed[i] - v) * Math.min(Math.abs(+handed[i] - v), dt / 2.6); });
     const goal = miss(); shown = Math.abs(goal - shown) < 0.02 ? goal : mix(shown, goal, 1 - Math.exp(-dt * 5));
   }
   const settle = () => {
@@ -84,12 +98,15 @@ export async function mount(root) {
     }
     for (const p of [...Object.values(sheets), ...lines]) p.end();
     CHECKS.forEach((c, i) => {
-      const k = hand[i], gone = part(k, 0.1, 0.7), up = part(k, 0.55, 1), who = people[i], it = machines[i];
-      // The person turns, walks away from the reader and is gone before the machine stands there.
-      who.position.set(c.at[0], 0, c.at[2] - 1.1 * gone); who.visible = gone < 0.97; who.scale.setScalar(1.6 * (1 - part(k, 0.3, 0.7)));
-      who.rotation.y = Math.PI * part(k, 0, 0.18);
-      const walk = part(k, 0, 0.12); who.act("walk", walk); who.act("idle", (1 - walk) * 0.5); who.act("interact-right", (1 - walk) * 0.5);
-      it.visible = up > 0.01; it.scale.setScalar(c.scale * up);
+      const k = hand[i], who = people[i], it = machines[i], way = [[c.at[0], c.at[2]], ...c.way];
+      const gone = part(k, 0, 0.75), here = part(k, 0.55, 1), walking = k > 0 && k < 0.75;
+      const at = along(way, gone);
+      who.position.set(at.x, 0, at.z);
+      // Walking, the person looks the way they go, which turns round on the way back. Standing, at the reader.
+      const heading = at.heading + (handed[i] ? 0 : Math.PI), turn = walking ? Math.min(1, 8 * Math.min(k, 0.75 - k)) : 0;
+      who.rotation.y = Math.atan2(Math.sin(heading), Math.cos(heading)) * turn;
+      who.act("walk", walking ? 1 : 0); who.act("idle", walking ? 0 : 0.5); who.act("interact-right", walking ? 0 : 0.5);
+      it.visible = k > 0.55; it.position.set(c.at[0], 0, mix(BACK, c.at[2], here));
       if (it.act) { it.act("idle", 1 - busy); it.act("interact-right", busy); }
     });
     accountant.act("idle", 1 - busy); accountant.act("interact-right", busy);
@@ -105,7 +122,12 @@ export async function mount(root) {
     const room = limit(unsure / 100), share = !both() ? `${TODAY}%` : room > 0 ? `may be ${(100 * room).toFixed(1)}%` : "none pays";
     world.say("desk", `Accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 1.85, -1.1]);
     world.say("done", handled() < N ? `Approved<br><small>${N - handled()} unread</small>` : "", [CABINET[0], 1.35, CABINET[2] - 0.3]);
-    CHECKS.forEach((c, i) => world.say(c.key, `${i ? "Travel" : "Rules"}<br><small>${handed[i] ? (i ? "model" : "code") : "person"}</small>`, [c.at[0], 1.55, c.at[2]]));
+    // The two checks are named at one height on the screen, clear of the taller screen.
+    const level = world.spot([CHECKS[0].at[0], 2, CHECKS[0].at[2]])[1];
+    CHECKS.forEach((c, i) => {
+      const low = world.spot([c.at[0], 2, c.at[2]])[1], high = world.spot([c.at[0], 3, c.at[2]])[1];
+      world.say(c.key, `${i ? "Travel" : "Rules"}<br><small>${handed[i] ? (i ? "model" : "code") : "person"}</small>`, [c.at[0], 2 + (low - level) / (low - high), c.at[2]]);
+    });
     world.say("coins", `Missed audits<br><small>${share}</small>`, [-0.4 + (COINS - 1) * 0.18, 0, 1.8], "toy__hot toy__below");
     world.say("lever", `Unsure<br><small>${unsure}%</small>`, [3.5, 0, 1.8], "toy__below");
   }
