@@ -26,7 +26,10 @@ export async function mount(root) {
   const [all, crossing, row] = root.querySelectorAll("dd");
   const phone = matchMedia("(max-width: 759px)"), narrow = phone.matches, P = narrow ? NARROW : WIDE;
   // Three rows of controls and text stand under the picture, so it is lower here than other toys to fit one screen.
-  const fit = () => { root.querySelector(".toy").style.height = phone.matches ? "min(86vw, 33svh)" : ""; };
+  const fit = () => {
+    root.querySelector(".toy").style.height = phone.matches ? "min(86vw, 33svh)" : "";
+    root.querySelector("dl").style.gap = phone.matches ? "1rem" : "";  // the three times end inside the slider's width
+  };
   phone.addEventListener("change", fit); fit();
   const GPU0 = -P.gpu[0], GPU1 = P.gpu[0], [CPU, GRAPHAT] = P.who, ROW = P.row;
   const world = await stage(root.querySelector(".toy"), (w) => w > 600 ? { from: [0, 45], at: [0, 0.45, -0.2], wide: 11 } : { from: [0, 50], at: [0, 0.5, -0.2], wide: 8.8 }, { cast: ["/assets/toys/nccl.glb", "/assets/toys/train.glb", "/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
@@ -129,11 +132,10 @@ export async function mount(root) {
     world.say("waiting", "waiting", [tan ? Math.min(waiting, moving - (narrow ? 1.7 : 1.35)) : waiting, 0, ROW + 0.4], "toy__hot toy__below");
     world.say("moving", tan ? "moving data" : "", [moving, 0, ROW + 0.4], "toy__below");
 
-    // Each launcher's measured floor under its name; the one in charge turns rust while the launch outlasts the data.
-    const slow = launcher > now.data / now.links ? "toy__hot" : "";
+    // Each launcher's measured floor stands under its name.
     world.say("gpu0", "GPU 0", [GPU0, narrow ? 1.4 : 1.7, -0.9]); world.say("gpu1", "GPU 1", [GPU1, narrow ? 1.4 : 1.7, -0.9]);
-    world.say("cpu", `CPU<br><small>${time(EAGER)}</small>`, [CPU - 1.05, 0.65, P.back], byGraph ? "" : slow);
-    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.4 : 1.25), 0.65, P.back], byGraph ? slow : "");
+    world.say("cpu", `CPU<br><small>${time(EAGER)}</small>`, [CPU - 1.05, 0.65, P.back]);
+    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.4 : 1.25), 0.65, P.back]);
   }
 
   /* The end of a transfer as a still: the train on the link and every block of the time filled. */
