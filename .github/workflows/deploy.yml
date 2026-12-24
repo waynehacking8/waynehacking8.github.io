@@ -84,17 +84,22 @@ jobs:
       matrix:
         include:
           - { browser: chromium, features: readers }
-          - { browser: chromium, features: scenes }
+          - { browser: chromium, features: scenes, only: 1/3 }
+          - { browser: chromium, features: scenes, only: 2/3 }
+          - { browser: chromium, features: scenes, only: 3/3 }
           - { browser: chromium, features: climb }
           - { browser: chromium, features: film }
           - { browser: chromium, features: outside article-toc blog-filter english-only figures readability }
           - { browser: webkit, features: readers }
-          - { browser: webkit, features: scenes }
+          - { browser: webkit, features: scenes, only: 1/3 }
+          - { browser: webkit, features: scenes, only: 2/3 }
+          - { browser: webkit, features: scenes, only: 3/3 }
           - { browser: webkit, features: climb }
           - { browser: webkit, features: film }
           - { browser: webkit, features: article-toc blog-filter english-only figures }
     env:
       BROWSER: ${{ matrix.browser }}
+      ONLY: ${{ matrix.only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
