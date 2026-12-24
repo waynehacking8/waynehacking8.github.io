@@ -1,7 +1,7 @@
 ---
 description: "TensorRT-LLM vs vLLM on 4x H100 and the measured low/mid- versus high-concurrency crossover."
 date: "2026-05-31"
-updated: "2026-07-21"
+updated: "2026-12-24"
 language: "en"
 hero: trtllm
 image: "https://wayne.is-a.dev/assets/blog/trtllm-triton.webp"
@@ -77,12 +77,12 @@ The Triton path can place tokenizer, engine, and detokenizer stages in one ensem
 
 ## Measured crossover on 4×H100
 
-On the matched-work sweep, TensorRT-LLM led at low-to-mid concurrency and vLLM led at high concurrency:
+On the matched-work sweep, TensorRT-LLM led at low-to-mid concurrency and vLLM led at high concurrency. The numbers below are for Llama-3.1-8B in FP8 on two of the four GPUs. Qwen2.5-32B on all four gave the same shape.
 
-- **TensorRT-LLM with CUDA Graphs (many GPU launches replayed by one call) leads at low-to-mid concurrency.** Ahead-of-time specialization and graph capture reduce per-iteration launch overhead when batches are small. This lowers TTFT and inter-token latency.
-- **vLLM leads at high concurrency.** In the throughput-saturated regime, its scheduler keeps the GPU packed and the launch-overhead advantage no longer determines the result.
+- **TensorRT-LLM with CUDA Graphs (many GPU launches replayed by one call) leads at low-to-mid concurrency.** Ahead-of-time specialization and graph capture reduce per-iteration launch overhead when batches are small. One request at a time gives 374 tokens/s, against 300 for vLLM. From 4 to 32 requests the lead is 3 to 5%.
+- **vLLM leads at high concurrency.** At 128 requests it reaches 22,783 tokens/s, against 13,802. A rerun of TensorRT-LLM with chunked prefill and the `MAX_UTILIZATION` scheduler policy moved that by 0.2%, and in a BF16 run at 128 requests the compiled engine came within about 6% of the PyTorch backend. For this workload the gap is in the engine runtime of TensorRT-LLM 0.20.
 
-> One configuration bug changed this curve: CUDA Graphs only help when the graph setting is actually enabled. A misconfigured run made TensorRT-LLM look only slightly faster. Fixing the setting moved the low-concurrency result substantially.
+> One configuration bug hid this curve. The server accepted the CUDA Graph setting under the wrong key and ignored it. TensorRT-LLM then gave 162 tokens/s for one request, about half the speed of vLLM. The corrected configuration gave 374. It also changed the backend and the batch limits, so CUDA Graphs do not account for the whole gain.
 >
 Choose from the measured load regime: TensorRT-LLM with CUDA Graphs for the latency-sensitive low/mid-concurrency range, and vLLM for the tested high-concurrency throughput range. Rerun the sweep on the target hardware before carrying over the crossover.
 
@@ -92,13 +92,13 @@ Choose from the measured load regime: TensorRT-LLM with CUDA Graphs for the late
 ## Exercises
 
 1. A run shows vLLM emitting fewer tokens per request than TensorRT-LLM and finishing sooner. Why is the comparison invalid, and how does the harness prevent it?
-2. TensorRT-LLM looks only slightly faster than vLLM at low concurrency. Which setting do you check first?
+2. TensorRT-LLM looks about half as fast as vLLM at low concurrency. Which setting do you check first?
 3. Why can raising TP beyond a point slow decode on a 4× H100 NVLink host?
 4. Which stack do you pick for a latency-sensitive service at low or mid concurrency, and which for a throughput-saturated one? What must you do before carrying the answer to other hardware?
 
 ??? success "Answers"
     1. A stack that emits fewer tokens does less work and can appear faster. The harness forces every request to decode exactly 256 tokens with `ignore_eos=True` and matched minimum and maximum token limits.
-    2. Whether CUDA Graphs are actually enabled. A misconfigured run made TensorRT-LLM look only slightly faster.
+    2. Whether CUDA Graphs are actually enabled. The startup log says so. A misplaced key is accepted and ignored.
     3. Decode communicates one token at a time and can hit the small-message latency floor of the all-reduce.
     4. TensorRT-LLM with CUDA Graphs for the low and mid range, vLLM for the tested high-concurrency range. Rerun the sweep on the target hardware.
 

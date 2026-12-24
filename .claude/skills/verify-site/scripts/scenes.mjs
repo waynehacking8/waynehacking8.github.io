@@ -62,13 +62,13 @@ const SCENES = [
     const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
     await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
   } },
-  { post: "notes-trtllm-triton-serving", steps: 4, has: [["Few requests", "launch"], ["Few requests", "saved"], ["Many requests", "waiting"], ["Many requests", "waiting"]], async own() {
+  { post: "notes-trtllm-triton-serving", steps: 4, has: [["Few requests", "launch"], ["Few requests", "374", "300"], ["Many requests", "waiting"], ["13,802", "22,783", "at 128 requests"]], async own() {
     const [many, graph] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
     await page.click(graph, { label: "launch with a CUDA Graph" }); await settled();
     const a = await state(); await page.click(many, { label: "add requests" }); await settled();
-    const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 2 && b.words.includes("Many requests"), [a.count, b.count]);
+    const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("Many requests"), [a.count, b.count]);
   } },
-  { post: "meta-rl", steps: 5, has: [["0 of 10", "Average of your two choices: 5"], ["9 of 10", "Average of your two choices: 9.5", "arm 2 pays"], ["arm 1: 0%", "arm 2: 100%"], ["9 of 10", "policy"], ["10 of 10", "Average: 10"]], async own() {
+  { post: "meta-rl", steps: 5, has: [["0 of 10", "Nothing inside changes"], ["0 of 10", "9 of 10", "arm 2 pays"], ["arm 1: 0%", "arm 2: 100%"], ["9 of 10", "policy"], ["10 of 10", "Reads a hint"]], async own() {
     await next(); await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView({ block: "center" }));
     await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
     const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);

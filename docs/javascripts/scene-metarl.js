@@ -56,20 +56,20 @@ export function mount(root) {
       // What the agent knows: before the first pull for a leak, after it otherwise.
       const know = leak ? part(t, .05, .5) : step === 3 ? [0, 1, 2].reduce((sum, i) => sum + [.6, .27, .13][i] * part(t, FIRST + i * .3, FIRST + i * .3 + .22), 0) : part(t, FIRST, FIRST + .4);
       const fixed = Array.from({ length: PULLS }, () => 0), adapts = fixed.map((_, i) => i ? pays : leak ? pays : 0);
-      const row = (y, name, pulls, shown, note) => {
+      const row = (y, name, pulls, shown) => {
         const got = pulls.slice(0, shown).filter((a) => a === pays).length;
         return text(8, y, name, "strong") + text(392, y, shown ? `${got} of ${shown === PULLS ? PULLS : shown}` : "", "end strong")
           + pulls.map((a, i) => {
             const x = 25 + i * 38.9, hit = a === pays;
             return i < shown ? dot(x, y + 22, 14, hit ? "ball" : "a") + text(x, y + 27, a + 1, "say") : dot(x, y + 22, 14, "rest");
-          }).join("") + (note ? text(8, y + 55, note, "mute") : "");
+          }).join("");
       };
       // The first pull travels to its arm.
-      const flight = leak || step === 0 || t >= FIRST ? "" : dot(mix(25, ARM[0], part(t, .1, FIRST)), mix(278, 74, part(t, .1, FIRST)), 9, "ball");
+      const flight = leak || step === 0 || t >= FIRST ? "" : dot(mix(25, ARM[0], part(t, .1, FIRST)), mix(292, 74, part(t, .1, FIRST)), 9, "ball");
       const hint = leak && t < .7 ? dot(mix(ARM[pays], 268, part(t, 0, .6)), mix(74, 116, part(t, 0, .6)), 7, "ball") : "";
       rest.innerHTML = inside(know, t)
-        + row(194, "Ignores the rewards", fixed, done, "Average of your two choices: 5")
-        + (step === 0 ? "" : row(272, leak ? "Reads a hint" : "Adapts", adapts, done, leak ? "Average: 10, first pull included" : "Average of your two choices: 9.5"))
+        + row(206, "Ignores the rewards", fixed, done)
+        + (step === 0 ? "" : row(270, leak ? "Reads a hint" : "Adapts", adapts, done))
         + flight + hint;
     });
   };
