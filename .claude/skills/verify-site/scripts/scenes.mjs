@@ -106,6 +106,15 @@ const tab = (page) => {
       await slide(2); let s = await state(); check("factory: the trigger alone grows the heap", s.on[0] === 1 && s.words.includes("the heap keeps growing"), s.words);
       await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && s.words.includes("nothing waits for you"), s.words);
     } },
+    { post: "pentest-intro", steps: 5, has: [["may be exposed?", "nothing proven yet", "not in scope"], ["gets in", "proven: it can be read"], ["403", "403, not yet retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
+      const [door, owner] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
+      await page.click(door, { label: "block one request" }); await settled();
+      await page.click(".scene [data-door='1']", { label: "try another method" }); await settled();
+      let s = await state(); check("pentest: a neighbour gets past a narrow fix", s.on[0] === 3 && s.words.includes("partially fixed"), s.words);
+      await page.click(owner, { label: "check the owner" }); await settled(); s = await state(); check("pentest: two requests are no retest", s.words.includes("403, not yet retested"), s.words);
+      for (const i of [0, 2, 3, 4, 5]) await page.evaluate((i) => document.querySelector(`.scene [data-door='${i}']`).dispatchEvent(new MouseEvent("click", { bubbles: true })), i);
+      await settled(); s = await state(); check("pentest: all doors replayed, it is fixed", s.words.includes("| fixed") && s.words.includes("reads it"), s.words);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
