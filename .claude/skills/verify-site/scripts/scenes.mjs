@@ -66,9 +66,17 @@ const tab = (page) => {
 
   // What each step has to say, and what the reader's own hand does. `has` is one list of words for each step.
   const SCENES = [
-    { post: "poteto-seven-layers", steps: 10, async own() {
-      await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView()); await page.click(".scene .name[data-step='4']", { label: "open the fourth layer" }); await settled();
-      const s = await state(); check("poteto: a click on a layer opens it", s.count === "5 of 10" && s.on[0] === 4, s.count);
+    { post: "poteto-seven-layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
+      await pull("4", 0, 0); let s = await state(); check("poteto: a tap on a machine sends the mistake into it", s.on[0] === 4, s.count);
+      const [x, y] = await page.evaluate(() => {
+        const { world } = document.querySelector(".scene").toy, c = world.canvas.getBoundingClientRect(), at = world.spot([0.55, 0, -0.45]);
+        return [c.x + at[0] * c.width, c.y + at[1] * c.height];
+      });
+      const from = await page.evaluate(() => {
+        const { world } = document.querySelector(".scene").toy, c = world.canvas.getBoundingClientRect(), at = world.spot([-1.05, 0.3, 1.9]);
+        return [c.x + at[0] * c.width, c.y + at[1] * c.height];
+      });
+      await pull("7", x - from[0], y - from[1]); s = await state(); check("poteto: the note dropped on a machine becomes its check", s.on[0] === 9 && s.words.includes("3 of 7"), s.count);
     } },
     { post: "nccl-nvlink-bandwidth", steps: 5, has: [["23.1 μs", "0.02 μs"], ["23.1 μs", "0.01 μs"], ["13.7 μs", "23.1 μs"], ["68.9 μs", "45.8 μs"], ["1.49 ms", "1.47 ms", "2.96 ms"]], async own() {
       const said = await page.evaluate(() => document.querySelector(".scene ol").textContent);
