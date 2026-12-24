@@ -24,7 +24,9 @@ export async function mount(root) {
   for (let k = 0; k < 9; k++) world.put(k === 8 ? "path-end" : "path", [START - 0.45 + k * TILE, 0, 0], { turn: Math.PI / 2, scale: 1.35 });
   const gates = NAMES.map((_, i) => {
     const [stop, go] = ["gate-stop", "gate-go"].map((name) => world.put(name, [X(i), 0, 0], { turn: -Math.PI / 2, scale: 2.2, tap: `p${i}` }));
-    return { stop, go, up: 0 };
+    // The leaves stand on the stage by themselves, so that each is turned like any other part.
+    const [stopDoor, goDoor] = [[stop, "gate-stop"], [go, "gate-go"]].map(([o, name]) => { const door = o.getObjectByName(`${name}-door`); world.scene.attach(door); door.userData.tap = `p${i}`; return door; });
+    return { stop, go, stopDoor, goDoor, up: 0 };
   });
   const release = world.actor("runner", [START, 0.06, 0], { scale: 1.45 });
 
@@ -49,8 +51,10 @@ export async function mount(root) {
     const now = lines();
     gates.forEach((g, i) => {
       const passed = now[i][0] === 1;
-      g.go.visible = passed; g.stop.visible = !passed;
-      for (const [name, o] of [["gate-go", g.go], ["gate-stop", g.stop]]) o.getObjectByName(`${name}-door`).rotation.y = g.up * OPEN;
+      g.go.visible = g.goDoor.visible = passed; g.stop.visible = g.stopDoor.visible = !passed;
+      // The frame that is away is also of no size: the scenes check tells steps apart by where parts stand and how large they are.
+      g.go.scale.setScalar(passed ? 2.2 : 0); g.stop.scale.setScalar(passed ? 0 : 2.2);
+      for (const door of [g.goDoor, g.stopDoor]) door.rotation.set(0, g.up * OPEN - Math.PI / 2, 0);
       world.say(`line${i}`, `${NAMES[i]}<br><small>${now[i][1]}</small>`, under(X(i)), passed ? "toy__below" : "toy__late toy__below");
     });
     world.say("release", `Release<br><small>model ${"AB"[model]}</small>`, under(START), "toy__below");
