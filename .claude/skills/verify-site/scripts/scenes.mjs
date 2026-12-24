@@ -154,6 +154,14 @@ const tab = (page) => {
       await page.click(".scene [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
       check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0% arrive") && s.includes("5 by code"), s);
     } },
+    { post: "fde/2-discover-design", steps: 4, has: [["People handle 100 of 100", "by a person"], ["People handle 13 of 100", "miss 8.5%"], ["People handle 43 of 100", "miss 4.2%"], ["People handle 73 of 100", "No miss rate"]], async own() {
+      const said = async () => (await state()).words;
+      const table = [];
+      for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/miss ([\d.]+)%|No miss rate/); table.push(m?.[1] ?? m?.[0]); }
+      check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,No miss rate", table);
+      await page.click(".scene [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
+      check("routing: one check by a person still means every receipt", s.includes("People handle 100 of 100"), s);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
