@@ -23,8 +23,8 @@ export async function mount(root) {
   const road = world.many("road", 16), cap = world.put("road-end", [0, 0, 0], { turn: Math.PI }), stones = world.many("stones", 700);
   stones.mesh.castShadow = false;  // flat on the ground
   world.put("hq", [HQ, 0, -0.1], { scale: 0.95 });
-  for (const [x, z, s] of [[-5.05, -1.15, 1.5], [-4.5, -1.75, 1.15], [-5.05, 0.7, 1.1]]) world.put("tree", [x, 0, z], { scale: s });
-  const team = world.actor("worker", [HQ, 0, 0.85], { scale: 0.95, turn: 0.25 });
+  for (const [x, z, s] of [[-5.05, -1.15, 1.5], [-4.5, -1.75, 1.15]]) world.put("tree", [x, 0, z], { scale: s });
+  const team = world.actor("worker", [HQ, 0, 1.4], { scale: 1.6, turn: 0.15 }), head = team.getObjectByName("head");
   const byHand = world.many("day", 60), built = world.many("day-build", FIRST / BLOCK), setUp = world.many("day-setup", 60), custom = world.many("day", 60);
   const houses = Array.from({ length: MOST }, (_, i) => ({ here: 0, paved: 1, px: 0, pz: BACK, ps: 0.6, gx: 0, gz: -2.75, gs: 0.6, o: world.put(HOUSES[i % 3], [0, 0, 0], { tap: `h${i}` }) }));
 
@@ -39,7 +39,7 @@ export async function mount(root) {
      with many customers gets more rows, so that each house stays big enough to know and to tap. */
   function places() {
     const paved = paves(), on = paved.filter(Boolean).length, far = n - on;
-    const per = on > 10 ? 4 : 2, cols = Math.ceil(on / per), apart = Math.min(1.25, LONG / Math.max(1, cols - 1));
+    const per = on > 10 ? 4 : 2, cols = Math.ceil(on / per), apart = Math.min(1.25, (world.canvas.clientWidth > 600 ? LONG : LONG - 0.4) / Math.max(1, cols - 1));  // a phone's road is shorter, clear of its name
     const rows = far > 12 ? 3 : far > 6 ? 2 : 1, gap = Math.min(1.1, 3.4 / Math.max(1, Math.ceil(far / rows) - 1)), first = per > 2 ? -2.75 : -2.1;
     let a = 0, b = 0;
     for (let k = 0; k < n; k++) {
@@ -134,7 +134,7 @@ export async function mount(root) {
     const wide = at === BESIDE, both = [[hand, now.all], [feature, now.with]];
     both.forEach(([v, last], i) => world.say(["hand", "feature"][i], `${["by hand", "feature"][i]}<br><small>${v === last ? days(v) : Math.round(v)} days</small>`, wide ? [at.x[i], 0, at.line] : [at.side[i], 0.6, at.z],
       (i ? now.saved < 0 : now.saved > 0) ? "toy__below toy__hot" : "toy__below"));
-    world.say("team", "team", wide ? [HQ, 0, at.line] : [HQ - 0.3, 0, 1.2], "toy__below");
+    world.say("team", "team", wide ? [HQ, 0, at.line] : [HQ - 0.3, 0, 2], "toy__below");
     world.say("paved", "paved road<br><small>1 day each</small>", wide ? [-1.3, 0, at.line] : [2.3, 0, -0.1], "toy__below");
     world.say("gravel", off ? "gravel<br><small>8 days each</small>" : "", [-4, 0, -2.6]);
   }
@@ -158,7 +158,7 @@ export async function mount(root) {
 
   go(0); move(0, true);
   const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };
-  const frame = (dt) => { if (dt) move(dt); team.live(dt); show(); };
+  const frame = (dt) => { if (dt) move(dt); team.live(dt); head.rotation.x = -0.45; show(); };  // the face turns up to the reader, who looks down
   team.act("idle", 1);
   world.play(frame);
   root.toy = { world, state: () => ({ n, share, chosen, hand, feature, houses }), frame: (seconds = 1 / 60) => { run(seconds); frame(1 / 60); world.draw(); } };
