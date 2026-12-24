@@ -1,0 +1,46 @@
+"""Kenney's Furniture Kit paints with named materials instead of the color strip the other kits read. This gives every
+face the strip's cell for its material, so cast.py takes the parts like any others.
+
+    python furniture.py kits/furniture-raw kits/furniture
+
+Each part is one mesh, centered, standing on the floor and drawn out to the size in SIZES, so that cast.py bevels
+the shape as it is shown. The files are written as top-NAME.glb: it bevels flat sides by the start of the file name.
+"""
+import pathlib
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+CELLS = {"wood": (15, 2), "woodDark": (11, 2)}  # column, row of the strip; every other material is paper white
+OTHER = (9, 2)
+# file: width, height, depth
+SIZES = {"desk": (3.3, 0.55, 1.6), "sideTableDrawers": (1.8, 0.55, 1.6), "rugRectangle": (0.68, 0.045, 0.9), "rugDoormat": (0.46, 0.012, 0.07),
+         "rugSquare": (0.32, 0.055, 0.42), "rugRounded": (0.32, 0.08, 0.66)}
+src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
+for file in (src / f"{name}.glb" for name in SIZES):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(file))
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    for o in meshes:
+        o.data = o.data.copy()  # two drawers share one mesh
+        uv = o.data.uv_layers.active or o.data.uv_layers.new()
+        for face in o.data.polygons:
+            material = o.data.materials[face.material_index]
+            col, row = CELLS.get(material.name.split(".")[0] if material else "", OTHER)
+            for i in face.loop_indices: uv.data[i].uv = ((col + 0.5) / 16, 1 - (row + 0.5) / 4)
+        o.data.materials.clear()
+        place = o.matrix_world.copy()
+        o.parent = None; o.data.transform(place); o.matrix_world = Matrix()
+    for o in bpy.data.objects: o.select_set(o.type == "MESH")
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1: bpy.ops.object.join()
+    one = bpy.context.view_layer.objects.active; one.name = f"top-{file.stem}"
+    low, high = (Vector(f(v.co[i] for v in one.data.vertices) for i in range(3)) for f in (min, max))
+    width, height, depth = SIZES[file.stem]
+    one.data.transform(Matrix.Translation((-(low.x + high.x) / 2, -(low.y + high.y) / 2, -low.z)))
+    # Blender stands up along z; the sizes are written as the page reads them.
+    one.data.transform(Matrix.Diagonal((width / (high.x - low.x), depth / (high.y - low.y), height / (high.z - low.z), 1)))
+    for o in list(bpy.data.objects):
+        if o != one: bpy.data.objects.remove(o)
+    bpy.ops.export_scene.gltf(filepath=str(out / f"top-{file.stem}.glb"), export_format="GLB", export_yup=True)
