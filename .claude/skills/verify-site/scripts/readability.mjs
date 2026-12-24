@@ -141,17 +141,18 @@ const audit = async (page, width, left) => {
 
       // 12. Broken image (lazy images are fetched, not trusted to have loaded),
       // 13. text-bearing figure shrunk so far its text cannot be read in place.
+      const asked = [];  // all at once: one after the other, a long post on a busy computer takes over 15 s
       for (const img of root.querySelectorAll("img")) {
         const src = img.currentSrc || img.src;
         if (!img.complete || img.naturalWidth === 0) {
-          const ok = await fetch(src, { method: "HEAD" }).then((r) => r.ok, () => false);
-          if (!ok) add("brokenImage", img.getAttribute("src"));
+          asked.push(fetch(src, { method: "HEAD" }).then((r) => r.ok, () => false).then((ok) => { if (!ok) add("brokenImage", img.getAttribute("src")); }));
           continue;
         }
         if (!visible(img) || img.closest(".pb-post-card, .md-sidebar, header") || /\.svg(\?|$)/.test(src)) continue;
         const shown = img.getBoundingClientRect().width;
         if (img.naturalWidth > 300 && shown / img.naturalWidth < 0.3) add("imageShrunk", `${Math.round(shown)}/${img.naturalWidth}px ${img.getAttribute("src")}`);
       }
+      await Promise.all(asked);
 
       // 14. Page scrolls sideways. 15. Heading level skipped.
       if (document.documentElement.scrollWidth > window.innerWidth + 1) add("pageScrollsSideways", `${document.documentElement.scrollWidth}px`);
