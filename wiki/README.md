@@ -19,6 +19,7 @@ Posts:
 - [posts](posts.md): where a post comes from, how a new one is made, the rules for its text
 - [scenes](scenes.md): the opening picture a reader plays with
 - [toys](toys.md): the 3D stage and the models those pictures are made of
+- [film](film.md): an opening picture that is a 3D animation of its own
 - [climb](climb.md): the mountain that opens the FDE textbook
 - [figures](figures.md): our own drawings inside a post, and pictures from elsewhere
 - [article-toc](article-toc.md): the contents bar

@@ -1,0 +1,32 @@
+{# Opening picture of the vLLM b12x post (front matter `hero: b12x`): a film of its own, started and stepped by javascripts/scene-film.js.
+   The list says what the film's captions say, step for step. #}
+<figure class="scene scene--film" data-scene="/javascripts/scene-film.js" data-film="/assets/films/b12x.html">
+  <div class="scene__stage">
+    <picture>
+      <source media="(max-width: 759px)" srcset="/assets/films/b12x.phone.webp" width="1170" height="1680">
+      <img src="/assets/films/b12x.webp" width="2320" height="1304" alt="A departure board shows the prompt &quot;The capital of France is&quot; in blue. Below it the model's output in red: organising organisingatoriatoriatori.">
+    </picture>
+    <button type="button" data-start>Start the animation <span>1.5 MB</span></button>
+  </div>
+  <div class="scene__text">
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">The output with b12x</p><p>Qwen3-30B-A3B in NVFP4 on vLLM. The experts run on b12x, an opt-in backend.</p></li>
+      <li><p class="scene__title">Loading layer 0</p><p>From the checkpoint, vLLM computes a2_gscale = 351 for the input of an expert’s second matrix, fc2. b12x finds a scale for each block itself, so it puts 1.0 there.</p></li>
+      <li><p class="scene__title">The b12x kernel with 1.0</p><p>The kernel divides the input by a2_gscale, and nothing multiplies it back. 1.0 is harmless: rounding to NVFP4 makes 1.50 out of 1.56.</p></li>
+      <li><p class="scene__title">DeepGEMM warmup</p><p>DeepGEMM is another kernel library. When it is usable, vLLM checks at startup which layers need it. The check writes 351 over the 1.0.</p></li>
+      <li><p class="scene__title">A request reaches layer 0</p><p>What comes out on the right?</p></li>
+      <li><p class="scene__title">Divided by 351</p><p>b12x stores one 8-bit scale for these 16 values. Divided by 351, that scale is too small for 8 bits. It becomes 0, and so do all 16.</p></li>
+      <li><p class="scene__title">The output with b12x</p><p>In the other layers a2_gscale is between 1.39 and 124. Their values come out too small, so the experts add too little.</p></li>
+      <li><p class="scene__title">The fix in PR #68082 (open)</p><p>The kernel gets a tensor of its own, _fc2_input_scale, and b12x puts its 1.0 there. a2_gscale stays.</p></li>
+      <li><p class="scene__title">DeepGEMM warmup again</p><p>351 lands in a2_gscale. The b12x kernel no longer reads it.</p></li>
+      <li><p class="scene__title">GSM8K, first 200 questions</p><p>One run each on a Blackwell workstation. Blue: correct answers. Red: wrong ones. The default backend is flashinfer_cutlass.</p></li>
+      <li><p class="scene__title">Try another layer</p><p>Choose a layer. The outlines are the values before the division. Drag the tray to the left to send it through again.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next disabled>Next</button>
+    <output>1 of 11</output>
+  </div>
+  <figcaption>Next, a tap on the picture and the arrow keys lead through the steps. In the last one you choose the layer yourself. The sixteen values are an example, and the rounding is the kernel's own.<span class="pb-cap-src">Image source: made by me with Blender and three.js. Wood textures and studio light: Poly Haven, CC0. Letters: Poppins and Blex Mono, OFL.</span></figcaption>
+</figure>

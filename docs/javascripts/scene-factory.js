@@ -85,7 +85,7 @@ export async function mount(root) {
   const words = () => { rate.value = often; out.textContent = RATE[often][0]; rate.setAttribute("aria-valuetext", RATE[often][0]); own.setAttribute("aria-pressed", !!checks); world.wake(); };
   const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };
   const go = steps(root, (step) => { let played; [often, checks, played] = STEPS[step]; clear(); run(played + (world.still.matches ? 4 : 0)); words(); });
-  const set = (a, b) => { often = a; checks = b; s.next = Math.min(s.next, s.t + 0.3); go(checks * 2 + +(often > 0), true); if (world.still.matches) run(9); words(); };
+  const set = (a, b) => { often = a; checks = b; s.next = Math.min(s.next, s.t + 0.3); go(checks * 2 + +(often > 0), true); if (world.still.matches) { clear(); run(26); } words(); };
   rate.oninput = () => set(+rate.value, checks);
   own.onclick = () => set(often, 1 - checks);
   world.canvas.addEventListener("click", (e) => { const what = world.under(e); if (what === "trigger" || what === "agent") { begin(); world.wake(); } if (what === "gate") set(often, 0); });

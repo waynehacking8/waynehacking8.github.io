@@ -26,8 +26,9 @@ models. Nobody sees these while looking at a page, so `outside.py` asks for each
   `/apple-touch-icon.png`, the manifest and its sizes. To change the icon, change that one file
   (`tools/figs/yushan/icon.py` draws it).
 - Phones ask for `/favicon.ico` and `/apple-touch-icon.png` by name, whatever the page says.
-- Safari on iPhone keeps the icon it has stored for a site and no page can make it load a new one. The reader deletes the
-  website data in the Safari settings.
+- Safari on iPhone keeps the icon it has stored for a page and renews it by its own clock. In the iPhone simulator it asked
+  for a changed icon once and still kept the old one, also at a new address or name. Readers report days to months. Nothing on
+  the site makes it sooner, so a correct `outside.py live` is the end of the work.
 - `outside.py` holds the list of files at the root with who asks for each. A file or folder that is not in the list fails.
   Every icon link of a page has to come from `hooks/icons.py`.
 - Title, description, share picture and canonical address of a page come from its front matter through overrides/main.html.

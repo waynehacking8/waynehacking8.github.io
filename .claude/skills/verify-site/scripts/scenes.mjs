@@ -245,15 +245,21 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
   await page.evaluate(() => {
     window.__frames = new Set(); const svg = document.querySelector(".scene :is(svg, .toy)");
     new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
+    // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
+    const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
+    performance.now = () => from + (now() - from) / 10;
+    window.requestAnimationFrame = (draw) => frame(() => draw(performance.now()));
     document.querySelector(".scene [data-next]").click();
   });
-  // A jump is one or two pictures. How many a second there are depends on the machine.
+  // A jump is one or two pictures at any speed.
   await until(() => window.__frames.size > 3);
   const frames = await page.evaluate(() => window.__frames.size);
   check(`${post}: a step plays`, frames > 3, `${frames} pictures`);
 };
 
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
+// ego-browser draws only the tab in front, and a picture that waits for a frame would wait for its turn.
+await Promise.all(tabs.map((t) => t.page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true })));
 const posts = tabs[0].SCENES.map((_, i) => i);
 await Promise.all(tabs.map(async (t) => {
   for (let i = posts.shift(); i !== undefined; i = posts.shift()) {
