@@ -58,6 +58,9 @@ class Wiki(unittest.TestCase):
         there = {Path(f).stem for f in self.files if fits(f, f"{SKILL}/scripts/*.mjs")}
         want = {(b, f) for b in ("chromium", "webkit") for f in there} - ELSEWHERE | {("chromium", "outside")}
         self.assertEqual(runs, want, "the matrix in deploy.yml and the checks in the repo differ")
+        for browser in {m["browser"] for m in jobs["check"]["strategy"]["matrix"]["include"]}:
+            shares = [m["only"] for m in jobs["check"]["strategy"]["matrix"]["include"] if m["browser"] == browser and "only" in m]
+            self.assertEqual(shares, [f"{i + 1}/{len(shares)}" for i in range(len(shares))], "a share of the pictures is never checked")
 
     def test_the_index_lists_every_page(self):
         listed = re.findall(r"^- \[[^\]]+\]\(([^)]+)\): \S", (WIKI / "README.md").read_text(encoding="utf-8"), re.M)
