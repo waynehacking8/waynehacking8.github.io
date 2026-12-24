@@ -51,8 +51,8 @@ theme:
   # root-absolute for the same reason the sidebar hrefs are: soft navigation
   # pushes a new path without re-rendering <head>, so a relative favicon gets
   # re-resolved under whichever nested page is currently open and 404s
-  # a serif W on ink, drawn in the headline face (2026-12-15, Wayne: drop the photo, keep the W of WC)
-  favicon: /assets/favicon-w.png
+  # the north face of Yushan, cut by tools/figs/yushan/icon.py
+  favicon: /assets/favicon-yushan.png
   icon:
     logo: material/account-circle
   features:
