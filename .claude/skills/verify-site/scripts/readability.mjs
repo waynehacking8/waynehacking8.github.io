@@ -17,6 +17,7 @@ const checks = [], accepted = {};
 checks.push({ name: "the sitemap lists the pages", ok: paths.length > 10, detail: paths.length });
 // Most of a visit is waiting for the page to settle, so two tabs for each width share the list.
 const audit = async (page, width, left) => {
+  await page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true });  // or only the tab in front draws, and the contents bar stays empty
   await page.cdp("Emulation.setDeviceMetricsOverride", {
     width, height: 900, deviceScaleFactor: 1, mobile: width < 600,
   });

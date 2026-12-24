@@ -897,7 +897,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .scene--film .is-started :is(picture, [data-start]) { visibility: hidden; }
 .scene--film [data-start] { position: absolute; left: 50%; bottom: 8%; translate: -50%; min-height: 2.6rem; padding: 0 1.4rem; border-radius: 0.15rem; background: var(--pb-page); color: var(--pb-ink); font-size: 0.9rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .scene--film [data-start] span { margin-left: 0.4rem; color: var(--pb-muted); font-weight: 400; }
-.scene--film.is-live .scene__text { position: absolute; width: 0.05rem; height: 0.05rem; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+.scene--film.is-live .scene__text { position: absolute; width: 0.05rem; height: 0.05rem; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }  /* squeezed words would break, and some screen readers join them */
 .scene--film .scene__steps { margin-top: 0.8rem; }
 @media (max-width: 759px) {
   .scene--film .scene__stage { aspect-ratio: auto; max-height: none; height: min(145vw, 100svh - 6.4rem); margin-inline: calc(0rem - var(--frame)); }
