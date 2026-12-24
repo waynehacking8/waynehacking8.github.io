@@ -2,6 +2,7 @@
 description: "Step 01 of Anthropic's FDE method: rule out simpler solutions, check whether a use case is agent-shaped and ready to build, and price it before any prototype. Worked through a receipt audit case with a runnable lab."
 date: "2026-12-23"
 language: "en"
+hero: savings
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
