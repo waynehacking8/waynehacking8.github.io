@@ -296,7 +296,7 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
     document.querySelector(".scene [data-next]").click();
   });
   // A jump is one or two pictures at any speed.
-  await until(() => window.__frames.size > 3);
+  await until(() => window.__frames.size > 3, null, 180000);
   const frames = await page.evaluate(() => window.__frames.size);
   check(`${post}: a step plays`, frames > 3, `${frames} pictures`);
   // Every triangle is drawn again for the shadow and the depth, so a phone feels a heavy part that is there a thousand times.

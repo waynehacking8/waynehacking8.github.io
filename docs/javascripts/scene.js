@@ -24,7 +24,7 @@ export function steps(root, show) {
   });
   const stage = root.querySelector(".toy");
   // Back to top would lie on the picture, a short scroll from the top.
-  new IntersectionObserver(([seen]) => root.classList.toggle("is-seen", seen.isIntersecting)).observe(stage);
+  new IntersectionObserver((all) => root.classList.toggle("is-seen", all.at(-1).isIntersecting)).observe(stage);
   let from = null;
   stage.addEventListener("touchstart", (e) => { from = e.target.closest("[data-drag]") ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
   stage.addEventListener("touchend", (e) => {

@@ -36,5 +36,5 @@ export function mount(root) {
     if (e.key === "ArrowRight") film.next(); else if (e.key === "ArrowLeft") film.back();
   });
   // Back to top would lie on the picture, a short scroll from the top.
-  new IntersectionObserver(([seen]) => root.classList.toggle("is-seen", seen.isIntersecting)).observe(stage);
+  new IntersectionObserver((all) => root.classList.toggle("is-seen", all.at(-1).isIntersecting)).observe(stage);
 }

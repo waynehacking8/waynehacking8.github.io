@@ -18,6 +18,7 @@ checks:
   - .claude/skills/verify-site/scripts/readers.mjs
   - .claude/skills/verify-site/scripts/readability.mjs
   - tests/test_css_units.py
+  - tests/test_observers.py
 ---
 
 # What every page shares
