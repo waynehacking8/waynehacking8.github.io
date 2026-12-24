@@ -18,6 +18,8 @@ site's colors, and Three.js lights and draws them. A scene places the parts and 
 | Factory Kit | <https://kenney.nl/assets/factory-kit> | CC0 |
 | Mini Characters | <https://kenney.nl/assets/mini-characters> | CC0 |
 | Train Kit | <https://kenney.nl/assets/train-kit> | CC0 |
+| City Kit Suburban | <https://kenney.nl/assets/city-kit-suburban> | CC0 |
+| City Kit Roads | <https://kenney.nl/assets/city-kit-roads> | CC0 |
 
 CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
