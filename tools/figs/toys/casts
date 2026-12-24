@@ -28,7 +28,8 @@ idle-talk people kits/people luggage=item-luggage-upright:1.1>7.1
 experts factory kits/factory gpu=button-floor-square:13.3>3.1 host=button-floor-square:13.3>11.1 gone=button-floor-square:13.3>7.1 wall=warning-orange:7.1>15.1 cog=cog-a grip=arrow-basic-rounded:11.1>7.1 kvbox=box-small token=box-small:11.2>9.2,15.2>9.2
 inkling factory kits/factory beam=button-floor-square:13.3>5.1
 kimi factory kits/factory mark=box-small:11.2>7.1,15.2>7.1 slab=box-small:11.2>11.1,15.2>11.1 plate=box-small:11.2>3.1,15.2>3.1
-engines factory kits/factory cog=cog-a:1.3>5.1,5.3>5.1 cog-off=cog-a:1.3>11.1,5.3>11.1 cog-hot=cog-a:1.3>7.1,5.3>7.1
+engines factory kits/factory cog=cog-a:1.3>5.1,5.3>5.1 cog-off=cog-a:1.3>11.1,5.3>11.1 cog-hot=cog-a:1.3>7.1,5.3>7.1 cog-drive=cog-a:1.3>3.3,5.3>3.3
+engines-machines factory kits/furniture laptop=top-laptop screen=top-computerScreen keys=top-computerKeyboard unit=top-kitchenCabinetDrawer spark=top-kitchenCabinetDrawer:11.1>5.1
 trtllm cars kits/cars car=truck-flat lorry=delivery-flat
 trtllm-road streets kits/streets road=road-straight
 sample-yard factory kits/minigolf ball-in=ball-green:3.2>1.1~0.25 ball-out=ball-red:9.2>7.1~0.25 flag=flag-red:9.3>5.1,9.2>5.1 board=open:2.2>6.2,11.3>7.2 lawn=open:2.2>2.1,11.3>3.1!half
