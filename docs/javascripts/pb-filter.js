@@ -273,7 +273,7 @@
     var figure = document.querySelector("[data-scene]");
     if (!figure) return;
     figure.classList.add("is-live");
-    import(figure.dataset.scene).then(function (scene) { scene.mount(figure); }).catch(function (error) {
+    import(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
       console.warn(error);
       figure.classList.remove("is-live");
     });

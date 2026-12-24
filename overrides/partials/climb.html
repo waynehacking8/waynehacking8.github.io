@@ -15,37 +15,7 @@
       {% for slug, n, name, step, say in stops %}
       <a class="climb__flag climb__flag--{{ n }}" href="/blog/fde/{{ slug }}/" tabindex="-1"><i></i><span><b>{{ n }}</b> {{ name }}</span></a>
       {% endfor %}
-      <svg class="climb__walker" viewBox="-21 0 90 122" width="90" height="122" aria-hidden="true">
-        <defs>
-          <pattern id="climb-hatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V2.4"/></pattern>
-          <path id="climb-thigh" class="walker-trouser" d="M-6.8 -4 C-7.6 6 -6.2 17 -5 25 C-3 28.6 2.8 28.6 4.6 25 C6.2 17 7.8 6 6.4 -4 Z"/>
-          <path id="climb-shin" class="walker-trouser" d="M-5 -1 C-6 5 -5.4 13 -4 20.6 L3.8 20.6 C4.6 13 5.2 5 4.6 -1 C3 -4 -3.2 -4 -5 -1 Z"/>
-          <g id="climb-boot"><path class="walker-boot" d="M-4.6 -3.4 C-4.8 1 -5 4 -4.8 7.4 L9.8 7.4 C10 4.6 7.6 3.4 4.4 1.8 L4 -3.4 Z"/><path class="walker-sole" d="M-5 7 H10 V9 H-5 Z"/></g>
-          <g id="climb-arm"><path class="walker-coat" d="M-2.6 12 C-3 15 -1 18.6 2.4 18.4 L16.4 14 L15 9.2 L4 11.6 Z"/><path class="walker-coat" d="M-4.4 -1.6 C-5.4 5 -4.2 11 -2.8 15.4 C-1 17.8 2.4 17.4 3.4 14.6 C4.6 9 4.8 3 3.8 -1.6 C2.2 -4.6 -2.8 -4.6 -4.4 -1.6 Z"/><path class="walker-glove" d="M15 8.8 C18 7 21 8.2 20.8 11 C20.6 13.8 17.6 14.8 15.6 13.8 Z"/></g>
-        </defs>
-        <ellipse class="walker-shadow" cx="27" cy="119.4" rx="25" ry="2.2"/>
-        <g data-body>
-          <g transform="translate(0 -62) rotate(9 0 62)"><g transform="translate(1 24)"><g data-arm><g transform="translate(17.6 11)"><path data-pole class="walker-pole" d="M0 -5 V84"/></g><use href="#climb-arm"/></g></g></g>
-          <g data-leg><g data-hip><use href="#climb-thigh"/><g transform="translate(0 25)"><g data-knee><use href="#climb-shin"/><g transform="translate(0 21)"><g data-ankle><use href="#climb-boot"/></g></g></g></g></g></g>
-          <g data-leg><g data-hip><use href="#climb-thigh"/><use href="#climb-thigh" class="walker-tone"/><g transform="translate(0 25)"><g data-knee><use href="#climb-shin"/><g transform="translate(0 21)"><g data-ankle><use href="#climb-boot"/></g></g></g></g></g></g>
-          <g transform="translate(0 -62) rotate(9 0 62)">
-            <path class="walker-skin" d="M-2.8 13 L4 14 L4.6 23 L-3.8 23 Z"/>
-            <path class="walker-coat" d="M-7.4 21.8 C-4 18.6 4 18.6 7 21.6 C10 27 10.4 38 9.4 47 L9.8 65.4 C4 68.4 -4.6 68.6 -9.2 66 L-8.8 46 C-10 37 -10 27.8 -7.4 21.8 Z"/>
-            <path class="walker-tone" d="M-1 19.6 C5 19.2 8 21.8 8.6 26 C10 34 10 41 9.4 47 L9.8 65.4 C6 67.4 2 68 -2 68 C2 52 3 34 -1 19.6 Z"/>
-            <path class="walker-seam" d="M-8.8 51.4 C-3 53.4 4 53.2 9.4 51"/>
-            <path class="walker-roll" d="M-21 13.6 C-24.4 13.8 -24.8 20.4 -21.4 20.8 L-9 20.2 C-6 19.8 -6 13.8 -9 13.4 Z"/>
-            <path class="walker-pack" d="M-7 20.8 C-14 17.4 -21.4 19.6 -23 28 C-24.4 37 -24 46 -22 52.4 C-18.6 55.6 -12 55.4 -8.6 53 C-10.4 42 -10.2 30 -7 20.8 Z"/>
-            <path class="walker-tone" d="M-23.6 40 C-23.4 45 -22.8 49.4 -22 52.4 C-18.6 55.6 -12 55.4 -8.6 53 C-9.4 48.6 -9.8 44 -9.8 39.6 C-14 42 -19 42 -23.6 40 Z"/>
-            <path class="walker-seam" d="M-23.4 31 C-19 33.6 -13.6 33.6 -9.6 31 M-17 32.8 V41 M-17.4 13.6 V20.6 M-12.4 13.4 V20.4"/>
-            <path class="walker-strap" d="M-6.6 21.6 C-1 24 2.2 30 1.4 37 C-1 41 -5.4 42.6 -9.4 42.6"/>
-            <path class="walker-skin" d="M-4.2 6.4 C-3.6 2 6.6 1.6 7.2 6.6 L7.4 8.8 L8.9 11 L7.3 11.9 L7 14 C6.4 16.4 3.8 16.6 2.6 16.4 C-1 16.4 -4.2 12 -4.2 6.4 Z"/>
-            <path class="walker-hair" d="M-4.6 7 C-5.4 11.6 -4 15 -1.4 16 C-0.2 13.4 0.4 10.6 0.8 7.6 Z"/>
-            <path class="walker-hat" d="M-5 6.8 C-5.6 -1 0.6 -3.6 4.2 -1.6 C6.8 0 7.6 3 7.6 5.4 C3.4 4.8 -1 5.2 -5 6.8 Z"/>
-            <path class="walker-hat" d="M-5.6 4.8 C-1 3 4 2.6 8 3.4 L8.2 6.6 C4 6 -1 6.4 -5.4 8.4 Z"/>
-            <g transform="translate(-1 25)"><g data-arm><g transform="translate(17.6 11)"><path data-pole class="walker-pole" d="M0 -5 V84"/></g><use href="#climb-arm"/></g></g>
-          </g>
-        </g>
-      </svg>
+      <canvas class="climb__walker" data-sheet="/assets/climb/walker.webp" aria-hidden="true"></canvas>
     </div>
     <div class="climb__head">
       <h1 class="pb-post-title">{{ page.title }}</h1>

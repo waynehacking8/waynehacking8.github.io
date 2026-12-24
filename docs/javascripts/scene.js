@@ -50,7 +50,7 @@ export function steps(root, show) {
     if (e.target.closest("input, [role=slider]")) return;
     if (e.key === "ArrowRight") go(now + 1); else if (e.key === "ArrowLeft") go(now - 1);
   });
-  const stage = root.querySelector("svg");
+  const stage = root.querySelector(".toy, svg");
   // Back to top would lie on the picture, a short scroll from the top.
   new IntersectionObserver(([seen]) => root.classList.toggle("is-seen", seen.isIntersecting)).observe(stage);
   let from = null;

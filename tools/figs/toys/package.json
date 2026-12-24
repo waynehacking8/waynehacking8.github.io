@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": { "n8ao": "2.1.2", "three": "0.187.0" },
+  "devDependencies": { "@gltf-transform/cli": "4.5.1", "esbuild": "0.28.2" }
+}

@@ -1,0 +1,127 @@
+/* The stage of the toy scenes: Three.js, its light, soft shadows, contact shadows and labels. Built into
+   docs/javascripts/toys.js by tools/figs/toys/build.sh. x runs right, y up, z towards the reader. */
+import { AnimationMixer, Color, DirectionalLight, Group, HalfFloatType, HemisphereLight, InstancedMesh, LoopOnce, Mesh, NoToneMapping, Object3D, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, Raycaster, Scene, ShadowMaterial, Vector2, Vector3, VSMShadowMap, WebGLRenderer, WebGLRenderTarget } from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { N8AOPass } from "n8ao";
+
+const PAPER = "#faf1dc", loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+/* The floor is the page: its paper, darker only where a shadow falls. */
+function floor() {
+  const m = new ShadowMaterial({ color: "#5a3f22", opacity: 0.3 }); m.transparent = false;
+  m.onBeforeCompile = (x) => {
+    x.uniforms.paper = { value: new Color(PAPER) };
+    x.fragmentShader = "uniform vec3 paper;\n" + x.fragmentShader.replace("vec4( color, opacity * ( 1.0 - getShadowMask() ) )", "vec4( mix( paper, color, opacity * ( 1.0 - getShadowMask() ) ), 1.0 )");
+    if (!x.fragmentShader.includes("mix( paper")) throw new Error("the shadow shader of three.js has changed");
+  };
+  const f = new Mesh(new PlaneGeometry(200, 200), m); f.rotation.x = -Math.PI / 2; f.receiveShadow = true;
+  return f;
+}
+
+/* view(width of the canvas): { from: [angle, height] in degrees, at: [x, y, z], wide: world units across at `at` }.
+   cast: the GLB files with the parts, each part a node with its name. */
+export async function stage(root, view, { cast, reach = 7 }) {
+  const canvas = document.createElement("canvas"), notes = document.createElement("div"), names = new Map(), still = matchMedia("(prefers-reduced-motion: reduce)");
+  canvas.setAttribute("aria-hidden", "true"); notes.className = "toy__notes";
+  const gl = new WebGLRenderer({ canvas, powerPreference: "low-power" }); gl.shadowMap.enabled = true; gl.shadowMap.type = VSMShadowMap; gl.toneMapping = NoToneMapping;
+  const scene = new Scene(); scene.background = new Color(PAPER);
+  const rooms = new PMREMGenerator(gl); scene.environment = rooms.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.38;
+  const sun = new DirectionalLight("#fff0d6", 2.3); sun.position.set(-5, 9, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: 34 }); Object.assign(sun.shadow, { radius: 4, blurSamples: 16, bias: -0.0004, normalBias: 0.02 });
+  scene.add(sun, sun.target, new HemisphereLight("#fff6e4", "#cdb48a", 0.75), floor());
+
+  const parts = new Map(), clips = new Map();
+  for (const { scene: all, animations } of await Promise.all(cast.map((url) => loader.loadAsync(url)))) for (const o of [...all.children]) {
+    o.removeFromParent(); parts.set(o.name, o); clips.set(o.name, animations);
+    o.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.material.map.anisotropy = 8; } });
+  }
+  const part = (name) => { const o = parts.get(name); if (!o) throw new Error("no part " + name); return o; };
+
+  const eye = new PerspectiveCamera(22, 1, 0.5, 120), target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }), passes = new EffectComposer(gl, target);
+  const ao = new N8AOPass(scene, eye, 1, 1); Object.assign(ao.configuration, { aoRadius: 0.55, distanceFalloff: 0.5, intensity: 5, color: new Color("#3a2410"), gammaCorrection: false }); ao.setQualityMode("High"); ao.beautyRenderTarget.samples = 4;
+  passes.addPass(ao); passes.addPass(new OutputPass()); passes.addPass(new SMAAPass(1, 1));
+  let size = "", sharp = 2;
+  function fit() {
+    const w = root.clientWidth, h = root.clientHeight, dpr = Math.min(devicePixelRatio || 1, sharp), now = [w, h, dpr].join();
+    if (!w || !h) return false;
+    if (now === size) return true;
+    size = now; gl.setPixelRatio(dpr); gl.setSize(w, h, false); passes.setPixelRatio(dpr); passes.setSize(w, h);
+    const { from, at, wide } = view(w), [a, up] = from.map((d) => d * Math.PI / 180), far = wide / 2 / Math.tan(eye.fov * Math.PI / 360) / (w / h);
+    eye.aspect = w / h; eye.position.set(at[0] + far * Math.sin(a) * Math.cos(up), at[1] + far * Math.sin(up), at[2] + far * Math.cos(a) * Math.cos(up)); eye.lookAt(...at); eye.updateProjectionMatrix(); eye.updateMatrixWorld();
+    sun.target.position.set(at[0], 0, 0); sun.position.set(at[0] - 5, 9, 6);
+    return true;
+  }
+
+  /* One part on the stage. Its joints are the children of the same name: arm("handle"). */
+  function put(name, at = [0, 0, 0], { turn = 0, scale = 1, tap } = {}) {
+    const o = new Group(); o.add(clone(part(name))); o.position.set(...at); o.rotation.set(0, turn, 0); o.scale.setScalar(scale); o.userData.tap = tap; scene.add(o);
+    const rest = new Map(); o.traverse((n) => rest.set(n, n.position.clone()));
+    o.joint = (n) => o.getObjectByName(`${name}-${n}`);
+    o.slide = (n, axis, by) => { const j = o.joint(n); j.position[axis] = rest.get(j)[axis] + by; };
+    return o;
+  }
+  /* A character: act(clip, share) blends its movements, once(clip) plays one through. */
+  function actor(name, at, more) {
+    const o = put(name, at, more), mixer = new AnimationMixer(o.children[0]), moves = new Map(clips.get(name).map((c) => [c.name, mixer.clipAction(c)]));
+    for (const m of moves.values()) m.play().setEffectiveWeight(0);
+    o.act = (clip, share) => moves.get(clip).setEffectiveWeight(share);
+    o.once = (clip, speed = 1) => { const m = moves.get(clip); m.reset().setLoop(LoopOnce).setEffectiveTimeScale(speed).setEffectiveWeight(1).play(); };
+    o.live = (dt) => mixer.update(dt);
+    return o;
+  }
+  /* Up to `most` of one part, drawn together: begin(), add(at, turn, scale, tip) for each, end(). */
+  function many(name, most, tap) {
+    const from = part(name); from.updateMatrix(); const mesh = new InstancedMesh(from.geometry, from.material, most), one = new Object3D(); let n = 0;
+    mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.userData.tap = tap; one.rotation.order = "YXZ"; scene.add(mesh);
+    return { mesh, begin: () => { n = 0; }, end: () => { mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.boundingSphere = null; },
+      add: (at, turn = 0, scale = 1, tip = 0, roll = 0) => { if (n >= most) return; one.position.set(...at); one.rotation.set(tip, turn, roll); one.scale.setScalar(scale); one.updateMatrix(); mesh.setMatrixAt(n++, one.matrix.multiply(from.matrix)); } };
+  }
+
+  const p = new Vector3(), ray = new Raycaster(), page = new Vector2(), aim = (e) => { const b = canvas.getBoundingClientRect(); page.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(page, eye); };
+  /* Where a point of the world is on the canvas, in shares of its width and height. */
+  const spot = (at) => { p.set(...at).project(eye); return [(p.x + 1) / 2, (1 - p.y) / 2]; };
+  /* The point under the pointer on the level y, or on the upright plane at z. */
+  const world = (e, { y, z }) => { aim(e); const hit = ray.ray.intersectPlane(y === undefined ? new Plane(new Vector3(0, 0, 1), -z) : new Plane(new Vector3(0, 1, 0), -y), new Vector3()); return hit && hit.toArray(); };
+  const tapOf = (o) => { for (; o; o = o.parent) if (o.userData.tap) return o.userData.tap; };
+  /* The part with a `tap` name under the pointer, or within a finger of it. */
+  const under = (e) => {
+    aim(e); const hit = ray.intersectObjects(scene.children.filter((o) => o.userData.tap && o.visible), true)[0]; if (hit) return tapOf(hit.object);
+    const b = canvas.getBoundingClientRect(); let best = null, near = 28;
+    for (const o of scene.children) if (o.userData.tap && o.visible && !o.isInstancedMesh) { const [x, y] = spot([o.position.x, o.position.y + 0.3, o.position.z]), far = Math.hypot(x * b.width + b.left - e.clientX, y * b.height + b.top - e.clientY); if (far < near) { near = far; best = o.userData.tap; } }
+    return best;
+  };
+  /* A label at a point of the world. Without words it goes. */
+  const say = (key, words, at, kind = "") => {
+    let n = names.get(key);
+    if (!words) { n?.remove(); names.delete(key); return; }
+    if (!n) { n = document.createElement("span"); notes.append(n); names.set(key, n); }
+    if (n.innerHTML !== words) n.innerHTML = words;
+    n.className = kind; const [x, y] = spot(at); n.style.left = x * 100 + "%"; n.style.top = y * 100 + "%";
+  };
+
+  /* Calls step(seconds passed) before each frame while the canvas is on the screen; with reduced motion only when wake()
+     is called. A device that cannot keep up gets fewer pixels, then no contact shadows. */
+  let step, before = 0, run = 0, seen = false, slow = 0;
+  const draw = () => { if (fit()) passes.render(); };
+  const tick = (now) => {
+    run = 0;
+    if (!root.isConnected) return;
+    const gap = before ? (now - before) / 1000 : 0; before = now;
+    slow = gap > 0.03 && gap < 0.2 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 45) { slow = 0; if (sharp > 1.25) sharp -= 0.375; else ao.enabled && (ao.configuration.halfRes = true); }
+    fit(); step(still.matches ? 0 : Math.min(gap, 0.05)); draw();
+    if (seen && !still.matches) run = requestAnimationFrame(tick); else before = 0;
+  };
+  const wake = () => { if (!run && step) run = requestAnimationFrame(tick); };
+  new IntersectionObserver((all) => { seen = all.at(-1).isIntersecting; if (seen) wake(); }).observe(canvas);
+  new ResizeObserver(wake).observe(root); still.addEventListener("change", wake); document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake);
+  canvas.addEventListener("webglcontextrestored", wake);
+  root.append(canvas, notes); fit();
+  return { canvas, scene, put, actor, many, say, under, world, spot, wake, draw, still, play: (f) => { step = f; wake(); } };
+}

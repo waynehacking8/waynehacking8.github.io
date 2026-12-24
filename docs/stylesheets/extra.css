@@ -920,22 +920,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .climb__more:is(a) span::before { content: ""; display: inline-block; width: 1.4rem; height: 0.05rem; margin: 0 0.6rem 0.28em; background: currentColor; }
 
 /* the walker and the flags stay out of sight until draw() has put them on the route */
-.climb__walker {
-  position: absolute; left: 0; top: 0; transform-origin: 50% 100%; overflow: visible; opacity: 0;
-  stroke: var(--pb-ink); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round;
-}
-/* one class per rule: parts drawn through <use> do not see their ancestors */
-.walker-coat { fill: #9c8158; }
-.walker-trouser { fill: #5d4a33; }
-.walker-pack { fill: #b14a30; }
-.walker-roll { fill: #d9c08c; }
-.walker-skin { fill: #ddb98d; }
-.walker-boot, .walker-sole, .walker-hair, .walker-hat, .walker-glove { fill: var(--pb-ink); }
-.walker-seam, .walker-strap, .walker-pole { fill: none; }
-.walker-strap { stroke-width: 2; }
-.walker-pole { stroke-width: 1.3; }
-.walker-tone { fill: url(#climb-hatch); stroke: none; }
-.walker-shadow { fill: var(--pb-ink); stroke: none; opacity: 0.26; }
+.climb__walker { position: absolute; left: 0; top: 0; opacity: 0; }
 .climb__flag { position: absolute; left: 0; top: 0; opacity: 0; }
 .climb__flag i { position: absolute; left: -0.025rem; bottom: 0; width: 0.05rem; height: max(3.3rem, var(--tall, 0rem)); background: var(--pb-ink); transform: scaleY(var(--grow, 0)); transform-origin: 50% 100%; }
 .climb__flag i::after { content: ""; position: absolute; left: 0; top: 0; width: 0.95rem; height: 0.62rem; background: #b14a30; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -980,4 +965,26 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .climb__steps { width: 100%; margin: 0; order: -1; }
   .climb__steps button { flex: 1; }
   .md-typeset .climb__flag span { font-size: 0.62rem; }
+}
+
+/* An opening picture built of toys (toys.js): a wide canvas, its labels in HTML. */
+.md-content .md-typeset .pb-main--post > .scene--toy.is-live { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); column-gap: 2.5rem; }
+.toy { position: relative; aspect-ratio: 16 / 7.7; }
+@media (min-width: 760px) { .md-content .md-typeset .pb-main--post > .scene--toy.is-live { margin-inline: calc(50% - 50vw + max(1.6rem, 50vw - 31rem)); } }
+.toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.toy__notes { position: absolute; inset: 0; pointer-events: none; }
+.toy__notes span { position: absolute; transform: translate(-50%, -100%); color: var(--pb-ink); font-size: 0.8rem; font-weight: 600; line-height: 1.25; text-align: center; white-space: nowrap; }
+.toy__notes .toy__below { transform: translate(-50%, 0); }
+.toy__notes .toy__hot { color: var(--pb-link); }
+.toy__notes .toy__late, .toy__notes .toy__late small { color: var(--pb-link); }
+.md-content .md-typeset .scene--toy dl { display: flex; gap: 2.5rem; margin: 1rem 0 0; }
+.md-content .md-typeset .scene--toy dl > div { margin: 0; }
+.md-content .md-typeset .scene--toy dt { color: var(--pb-muted); font-weight: 400; font-size: 0.8rem; }
+.md-content .md-typeset .scene--toy dd { margin: 0; white-space: nowrap; font: 400 1.35rem/1.3 var(--pb-head-font); }
+.toy__notes small { color: var(--pb-muted); font-size: 0.72rem; font-weight: 400; }
+@media (max-width: 759px) {
+  .toy { aspect-ratio: 1 / 0.86; margin: 0 -0.6rem; }
+  .md-content .md-typeset .scene--toy dl { gap: 1.8rem; margin-bottom: 1.4rem; }
+  .toy__notes span { font-size: 0.7rem; }
+  .toy__notes small { font-size: 0.62rem; }
 }

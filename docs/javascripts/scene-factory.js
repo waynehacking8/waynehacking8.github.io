@@ -1,88 +1,97 @@
-/* The opening picture of the software factory post: a trigger starts an agent, and each run ends in a pull
-   request. Unchecked ones go to your heap, which you work off one at a time; checked ones merge by themselves.
-   All timings are schematic. */
-import { mix, part, path, player, steps, text } from "/javascripts/scene.js";
+/* The opening picture of the software factory post: a trigger starts an agent, and every run ends in a pull request, a
+   box on the belt. Boxes nobody has checked (brown) are put beside you, and you read one at a time. Boxes the agent
+   has checked itself (light) pass you and are merged. Every speed here is made up. */
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
-const LONG = 6, FLY = .5, REVIEW = 1.1, CHECK = .45;  // seconds
-const RATE = [["when you ask", 1.8], ["often", .6], ["all the time", .22]];  // words, seconds between runs
-const STEPS = [[0, 0], [2, 0], [0, 1], [2, 1]];  // rate, the agent checks itself
-const FLOOR = 266, AGENT = [200, 64];
-const SLOTS = [6, 5, 4, 3, 2, 1].flatMap((n, row) => Array.from({ length: n }, (_, i) =>
-  [176 + (i - (n - 1) / 2) * 40 + (row % 2 ? 3 : -2), FLOOR - 13 - row * 22, ((i * 7 + row * 5) % 9 - 4) * 2.2]));
-const YOU = [42, 160], MERGED = (i) => [360, FLOOR - 7 - i * 5.6, 0];
+const RATE = [["when you ask", 2.6], ["often", 0.85], ["all the time", 0.5]];  // words, seconds between runs
+const STEPS = [[0, 0, 5], [2, 0, 22], [0, 1, 6], [2, 1, 11]];  // rate, the agent checks itself, seconds already played
+const TOP = 0.4, START = -2.6, GATE = -0.95, OFF = 0.55, YOU = 2.35, END = 4.5, SPEED = 1.25, SIZE = 0.72, H = 0.55 * SIZE;
+const WORK = 0.55, LIFT = 0.45, READ = 1.3, HOP = 0.42;  // seconds for a box, to lift and to read it, to leave the belt
+const jitter = (i) => ((i * 7919) % 17 - 8) / 8;
+/* The i-th waiting box: stacks behind the belt, beside you, the nearest to you first and highest. */
+const STACKS = [[1.35, -1.2], [0.83, -1.25], [1.32, -1.68], [0.3, -1.2], [0.8, -1.72], [-0.22, -1.24], [0.28, -1.7], [1.3, -2.16], [0.78, -2.2], [-0.25, -1.72], [0.26, -2.18]];
+const HEAP = [];
+for (let row = 0; row < STACKS.length + 5; row++) STACKS.forEach(([x, z], i) => {
+  const high = row - i, n = HEAP.length;
+  if (high >= 0 && high < 6) HEAP.push({ at: [x + jitter(n) * 0.03, high * H, z + jitter(n + 4) * 0.03], turn: jitter(n + 2) * 0.14 });
+});
+const MOST = HEAP.length;
+const arc = (a, b, k, high) => a.map((v, i) => mix(v, b[i], k) + (i === 1 ? high * Math.sin(k * Math.PI) : 0));
 
-/* A pull request: a sheet with a few lines on it, rust while nobody has checked it. */
-const sheet = (x, y, turn, slop) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})">`
-  + `<rect class="${slop ? "launch" : "a"}" x="-19" y="-12" width="38" height="24"/>`
-  + `<path class="${slop ? "slop" : "wire"}" d="M-13 -5h17M-13 0h26M-13 5h12"/></g>`;
-const fly = (from, to, k, turn = 0) => [mix(from[0], to[0], k), mix(from[1], to[1], k) - 46 * Math.sin(k * Math.PI), turn * k];
+export async function mount(root) {
+  const rate = root.querySelector("input"), out = root.querySelector("[data-rate]"), own = root.querySelector("[aria-pressed]");
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 26], at: [-0.12, 0.72, -0.2], wide: 12.1 } : { from: [30, 32], at: [0, 0.7, -0.3], wide: 11 }, { cast: ["factory", "robot", "worker"].map((n) => `/assets/toys/${n}.glb`), reach: 7.5 });
+  const belt = world.many("belt", 15); belt.begin(); for (let i = 0; i < 15; i++) belt.add([START + i / 2, 0, 0]); belt.end();
+  const press = world.put("piston-thin-round", [-4.95, 1.62, 0.35], { scale: 0.95 }), arch = world.put("scanner-low", [-4.95, 0, 0.35], { scale: 1.45 }), button = world.put("button-floor-round", [-4.95, 0, 0.35], { scale: 2, tap: "trigger" });
+  press.rotation.x = Math.PI;
+  const shop = world.put("machine-window", [START, 0, 0]), hopper = world.put("hopper-high-round", [START, 1.18, 0], { scale: 0.62 });
+  const gate = world.put("scanner-high", [GATE, 0, 0], { tap: "gate" }); world.put("machine-fortified", [END, 0, 0]);
+  const agent = world.actor("robot", [-3.72, 0, 0.42], { turn: 1.15, scale: 1.6, tap: "agent" }), you = world.actor("worker", [YOU, 0, -1.12], { scale: 1.75 });
+  const open = world.many("box", MOST + 40), sound = world.many("box-checked", 40);
+  let often = 0, checks = 0, s;
+  const clear = () => { s = { t: 0, next: 0.2, runs: [], heap: 0, hand: null, merged: 0, push: 0, gate: checks, auto: +(often > 0), belt: 0 }; };
+  const begin = () => { s.runs.push({ born: s.t, x: START }); s.push = 1; };
+  const near = (v, to, by) => v + Math.sign(to - v) * Math.min(Math.abs(to - v), by);
 
-/* Every run of the drawing, worked out before it plays: when each pull request lands, is picked up and is merged. */
-function plan(gap, checks) {
-  const runs = [], waiting = [];
-  for (let t = .2; t < LONG - 1; t += gap) runs.push({ born: t, landed: t + FLY });
-  if (checks) {
-    runs.forEach((r, i) => { r.merged = r.born + CHECK + FLY; r.place = i; });
-    return runs;
-  }
-  let free = 0, next = 0, merged = 0;
-  for (let t = 0; t <= LONG + .001; t += .02) {
-    while (next < runs.length && runs[next].landed <= t) {
-      const taken = new Set(waiting.map((r) => r.slot));
-      runs[next].slot = SLOTS.findIndex((_, i) => !taken.has(i));
-      waiting.push(runs[next++]);
+  function move(dt) {
+    s.t += dt; s.push = Math.max(0, s.push - dt * 3.4); s.gate = near(s.gate, checks, dt * 2.2); s.auto = near(s.auto, +(often > 0), dt * 2.2);
+    if (s.t >= s.next) { begin(); s.next = s.t + RATE[often][1]; }
+    for (const r of s.runs) {
+      if (s.t < r.born + WORK) continue;
+      if (r.hop !== undefined) { r.hop += dt / HOP; if (r.hop >= 1) { r.gone = true; s.heap++; } continue; }
+      r.x += dt * SPEED;
+      if (!r.ok && s.gate > 0.95 && Math.abs(r.x - GATE) < 0.04) r.ok = true;
+      if (!r.ok && r.x >= OFF) { r.hop = 0; r.slot = Math.min(MOST - 1, s.heap + s.runs.filter((q) => q !== r && q.hop !== undefined && !q.gone).length); }
+      if (r.x > END) { r.gone = true; s.merged++; }
     }
-    if (t >= free && waiting.length) {
-      const top = waiting.reduce((a, b) => (b.slot > a.slot ? b : a));
-      waiting.splice(waiting.indexOf(top), 1);
-      top.picked = t; free = t + REVIEW; top.merged = free + FLY; top.place = merged++;
-    }
+    s.runs = s.runs.filter((r) => !r.gone);
+    if (s.hand) { s.hand.k += dt; if (s.hand.k > 2 * LIFT + READ) { s.runs.push({ born: -9, x: YOU + 0.35, ok: true }); s.hand = null; } }
+    else if (s.heap) { s.heap--; s.hand = { k: 0, from: HEAP[Math.min(s.heap, MOST - 1)] }; }
   }
-  return runs;
-}
 
-export function mount(root) {
-  const svg = root.querySelector("svg"), rate = root.querySelector("input"), out = root.querySelector("[data-rate]"), own = root.querySelector("[aria-pressed]"), play = player(root);
-  let now = [0, 0];
-
-  const draw = () => {
-    const [often, checks] = now, [words, gap] = RATE[often], runs = plan(gap, checks);
-    rate.value = often; out.textContent = words; rate.setAttribute("aria-valuetext", words); own.setAttribute("aria-pressed", !!checks);
-    play(LONG, (t) => {
-      const end = t >= LONG;
-      let heap = "", moving = "", done = "", held = false, waiting = 0, working = null;
-      for (const r of runs) {
-        if (t < r.born) continue;
-        if (t >= r.merged) done += sheet(...MERGED(r.place), false);
-        else if (checks) {
-          if (t < r.born + CHECK) working = (t - r.born) / CHECK;
-          else moving += sheet(...fly([AGENT[0] + 40, AGENT[1] + 30], MERGED(r.place), part(t, r.born + CHECK, r.merged)), false);
-        } else if (t < r.landed) moving += sheet(...fly([AGENT[0], AGENT[1] + 34], SLOTS[r.slot], part(t, r.born, r.landed), SLOTS[r.slot][2]), true);
-        else if (r.picked === undefined || t < r.picked) { heap += sheet(...SLOTS[r.slot], true); waiting++; }
-        else if (t < r.picked + REVIEW) { held = true; moving += sheet(...fly(SLOTS[r.slot], YOU, part(t, r.picked, r.picked + .3)), true); }
-        else moving += sheet(...fly(YOU, MERGED(r.place), part(t, r.picked + REVIEW, r.merged)), true);
-      }
-      // The trigger: a hand-started run or a clock that fires by itself.
-      const since = runs.filter((r) => r.born <= t).pop(), pulse = since ? t - since.born : 9;
-      const spin = often ? Math.min(t, LONG - 1) * (often === 2 ? 9 : 3.5) : 0;
-      const trigger = `<rect class="${pulse < .25 ? "data" : "a"}" x="8" y="36" width="104" height="52"/>`
-        + (often ? `<circle class="sound" cx="30" cy="62" r="13"/>` + path([[30, 62], [30 + 10 * Math.sin(spin), 62 - 10 * Math.cos(spin)]], "goal", 1) + path([[30, 62], [36, 62]], "goal", 1) + text(76, 67, "auto", "say")
-          : text(60, 67, "you ask", "say"));
-      const ring = checks ? `<circle class="wire" cx="${AGENT[0]}" cy="${AGENT[1]}" r="38"/>` + path([[AGENT[0] - 6, 20], [AGENT[0] + 2, 26], [AGENT[0] - 6, 32]], "wire", 1)
-        + (working === null ? "" : `<circle class="ball" cx="${(AGENT[0] + 38 * Math.sin(working * 2 * Math.PI)).toFixed(1)}" cy="${(AGENT[1] - 38 * Math.cos(working * 2 * Math.PI)).toFixed(1)}" r="6"/>`) : "";
-      const agent = ring + `<rect class="top" x="${AGENT[0] - 33}" y="${AGENT[1] - 19}" width="66" height="38"/>` + text(AGENT[0], AGENT[1] + 5, "agent", "say");
-      const you = `<circle class="${held ? "data" : "a"}" cx="42" cy="199" r="18"/>` + path([[9, FLOOR], [14, 234], [28, 222], [56, 222], [70, 234], [75, FLOOR]], held ? "data" : "a");
-      const said = checks ? "nothing waits for you" : !end ? "waiting for you" : waiting ? "the heap keeps growing" : "you keep up";
-      svg.innerHTML = text(60, 26, "Trigger", "say") + text(AGENT[0], 14, checks ? "writes and checks" : "writes only", "say")
-        + path([[114, 62], [checks ? 164 : 167, 62]], "wire", 1) + path([[157, 56], [165, 62], [157, 68]], "wire", 1)
-        + trigger + agent + you
-        + path([[8, FLOOR], [392, FLOOR]], "floor", 1) + done + heap + moving
-        + text(42, 138, held ? "you, reading" : "you", "say") + text(360, 112, "merged", "say") + text(190, FLOOR + 22, said, said === "the heap keeps growing" ? "say no" : "say");
-    });
-  };
-  const go = steps(root, (step) => { now = [...STEPS[step]]; draw(); });
-  const set = (often, checks) => { now = [often, checks]; go(checks * 2 + +(often > 0), true); draw(); };
-  rate.oninput = () => set(+rate.value, now[1]);
-  own.onclick = () => set(now[0], 1 - now[1]);
+  const HOLD = [YOU - 0.02, 0.62, -0.62];
+  function show() {
+    const last = s.runs.reduce((a, r) => Math.max(a, r.born), -9), work = Math.min(1, (s.t - last) / WORK), busy = Math.sin(work * Math.PI);
+    open.begin(); sound.begin();
+    for (const r of s.runs) {
+      if (s.t < r.born + WORK) continue;
+      if (r.hop !== undefined) { const to = HEAP[r.slot]; open.add(arc([OFF, TOP, 0], to.at, part(r.hop, 0, 1), 0.35 + Math.max(0, to.at[1] - TOP) * 0.5), to.turn * r.hop, SIZE); }
+      else (r.ok ? sound : open).add([r.x, TOP, 0], 0, SIZE);
+    }
+    for (let i = 0; i < Math.min(s.heap, MOST); i++) open.add(HEAP[i].at, HEAP[i].turn, SIZE);
+    let held = 0, turn = 0;
+    if (s.hand) {
+      const { k, from } = s.hand, up = part(k, 0, LIFT), down = part(k, LIFT + READ, 2 * LIFT + READ), ok = k > LIFT + READ * 0.85; held = up - down; turn = -0.9 * (1 - up);
+      const at = down ? arc(HOLD, [YOU + 0.35, TOP, 0], down, 0.06) : arc(from.at, HOLD, up, 0.3); (ok ? sound : open).add(at, from.turn * (1 - up), SIZE, 0.35 * held);
+    }
+    open.end(); sound.end();
+    you.rotation.y = turn; you.act("holding-both", s.hand ? 1 : 0); you.act("idle", s.hand ? 0 : 1);
+    agent.act("idle", 1 - busy); agent.act("interact-right", busy);
+    shop.scale.set(1 + busy * 0.02, 1 - busy * 0.035, 1 + busy * 0.02); hopper.position.y = 1.18 - busy * 0.045;
+    // The trigger: you press the button, or the press over it does.
+    const a = part(s.auto, 0, 1), hit = part(s.push, 0, 1); press.visible = arch.visible = a > 0.01;
+    arch.position.y = (a - 1) * 1.7; press.position.y = 1.5 + (a - 1) * 1.7; for (const j of ["arm", "top"]) press.slide(j, "y", hit * 0.23);
+    button.slide("button", "y", -0.045 * hit);
+    const g = part(s.gate, 0, 1); gate.visible = g > 0.01; gate.position.y = (g - 1) * 1.4;
+    world.say("trigger", often ? "trigger" : "you ask", [-4.95, often ? 1.85 : 0.5, 0.1]);
+    world.say("agent", "agent", [-3.72, 0, 0.95], "toy__below");
+    world.say("gate", g > 0.9 ? "checks itself" : "", [GATE, 1.5, -0.5]);
+    world.say("you", "you", [YOU, 1.62, -1.12]);
+    const top = HEAP.slice(0, s.heap).reduce((h, q) => Math.max(h, q.at[1]), 0);
+    world.say("heap", s.heap > 1 ? `${s.heap} waiting for you` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
+    world.say("merged", `merged ${s.merged}`, [END, 1.56, -0.3]);
+  }
+  const words = () => { rate.value = often; out.textContent = RATE[often][0]; rate.setAttribute("aria-valuetext", RATE[often][0]); own.setAttribute("aria-pressed", !!checks); world.wake(); };
+  const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };
+  const go = steps(root, (step) => { let played; [often, checks, played] = STEPS[step]; clear(); run(played + (world.still.matches ? 4 : 0)); words(); });
+  const set = (a, b) => { often = a; checks = b; s.next = Math.min(s.next, s.t + 0.3); go(checks * 2 + +(often > 0), true); if (world.still.matches) run(9); words(); };
+  rate.oninput = () => set(+rate.value, checks);
+  own.onclick = () => set(often, 1 - checks);
+  world.canvas.addEventListener("click", (e) => { const what = world.under(e); if (what === "trigger" || what === "agent") { begin(); world.wake(); } if (what === "gate") set(often, 0); });
+  world.canvas.addEventListener("pointermove", (e) => { world.canvas.style.cursor = world.under(e) ? "pointer" : ""; });
   go(0);
+  const frame = (dt) => { if (dt) move(dt); agent.live(dt * 1.6); you.live(dt); show(); };
+  world.play(frame);
+  root.toy = { world, state: () => s, frame: (seconds = 1 / 60) => { run(seconds); frame(1 / 60); world.draw(); } };
 }
