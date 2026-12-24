@@ -1,10 +1,10 @@
 {# Opening picture of the three-runtimes post (front matter `hero: boundaries`), drawn by javascripts/scene-boundaries.js. #}
-<style>@media (max-width: 759px) { .scene--boundaries .toy { height: min(64vw, 34svh); } }</style>
+<style>@media (max-width: 759px) { .scene--boundaries .toy { height: min(64vw, 33svh); } }</style>
 <figure class="scene scene--toy scene--boundaries" data-scene="/javascripts/scene-boundaries.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="A workshop floor. One repair task walks a loop from the model screen past the permission lever to the robot arm that runs the tool, and on to the stores that keep the result. Floor plates show which part of the runtime owns the loop. A cone breaks the loop and a fence stands for the sandbox."></div>
+    <div class="toy" role="img" aria-label="A workshop floor. One repair task walks a loop from the model screen past the permission lever to the robot arm that runs the tool, and on to the stores that keep the result. A label on each station names what owns it. A cone breaks the loop and a fence stands for the sandbox."></div>
+    <dl><div><dt>Owner</dt><dd>TypeScript host</dd></div><div><dt>Sandbox</dt><dd>off</dd></div></dl>
     <div class="scene__try">
-      <dl style="flex: 1 0 100%; display: grid; grid-template-columns: 5rem max-content; column-gap: 0.8rem; align-items: baseline; margin: 0"><div style="display: contents"><dt>Owner</dt><dd>TypeScript host</dd></div><div style="display: contents"><dt>Loop</dt><dd>Python kernel</dd></div><div style="display: contents"><dt>Keeps</dt><dd>Python namespace</dd></div></dl>
       <button type="button" data-run aria-pressed="true">Prime</button>
       <button type="button" data-run aria-pressed="false">Hermes</button>
       <button type="button" data-run aria-pressed="false">OpenClaw</button>
@@ -15,9 +15,9 @@
   <div class="scene__text">
     <p class="scene__ask">One repair task. What does each runtime hold?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Each part has its own owner</p><p>The robot carries the task from the model (screen) past the gate (lever) and the tool (arm) to saved state (bins). Pick a runtime to see who owns it.</p></li>
+      <li class="is-on"><p class="scene__title">Each part has its own owner</p><p>The robot carries the task from the model’s screen past the gate and the tool to saved state. Pick a runtime to see who owns it.</p></li>
       <li><p class="scene__title">Stop it halfway</p><p>The cone stops the run. Before you resume, confirm <span data-ask>kernel state, child registry and file side effects</span>. Drag the cone to see what had happened.</p></li>
-      <li><p class="scene__title">An approval builds no wall</p><p>The lever only records “allowed”. Where the arm runs decides what it can touch: the crates, pipe and panel beside it. None has a sandbox by default. <span data-weak></span></p></li>
+      <li><p class="scene__title">An approval builds no wall</p><p>The gate only records “allowed”. Where the tool runs decides what it can touch: crates, pipe, panel. No sandbox is on by default. <span data-weak></span></p></li>
       <li><p class="scene__title">The sandbox is its own switch</p><p>The fence is the sandbox. Prime needs one from outside, Hermes a container backend, OpenClaw its sandbox setting. Mounted secrets stay in reach.</p></li>
     </ol>
   </div>
@@ -26,5 +26,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Switch the runtime, drag the cone along the loop, turn the sandbox on. Green floor marks where the loop runs. A schematic of the pinned versions: a floor plate shows who owns a part and proves no process isolation. The “files” line assumes a tool that edits files.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway docs</a>. Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Switch the runtime, drag the cone along the loop, turn the sandbox on. The line under each name says what owns that part. A schematic of the pinned versions, so ownership here proves no process isolation. The “files” line assumes a tool that edits files.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway docs</a>. Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>
