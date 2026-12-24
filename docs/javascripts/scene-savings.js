@@ -55,7 +55,7 @@ export function mount(root) {
         [RUN * now.run, "c", "running"], [LABOR * now.share, "a gone", "saved"]], "New system");
       s += path([left, right], "goal", 1) + `<circle class="dot" cx="200" cy="${PIVOT[1]}" r="6"/>`
         + [left, right].map(([x, y]) => `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`).join("");
-      const word = Math.abs(gain) < 500 ? "Level: nothing saved yet" : gain > 0 ? `New system saves USD ${usd(gain)} a year` : `New system costs USD ${usd(-gain)} more a year`;
+      const word = Math.abs(gain) < 500 ? "Level: costs the same as today" : gain > 0 ? `New system saves USD ${usd(gain)} a year` : `New system costs USD ${usd(-gain)} more a year`;
       svg.innerHTML = s + text(200, 16, word, gain < -500 ? "say no" : "say");
     });
   };

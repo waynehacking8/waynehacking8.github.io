@@ -7,7 +7,7 @@ import { path, player, steps, text } from "/javascripts/scene.js";
 const N = 100, FLAGGED = 13, TODAY = 7, TRAVEL = 2.2, WAIT = .018;
 const STEPS = [[0, false], [0, true], [30, true], [60, true]];  // unsure in %, both checks handed over
 const LINE = 128, DESK = 90, YARD = 322, AUDIT = 176, UNSURE = 226;
-const CHECKS = [[100, "Amount, math, X", "code"], [196, "Travel?", "model"]];
+const CHECKS = [[100, "Rules?", "code"], [196, "Travel?", "model"]];
 const f = (n) => n.toFixed(1);
 // The share of needed audits the model may miss before the new system costs more than today's, or less than 0.
 const limit = (q) => ((280000 - 3000 - 200000 * q) / 1e6 - 1.9 / 12) / 1.4;
