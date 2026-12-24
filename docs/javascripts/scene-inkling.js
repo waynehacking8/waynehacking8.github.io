@@ -11,13 +11,13 @@ const G = [1, 1, 1, 1, 1, 1], LOCAL = [0, 0, 0, 0, 0, 0], FIVE = [0, 0, 0, 0, 0,
 const STEPS = [[G, 10, .85], [LOCAL, 10, .38], [LOCAL, 10, .85], [FIVE, 10, .85], [FIVE, 100, .85]];
 const PEOPLE = ["expert-a.glb", "expert-b.glb", "expert-c.glb", "expert-d.glb", "expert-e.glb", "expert-f.glb"];
 // Six in a row where there is width for it, two rows of three on a phone: [x, z, size].
-const stands = (i, wide) => wide ? [(i - 2.5) * 1.36, FZ, 1.75] : [(i % 3 - 1) * 2.1, FZ + Math.floor(i / 3) * 2.1, 2.1];
+const stands = (i, wide) => wide ? [(i - 2.5) * 1.36, FZ, 1.75] : [(i % 3 - 1) * 2.2, FZ + .2 + Math.floor(i / 3) * 2.9, 2];
 
 export async function mount(root) {
   const inputs = Object.fromEntries(["size", "global", "far"].map((n) => [n, root.querySelector(`[data-in=${n}]`)]));
-  const outs = Object.fromEntries(["size", "global", "far", "work", "said"].map((n) => [n, root.querySelector(`[data-${n}]`)]));
+  const outs = Object.fromEntries(["size", "global", "far", "work", "said", "of"].map((n) => [n, root.querySelector(`[data-${n}]`)]));
   const box = root.querySelector(".toy");
-  const world = await stage(box, (wide) => wide > 600 ? { from: [3, 40], at: [0, .2, .2], wide: 11.4 } : { from: [2, 46], at: [0, .1, 1.15], wide: 11 },
+  const world = await stage(box, (wide) => wide > 600 ? { from: [3, 40], at: [.35, .2, .2], wide: 11.9 } : { from: [2, 48], at: [0, .1, 1.35], wide: 11 },
     { cast: PEOPLE.map((f) => `/assets/toys/${f}`).concat("/assets/toys/robot.glb", "/assets/toys/worker.glb", "/assets/toys/experts.glb", "/assets/toys/inkling.glb"), reach: 7 });
   let layers = [...G], span = 10, far = .85, t = 0, held = false;
 
@@ -84,13 +84,17 @@ export async function mount(root) {
     const fx = END - far * LEN, done = t >= TOLD, w = 1 / span, globals = layers.filter(Boolean).length;
     fact.scale.setScalar(held ? 1.5 : 1.3);
     const name = (words) => box.clientWidth > 600 ? words : words.replace(" ", "<br>");
-    world.say("now", "now", [END + .65, 1.5, BZ]);
+    world.say("now", "now", [END + .65, 1.95, BZ]);
     world.say("fact", "old fact", [fx, 1.05, BZ], done && !seen() ? "toy__late" : "");
     const [x0, z0] = stands(0, wide());
     world.say("layers", name("6 layers"), [x0 - (wide() ? 1.3 : 2), .5, wide() ? z0 : z0 + 1]);
     const g = layers.indexOf(1), [gx, gz] = stands(Math.max(0, g), wide());
     world.say("global", g < 0 ? "" : "global", wide() ? [gx, 0, gz + .75] : [4, .5, gz], wide() ? "toy__below" : "");
     const work = layers.reduce((sum, global) => sum + (global ? 1 : w), 0);
+    // The people are named once, at the first of them.
+    const l = layers.indexOf(0), [lx, lz] = stands(Math.max(0, l), wide());
+    world.say("local", l < 0 ? "" : "local", [lx, 0, lz + (wide() ? .75 : 1)], "toy__below");
+    put(outs.of, wide() ? "Score work, newest token" : "Newest token's work");
     put(outs.work, `${+(work / 6 * 100).toFixed(1)}%`);
     put(outs.said, !done ? "Looking back" : !seen() ? "Out of sight" : globals ? "Seen, global" : `Seen in ${Math.max(1, Math.ceil(far / w - 1e-9))} hops`);
   }

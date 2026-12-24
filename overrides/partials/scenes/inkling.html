@@ -1,12 +1,12 @@
 {# Opening picture of the Inkling post (front matter `hero: inkling`), drawn by javascripts/scene-inkling.js. #}
 <figure class="scene scene--toy" data-scene="/javascripts/scene-inkling.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="A long text with an old fact on it and someone at its newest end. Six layers stand in front. A local layer, a person, lays one window of bridge back from the newest token. A global layer, a robot, lays a beam the whole length."></div>
+    <div class="toy" role="img" aria-label="A long text with an old fact on it and someone at its newest end. Six layers stand in front. A local layer, a person, lays one window of bridge back from the newest token. A global layer, a robot, lays a beam the whole length. The score work shown is that of the newest token."></div>
     <dl style="white-space: nowrap">
-      <div><dt>Score work</dt><dd data-work></dd></div>
+      <div><dt data-of>Score work, newest token</dt><dd data-work></dd></div>
       <div><dt>Old fact</dt><dd data-said></dd></div>
     </dl>
-    <div class="scene__try">
+    <div class="scene__try" style="column-gap: 1.4rem">
       <label style="flex: 1 1 0">Window <b data-size>1/10</b><input type="range" data-in="size" min="0" max="8" step="1" value="3"></label>
       <label style="flex: 1 1 0">Global <b data-global>6 of 6</b><input type="range" data-in="global" min="0" max="6" step="1" value="6"></label>
       <label style="flex: 1 1 0">Back <b data-far>85%</b><input type="range" data-in="far" min="18" max="100" step="1" value="85"></label>
@@ -15,7 +15,7 @@
   <div class="scene__text">
     <p class="scene__ask">Can the newest token see an old fact?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Six global layers see everything</p><p>Each robot is a global layer. Every token scores all tokens before it, so one beam reaches the old fact. The score work grows with the square of the text length.</p></li>
+      <li class="is-on"><p class="scene__title">Six global layers see everything</p><p>Each robot is a global layer. The newest token scores all n tokens before it, so one beam reaches the old fact.</p></li>
       <li><p class="scene__title">A window reaches in hops</p><p>Each person is a local layer that looks back one window. The next one builds on what the last gathered, so reach grows one window a layer.</p></li>
       <li><p class="scene__title">A far fact stays out of sight</p><p>Six local layers reach six windows and stop there. The work is small, and the old fact never arrives.</p></li>
       <li><p class="scene__title">One global layer in six</p><p>Inkling keeps five local layers and one global one. The fact is back in sight for a quarter of the work, at this window.</p></li>
@@ -27,5 +27,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 5</output>
   </div>
-  <figcaption>Drag the old fact, tap a layer to swap person and robot, or change the window. Reach shows what can flow in, and work counts attention scores only, as a share of six global layers, by the formula below. The window widths are examples.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Drag the old fact, tap a layer to swap person and robot, or change the window. Reach shows what can flow in, and work counts only the attention scores of the newest token, as a share of six global layers, by the formula below. The window widths are examples.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

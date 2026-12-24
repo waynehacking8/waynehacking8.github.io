@@ -154,17 +154,17 @@ export async function mount(root) {
     // A narrow stage has its row names on two lines.
     const name = (words) => box.clientWidth > 600 ? words : words.replace(/ (?=\S+$)/, "<br>");
     const mid = (z) => (z[0] + z[1]) / 2;
-    const left = colX(0) - (box.clientWidth > 600 ? 1.85 : 1.45);
+    const left = colX(0) - (box.clientWidth > 600 ? 1.85 : 1.8);
     world.say("gpu", name("GPU memory"), [left, .2, mid(GZ)]);
     world.say("kv", name("KV in use"), [colX(3) + 1.55, .2, mid(GZ)]);
     world.say("slots", `${room} slots`, [border, 0, POSTS[1] + .36], "toy__hot toy__below");
     world.say("host", name("host memory"), [left, .2, mid(HZ)]);
     // Each name stands only where its thing is: no chats are parked, and no activations cross, on the other path.
     world.say("idle", chats.some((c) => !holding()[c.i]?.idle) ? name("idle chats") : "", [PARK + 1.35, .2, mid(HZ)]);
-    world.say("token", way === "cpu" ? "activations" : "", [desk[0], 0, desk[2] + .45], "toy__below");
+    world.say("token", way === "cpu" ? "activations" : "", box.clientWidth > 600 ? [desk[0], 0, desk[2] + .45] : [desk[0] + 1.5, 0, desk[2] + .7], box.clientWidth > 600 ? "toy__below" : "");
     const idle = now.events.filter((v) => v.out?.idle).length, evicted = now.events.filter((v) => v.out && !v.out.idle).length;
     const ran = experts.map((e) => now.events.filter((v) => v.e === e.e && !v.hit).length).filter(Boolean);
-    put(whatOut, !done ? "Token" : way === "cpu" ? "CPU runs each" : idle ? "Chat + expert" : "Experts out");
+    put(whatOut, !done ? "Token" : way === "cpu" ? "CPU runs" : idle ? "Chat + expert" : "Experts out");
     put(tallyOut, !done ? `${Math.max(0, n) + 1} of ${TOKENS}` : way === "cpu" ? ran.join(", ") : idle ? `${idle} + ${evicted}` : String(evicted));
     const other = run(kv, row, way === "copy" ? "cpu" : "copy").cost, mine = done ? now.cost : n > 0 ? now.events[n - 1].cost : 0;
     const cost = way === "copy" ? { copy: mine, cpu: other } : { copy: other, cpu: mine };
