@@ -7,18 +7,17 @@ import { stage } from "/javascripts/toys.js";
 const BUILD = 40, UPKEEP = 10, YEARS = 2, CUSTOM = 8, CONFIG = 1, MOST = 20;  // the appendix's assumptions
 const FIRST = BUILD + UPKEEP * YEARS;
 const STEPS = [[3, 100], [9, 100], [12, 60], [15, 60]];  // customers, and the share the feature fits
-const FIRSTX = -3.1, LONG = 3.5, BACK = -0.8, FRONT = 1.08, FAR = -3, HQ = -4.4;
+const FIRSTX = -3.1, LONG = 3.5, BACK = -0.8, FRONT = 1.08, FAR = -2.75, HQ = -4.4;
 const HOUSES = ["house-a", "house-q", "house-o"];
 const BLOCK = 4, ROW = 5;  // days in a block, blocks in a row: a row is 20 days and the build is three rows
-// The two walls stand right of the town on a wide canvas, and in front of it on a phone.
-const BESIDE = { cube: 0.55, x: [2.55, 4.3], z: 0.6 }, BEFORE = { cube: 0.55, x: [-2.75, -0.85], z: 2.75 };
+const WALLS = { cube: 0.55, x: [2.55, 4.3], z: 0.6 };  // right of the town
 const days = (v) => `${+v.toFixed(1)}`;
 const toward = (v, to, by) => v + Math.sign(to - v) * Math.min(Math.abs(to - v), by);
 
 export async function mount(root) {
   const count = root.querySelector("[data-count]"), fit = root.querySelector("[data-fit]");
   const [outN, outH, outHand, outFeature, outNet, outFrom] = ["n", "h", "hand", "feature", "net", "from"].map((n) => root.querySelector(`[data-${n}]`));
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [4, 46], at: [0.3, 0.5, -0.8], wide: 12 } : { from: [3, 52], at: [-1.8, 0.2, 0.45], wide: 9.5 },
+  const world = await stage(root.querySelector(".toy"), () => ({ from: [4, 46], at: [0.2, 0.45, -0.75], wide: 12.2 }),
     { cast: ["/assets/toys/roads-town.glb", "/assets/toys/roads-street.glb", "/assets/toys/roads-days.glb", "/assets/toys/worker.glb"], reach: 8 });
   const road = world.many("road", 16), cap = world.put("road-end", [0, 0, 0], { turn: Math.PI }), stones = world.many("stones", 700);
   stones.mesh.castShadow = false;  // flat on the ground
@@ -27,6 +26,11 @@ export async function mount(root) {
   const team = world.actor("worker", [HQ, 0, 0.85], { scale: 0.95, turn: 0.25 });
   const byHand = world.many("day", 60), built = world.many("day-build", FIRST / BLOCK), setUp = world.many("day-setup", 60), custom = world.many("day", 60);
   const houses = Array.from({ length: MOST }, (_, i) => ({ here: 0, paved: 1, px: 0, pz: BACK, ps: 0.6, gx: 0, gz: FAR, gs: 0.6, o: world.put(HOUSES[i % 3], [0, 0, 0], { tap: `h${i}` }) }));
+
+  world.label("team", [HQ, 0, 1.2], { under: true });
+  world.label("paved road", [-1.2, 0, FRONT + 0.55], { under: true });
+  const gravelled = world.label("gravel", [-0.8, 1, FAR - 0.6]);
+  ["by hand", "feature"].forEach((words, i) => world.label(words, [WALLS.x[i], 0, WALLS.z + 0.45], { under: true }));
 
   let n = 3, share = 1, chosen = null, hand = 0, feature = FIRST, end = -2.5, gait = 0;
   const paves = () => chosen || Array.from({ length: n }, (_, k) => Math.round((k + 1) * share) > Math.round(k * share));
@@ -84,7 +88,6 @@ export async function mount(root) {
         many.mesh.setMatrixAt(last, m);
       }
     }
-    return Math.ceil(v / BLOCK / ROW - 1e-6) * h;
   }
 
   function show() {
@@ -112,18 +115,20 @@ export async function mount(root) {
       }
     });
     stones.end();
+    gravelled.show(off > 0);
 
-    const now = numbers(), at = world.canvas.clientWidth > 600 ? BESIDE : BEFORE, [left, right] = at.x;
+    const now = numbers(), [left, right] = WALLS.x;
     const tanTo = FIRST / BLOCK + Math.round((1 - now.h) * n * CUSTOM / BLOCK);
     byHand.begin(); built.begin(); setUp.begin(); custom.begin();
-    // On a phone walls of more than six rows get smaller blocks, so that they stay under the town.
-    const rows = Math.ceil(Math.max(hand, feature) / BLOCK / ROW), blocks = at === BEFORE ? { ...at, cube: at.cube * Math.min(1, 6.5 / Math.max(1, rows)) } : at;
-    const tall = [wall(blocks, left, hand, () => byHand), wall(blocks, right, feature, (i) => (i < FIRST / BLOCK ? built : i < tanTo ? custom : setUp))];
+    wall(WALLS, left, hand, () => byHand);
+    wall(WALLS, right, feature, (i) => (i < FIRST / BLOCK ? built : i < tanTo ? custom : setUp));
     byHand.end(); built.end(); setUp.end(); custom.end();
 
     outHand.textContent = hand === now.all ? days(now.all) : Math.round(hand);
     outFeature.textContent = feature === now.with ? days(now.with) : Math.round(feature);
     outNet.textContent = now.saved > 0 ? `saves ${days(now.saved)}` : now.saved < 0 ? `loses ${days(-now.saved)}` : "even";
+    outHand.classList.toggle("is-hot", now.saved > 0);
+    outFeature.classList.toggle("is-hot", now.saved < 0);
     outFrom.textContent = now.from > MOST ? "Never in 20" : `From no. ${now.from}`;
   }
 
