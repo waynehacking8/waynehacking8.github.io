@@ -40,9 +40,9 @@ python3 tools/vault_to_post.py "$NOTE" poteto-seven-layers \
   --replace 'Each 中譯 box and each list marked "click to open" is optional.=>Each list marked "click to open" is optional.' \
   --replace "[[Agent harness面試準備]] turns=>[[Agent harness面試準備|Agent harness interview prep]] turns" \
   --replace "(the grouping and explanations are mine). X's automatic translation of several is wrong, for example \"information scent\" is not 資訊香氣 and \"liveness\" is not 活力:=>(the grouping is mine):" \
-  --diagram "fig_flow_router=Your prompt goes to poteto-mode, which reads the Principles section and matches the task to a playbook: Investigation, Bug fix, Feature, Refactoring, Perf issue or figure-it-out. Each ends with verify and report." \
-  --diagram "fig_flow_panel=One task goes to a configured panel of candidates. A cross-judge compares them, a base is picked, the best parts are grafted onto it and the result is verified." \
-  --diagram "fig_flow_loop=A loop: check the finish condition, make the smallest justified change, verify against the real artifact, commit on progress or discard without it, log one decision row, and start again."
+  --diagram "fig_poteto_router=Your prompt goes to poteto-mode, which reads the Principles section and matches the task to a playbook: Investigation, Bug fix, Feature, Refactoring, Perf issue or figure-it-out. Each ends with verify and report." \
+  --diagram "fig_poteto_arena=One task goes to a configured panel of candidates. A cross-judge compares them, a base is picked, the best parts are grafted onto it and the result is verified." \
+  --diagram "fig_poteto_overnight=A loop: check the finish condition, make the smallest justified change, verify against the real artifact, commit on progress or discard without it, log one decision row, and start again."
 
 NOTE=$(python3 "$FIND" "Agent harness面試準備.md")
 python3 tools/vault_to_post.py "$NOTE" agent-harness-design-frame \
@@ -82,7 +82,6 @@ python3 tools/vault_to_post.py "$NOTE" inference-engines-talked-about \
   --description "The local inference engines people discussed in 2026, from 云八云's video and the most starred new projects: what each one is, who builds it, why it drew attention and who it is for." \
   --image "/assets/blog/inference-engines-talked-about/cover-video.jpg" \
   --link "推理引擎的七個設計啟發=inference-engine-lessons" \
-  --replace "Each box names the GPUs the engine targets and what it adds.=>The notes name the GPUs each engine targets and what it adds." \
   --tag Serving
 
 # The vault copies keep their white background; tint them like every other blog image.

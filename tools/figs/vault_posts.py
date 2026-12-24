@@ -141,7 +141,7 @@ def family_tree(f):
     f.line("b", (530, 190), (530, 110), "a", at=2, s="fork"); f.line("b", "d", t=0.78, s="fork"); f.line("b", (530, 190), (530, 270), "h", at=2, s="snapshot", dash=True)
 
 
-FIGURES = {"poteto-seven-layers/fig_flow_router": router, "poteto-seven-layers/fig_flow_panel": panel, "poteto-seven-layers/fig_flow_loop": turn,
+FIGURES = {"poteto-seven-layers/fig_poteto_router": router, "poteto-seven-layers/fig_poteto_arena": panel, "poteto-seven-layers/fig_poteto_overnight": turn,
            "agent-harness-design-frame/fig_harness_answer_frame": answer_frame, "inference-engine-lessons/fig_engine_memory_map": memory_map, "inference-engines-talked-about/fig_engine_family_tree": family_tree}
 
 if __name__ == "__main__":

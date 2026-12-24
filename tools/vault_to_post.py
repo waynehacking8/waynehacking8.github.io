@@ -7,8 +7,8 @@ script only converts Obsidian syntax that MkDocs cannot render:
    (`!!! note "title"`, collapsible `???`).
 2. Embeds (`![[name|300]]`) become images; the files are copied to docs/assets/blog/<slug>/.
    A figure of our own (fig_*) stands there already as an SVG in the site's look, drawn by
-   tools/figs/vault_posts.py: the post uses that one, and the note keeps its PNG. The same goes
-   for the note's mermaid charts: --diagram names the drawing for each, in their order.
+   tools/figs/vault_posts.py: the post uses that one, and the note keeps its own file. One
+   without a caption gets its alt text from --diagram.
 3. Wikilinks to a note that is also a post become links to that post (with the heading anchor);
    wikilinks to anything else (raw/ copies, course pages) become their label as plain text.
 4. A table whose first column repeats the same value on consecutive rows (a Group column)
@@ -200,21 +200,15 @@ def png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
-MERMAID = re.compile(r"^```mermaid\n.*?^```$", re.S | re.M)
-
-
-def draw_diagrams(body, diagrams, slug):
-    """Put a drawing ('fig_name=alt text') in the place of each mermaid chart, in order."""
-    charts = len(MERMAID.findall(body))
-    if charts != len(diagrams):
-        raise SystemExit(f"the note has {charts} mermaid charts and --diagram names {len(diagrams)}")
-    rest = iter(diagrams)
-
-    def figure(_):
-        name, alt = next(rest).split("=", 1)
-        return f'<figure>\n  <img src="{drawing(slug, name)}" alt="{html.escape(alt)}">\n</figure>'
-
-    return MERMAID.sub(figure, body)
+def name_drawings(body, diagrams, slug):
+    """Give our own figures that stand without a caption ('fig_name=alt text') their words."""
+    for item in diagrams:
+        name, alt = item.split("=", 1)
+        figure = f'<figure>\n  <img src="{drawing(slug, name)}" alt="{html.escape(alt)}">\n</figure>'
+        body, found = re.subn(rf"^!\[\[{re.escape(name)}\.svg\]\]$", lambda _: figure, body, flags=re.M)
+        if not found:
+            raise SystemExit(f"--diagram names a figure the note does not embed: {name}")
+    return body
 
 
 def drawing(slug, name):
@@ -339,7 +333,7 @@ def main():
     ap.add_argument("--drop-block", action="append", default=[])
     ap.add_argument("--drop-line", action="append", default=[])
     ap.add_argument("--replace", action="append", default=[], help="'OLD=>NEW'")
-    ap.add_argument("--diagram", action="append", default=[], help="'fig_name=alt text', one per mermaid chart")
+    ap.add_argument("--diagram", action="append", default=[], help="'fig_name=alt text', for a figure of ours without a caption")
     a = ap.parse_args()
 
     self_name = os.path.splitext(os.path.basename(a.note))[0]
@@ -394,7 +388,7 @@ def main():
             return text
 
         body = strip_private(note, opts["drop_section"], opts["drop_block"], opts["drop_line"], opts["replace"])
-        body = draw_diagrams(body, opts["diagram"], a.slug)
+        body = name_drawings(body, opts["diagram"], a.slug)
         lines = []
         in_fence = False
         for line in body.split("\n"):

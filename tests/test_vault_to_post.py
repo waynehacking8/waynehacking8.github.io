@@ -34,16 +34,15 @@ class FigureCaptions(unittest.TestCase):
 class OwnFigures(unittest.TestCase):
     """The post shows the site's drawing of a figure, whatever the note shows."""
 
-    SLUG, NAME = "poteto-seven-layers", "fig_flow_loop"
+    SLUG, NAME = "poteto-seven-layers", "fig_poteto_overnight"
 
-    def test_a_drawing_replaces_each_mermaid_chart(self):
-        body = "a\n\n```mermaid\nflowchart TD\n    A --> B\n```\n\nb"
-        self.assertEqual(v.draw_diagrams(body, [f'{self.NAME}=A "loop".'], self.SLUG),
+    def test_a_figure_without_a_caption_gets_its_words(self):
+        self.assertEqual(v.name_drawings(f"a\n\n![[{self.NAME}.svg]]\n\nb", [f'{self.NAME}=A "loop".'], self.SLUG),
                          f'a\n\n<figure>\n  <img src="/assets/blog/{self.SLUG}/{self.NAME}.svg" alt="A &quot;loop&quot;.">\n</figure>\n\nb')
 
-    def test_a_chart_without_a_drawing_stops_the_copy(self):
+    def test_words_or_a_drawing_that_is_missing_stop_the_copy(self):
         with self.assertRaises(SystemExit):
-            v.draw_diagrams("```mermaid\nx\n```", [], self.SLUG)
+            v.name_drawings("no figure here", [f"{self.NAME}=A loop."], self.SLUG)
         with self.assertRaises(SystemExit):
             v.drawing(self.SLUG, "fig_missing")
 

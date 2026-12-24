@@ -20,7 +20,7 @@ To add or change a figure:
 2. Name it in the post as `<img src="/assets/blog/FOLDER/fig_x.svg" alt="what it shows">` inside a `<figure>`. `hooks/figures.py` puts both drawings into the page and the CSS shows the one that fits.
 3. Build, then run the figures check of `.claude/skills/verify-site/features/figures.md` and look at both widths. `tests/test_figures.py` fails when a drawing is not what its script draws.
 
-A figure that a vault note embeds (`fig_*`) and each mermaid chart of a note get their drawing from `vault_posts.py`; the note keeps its own PNG or chart.
+A figure that a vault note embeds (`fig_*`) gets its drawing from `vault_posts.py`; the note keeps its own file.
 
 ## The mountain drawings
 
@@ -42,7 +42,3 @@ Sides: west 270, north 0 (drawn twice: `north` with "night", `north-day` without
 `crop_paper_figs.py` writes the paper figures under `docs/assets/blog/mflashkv/` (Figures 1, 2, 5, 6, 7, 8, 9, 10, 11, 12 and 13 of the MFlashKV paper, captions cropped off); run `tools/paper.py` afterwards to tint them. Rerunning it rewrites the older crops with byte differences from the PyMuPDF version; restore those with `git checkout` if their content did not change. `repo-readme.png` is a light-theme screenshot of the top of the MiniMax-AI/MFlashKV README: ego-browser, `Emulation.setEmulatedMedia` prefers-color-scheme light, a plain `Page.captureScreenshot` of the viewport, then a crop to the README article box scaled by screenshot width over `innerWidth`. A CDP `clip` came out misplaced on this browser, so crop afterwards instead.
 
 The other images in `docs/assets/blog/agentic-kv/` are figures from the vLLM blog (Skip the DRAM Tier, vLLM x AgentX) and the DeepInfer repo, each credited in its caption.
-
-## Draw.io figures of the vault notes
-
-`engine_memory_map.py`, `engine_family_tree.py` and `poteto_flows.py` take an OUT_DIR and write the PNGs that the vault notes show, through `drawio.py` (needs draw.io desktop at `~/Applications/draw.io.app`). No post uses them.
