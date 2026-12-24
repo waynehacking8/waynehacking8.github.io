@@ -10,7 +10,8 @@ const STEPS = [[2, 4, "copy"], [2, 4, "cpu"], [5, 2, "copy"], [5, 4, "copy"]];  
 const PACE = { hit: .22, cpu: .6, copy: 1.4 }, LEAD = 1.1;  // seconds a token takes on screen; before the first one
 const ZG = -1.55, LANE = -.2, HZ = 1.35, PITCH = 1.05, PAD = .172;  // the GPU row, the middle of the bus, the host row, the top of a pad
 const ABOVE = -.75;  // the part of the bus no head hides from the token
-const MODEL = (e) => `expert-${"abcdefgh"[e]}`, slotX = (i) => (i - 3.5) * PITCH;
+const CAST = ["expert-a.glb", "expert-b.glb", "expert-c.glb", "expert-d.glb", "expert-e.glb", "expert-f.glb", "expert-g.glb", "expert-h.glb"];
+const MODEL = (e) => CAST[e].slice(0, -4), slotX = (i) => (i - 3.5) * PITCH;
 
 /* The 24 tokens one by one: what each asks for, what moves, and what the slots hold before. */
 function run(kv, row, way) {
@@ -39,8 +40,8 @@ function run(kv, row, way) {
 export async function mount(root) {
   const rowIn = root.querySelector("[data-in=row]"), roomIn = root.querySelector("[data-in=room]"), rowOut = root.querySelector("[data-row]"), roomOut = root.querySelector("[data-room]");
   const ways = [...root.querySelectorAll("[data-way]")], box = root.querySelector(".toy");
-  const world = await stage(box, (wide) => wide > 600 ? { from: [6, 37], at: [0, .3, .3], wide: 10.3 } : { from: [3, 42], at: [0, .3, .35], wide: 9.6 },
-    { cast: [..."abcdefgh"].map((k) => `/assets/toys/expert-${k}.glb`).concat("/assets/toys/experts.glb", "/assets/toys/idle-talk.glb"), reach: 7 });
+  const world = await stage(box, (wide) => wide > 600 ? { from: [6, 37], at: [0, .7, .3], wide: 11 } : { from: [3, 42], at: [0, .6, .35], wide: 9.9 },
+    { cast: CAST.map((f) => `/assets/toys/${f}`).concat("/assets/toys/experts.glb", "/assets/toys/idle-talk.glb"), reach: 7 });
   let kv = 2, row = 4, way = "copy", now = run(kv, row, way), t = 0, held = null, border = null;
   // A token waits on the bus. An idle chat keeps its slot's place in host memory, on a pad in front of the experts'.
   const desk = [slotX(0) - .05, 0, ABOVE];
@@ -73,7 +74,7 @@ export async function mount(root) {
     const face = m.k < 1 && far > 1e-4 ? Math.max(-1.15, Math.min(1.15, dx / far * 1.7)) : 0;
     m.turn = mix(m.turn, face, 1 - Math.exp(-dt * 12));
   };
-  const experts = [...NAMES].map((_, e) => ({ e, ...mover(home(e)), body: world.actor(MODEL(e), home(e), { scale: 1.6 }), walk: 0, work: 0 }));
+  const experts = [...NAMES].map((_, e) => ({ e, ...mover(home(e)), body: world.actor(MODEL(e), home(e), { scale: 1.45 }), walk: 0, work: 0 }));
   const chats = [4, 5].map((i) => ({ i, ...mover(slot(i)), body: world.put("luggage", slot(i), { scale: 2 }) }));
 
   const event = () => { let left = t - LEAD, n = 0; if (left < 0) return { n: -1, k: 0 }; while (n < TOKENS && left >= now.events[n].long) left -= now.events[n++].long; return { n, k: n < TOKENS ? left / now.events[n].long : 1 }; };
@@ -138,6 +139,13 @@ export async function mount(root) {
     for (const c of chats) { c.body.position.set(c.at[0], c.at[1] + Math.sin(part(c.k, 0, 1) * Math.PI) * .7, c.at[2]); c.body.rotation.y = c.k < 1 ? c.turn : 0; }
     cog.visible = cog.userData.on > .02; cog.scale.setScalar(.5 * (cog.userData.on || 0));
 
+    // The names stand still; the KV boxes always fill the two right-hand slots, so their name does too.
+    world.say("gpu", "GPU memory", [slotX(0), 1.6, ZG - .2]);
+    world.say("kv", "KV in use", [slotX(7), 1.6, ZG - .2]);
+    // The post is the handle, so the number it sets moves with it, above the far post where nobody walks.
+    world.say("slots", `${SLOTS - kv} slots`, [Math.max(border, slotX(2)), 1.68, ZG - .72], "toy__hot");
+    world.say("host", "host memory", [slotX(1), 0, HZ + .65], "toy__below");
+    world.say("idle", "idle chats", [slotX(4.5), 0, HZ + PITCH + .65], "toy__below");
     const idle = done ? now.events.filter((v) => v.out?.idle).length : 0, evicted = done ? now.events.filter((v) => v.out && !v.out.idle).length : 0;
     const ran = experts.map((e) => [NAMES[e.e], now.events.filter((v) => v.e === e.e && !v.hit).length]).filter(([, times]) => times);
     const at = Math.max(0, n);
