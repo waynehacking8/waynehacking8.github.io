@@ -1,115 +1,175 @@
-/* The opening picture of the poteto post: seven plates and human review stay on screen as a map, the plate
-   of the current step opens and plays its own way to stop a mistake, once. SVG, no library.
+/* The opening picture of the poteto post: one workshop line, one machine for each layer that can stop a mistake, the
+   note that only asks, and the person at the end. The rust box is the mistake. The reader taps a layer to send the
+   mistake into it, or drags the note onto a layer to turn it into a check there.
    The words are in overrides/partials/scenes/layers.html. */
-import { iso, mix, part, path, player, steps } from "/javascripts/scene.js";
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
-export function mount(root) {
-  const scene = root.querySelector("svg"), play = player(root);
-  const NAMES = ["Codebase shape", "Static analysis", "Testing", "Formal methods", "Runtime", "Feedback loop", "Agent judgment", "Human review"];
-  const X = 273, W = 122, D = 50, THICK = 7, SHUT = 25, OPEN = 140, EVEN = 38, MOVE = 0.6;
-  const { at, flat, box } = iso(W, D);
+const NAMES = ["", "codebase shape", "static analysis", "testing", "formal methods", "runtime", "feedback loop", "agent judgment"];
+const TOP = 0.4, BACK = -1.15, FRONT = 1.05, SIZE = 0.62, SPEED = 3.6;
+// Where each layer stands: four on the back belt, running right, and three on the front one, running left.
+const AT = [null, [-1.65, BACK], [-0.55, BACK], [0.55, BACK], [1.65, BACK], [1.55, FRONT], [0.05, FRONT], [-1.05, FRONT]];
+const AGENT = [-3.15, 0, BACK], PERSON = [-2.95, 0, FRONT], HANDS = [-2.7, 0.62, BACK + 0.15], END = [-1.9, TOP, FRONT];
+const PILE = [[-2.3, TOP, FRONT], [-1.72, TOP, FRONT], [-2.3, TOP + 0.34, FRONT]];
 
-  // Drawing on a plate: x and y run from -1 to 1.
-  const cube = (x, y, z = 0, s = 0.3) => box(x - s / 2, y - s / 2, s, s, 17, z);
-  const bad = (what) => `<g class="bad">${what}</g>`;
-  const ball = (x, y, z = 0, r = 8) => { const [a, b] = at(x, y, z + r - 1); return `<circle class="ball" cx="${a}" cy="${b}" r="${r}"/>`; };
-  const say = (words, x, y, z, no) => { const [a, b] = at(x, y, z); return `<text class="say${no ? " no" : ""}" x="${a}" y="${b}">${words}</text>`; };
-  const note = (x, y, z = 0, tall = 40) => path([at(x, y - .32, z), at(x, y + .32, z), at(x, y + .32, z + tall), at(x, y - .32, z + tall)], "a")
-    + [.72, .5, .28].map((k) => path([at(x, y - .2, z + tall * k), at(x, y + .2, z + tall * k)], "wire", 1)).join("");
-  // One scene for each step: how long it plays, and the picture at a moment.
-  const SCENES = [
-    [0, () => ""],
-    [3.6, (t) => {  // square places, square blocks; the round one finds none and rolls away
-      const places = [-.62, 0, .62], down = (from) => mix(62, 1, part(t, from, from + .5));
-      const roll = part(t, 2.2, 3.6), hop = t > 1.6 && t < 2.2 ? Math.sin((t - 1.6) / .6 * Math.PI) * 12 : 0;
-      return places.map((x) => flat(x - .19, -.19, .38, .38, "pit")).join("")
-        + (t > .1 ? cube(-.62, 0, down(.1)) : "") + (t > .6 ? cube(0, 0, down(.6)) : "")
-        + (t > 1.1 ? ball(.62 - roll * .2, roll * .78, t < 1.6 ? mix(62, 2, part(t, 1.1, 1.6) ** 2) : hop + 2 - roll * 2, 12) : "") + (t > 2.4 ? say("no place for it", 0, 0, 58, 1) : "");
-    }],
-    [4, (t) => {  // a line passes over the code, stops at one row, and the row is put right
-      const y = t < 1.6 ? mix(-.9, .22, part(t, 0, 1.6)) : mix(.22, .92, part(t, 3, 4)), wrong = t < 2.7;
-      const rows = [[-.72, 1.1], [-.42, 1.45], [-.12, .8], [.18, 1.3], [.48, 1], [.78, .6]].map(([row, long], i) => {
-        const strip = box(-.8, row - .07, i === 3 ? mix(1.5, long, part(t, 2.4, 3)) : long, .14, 5);
-        return i === 3 && wrong ? bad(strip) : strip;
-      }).join("");
-      const sheet = path([at(-.95, y), at(.95, y), at(.95, y, 34), at(-.95, y, 34)], "scan");
-      return rows + sheet + (t > 1.6 ? say(wrong ? "no allocating here" : "reuse it instead", 0, .1, 52, wrong) : "");
-    }],
-    [3.6, (t) => {  // something goes in, the wrong answer comes out
-      const into = mix(-.95, -.1, part(t, .2, 1.2)), out = mix(.1, .85, part(t, 1.8, 2.7)), shake = t > 1.2 && t < 1.8 ? Math.sin(t * 60) * .012 : 0;
-      return (t < 1.25 ? cube(into, 0, 0, .24) : "") + (t > 1.75 && out < .45 ? bad(cube(out, 0, 0, .24)) : "") + box(-.36 + shake, -.4, .72, .8, 44)
-        + (out >= .45 ? bad(cube(out, 0, 0, .24)) : "") + (t < 1.8 ? say("2 + 2", 0, 0, 72) : t > 2.7 ? say("5, expected 4", 0, 0, 72, 1) : "");
-    }],
-    [4, (t) => {  // the orders branch out; every one is walked, one of them breaks
-      const x = [-.88, -.42, .1, .72], spot = (level, i) => [x[level], ((i + .5) / 2 ** level - .5) * 1.75], end = 5;
-      let wires = "", dots = "", hot = "";
-      for (let level = 0; level < 4; level++) for (let i = 0; i < 2 ** level; i++) {
-        const [a, b] = spot(level, i), walked = level < 3 ? .3 + level * .6 : 2 + i * .12;
-        if (t < walked - .1) continue;
-        const [px, py] = at(a, b), broken = level === 3 && i === end;
-        dots += broken && t > walked ? ball(a, b, 0, 7) : `<circle class="dot" cx="${px}" cy="${py}" r="3.2"/>`;
-        if (level < 3) for (const n of [2 * i, 2 * i + 1]) {
-          const [c, d] = spot(level + 1, n), k = part(t, walked, walked + .6), leg = [at(a, b), at(mix(a, c, k), mix(b, d, k))];
-          wires += path(leg, "wire", 1);
-          if (t > 3 && n === end >> (2 - level)) hot += path(leg, "hot", 1);
-        }
-      }
-      return wires + hot + dots + (t > 3 ? say("this order breaks", .1, -.1, 44, 1) : "");
-    }],
-    [4.6, (t) => {  // the first run stops halfway; the second starts over and ends in the place meant for it
-      const first = mix(-.85, .05, part(t, .2, 1.2)), second = mix(-.85, .68, part(t, 2.4, 3.9)), gone = part(t, 1.9, 2.4);
-      const [a, b] = at(.68, 0), ends = t > 3.9;
-      return path([at(-.85, 0), at(.68, 0)], "wire", 1) + `<ellipse class="${ends ? "hot" : "wire"}" cx="${a}" cy="${b}" rx="24" ry="${24 * D / W}"/>`
-        + (gone < 1 ? `<g opacity="${1 - gone}">${t > 1.2 ? bad(cube(first, 0)) : cube(first, 0)}</g>` : "") + (t > 2.3 ? cube(second, 0) : "")
-        + (t > 1.2 && t < 2.3 ? say("breaks off", 0, 0, 40, 1) : t > 2.4 ? say(ends ? "same end state" : "runs again", 0, 0, 44) : "");
-    }],
-    [5, (t) => {  // round and round through the same gates; on the second lap the old mistake is back
-      const R = .7, spot = (turn) => [Math.cos(turn * 2 * Math.PI) * R, Math.sin(turn * 2 * Math.PI) * R];
-      const lap = t < 2.4 ? part(t, 0, 2.4) : 0, back = t < 2.4 ? 0 : mix(0, .56, part(t, 2.5, 4)), here = t < 2.4 ? lap : back, stop = t > 3.9;
-      const ring = path(Array.from({ length: 40 }, (_, i) => at(...spot(i / 40))), "wire");
-      const parts = [.12, .37, .62, .87].map((turn, i) => { const [x, y] = spot(turn); return [x + y, (stop && i === 2 ? bad : String)(box(x - .06, y - .06, .12, .12, 32))]; });
-      const [x, y] = spot(here); parts.push([x + y, t < 2.4 ? cube(x, y, 0, .24) : bad(cube(x, y, 0, .24))]);
-      return ring + parts.sort((a, b) => a[0] - b[0]).map((p) => p[1]).join("") + (t > 2.5 ? say(stop ? "caught again" : "next change", 0, 0, 62, stop) : "");
-    }],
-    [3.4, (t) => {  // it comes to the note, waits a moment, and goes round it
-      const x = t < 1.4 ? mix(.95, .36, part(t, .1, 1.1)) : mix(.36, -.8, part(t, 1.8, 3.2)), y = mix(0, .62, part(t, 1.5, 2.2));
-      return note(.05, 0, 0, 44) + ball(x, y) + say("please don't", .05, 0, 58);
-    }],
-    [4.2, (t) => {  // one after the other falls down to the same person
-      const fall = (from) => mix(100, 0, part(t, from, from + .55) ** 2), go = (from) => part(t, from + .6, from + 1.1);
-      const [a, b] = at(-.3, -.3);
-      const person = `<path class="a" d="M${a - 17} ${b + 6}q0 -36 17 -36q17 0 17 36q-17 9 -34 0Z"/><circle class="a" cx="${a}" cy="${b - 41}" r="10.5"/>`;
-      return person + [0, 1.2, 2.4].map((from, i) => t > from ? ball(mix(.45, .02 + i * .3, go(from)), mix(.1, .62 - i * .3, go(from)), fall(from)) : "").join("")
-        + (t > 1.9 ? say(t > 3.1 ? "and again" : "again", .5, -.5, 34, 1) : "");
-    }],
-    [4.6, (t) => {  // the note leaves layer 7, lands in layer 2 and is a gate there
-      const y = mix((ys[6] - ys[1]) * -1, 0, part(t, .3, 1.8)), solid = t > 2.1, come = mix(.95, .3, part(t, 2.8, 3.8)), hop = t > 3.8 && t < 4.2 ? Math.sin((t - 3.8) / .4 * Math.PI) * .12 : 0;
-      return (solid ? box(.02, -.75, .1, 1.5, 34) : note(.05, 0, y, 44)) + (t > 2.7 ? ball(come + hop, 0) : "") + (t > 3.8 ? say("fails by itself", 0, 0, 58) : "");
-    }],
-  ];
+/* The route from the agent to a place on the line, the turn at the right end taken as a hop. */
+const route = (x, z, at) => z === BACK || at[2] === FRONT ? [{ to: [x, TOP, z] }] : [{ to: [2.35, TOP, BACK] }, { to: [2.35, TOP, FRONT], arc: 0.8 }, { to: [x, TOP, z] }];
 
-  const plate = (i) => `<g class="layer${i === 6 ? " prose" : ""}" data-step="${i + 1}">${path([at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], "top")}`
-    + path([at(-1, 1), at(1, 1), at(1, 1, -THICK), at(-1, 1, -THICK)], "side") + path([at(1, -1), at(1, 1), at(1, 1, -THICK), at(1, -1, -THICK)], "side") + "<g></g></g>";
-  scene.innerHTML = NAMES.map((_, i) => plate(i)).reverse().join("") + "<g></g>" + NAMES.map((name, i) => `<text class="name" data-step="${i + 1}" x="2">${i < 7 ? i + 1 + "  " : ""}${name}</text>`).join("");
-  const plates = [...scene.querySelectorAll(".layer")].reverse(), names = [...scene.querySelectorAll(".name")], air = scene.querySelector(":scope > g:not(.layer)");
-  const LAST = SCENES.length - 1, open = (step) => step === LAST ? 2 : step;
-  const goal = (step) => { let y = step ? 34 : 24; return NAMES.map((_, i) => y += !step ? EVEN : i + 1 === open(step) ? OPEN : SHUT); };
-  let ys = goal(0);
-  const place = (all) => { ys = all; all.forEach((y, i) => { plates[i].setAttribute("transform", `translate(${X} ${y})`); names[i].setAttribute("y", y + 5); }); };
-  let now = 0;
-  const go = steps(root, (step) => {
-    now = step;
-    const from = ys, end = goal(now), [long, picture] = SCENES[now];
-    names.forEach((name, i) => name.classList.toggle("is-on", i + 1 === open(now)));
-    plates.forEach((g) => { g.lastChild.innerHTML = ""; }); air.innerHTML = "";
-    // The note of the last step flies in front of every plate, so its scene is drawn above them all.
-    const target = now === LAST ? air : now ? plates[now - 1].lastChild : air;
-    play(MOVE + long, (t) => {
-      place(from.map((y, i) => mix(y, end[i], part(t, 0, MOVE))));
-      if (now === LAST) air.setAttribute("transform", `translate(${X} ${ys[1]})`);
-      if (t >= MOVE) target.innerHTML = picture(t - MOVE);
-    });
+/* What happens in one step, as boxes on their ways. Each leg: look, from, to, start, length, and what it does. */
+function story(step, home) {
+  const legs = [];
+  let t = 0.25, at = HANDS;
+  const leg = (look, to, takes, more = {}) => { legs.push({ look, from: at, to, t, takes, ...more }); at = to; t += takes; };
+  const stay = (look, takes, more) => leg(look, at, takes, more);
+  const ride = (look, x, z, more = {}) => route(x, z, at).forEach((p) => leg(look, p.to, p.arc ? 0.5 : Math.max(0.2, Math.abs(p.to[0] - at[0]) / SPEED), { arc: p.arc, ...more }));
+  let hit = null, fly = null;
+  const k = step === 9 ? home : step;
+  if (step === 9) { fly = { t, takes: 1.3 }; t += 1.4; }
+  if (k >= 1 && k <= 7) {
+    const [x, z] = AT[k], lead = z === BACK ? -1 : 1;  // the side the box comes from
+    if (k === 1) {
+      ride("box-over", x + lead * 0.55, z); hit = t;
+      leg("box-over", [x + lead * 0.3, TOP, z], 0.18); leg("box-over", [x + lead * 0.75, TOP, z], 0.35);
+    } else if (k === 2) {
+      ride("box-over", x, z); hit = t; stay("box-over", 0.8);
+      leg("box-checked", [x - 0.55, TOP, z], 0.45);  // handed back fixed, clear of the machines beyond
+    } else if (k === 3) {
+      ride("box", x, z, { gone: true }); hit = t; t += 0.7;
+      leg("box-over", [x + 0.62, TOP, z], 0.45);
+    } else if (k === 4) {
+      ride("box-over", x - 0.45, z); hit = t; t += 0.5;
+      leg("box-over", [x - 0.5, 0, -0.15], 0.8, { arc: 0.7 });
+    } else if (k === 5) {
+      ride("box-over", x, z); hit = t; stay("box-over", 0.35);
+      leg("box-over", [x + 0.1, 0, z + 0.85], 0.45, { falls: true });
+      at = [2.35, TOP, FRONT]; t += 0.2; leg("box-checked", [x - 0.6, TOP, z], 0.8);
+    } else if (k === 6) {
+      ride("box-over", x + 0.42, z); hit = t;
+      leg("box-over", [x + 1.3, TOP, z], 0.5); stay("box-over", 0.2); leg("box-over", [x + 0.42, TOP, z], 0.45);
+    } else {
+      ride("box-over", x, z); hit = t; ride("box-over", END[0], FRONT);
+    }
+  }
+  if (step === 8) for (let i = 0; i < 3; i++) {
+    at = HANDS; t = 0.25 + i * 1.5;
+    ride("box-over", END[0], FRONT, { n: i }); hit = t; leg("box-over", PILE[i], 0.4, { n: i, arc: 0.45 });
+  }
+  if (step === 0) stay("box-over", 0.1);
+  return { legs, hit, fly, ends: t + (step === 6 ? 0.2 : 0.7) };
+}
+
+export async function mount(root) {
+  const [layerCell, howCell] = [...root.querySelectorAll("dd")];
+  let step = 0, home = 2, T = 0, run = story(0, home), held = null, clock = 0;
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [13, 44], at: [-0.2, 0.62, 0.2], wide: 9 } : { from: [12, 50], at: [-0.25, 0.7, 0.2], wide: 8.4 }, { cast: ["/assets/toys/layers.glb", "/assets/toys/courier.glb", "/assets/toys/worker.glb"], reach: 6 });
+
+  for (const z of [BACK, FRONT]) {
+    for (let x = -2; x < 2.1; x += 0.5) world.put("belt", [x, 0, z]);
+    world.put("belt-end", [2.5, 0, z]); world.put("belt-end", [-2.5, 0, z], { turn: Math.PI });
+  }
+  const station = (name, k, more = {}, off = [0, 0, 0]) => world.put(name, [AT[k][0] + off[0], off[1], AT[k][1] + off[2]], { tap: String(k), ...more });
+  const door = station("door", 1, { scale: 0.82 }), scan = station("scan", 2, { scale: 0.8 }), test = station("test", 3, { scale: 0.82 });
+  const arm = station("arm", 4, { scale: 0.6 }, [0, 0, -0.85]), piston = station("piston", 5, { scale: 1.1 }, [0, 0, -0.8]);
+  // The gate is a boom on a post: it stands up while a change passes and drops across the belt on a known mistake.
+  station("hinge", 6, { scale: 0.75 }, [0, 0, -0.62]);
+  const boom = station("boom", 6, { scale: 0.85 }, [0, 0.74, -0.62]);
+  const note = world.put("note", [0, 0, 0], { turn: Math.PI, tap: "7" }), NOTE = [AT[7][0], 0, FRONT + 0.85];
+  // The note is written: the kit's striped plate, turned so its stripes read as lines of text.
+  const lines = world.put("lines", [0, 0.65, 0.004], { scale: 0.27 });
+  lines.rotation.set(-1.37, Math.PI / 4, 0); note.add(lines);
+  const agent = world.actor("courier", AGENT, { scale: 1.75, turn: 0.45 }), person = world.actor("worker", PERSON, { scale: 1.75, turn: 0.55, tap: "8" });
+  const pools = Object.fromEntries(["box", "box-checked", "box-over"].map((name) => [name, world.many(name, 6)]));
+  const s = { note: [...NOTE], size: 1, gate: 0 };
+
+  function advance(dt, snap) {
+    clock += dt; T = snap ? run.ends : Math.min(run.ends, T + dt);
+    if (held) return;
+    // On the last step the note flies to the layer that now holds its rule, and becomes part of it.
+    let to = NOTE, size = 1, high = 0;
+    if (step === 9) {
+      const k = part(T, run.fly.t, run.fly.t + run.fly.takes), end = [AT[home][0], 0.4, AT[home][1]];
+      to = NOTE.map((v, i) => mix(v, end[i], k)); high = Math.sin(k * Math.PI) * 1.5; size = 1 - part(k, 0.75, 1);
+    }
+    const rate = snap || step === 9 ? 1 : 1 - Math.exp(-dt * 9);
+    s.note = s.note.map((v, i) => mix(v, to[i] + (i === 1 ? high : 0), rate)); s.size = mix(s.size, size, rate);
+  }
+
+  function show() {
+    const { legs, hit, ends } = run, done = T >= ends, a = hit === null ? -1 : T - hit, k = step === 9 ? home : step;
+    for (const pool of Object.values(pools)) pool.begin();
+    // Of each box only the leg it is on now is drawn; a box that has arrived stays where its last leg ended.
+    const now = new Map();
+    for (const l of legs) if (T >= l.t) now.set(l.n ?? 0, l);
+    if (step === 0) now.set(0, legs[0]);
+    for (const l of now.values()) {
+      const q = Math.min(1, (T - l.t) / l.takes);
+      if (l.gone && q >= 1) continue;
+      const spot = l.from.map((v, i) => mix(v, l.to[i], Math.max(0, q)));
+      let tip = 0;
+      if (l.arc) spot[1] += Math.sin(q * Math.PI) * l.arc;
+      if (l.falls) { spot[1] = mix(l.from[1], 0, q * q); tip = q * Math.PI / 2; spot[1] += Math.sin(tip) * 0.16; }
+      pools[l.look].add(spot, 0, SIZE, tip);
+    }
+    for (const pool of Object.values(pools)) pool.end();
+
+    const acting = (n, long = 0.8) => k === n && a >= 0 && a < long ? a / long : 0;
+    door.rotation.z = Math.sin(acting(1, 0.5) * Math.PI * 4) * 0.05;
+    scan.position.y = -Math.sin(acting(2) * Math.PI) * 0.22;
+    test.position.y = Math.abs(Math.sin(acting(3, 0.7) * Math.PI * 4)) * 0.06;
+    const reach = k === 4 && a >= -0.4 ? part(a, -0.4, 0.4) * (1 - part(a, 1.4, 2)) : 0;
+    ["element-b", "element-d", "element-f"].forEach((n, i) => { arm.joint(n).rotation.x = mix([-0.5, 1.5, 0.9][i], [0.75, 1.1, 0.5][i], reach); });
+    arm.joint("element-a").rotation.y = mix(0, -0.6, k === 4 ? part(a, 0.5, 1.3) : 0);
+    piston.slide("top", "y", Math.sin(acting(5, 0.7) * Math.PI) * 0.35);
+    s.gate = mix(s.gate, +(k === 6 && a > -0.5), world.still.matches ? 1 : 0.15);
+    boom.rotation.x = s.gate * Math.PI / 2;
+    note.position.set(...s.note); note.scale.setScalar(Math.max(0.001, s.size)); note.visible = s.size > 0.02;
+
+    const caught = step === 8 ? [...now.values()].filter((l) => PILE.includes(l.to)).length : 0;
+    agent.act("holding-both", +(step === 0)); agent.act("idle", +(step !== 0));
+    const lifts = step === 8 && !done && hit !== null;
+    person.act("pick-up", +lifts); person.act("idle", +!lifts);
+
+    // The names behind the back belt stand on one line of the screen, and so do the names in front of the front one.
+    const phone = root.clientWidth <= 600, high = world.spot([AT[4][0], 2.2, BACK - 0.2])[1], low = world.spot([AT[5][0], 0, FRONT + (phone ? 0.83 : 0.75)])[1];
+    const above = (x) => { const a = world.spot([x, 1, BACK - 0.2])[1], b = world.spot([x, 2, BACK - 0.2])[1]; return [x, 1 + (high - a) / (b - a), BACK - 0.2]; };
+    const below = (x) => { const a = world.spot([x, 0, FRONT])[1], b = world.spot([x, 0, FRONT + 1])[1]; return [x, 0, FRONT + (low - a) / (b - a)]; };
+    world.say("agent", "agent<br><small>&nbsp;</small>", above(AGENT[0]));
+    world.say("person", step === 8 ? `human review<br><small>${caught ? `caught ${caught}` : "waiting"}</small>` : "human review", below(PERSON[0] + 0.1), step === 8 ? "toy__late toy__below" : "toy__below");
+    const n = step === 8 ? 0 : k, front = n && AT[n][1] === FRONT;
+    const where = !n ? [0, 0, 0] : front ? below(AT[n][0] + (n === 7 ? 1.1 : 0)) : above(AT[n][0] + (n === 1 ? (phone ? 0.65 : 0.4) : 0));
+    world.say("layer", n ? `${NAMES[n]}<br><small>layer ${n}</small>` : "", where, front ? "toy__below" : "");
+    const layer = step === 0 ? "all seven" : step === 8 ? "none" : `${k} of 7`;
+    const how = step === 0 ? "a mistake" : step === 7 ? "only if it is read" : step === 8 ? "a person, each time" : done ? "by itself" : "checking";
+    if (layerCell.textContent !== layer) layerCell.textContent = layer;
+    if (howCell.textContent !== how) howCell.textContent = how;
+  }
+
+  const go = steps(root, (to) => { step = to; run = story(step, home); T = 0; if (step !== 9) home = 2; world.wake(); });
+  // The note goes where the finger goes; dropped on a layer it becomes that layer's check. A tap on a layer tries it.
+  const { canvas } = world;
+  const tapped = (e) => { const tag = world.under(e); return tag ? +tag : 0; };
+  canvas.addEventListener("pointerdown", (e) => { const k = tapped(e); if (k) { held = { k, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); } });
+  canvas.addEventListener("pointermove", (e) => {
+    const k = tapped(e);
+    canvas.style.cursor = held?.moved ? "grabbing" : k === 7 ? "grab" : k ? "pointer" : "";
+    if (!held || held.k !== 7 || Math.hypot(e.clientX - held.x, e.clientY - held.y) < 8) return;
+    held.moved = true;
+    const p = world.world(e, { y: 0 });
+    if (p) { s.note = [Math.max(-2.6, Math.min(2.4, p[0])), 0.25, Math.max(-1.6, Math.min(2, p[2]))]; s.size = 1; }
+    world.wake();
   });
-  scene.onclick = (e) => { const g = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-step]"); if (g) go(now === LAST && g.dataset.step === "2" ? LAST : +g.dataset.step); };
+  canvas.addEventListener("pointerup", () => {
+    if (!held) return;
+    const { k, moved } = held; held = null;
+    if (!moved) return go(k);
+    const near = [1, 2, 3, 4, 5, 6].map((n) => [Math.hypot(s.note[0] - AT[n][0], s.note[2] - AT[n][1]), n]).sort((a, b) => a[0] - b[0])[0];
+    if (near[0] < 0.9) { home = near[1]; go(9); } else world.wake();
+  });
+  canvas.addEventListener("pointercancel", () => { held = null; world.wake(); });
+  canvas.addEventListener("touchstart", (e) => { if (tapped(e.touches[0])) { e.preventDefault(); e.stopPropagation(); } }, { passive: false });
+
   go(0);
+  const frame = (dt) => { advance(dt, world.still.matches); agent.live(dt); person.live(dt); show(); };
+  world.play(frame);
+  root.toy = { world, state: () => ({ step, home, T, ends: run.ends }), frame: (seconds = 1 / 60) => { for (let t = 0; t < seconds; t += 1 / 60) { advance(1 / 60); agent.live(1 / 60); person.live(1 / 60); } show(); world.draw(); } };
 }

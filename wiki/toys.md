@@ -18,7 +18,11 @@ site's colors, and Three.js lights and draws them. A scene places the parts and 
 | Factory Kit | <https://kenney.nl/assets/factory-kit> | CC0 |
 | Mini Characters | <https://kenney.nl/assets/mini-characters> | CC0 |
 | Car Kit | <https://kenney.nl/assets/car-kit> | CC0 |
+| Train Kit | <https://kenney.nl/assets/train-kit> | CC0 |
+| City Kit Suburban | <https://kenney.nl/assets/city-kit-suburban> | CC0 |
 | City Kit Roads | <https://kenney.nl/assets/city-kit-roads> | CC0 |
+| Furniture Kit | <https://kenney.nl/assets/furniture-kit> | CC0 |
+| Minigolf Kit | <https://kenney.nl/assets/minigolf-kit> | CC0 |
 
 CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
@@ -33,7 +37,10 @@ WORK is a folder outside the repo:
 
 1. `three/`: a copy of `package.json` from `tools/figs/toys/`, then `npm install` there.
 2. `bake/v`: a Python environment with `bpy` and `pillow`.
-3. `kits/NAME` (factory, people, cars, streets): the GLB files of each kit with its `Textures` folder.
+3. `kits/factory`, `kits/people`, `kits/train`, `kits/suburb`, `kits/cars` and `kits/streets`: the GLB files of each kit with its `Textures`
+   folder.
+4. `kits/furniture`: the Furniture Kit has no color strip, so put its GLB files in `kits/furniture-raw` and run
+   `tools/figs/toys/furniture.py`, which says how, to write them here with one.
 
 ## Making a new one
 
