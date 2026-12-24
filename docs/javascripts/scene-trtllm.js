@@ -16,7 +16,7 @@ export async function mount(root) {
   const [many, graph] = root.querySelectorAll("[aria-pressed]");
   const out = Object.fromEntries(["ours", "theirs", "at"].map((n) => [n, root.querySelector(`[data-${n}]`)]));
   const box = root.querySelector(".toy");
-  const world = await stage(box, (wide) => wide > 600 ? { from: [-12, 36], at: [0, .5, .3], wide: 13.2 } : { from: [-28, 44], at: [0, .3, .2], wide: 12.3 },
+  const world = await stage(box, (wide) => wide > 600 ? { from: [-12, 36], at: [0, .5, .3], wide: 13.2 } : { from: [-28, 44], at: [-.25, .3, .2], wide: 13 },
     { cast: ["/assets/toys/trtllm.glb", "/assets/toys/trtllm-road.glb", "/assets/toys/factory.glb", "/assets/toys/kimi.glb"], reach: 8 });
 
   // Long enough to hide a whole lorry, so that nothing appears or vanishes in the open.
