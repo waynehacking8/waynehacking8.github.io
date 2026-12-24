@@ -1,0 +1,26 @@
+{# Opening picture of the inference engine lessons post (front matter `hero: experts`), drawn by javascripts/scene-experts.js. #}
+<figure class="scene scene--experts" data-scene="/javascripts/scene-experts.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 380 304" font-size="14.5" role="group" aria-label="Eight slots of GPU memory shared by experts and the KV cache, above twelve experts in host memory. Tokens ask for experts. A missing one is copied up over PCIe and takes the place of something else, or a small activation goes down and the CPU computes it there."></svg>
+    <div class="scene__try">
+      <label>Same experts in a row <b data-row>4 tokens</b><input type="range" min="1" max="6" step="1" value="4"></label>
+      <button type="button" data-way="copy" aria-pressed="true">Copy weights</button>
+      <button type="button" data-way="cpu" aria-pressed="false">Compute on CPU</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">A missing expert: move it, or move the work?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Copy the expert to the GPU</p><p>The model is too big for the GPU. A copy takes a slot: an idle conversation goes first, then an expert.</p></li>
+      <li><p class="scene__title">Or send the work to the CPU</p><p>Only activations cross the bus, and nothing is evicted. The CPU is slower and pays at every token.</p></li>
+      <li><p class="scene__title">KV takes the experts' room</p><p>KV in use stays. Four experts share three slots, so each is evicted before its next turn. CPU wins.</p></li>
+      <li><p class="scene__title">Longer runs favour copying</p><p>Each copy serves four tokens, so copying wins. It depends on your machine and model: measure.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Pull the wall in GPU memory to give KV more or less room, or choose what a miss does. All sizes and times are schematic: a copy is drawn as three runs on the CPU, hits are free, the expert unused longest leaves first, and each token asks for one expert, though a real model uses a few in every layer.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below.</span></figcaption>
+</figure>

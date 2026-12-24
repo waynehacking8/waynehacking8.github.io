@@ -74,6 +74,8 @@ python3 tools/vault_to_post.py "$NOTE" inference-engine-lessons \
   --vault "$VAULT" --date 2026-12-14 \
   --description "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
   --image "/assets/blog/inference-engine-lessons/cover-llamacpp.png" \
+  --hero experts \
+  --drop-block "fig_engine_memory_map" \
   --tag Serving --tag Architecture
 
 NOTE=$(python3 "$FIND" "最近大家在討論的推理引擎.md")
@@ -82,6 +84,7 @@ python3 tools/vault_to_post.py "$NOTE" inference-engines-talked-about \
   --description "The local inference engines people discussed in 2026, from 云八云's video and the most starred new projects: what each one is, who builds it, why it drew attention and who it is for." \
   --image "/assets/blog/inference-engines-talked-about/cover-video.jpg" \
   --link "推理引擎的七個設計啟發=inference-engine-lessons" \
+  --hero engines \
   --tag Serving
 
 # The vault copies keep their white background; tint them like every other blog image.
