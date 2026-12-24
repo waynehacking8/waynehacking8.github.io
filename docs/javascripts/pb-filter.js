@@ -269,6 +269,16 @@
     });
   }
 
+  function initLayers() {
+    var figure = document.querySelector("[data-layers]");
+    if (!figure) return;
+    figure.classList.add("is-live");
+    import(figure.dataset.layers).then(function (scene) { scene.mount(figure); }).catch(function (error) {
+      console.warn(error);
+      figure.classList.remove("is-live");
+    });
+  }
+
   /* On a phone, a table with three or more text-heavy columns squeezes each
      column to a few characters per line, and a wider table runs off screen.
      Label every cell with its column header here; the CSS (max-width: 40em)
@@ -340,6 +350,7 @@
     initRouter();
     initBar();
     initClimb();
+    initLayers();
     initPeaks();
     renderMath(document.querySelector(".pb-main"));
     breakLongCode(document);

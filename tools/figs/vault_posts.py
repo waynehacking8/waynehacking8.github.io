@@ -5,35 +5,6 @@ tools/vault_to_post.py puts these in place of the note's own fig_*.png."""
 from paperfig import INK, RUST, save
 
 
-def framework(f):
-    layers = [("Codebase shape", "one owner per state, old ways deleted"), ("Static analysis", "types, lints that name the fix"), ("Testing", "behavior, not implementation"),
-              ("Formal methods", "TLA+ and Lean 4 for interleavings"), ("Runtime", "boundary checks, idempotent steps"), ("Feedback loop", "CI gates, evals, verification skill")]
-    f.title("Four parts, seven layers, three loops", "Parts, layers and loops")
-    f.key([("out", "people"), ("model", "agent"), ("code", "fails by itself"), ("key", "nothing fails when skipped")])
-    you = ("out", "You", ["goal, done check, words"]); agent = ("model", "Agent in poteto-mode", ["22 playbooks, copies", "the code it has open"])
-    review = ("out", "Human review", ["a repeat catch", "means a gap"]); judgment = ("key", "7  Agent judgment", "rules, skills, prompts: last resort")
-    loops = [("code", "Mistake class", "seen twice"), ("model", "/correct", ["fix at the highest layer"]), ("code", "Eval playbook", "a blind test of the text"), ("model", "/no-prose", ["deletes what fails"])]
-    if f.phone:
-        f.head(0, 116, "You and the agent")
-        y = f.lanes({"y": you, "a": agent}, [("y", 0), ("a", 0)], [("y", "a")], y=154)
-        f.rule(y - 22); f.head(0, y + 14, "Seven layers for a rule")
-        n = {k: ("code", f"{k}  {name}", note) for k, (name, note) in enumerate(layers, 1)}
-        y = f.lanes({**n, 7: judgment, "h": review}, [(k, 0) for k in range(1, 8)] + [("h", 0)], [(7, "h")], y=y + 54, bands=[("sand", 1, 6)])
-        f.rule(y - 22); f.head(0, y + 14, "Loops that move rules")
-        f.lanes(dict(enumerate([loops[0], ("model", "/correct", "moves it into a layer, such as 2"), loops[2], ("model", "/no-prose", "prunes layer 7")], 10)), [(k, 0) for k in range(10, 14)], [(10, 11), (12, 13)], y=y + 54)
-        return
-    f.head(0, 104, "You and the agent"); f.head(300, 104, "Seven layers for a rule"); f.head(690, 104, "Loops that move rules")
-    for k, (name, note) in enumerate(layers):
-        f.node(k + 1, 316, 156 + 62 * k, "code", f"{k + 1}  {name}", note, "right", 30)
-    f.put({"y": you, "a": agent, "h": review, 7: judgment}, ("y", 96, 200, "above"), ("a", 96, 342, "below"), ("h", 96, 556, "below"))
-    f.node(7, 316, 556, *judgment, "right", 30)
-    f.band([1, 6]); f.line("y", "a", s="prompt"); f.line("a", (296, 342), s="change"); f.line(7, "h", s="what is left")
-    for k, (n, y) in enumerate(zip(loops, (156, 218, 494, 556))):
-        f.node(f"l{k}", 706, y, *n, "right")
-    f.line("l0", "l1"); f.line("l2", "l3")
-    f.line("l1", (618, 218), s="encode"); f.line("l3", (618, 556), s="prune")
-
-
 BOOKS = [("Investigation", "read-only question"), ("Bug fix", "defect"), ("Feature", "new behavior"), ("Refactoring", "structure only"), ("Perf issue", "measured slowness"), ("figure-it-out", "large, or no match")]
 
 
@@ -170,7 +141,7 @@ def family_tree(f):
     f.line("b", (530, 190), (530, 110), "a", at=2, s="fork"); f.line("b", "d", t=0.78, s="fork"); f.line("b", (530, 190), (530, 270), "h", at=2, s="snapshot", dash=True)
 
 
-FIGURES = {"poteto-seven-layers/fig_poteto_framework": framework, "poteto-seven-layers/fig_flow_router": router, "poteto-seven-layers/fig_flow_panel": panel, "poteto-seven-layers/fig_flow_loop": turn,
+FIGURES = {"poteto-seven-layers/fig_flow_router": router, "poteto-seven-layers/fig_flow_panel": panel, "poteto-seven-layers/fig_flow_loop": turn,
            "agent-harness-design-frame/fig_harness_answer_frame": answer_frame, "inference-engine-lessons/fig_engine_memory_map": memory_map, "inference-engines-talked-about/fig_engine_family_tree": family_tree}
 
 if __name__ == "__main__":

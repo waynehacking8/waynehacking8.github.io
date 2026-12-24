@@ -29,6 +29,8 @@ python3 tools/vault_to_post.py "$NOTE" poteto-seven-layers \
   --url "$PS/poteto-x-posts_2026-12-08=https://x.com/poteto" \
   --url "$PS/poteto-x-posts_2026-12-10=https://x.com/poteto" \
   --drop-section "Connection to practice" \
+  --hero layers \
+  --drop-block "fig_poteto_framework" \
   --drop-block "kxians-poteto-screenshot.jpg" \
   --drop-block "Sources in this vault:" \
   --drop-block "[[Takuya-Inspired Terminal and Agentic Coding Workflow]] covers" \

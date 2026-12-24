@@ -7,6 +7,7 @@ tags:
   - Agents
   - Architecture
   - Evals
+hero: layers
 ---
 # poteto's method: pstack and agent-facing text
 
@@ -36,11 +37,6 @@ The main text runs from here to Exercises and takes about 20 minutes. Each list 
 | Eval | A test of agent performance on fixed tasks, used to compare which of two versions of the instructions works better. |
 
 ## The framework
-
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/poteto-seven-layers/fig_poteto_framework.svg" alt="The four parts, seven layers and three loops as one system. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. /correct moves a repeated mistake into a layer, /no-prose prunes layer 7, and the Eval playbook decides whether text stays. The seven layers come from her talk (post 12, below). The four parts and the place of each skill are my own grouping." loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> The four parts, seven layers and three loops as one system. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. /correct moves a repeated mistake into a layer, /no-prose prunes layer 7, and the Eval playbook decides whether text stays. The seven layers come from her talk (<a href="https://x.com/poteto/status/2130046873268334977">post 12</a>, below). The four parts and the place of each skill are my own grouping.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
-</figure>
 
 **Source:** her X posts, each linked in the lists below | X post, 2026-12-03 | [no-prose](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)
 

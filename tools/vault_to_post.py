@@ -332,6 +332,7 @@ def main():
     ap.add_argument("--date", required=True)
     ap.add_argument("--image", required=True, help="site path of the card and social image, /assets/...")
     ap.add_argument("--tag", action="append", default=[])
+    ap.add_argument("--hero", help="opening scene of the post, overrides/partials/NAME.html")
     ap.add_argument("--link", action="append", default=[], help="'Note name=post-slug'")
     ap.add_argument("--url", action="append", default=[], help="'raw/path=public URL' (prefix/ for a folder)")
     ap.add_argument("--drop-section", action="append", default=[])
@@ -431,7 +432,8 @@ def main():
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')
     front = (f'---\ndescription: "{desc}"\ndate: "{a.date}"\nlanguage: "en"\n'
-             f'image: "https://wayne.is-a.dev{a.image}"\ntags:\n{tags}---\n')
+             f'image: "https://wayne.is-a.dev{a.image}"\ntags:\n{tags}'
+             + (f"hero: {a.hero}\n" if a.hero else "") + "---\n")
     out = os.path.join(ROOT, "docs/blog", a.slug + ".md")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(front + "\n".join(lines))

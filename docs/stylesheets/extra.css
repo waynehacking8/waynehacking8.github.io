@@ -1,7 +1,7 @@
 /* wayne.is-a.dev: warm paper, one text face, one accent. Type size, white space and hairlines
    carry the hierarchy; the closing band of a page is the same paper's dark side.
    Order: name faces, palette, Material overrides, article body, the frame every page shares,
-   posts, the four pages, the climb. */
+   posts, the four pages, the seven layers, the climb. */
 
 /* Units: sizes are rem, not px, so the whole site grows with Material's root size (20px,
    22px from 1600px wide, 24px from 2000px) on a large screen. px stays only for borders,
@@ -780,6 +780,62 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .pb-post-card .pb-post-date { order: -1; padding: 0 0 0.3rem; }
   .md-typeset .pb-post-card .pb-post-title { font-size: 1.15rem; }
   .pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child .pb-post-title { font-size: 1.45rem; }
+}
+
+/* ---------- the seven layers: opening picture of the poteto post ----------
+   Base: a figure that lists its steps. .is-live (layers.js): the drawing, and one step beside it. */
+.md-content .md-typeset .pb-main--post > .layers { display: block; margin: 0 calc(50% - 50vw + var(--frame)) 3.5rem; text-align: left; }
+.layers:not(.is-live) :is(.layers__stage, .layers__steps) { display: none; }
+.md-typeset .layers p { margin: 0; }
+.md-typeset .layers__ask { color: var(--pb-muted); font: 400 0.95rem/1.3 var(--pb-head-font); }
+.md-content .md-typeset .layers ol { margin: 0; padding: 0; list-style: none; }
+.md-content .md-typeset .layers li { margin: 0 0 1.2rem; }
+.md-typeset .layers__title { margin-bottom: 0.3rem; font: 400 1.25rem/1.2 var(--pb-head-font); text-wrap: balance; }
+
+.md-content .md-typeset .pb-main--post > .layers.is-live { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3.5rem; }
+.is-live .layers__stage { grid-row: 1 / 3; touch-action: pan-y; }
+.layers svg { display: block; width: 100%; max-height: min(34rem, 100svh - 7rem); overflow: visible; font-family: var(--md-text-font); }
+.is-live .layers__text { align-self: end; min-height: 13.5rem; display: flex; flex-direction: column; justify-content: end; }
+.md-content .md-typeset .layers.is-live li { margin: 0; }
+.md-content .md-typeset .layers.is-live li:not(.is-on) { display: none; }
+.md-typeset .is-live .layers__title { margin: 0.3rem 0 0.7rem; font-size: 1.85rem; line-height: 1.2; }
+.layers__steps { display: flex; gap: 0.4rem; align-items: center; align-self: start; margin-top: 1rem; }
+.layers__steps button { min-height: 2.2rem; padding: 0 1rem; border: 1px solid var(--pb-muted); border-radius: 0.15rem; color: var(--pb-ink); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.layers__steps [data-next] { border-color: var(--pb-ink); background: var(--pb-ink); color: var(--pb-page); }
+.layers__steps button:disabled { opacity: 0.35; cursor: default; }
+.layers__steps output { margin-left: auto; color: var(--pb-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.md-typeset .layers.is-live figcaption { grid-column: 1 / -1; max-width: var(--col); padding-top: 1.2rem; }
+
+.layers :is(.layer, .name) { cursor: pointer; }
+.layers .name { fill: var(--pb-muted); }
+.layers .name.is-on { fill: var(--pb-ink); font-weight: 600; }
+.layers :is(.top, .side, .a, .b, .c) { stroke: var(--pb-ink); stroke-width: 1; stroke-linejoin: round; }
+.layers .top { fill: #f3e4c1; }
+.layers .side { fill: #dcc698; }
+.layers .a { fill: #fbf4e2; }
+.layers .b { fill: #e6d3a6; }
+.layers .c { fill: #cdb482; }
+.layers .bad .a { fill: #c97a37; }
+.layers .bad .b { fill: var(--pb-heading-accent); }
+.layers .bad .c { fill: #8c4a12; }
+.layers .prose > :is(.top, .side) { fill: var(--pb-page); stroke-dasharray: 4 3; }
+.layers .pit { fill: #8b7350; stroke: var(--pb-ink); }
+.layers .wire { fill: none; stroke: var(--pb-muted); stroke-width: 1.4; }
+.layers .hot { fill: none; stroke: var(--pb-heading-accent); stroke-width: 2.6; }
+.layers .ball { fill: var(--pb-heading-accent); stroke: var(--pb-ink); stroke-width: 1.1; }
+.layers .dot { fill: var(--pb-ink); }
+.layers .scan { fill: var(--pb-heading-accent); fill-opacity: 0.16; stroke: var(--pb-heading-accent); stroke-width: 1.6; }
+.layers .say { fill: var(--pb-ink); font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--pb-page); stroke-width: 4; stroke-linejoin: round; }
+.layers .say.no { fill: var(--pb-link); }
+
+@media (max-width: 759px) {
+  .md-content .md-typeset .pb-main--post > .layers.is-live { display: block; margin-bottom: 2rem; }
+  .layers svg { height: min(54svh, 100vw); }
+  .is-live .layers__text { display: block; min-height: 9.8rem; margin-top: 0.4rem; }
+  .md-typeset .layers__ask { font-size: 0.8rem; }
+  .md-typeset .is-live .layers__title { margin: 0.1rem 0 0.35rem; font-size: 1.3rem; }
+  .md-typeset .layers.is-live li p:last-child { font-size: 0.85rem; line-height: 1.5; }
+  .layers__steps { margin-top: 0.4rem; }
 }
 
 /* ---------- the climb: opening of the FDE textbook ----------
