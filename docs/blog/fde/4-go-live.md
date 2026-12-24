@@ -2,6 +2,7 @@
 description: "How a forward deployed engineer decides whether an AI system may take over real work: the decision record, three-valued gate rules, zero-failure bounds, expected loss, sign-offs, security review, regulation, operational readiness and a runnable go-live gate."
 date: "2026-12-23"
 language: "en"
+hero: lock
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
