@@ -169,11 +169,13 @@ const tab = (page) => {
       await page.click(".scene [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
       check("routing: one check by a person still means every receipt", s.includes("People handle 100 of 100"), s);
     } },
-    { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["result not written", "files changed", "? kernel state", "? child registry", "? file side effects"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
+    { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["result not written", "files changed", "3 items"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
+      const said = () => page.evaluate(() => document.querySelector(".scene li.is-on").textContent);
       await page.click(".scene [data-run]:nth-child(2)", { label: "pick Hermes" }); await next(); await settled();
-      let s = await state(); check("boundaries: Hermes has four things to confirm", ["? session write", "? index", "? memory scope", "? terminal backend"].every((x) => s.words.includes(x)), s.words);
-      await page.click(".scene [data-stop='0'] .reach", { label: "break at the model call" }); await settled();
-      s = await state(); check("boundaries: a break at the model call leaves the files alone", s.words.includes("files unchanged") && s.on[0] === 1, s.words);
+      let s = await state(); check("boundaries: Hermes has four things to confirm", s.words.includes("4 items") && (await said()).includes("session write, index, memory scope and terminal backend"), await said());
+      for (let i = 0; i < 2; i++) await page.click(".scene [data-stop]", { label: "move the break on" });
+      await settled(); s = await state(); check("boundaries: a break at the model call leaves the files alone", s.words.includes("files unchanged") && s.on[0] === 1, s.words);
+      await pull("break", 260, 0); s = await state(); check("boundaries: the cone dragged along the loop moves the break", !s.words.includes("files unchanged") && s.on[0] === 1, s.words);
       await page.click(".scene [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
     } },
     { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["is skipped", "fails: 2 rows"], ["keeps key K", "passes: 1 row"], ["fails: over budget"]], async own() {
