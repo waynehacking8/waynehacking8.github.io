@@ -7,9 +7,9 @@
       <div><dt>CPU</dt><dd data-cost="cpu"></dd></div>
       <div><dt data-what>Evicted</dt><dd data-tally></dd></div>
     </dl>
-    <div class="scene__try">
-      <label style="flex: 1 1 40%">Same in a row <b data-row>4 tokens</b><input type="range" data-in="row" min="1" max="6" step="1" value="4"></label>
-      <label style="flex: 1 1 40%">Expert slots <b data-room>6 of 8</b><input type="range" data-in="room" min="2" max="6" step="1" value="6"></label>
+    <div class="scene__try" style="column-gap: 1.4rem">
+      <label style="flex: 1.25 1 45%; grid-template-columns: auto 1fr; column-gap: 0.3rem; min-width: 0">Same in a row <b data-row>4 tokens</b><input type="range" data-in="row" min="1" max="6" step="1" value="4"></label>
+      <label style="flex: 1 1 35%; grid-template-columns: auto 1fr; column-gap: 0.3rem; min-width: 0">Expert slots <b data-room>6 of 8</b><input type="range" data-in="room" min="2" max="6" step="1" value="6"></label>
       <button type="button" data-way="copy" aria-pressed="true">Copy weights</button>
       <button type="button" data-way="cpu" aria-pressed="false">Compute on CPU</button>
     </div>

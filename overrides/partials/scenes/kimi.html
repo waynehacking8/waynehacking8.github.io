@@ -1,9 +1,17 @@
 {# Opening picture of the Kimi K3 post (front matter `hero: kimi`), drawn by javascripts/scene-kimi.js. #}
-<figure class="scene scene--kimi" data-scene="/javascripts/scene-kimi.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-kimi.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 294" font-size="14.5" role="img" aria-label="A row of tokens. Full attention keeps every one of them. The other way writes them into four channels, where each token fades at the speed of the channel."></svg>
-    <div class="scene__try">
-      <label>Tokens read <b data-size>24</b><input type="range" min="1" max="24" step="1" value="24"></label>
+    <div class="toy" role="img" aria-label="A worker reads a row of words, one of them rust. Full attention carries a key and a value of every word to a wall that keeps growing. The other way has four columns that stand for four channels. Each shows how much of the rust word it still holds, with newer words on top."></div>
+    <dl style="white-space: nowrap">
+      <div><dt data-first></dt><dd data-then></dd></div>
+      <div><dt data-more></dt><dd data-said></dd></div>
+    </dl>
+    <div class="scene__try" style="column-gap: 1.2rem">
+      <label>Words read <b data-size>8</b><input type="range" data-in="size" min="1" max="8" step="1" value="8"></label>
+      <label style="flex: 1 1 0; grid-template-columns: auto 1fr; column-gap: 0.3rem">Ch. 1 <b data-reach>2</b><input type="range" data-in="reach" min="1" max="9" step="1" value="2" aria-label="How far back channel 1 remembers"></label>
+      <label style="flex: 1 1 0; grid-template-columns: auto 1fr; column-gap: 0.3rem">Ch. 2 <b data-reach>2</b><input type="range" data-in="reach" min="1" max="9" step="1" value="2" aria-label="How far back channel 2 remembers"></label>
+      <label style="flex: 1 1 0; grid-template-columns: auto 1fr; column-gap: 0.3rem">Ch. 3 <b data-reach>2</b><input type="range" data-in="reach" min="1" max="9" step="1" value="2" aria-label="How far back channel 3 remembers"></label>
+      <label style="flex: 1 1 0; grid-template-columns: auto 1fr; column-gap: 0.3rem">Ch. 4 <b data-reach>2</b><input type="range" data-in="reach" min="1" max="9" step="1" value="2" aria-label="How far back channel 4 remembers"></label>
     </div>
   </div>
   <div class="scene__text">
@@ -20,5 +28,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Move along the text, or pull the dot of a channel to change how far back it remembers. A sketch of S = G ⊙ S + U: four channels, 24 tokens and fixed rates. In the model each token sets its own gate, and by July 2026 the lab had not published K3's exact update.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Pull a column up or down to change how far back its channel remembers. A sketch of S = G ⊙ S + U: four channels, eight words and fixed rates. A column's rust part is what is left of the early word, and the rest is the newer words. In the model each token sets its own gate, and by July 2026 the lab had not published K3's exact update.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

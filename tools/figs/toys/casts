@@ -13,3 +13,4 @@ expert-h people kits/people expert-h=character-male-d:1.1>5.1,13.2>9.2,15.2>9.2@
 idle-talk people kits/people luggage=item-luggage-upright:1.1>7.1
 experts factory kits/factory gpu=button-floor-square:13.3>3.1 host=button-floor-square:13.3>11.1 gone=button-floor-square:13.3>7.1 wall=warning-orange:7.1>15.1 cog=cog-a grip=arrow-basic-rounded:11.1>7.1 kvbox=box-small token=box-small:11.2>9.2,15.2>9.2
 inkling factory kits/factory beam=button-floor-square:13.3>5.1
+kimi factory kits/factory mark=box-small:11.2>7.1,15.2>7.1 slab=box-small:11.2>11.1,15.2>11.1 plate=box-small:11.2>3.1,15.2>3.1

@@ -86,17 +86,17 @@ export async function mount(root) {
     const name = (words) => box.clientWidth > 600 ? words : words.replace(" ", "<br>");
     world.say("now", "now", [END + .65, 1.95, BZ]);
     world.say("fact", "old fact", [fx, 1.05, BZ], done && !seen() ? "toy__late" : "");
-    const [x0, z0] = stands(0, wide());
-    world.say("layers", name("6 layers"), [x0 - (wide() ? 1.3 : 2), .5, wide() ? z0 : z0 + 1]);
-    const g = layers.indexOf(1), [gx, gz] = stands(Math.max(0, g), wide());
-    world.say("global", g < 0 ? "" : "global", wide() ? [gx, 0, gz + .75] : [4, .5, gz], wide() ? "toy__below" : "");
+    // Each kind is named once. A wide stage has both names under the row, at one height on the screen; a narrow one beside
+    // the first of the kind, where "6 layers" takes the other row.
+    const [x0, z0] = stands(0, wide()), under = (x) => [x, 0, FZ + .75 + (stands(5, true)[0] - x) * Math.tan(3 * Math.PI / 180)];
+    const l = layers.indexOf(0), [lx, lz] = stands(Math.max(0, l), wide()), g = layers.indexOf(1), [gx, gz] = stands(Math.max(0, g), wide());
+    world.say("layers", name("6 layers"), [x0 - (wide() ? 1.3 : 2), .5, wide() ? z0 : lz > z0 ? z0 : stands(3, false)[1]]);
+    world.say("local", l < 0 ? "" : "local", wide() ? under(lx) : [lx > 1 ? 4 : -4, .5, lz], wide() ? "toy__below" : "");
+    world.say("global", g < 0 ? "" : "global", wide() ? under(gx) : [4, .5, gz], wide() ? "toy__below" : "");
     const work = layers.reduce((sum, global) => sum + (global ? 1 : w), 0);
-    // The people are named once, at the first of them.
-    const l = layers.indexOf(0), [lx, lz] = stands(Math.max(0, l), wide());
-    world.say("local", l < 0 ? "" : "local", [lx, 0, lz + (wide() ? .75 : 1)], "toy__below");
     put(outs.of, wide() ? "Score work, newest token" : "Newest token's work");
     put(outs.work, `${+(work / 6 * 100).toFixed(1)}%`);
-    put(outs.said, !done ? "Looking back" : !seen() ? "Out of sight" : globals ? "Seen, global" : `Seen in ${Math.max(1, Math.ceil(far / w - 1e-9))} hops`);
+    put(outs.said, !done ? wide() ? "Looking back" : "Looking" : !seen() ? "Out of sight" : globals ? "Seen, global" : `${wide() ? "Seen in" : "In"} ${Math.max(1, Math.ceil(far / w - 1e-9))} hops`);
   }
 
   const which = () => {
