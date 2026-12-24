@@ -28,7 +28,9 @@ idle-talk people kits/people luggage=item-luggage-upright:1.1>7.1
 experts factory kits/factory gpu=button-floor-square:13.3>3.1 host=button-floor-square:13.3>11.1 gone=button-floor-square:13.3>7.1 wall=warning-orange:7.1>15.1 cog=cog-a grip=arrow-basic-rounded:11.1>7.1 kvbox=box-small token=box-small:11.2>9.2,15.2>9.2
 inkling factory kits/factory beam=button-floor-square:13.3>5.1
 sample-yard factory kits/minigolf ball-in=ball-green:3.2>1.1~0.25 ball-out=ball-red:9.2>7.1~0.25 flag=flag-red:9.3>5.1,9.2>5.1 board=open:2.2>6.2,11.3>7.2 lawn=open:2.2>2.1,11.3>3.1!half
-sample-slips factory kits/furniture slip=top-rugRectangle slip-alt=top-rugRectangle:9.2>14.2 ink=top-rugDoormat:9.2>3.2
+sample-slips factory kits/furniture slip=top-rugRectangle slip-alt=top-rugRectangle:9.2>14.2 ink=top-rugDoormat:9.2>3.2 slip-wrong=top-rugRectangle:9.2>7.1
 sample-fence suburb kits/suburb rail=fence~0.35
 layers factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 belt-end=conveyor-long-sides-part-end:1.3>3.3 door=scanner-low scan=scanner-high:9.3>13.3,13.3>5.3 test=machine-window:9.3>11.3 arm=robot-arm-a:5.3>13.2 piston=piston-thin-round:9.3>13.3 hinge=piston-thin-round:9.3>5.3 boom=warning-orange:7.1>13.3 note=screen-small:5.3>3.3,7.3>9.2 lines=indicator-special-lines:12.3>7.3 box=box-small box-checked=box-small:11.2>9.2,15.2>3.1 box-over=box-small:11.2>9.3
 savings factory kits/factory coin-audit=button-floor-round-small:1.3>9.2,5.3>9.2,13.3>9.2 coin-miss=button-floor-round-small:1.3>9.3,5.3>9.3,13.3>9.3 coin-labor=button-floor-round-small:1.3>13.3,5.3>12.3 coin-model=button-floor-round-small:1.3>3.2,5.3>3.2,13.3>3.2 coin-run=button-floor-round-small:1.3>15.3,5.3>15.3,13.3>15.3
+sampling factory kits/factory source=machine-window:9.3>11.3 bin=hopper-high-round:9.3>11.3
+sampling-flag factory kits/minigolf flag=flag-red:9.3>5.1,9.2>5.1
