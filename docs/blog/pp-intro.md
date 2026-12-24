@@ -3,6 +3,7 @@ description: "CUDA C/C++ guide covering the execution model, memory hierarchy, o
 date: "2025-01-11"
 updated: "2026-07-21"
 language: "en"
+hero: cuda
 image: "https://wayne.is-a.dev/assets/blog/cuda-platform.webp"
 tags:
   - CUDA
@@ -12,12 +13,12 @@ tags:
 
 # Intro to CUDA Programming
 
+A correct CUDA kernel (a function that runs on the GPU) can still run slowly. Profiling shows whether to change data access, synchronization or the kernel configuration. This guide starts from the execution model, memory hierarchy and synchronization to explain what CUDA costs in hardware. It then uses profiling to make that choice. The semantics of the execution model, memory hierarchy and synchronization follow the [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/). The examples are deliberately shortened, and a production kernel still needs bounds checks and error handling.
+
 <figure class="pb-article-hero">
-  <img src="/assets/blog/cuda-platform.webp" alt="NVIDIA CUDA accelerated computing official visual" loading="eager" decoding="async">
+  <img src="/assets/blog/cuda-platform.webp" alt="NVIDIA CUDA accelerated computing official visual" loading="lazy" decoding="async">
   <figcaption><strong>Figure 1.</strong> The CUDA accelerated computing platform. The sections below cover the part that runs on the GPU: the execution model, the memory hierarchy and synchronization.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/cuda-zone">NVIDIA Developer</a>.</span></figcaption>
 </figure>
-
-A correct CUDA kernel (a function that runs on the GPU) can still run slowly. Profiling shows whether to change data access, synchronization or the kernel configuration. This guide starts from the execution model, memory hierarchy and synchronization to explain what CUDA costs in hardware. It then uses profiling to make that choice. The semantics of the execution model, memory hierarchy and synchronization follow the [NVIDIA CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/). The examples are deliberately shortened, and a production kernel still needs bounds checks and error handling.
 
 ## CUDA Basics
 

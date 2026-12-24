@@ -62,6 +62,9 @@ const SCENES = [
     const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
     await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
   } },
+  { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
+    await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
+  } },
 ];
 
 // Less motion shows the end picture of each step at once, so every step can be read without waiting.
@@ -108,6 +111,10 @@ for (const { post } of SCENES) {
 }
 
 // The arrow keys belong to the picture only while the focus is in it.
+const post = SCENES[4].post;
+await open(post);
+await drawn();
+await next();
 const count = async () => (await state()).count;
 await page.evaluate(() => document.querySelector(".scene [data-next]").focus());
 await page.keyboard.press("ArrowRight");
@@ -118,7 +125,7 @@ const outside = await count();
 check("arrow keys work inside the picture only", inside === "3 of 5" && outside === "3 of 5", `${inside}, ${outside}`);
 
 // Soft navigation: to the list and back through the card.
-const post = SCENES[4].post, at = (path) => until((path) => location.pathname === path && !document.body.classList.contains("pb-is-navigating"), path);
+const at = (path) => until((path) => location.pathname === path && !document.body.classList.contains("pb-is-navigating"), path);
 await page.evaluate(() => { window.__kept = true; document.querySelector(".pb-back--end").click(); });
 await at("/blog/");
 await page.evaluate((post) => document.querySelector(`a.pb-post-card[href$="${post}/"]`).click(), post);

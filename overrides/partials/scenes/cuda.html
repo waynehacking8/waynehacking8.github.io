@@ -1,0 +1,25 @@
+{# Opening picture of the CUDA guide (front matter `hero: cuda`), drawn by javascripts/scene-cuda.js. #}
+<figure class="scene scene--cuda" data-scene="/javascripts/scene-cuda.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 296" font-size="14" role="img" aria-label="The 32 threads of a warp in a row, above a strip of global memory. Boxes of 32 bytes rise from the memory to the threads, and lines join each thread to the float it asked for."></svg>
+    <div class="scene__try">
+      <label>Distance between two reads <b data-size>1 float</b><input type="range" min="1" max="8" step="1" value="1"></label>
+      <button type="button" aria-pressed="false">Start one float late</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">How many loads does one read take?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Neighbours share a load</p><p>A warp is 32 threads that run together. When they read neighbouring floats, four loads of 32 bytes serve all of them.</p></li>
+      <li><p class="scene__title">One float late, one load more</p><p>The array starts beside the 32-byte line. The last thread now needs a fifth load, and seven of its eight floats are not used.</p></li>
+      <li><p class="scene__title">Skipped floats come along anyway</p><p>A load is always 32 bytes. At stride 2 half of every load is moved for nothing, and the warp needs eight of them.</p></li>
+      <li><p class="scene__title">At stride 8 every thread loads alone</p><p>32 loads for the same 32 floats, and the whole warp waits for the last one. What helps is another data layout.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Change the distance or the start. The loads are counted with NVIDIA's rule for compute capability 6.0 and later, for 4-byte floats and without a cache hit. The time between loads is only for the eye.<span class="pb-cap-src">Image source: drawn by me from the <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">CUDA C++ Best Practices Guide</a>, section 10.2.1.</span></figcaption>
+</figure>
