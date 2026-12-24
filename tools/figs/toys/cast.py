@@ -13,7 +13,7 @@ import bpy  # first: it brings bmesh
 import bmesh
 
 OUT, STRIP, DIR, PARTS = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
-FLAT = ("box", "machine", "conveyor", "scanner", "screen", "door", "catwalk", "structure", "top", "character", "crane")  # flat sides take a bevel, the round ones a subdivision
+FLAT = ("box", "machine", "conveyor", "scanner", "screen", "door", "catwalk", "structure", "top", "character", "crane", "train", "track", "railroad")  # flat sides take a bevel, the round ones a subdivision
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 paint = bpy.data.materials.new("paint"); paint.use_nodes = True

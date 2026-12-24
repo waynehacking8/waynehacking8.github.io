@@ -17,6 +17,7 @@ site's colors, and Three.js lights and draws them. A scene places the parts and 
 |---|---|---|
 | Factory Kit | <https://kenney.nl/assets/factory-kit> | CC0 |
 | Mini Characters | <https://kenney.nl/assets/mini-characters> | CC0 |
+| Train Kit | <https://kenney.nl/assets/train-kit> | CC0 |
 
 CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
@@ -31,7 +32,7 @@ WORK is a folder outside the repo:
 
 1. `three/`: a copy of `package.json` from `tools/figs/toys/`, then `npm install` there.
 2. `bake/v`: a Python environment with `bpy` and `pillow`.
-3. `kits/factory` and `kits/people`: the GLB files of the two kits with their `Textures` folder.
+3. `kits/factory`, `kits/people` and `kits/train`: the GLB files of each kit with its `Textures` folder.
 
 ## Making a new one
 
