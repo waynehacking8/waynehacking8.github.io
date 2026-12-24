@@ -1,5 +1,5 @@
-"""Every file under docs/assets is used: some tracked text file names it. An asset nothing names
-is stale and gets deleted (Wayne, 2026-12-15: 「過時的就該刪掉」). fig_x.phone.svg is used when
+"""Every file under docs/assets is used: some tracked text file names it, and a page about the repo in wiki/
+does not count. An asset nothing names is stale: delete it. fig_x.phone.svg is used when
 fig_x.svg is: hooks/figures.py puts both into the page. A page names its mountain
 drawing by side (`peak: north-day`), and overrides/partials/peak.html makes the two file names of it.
 
@@ -24,7 +24,7 @@ class Assets(unittest.TestCase):
         files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
         corpus = []
         for f in files:
-            if f.endswith(TEXT) and os.path.isfile(os.path.join(ROOT, f)):
+            if f.endswith(TEXT) and not f.startswith("wiki/") and os.path.isfile(os.path.join(ROOT, f)):
                 with open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore") as fh:
                     corpus.append(fh.read())
         corpus = "\n".join(corpus)
