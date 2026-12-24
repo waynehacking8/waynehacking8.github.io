@@ -2,15 +2,16 @@
 <figure class="scene scene--toy" data-scene="/javascripts/scene-kv.js">
   <div class="scene__stage">
     <div class="toy" role="img" aria-label="A conveyor belt as long as the pool can remember. Blocks ride on it and fall off its end. Four sessions wait beside it at the time they come back: after a tool call, a build, a meeting and the next morning."></div>
+    <dl data-back-after><div><dt>Tool call</dt><dd>7.7 s</dd></div><div><dt>Build</dt><dd>7.7 s</dd></div><div><dt>Meeting</dt><dd>7.7 s</dd></div><div><dt>Next morning</dt><dd>7.7 s</dd></div></dl>
     <div class="scene__try">
-      <label>Pool size <b data-size>292 GB</b><input type="range" min="0" max="1000" step="1" value="221"></label>
+      <label>Pool size <b data-size>292 GB, kept 5 minutes</b><input type="range" min="0" max="1000" step="1" value="221"></label>
       <dl><div><dt>In DRAM</dt><dd data-dram>$12,000</dd></div><div><dt>On NVMe</dt><dd data-nvme>about $59,000</dd></div></dl>
     </div>
   </div>
   <div class="scene__text">
     <p class="scene__ask">An agent pauses. Will its memory wait?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Five minutes covers a tool call</p><p>New blocks push old ones off the end of the belt. A session that comes back later waits 7.7&nbsp;s for the prefix to be computed again. A hit takes 0.84&nbsp;s.</p></li>
+      <li class="is-on"><p class="scene__title">Five minutes covers a tool call</p><p>Each robot is a session coming back after a pause. New blocks push old ones off the end of the belt, and a robot that comes too late waits 7.7&nbsp;s for the prefix to be computed again. A hit takes 0.84&nbsp;s.</p></li>
       <li><p class="scene__title">1.8 TB covers a build</p><p>That is 31 minutes, and already a little cheaper on NVMe. About 1% of the prompt tokens still come back too late.</p></li>
       <li><p class="scene__title">A day covers the next morning</p><p>In DRAM you pay for every hour a block waits: $3.5 million. On NVMe you pay for the writes, and those are the same for any pool up to a day.</p></li>
     </ol>
