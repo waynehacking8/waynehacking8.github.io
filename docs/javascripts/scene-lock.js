@@ -1,5 +1,5 @@
 /* The opening picture of FDE chapter 4: four gates on one path, one for each class of criterion in section 3.2. A gate
-   swings as far open as its evidence goes, and the release walks only as far as the open gates let it. */
+   opens when its line passes and stays shut until then, and the release walks only as far as the open gates let it. */
 import { mix, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
@@ -9,9 +9,12 @@ const bound = (n) => 1 - 0.05 ** (1 / n);  // the one-sided 95% upper bound of s
 // tests (an index of TESTS), shadow run done, access checked, signed (0 missing, 1 signed, 2 void), a failure
 const STEPS = [[3, 0, 0, 0, 0], [5, 0, 0, 0, 0], [5, 1, 1, 1, 0], [0, 0, 1, 2, 0], [5, 1, 1, 1, 1]];
 const NAMES = ["Cheaper", "Errors", "Access", "Owners"];
-const X = (i) => -2.7 + i * 2, START = -4.4, END = 4.9, BEFORE = 1;  // the release waits BEFORE a shut gate
+// A desktop sets the gates close and looks along the path, so that it runs across the canvas from corner to corner. A
+// phone sets them wider apart, for the names under them.
+const WIDE = { first: -2.6, gap: 2, start: -4.1, end: 4.4 }, NARROW = { first: -3, gap: 2.4, start: -4.6, end: 5.3 };
+const BEFORE = 1;  // the release waits BEFORE a shut gate
 const under = (x) => [x - 0.45, 0, 1.22];  // where a name lands straight below its gate on the screen
-const OPEN = 2.6, TILE = 1.215;  // a leaf swings back far enough to be seen edge on
+const OPEN = 1.3, TILE = 1.215;  // an open leaf stands almost along the path, its painted face to the reader
 
 export async function mount(root) {
   const slider = root.querySelector("input"), out = root.querySelector("[data-n]"), said = root.querySelector("dd");
@@ -19,9 +22,11 @@ export async function mount(root) {
   // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
   const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(62vw, 31svh)" : ""; };
   phone.addEventListener("change", low); low();
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [-20, 28], at: [-0.6, 0.7, 0.4], wide: 10.4 } : { from: [-20, 28], at: [-0.6, 0.5, 0.4], wide: 11 },
+  const { first, gap, start: START, end: END } = phone.matches ? NARROW : WIDE, X = (i) => first + i * gap;
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [-32, 20], at: [-1.2, 0.6, 0.4], wide: 10 } : { from: [-30, 19], at: [-0.75, 0.3, 0.4], wide: 10.4 },
     { cast: ["/assets/toys/lock.glb", "/assets/toys/lock-robot.glb"], reach: 8 });
-  for (let k = 0; k < 9; k++) world.put(k === 8 ? "path-end" : "path", [START - 0.45 + k * TILE, 0, 0], { turn: Math.PI / 2, scale: 1.35 });
+  const tiles = Math.round((END - START) / TILE) + 1;
+  for (let k = 0; k < tiles; k++) world.put(k === tiles - 1 ? "path-end" : "path", [START - 0.45 + k * TILE, 0, 0], { turn: Math.PI / 2, scale: 1.35 });
   const gates = NAMES.map((_, i) => {
     const [stop, go] = ["gate-stop", "gate-go"].map((name) => world.put(name, [X(i), 0, 0], { turn: -Math.PI / 2, scale: 2.2, tap: `p${i}` }));
     // The leaves stand on the stage by themselves, so that each is turned like any other part.
@@ -31,26 +36,26 @@ export async function mount(root) {
   const release = world.actor("runner", [START, 0.06, 0], { scale: 1.45 });
 
   let tests = 3, shadow = 0, access = 0, signed = 0, failed = false, model = 0, at = START, walking = 0;
-  /* For each line: how far its gate stands open (1 passes) and what it says. */
+  /* For each line: whether its gate is open (1 passes) and what it says. */
   const lines = () => {
     const n = TESTS[tests], most = n ? bound(n) : 1;
     return [
-      shadow ? [1, "98% sure"] : [0.2, "30% sure"],
-      failed ? [0, "failed"] : most <= LIMIT ? [1, `under ${(100 * most).toFixed(1)}%`] : [0.5 * n / 299, n ? `up to ${(100 * most).toFixed(1)}%` : "not run"],
+      shadow ? [1, "98% sure"] : [0, "30% sure"],
+      failed ? [0, "failed"] : most <= LIMIT ? [1, `under ${(100 * most).toFixed(1)}%`] : [0, n ? `up to ${(100 * most).toFixed(1)}%` : "not run"],
       access ? [1, "checked"] : [0, "unchecked"],
       signed === 1 ? [1, "signed"] : [0, signed ? "void" : "missing"],
     ];
   };
-  const verdict = () => failed ? "NO-GO" : lines().some(([up]) => up < 1) ? "HOLD" : "GO";
+  const verdict = () => failed ? "NO-GO" : lines().some(([up]) => !up) ? "HOLD" : "GO";
   /* Where the release belongs: before the first gate that does not pass, or at the end of the path. */
-  const goal = () => { const k = lines().findIndex(([up]) => up < 1); return k < 0 ? END : k ? X(k) - BEFORE : START; };
+  const goal = () => { const k = lines().findIndex(([up]) => !up); return k < 0 ? END : k ? X(k) - BEFORE : START; };
   // A gate the release stands at or behind stays open until it has walked back through.
   const wanted = (i) => at > X(i) - BEFORE + 0.02 ? 1 : lines()[i][0];
 
   function show() {
     const now = lines();
     gates.forEach((g, i) => {
-      const passed = now[i][0] === 1;
+      const passed = !!now[i][0];
       g.go.visible = g.goDoor.visible = passed; g.stop.visible = g.stopDoor.visible = !passed;
       // The frame that is away is also of no size: the scenes check tells steps apart by where parts stand and how large they are.
       g.go.scale.setScalar(passed ? 2.2 : 0); g.stop.scale.setScalar(passed ? 0 : 2.2);
@@ -64,7 +69,7 @@ export async function mount(root) {
   }
 
   function words() {
-    const n = TESTS[tests], short = lines().filter(([up]) => up < 1).length, v = verdict();
+    const n = TESTS[tests], short = lines().filter(([up]) => !up).length, v = verdict();
     slider.value = tests; out.textContent = n.toLocaleString("en-US"); slider.setAttribute("aria-valuetext", `${n} tests`);
     [shadow, 0, access, signed === 1].forEach((on, i) => pinned.find((b) => +b.dataset.pin === i)?.setAttribute("aria-pressed", !!on));
     fail.setAttribute("aria-pressed", failed);
@@ -73,7 +78,7 @@ export async function mount(root) {
     world.wake();
   }
   // The release stands at its place, faces the reader, and every gate is as far open as its line.
-  const settle = () => { at = goal(); walking = 0; release.rotation.y = -0.3; lines().forEach(([up], i) => { gates[i].up = wanted(i) || up; }); };
+  const settle = () => { at = goal(); walking = 0; release.rotation.y = -0.3; gates.forEach((g, i) => { g.up = wanted(i); }); };
   const go = steps(root, (step) => {
     const [t, run, checked, sign, bad] = STEPS[step]; tests = t; shadow = run; access = checked; signed = sign; failed = !!bad;
     if (step === 3) model = 1; else if (!step) model = 0;
