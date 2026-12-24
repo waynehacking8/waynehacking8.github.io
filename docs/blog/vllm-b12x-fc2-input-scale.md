@@ -12,7 +12,7 @@ tags:
 
 # How a Warmup Check Broke NVFP4 Inference in vLLM
 
-vLLM can return nonsense when it serves an NVFP4 mixture of experts model on the FlashInfer b12x backend. In such a model, each layer holds many small networks, the experts, and picks a few of them for every token. In my run on a Blackwell workstation, Qwen3-30B-A3B answered none of the first 200 GSM8K questions correctly. The server started and accepted requests as usual. During startup, a check for DeepGEMM, another library of GPU kernels, had overwritten one number in every layer. The b12x kernel divides the input of the experts by that number. In layer 0 it is 351 where the kernel needs 1.0, and a block of sixteen values comes out as sixteen zeros unless one of them is larger than about 2. The fix gives the kernel a tensor of its own.
+vLLM can return nonsense when it serves an NVFP4 mixture of experts model on the FlashInfer b12x backend. In such a model, each layer holds many small networks, the experts, and picks a few of them for every token. In my run on a Blackwell workstation, Qwen3-30B-A3B answered none of the first 200 GSM8K questions correctly. The server started and accepted requests as usual. During startup, a check for DeepGEMM, another library of GPU kernels, had overwritten one number in every layer. The b12x kernel divides the input of the experts by that number. In layer 0 it is 351 where the kernel needs 1.0, and a block of sixteen values comes out as sixteen zeros unless one of them is larger than about 2 in absolute value. The fix gives the kernel a tensor of its own.
 
 At startup, the fault needs four things together. The backend is chosen with `--moe-backend flashinfer_b12x`, which runs on Blackwell cards with compute capability 12.x, the GB10 among them. The checkpoint is NVFP4 with static input scales, which a calibration run fixed in advance. DeepGEMM is usable on the machine, and its warmup is left on, which is the default. The default backend, `flashinfer_cutlass`, runs kernels built on CUTLASS, NVIDIA's library for matrix multiplication, and gives correct output. The fix is [PR #68082](https://github.com/vllm-project/vllm/pull/68082), which was still open on December 24, 2026.
 
@@ -22,7 +22,7 @@ NVFP4 stores each value in 4 bits. The format can hold only 0, 0.5, 1, 1.5, 2, 3
 
 The inputs of a layer change with every request, so their tensor scale has to be estimated beforehand. A calibration run sends sample text through the model and records the largest absolute value \(a_{\max}\) that each layer receives. NVIDIA's Model Optimizer then stores [\(a_{\max} / (6 \times 448)\)](https://github.com/NVIDIA/Model-Optimizer/blob/bcfdb89af648fb2a474929591d7fd459c842f9ab/modelopt/torch/quantization/qtensor/nvfp4_tensor.py#L239-L257) in the checkpoint. The 6 is the largest 4-bit value and the 448 is the largest 8-bit scale.
 
-An expert in [Qwen3-30B-A3B-NVFP4](https://huggingface.co/nvidia/Qwen3-30B-A3B-NVFP4) is a small network that vLLM runs as two matrix multiplications, fc1 and fc2. Each has its own input scale. For fc2, the FlashInfer backends take the largest stored scale among the 128 experts of a layer. vLLM keeps [one divided by it](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/layers/fused_moe/oracle/nvfp4.py#L600-L604) under the name `a2_gscale`:
+An expert in [Qwen3-30B-A3B-NVFP4](https://huggingface.co/nvidia/Qwen3-30B-A3B-NVFP4) is a small network that vLLM runs as two matrix multiplications, fc1 and fc2. Each has its own input scale. For fc2, the FlashInfer backends take the largest stored scale among the 128 experts of a layer. vLLM keeps [the reciprocal of it](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/layers/fused_moe/oracle/nvfp4.py#L600-L604) under the name `a2_gscale`:
 
 $$
 g = \frac{6 \times 448}{a_{\max}}
@@ -124,7 +124,7 @@ On a GB10, main scored 0.000 with b12x and 0.920 with `cutlass`, vLLM's own CUTL
 
 ## Running b12x before the merge
 
-The fault is also in the releases. Another user [measured it on 0.34.0](https://github.com/vllm-project/vllm/pull/68082), and 0.35.0 has the same code in the experts and in the warmup. On these versions, one environment variable keeps the check from rebuilding the config:
+The fault is also in the releases. Another user [measured it on 0.34.0](https://github.com/vllm-project/vllm/pull/68082), and 0.35.0 has the same code in the experts and in the warmup. Both releases contain the in-place refill of PR #64692. On these versions, one environment variable keeps the check from rebuilding the config:
 
 ```bash
 VLLM_MOE_USE_DEEP_GEMM=0 vllm serve nvidia/Qwen3-30B-A3B-NVFP4 --moe-backend flashinfer_b12x
