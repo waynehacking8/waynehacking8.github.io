@@ -58,14 +58,14 @@ export function mount(root) {
       const r = at.full ? 44 : 22;
       svg.innerHTML = text(0, 18, at.full ? "reading every one" : "reading 1 in 10", "big")
         + `<text class="end mute" x="398" y="18">${at.full ? `${Math.min(RUN, at.good)} of ${RUN} good in a row` : "until one is bad"}</text>`
-        + slips + `<circle class="scan" cx="${GLASS}" cy="68" r="${r}"/><path class="goal" d="M${GLASS + r * .71} ${68 + r * .71}l15 15"/>`
+        + slips + `<circle class="scan" cx="${GLASS}" cy="68" r="${r}"/><path class="goal" d="M${GLASS - r * .71} ${68 + r * .71}l-15 15"/>`
         + text(0, 40, "in", "mute") + `<text class="end mute" x="398" y="40">out</text>`
         + text(0, 134, "people read", "mute") + text(0, 156, pct(now.read, 1), "big")
         + `<text class="end mute" x="398" y="134">wrong ones that get out</text><text class="end big${now.out > LIMIT + 1e-6 ? " no" : ""}" x="398" y="156">${pct(now.out)}</text>`
         + `<path class="wire" d="M${X} ${Y - H}V${Y}H${X + W}"/><path class="rest" d="M${spot(0, 0)}L${spot(OUTMAX, OUTMAX)}"/>`
         + `<path class="masked wire" d="M${X} ${limit}H${X + W}"/><path class="hot" d="${ceiling}"/>`
         + `<circle class="ball" cx="${dx}" cy="${dy}" r="5.5"/>`
-        + text(X + 112, Y - H + 10, "no review", "mute") + text(352, limit - 6, `limit ${pct(LIMIT)}`, "say")
+        + text(X + 112, Y - H + 10, "no review", "mute") + text(352, +limit + (long(.13, c).out > LIMIT ? 16 : -6), `limit ${pct(LIMIT)}`, "say")
         + `<text class="end mute" x="${X - 5}" y="${Y - H + 5}">10%</text><text class="end mute" x="${X - 5}" y="${Y + 5}">0</text>`
         + text(X, Y + 20, "0", "mute") + `<text class="end mute" x="398" y="${Y + 20}">15% of receipts wrong</text>`;
     });

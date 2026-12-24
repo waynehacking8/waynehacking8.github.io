@@ -63,8 +63,8 @@ export function mount(root) {
         + text(0, 43, `0 of ${s.audit} missed, ${s.wrong} of ${s.rest} wrongly flagged`, "mute")
         + path(corner, "data") + path([[X, Y - H], [X, Y], [X + W, Y]], "wire", true) + dots
         + `<circle class="goal" cx="${home[0]}" cy="${home[1].toFixed(1)}" r="6"/>`
-        + path([[home[0] + 5, home[1] - 5], [X + 96, home[1] - 38]], "wire", true) + text(X + 132, home[1] - 39, "seen so far", "say")
-        + text(X + 112, Y - 9, "cheaper", "say") + text(X + W - 70, Y - H + 62, "costs more", "say no")
+        + (open ? "" : path([[home[0] + 5, home[1] - 5], [X + 96, home[1] - 38]], "wire", true) + text(X + 132, home[1] - 39, "seen so far", "say"))
+        + text(X + 112, Y - 9, "cheaper", "say") + text(X + W - 36, Y - H + 8, "costs more", "say no")
         + text(X + 8, Y - H + 8, "wrongly flagged", "mute") + `<text class="end mute" x="${X - 5}" y="${Y - H / 2 + 5}">20%</text><text class="end mute" x="${X - 5}" y="${Y - H + 8}">40%</text>`
         + [0, .2, .4].map((r) => `<text class="mute" text-anchor="middle" x="${spot(r, 0)[0]}" y="${Y + 19}">${r * 100}%</text>`).join("")
         + `<text class="end mute" x="398" y="${Y + 40}">receipts missed</text>`;
