@@ -1,0 +1,27 @@
+{# Opening picture of the three-runtimes post (front matter `hero: boundaries`), drawn by javascripts/scene-boundaries.js. #}
+<figure class="scene scene--boundaries" data-scene="/javascripts/scene-boundaries.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 300" font-size="14" role="img" aria-label="One program repair task as a loop from the model through a permission gate to the tool and back through the saved state. Outlines show which part of each runtime owns the loop, the state and the check."></svg>
+    <div class="scene__try">
+      <button type="button" data-run aria-pressed="true">Prime</button>
+      <button type="button" data-run aria-pressed="false">Hermes</button>
+      <button type="button" data-run aria-pressed="false">OpenClaw</button>
+      <button type="button" data-box aria-pressed="false">Sandbox</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">One repair task. What does each runtime hold?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Each part has its own owner</p><p>The model proposes, a gate lets the action through, a tool runs and the result is saved. Pick a runtime to see which part owns each.</p></li>
+      <li><p class="scene__title">Stop it halfway</p><p>Before you resume, confirm each item marked “?”. Drag the break to another handoff to see what had already happened.</p></li>
+      <li><p class="scene__title">An approval builds no wall</p><p>The gate records that an action is allowed. Where the tool runs decides what it can touch. By default none of the three has a sandbox.</p></li>
+      <li><p class="scene__title">The sandbox is its own switch</p><p>Prime needs one from outside, Hermes a container backend, OpenClaw its sandbox setting. Mounted secrets stay in reach.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Switch the runtime, drag the break along the loop, turn the sandbox on. A schematic of the pinned versions: an outline shows who owns a part and proves no process isolation. The “files” line assumes a tool that edits files.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway docs</a>.</span></figcaption>
+</figure>

@@ -131,7 +131,7 @@ const tab = (page) => {
       const [door, owner] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
       await page.click(door, { label: "block one request" }); await settled();
       await page.click(".scene [data-door='1']", { label: "try another method" }); await settled();
-      let s = await state(); check("pentest: a neighbour gets past a narrow fix", s.on[0] === 3 && s.words.includes("partially fixed"), s.words);
+      let s = await state(); check("pentest: a neighbor gets past a narrow fix", s.on[0] === 3 && s.words.includes("partially fixed"), s.words);
       await page.click(owner, { label: "check the owner" }); await settled(); s = await state(); check("pentest: two requests are no retest", s.words.includes("403, not yet retested"), s.words);
       for (const i of [0, 2, 3, 4, 5]) await page.evaluate((i) => document.querySelector(`.scene [data-door='${i}']`).dispatchEvent(new MouseEvent("click", { bubbles: true })), i);
       await settled(); s = await state(); check("pentest: all doors replayed, it is fixed", s.words.includes("| fixed") && s.words.includes("reads it"), s.words);
@@ -161,6 +161,21 @@ const tab = (page) => {
       check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,No miss rate", table);
       await page.click(".scene [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
       check("routing: one check by a person still means every receipt", s.includes("People handle 100 of 100"), s);
+    } },
+    { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["result not written", "files changed", "? kernel state", "? child registry", "? file side effects"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
+      await page.click(".scene [data-run]:nth-child(2)", { label: "pick Hermes" }); await next(); await settled();
+      let s = await state(); check("boundaries: Hermes has four things to confirm", ["? session write", "? index", "? memory scope", "? terminal backend"].every((x) => s.words.includes(x)), s.words);
+      await page.click(".scene [data-stop='0'] .reach", { label: "break at the model call" }); await settled();
+      s = await state(); check("boundaries: a break at the model call leaves the files alone", s.words.includes("files unchanged") && s.on[0] === 1, s.words);
+      await page.click(".scene [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
+    } },
+    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["is skipped", "fails: 2 rows"], ["keeps key K", "passes: 1 row"], ["fails: over budget"]], async own() {
+      await next(); await next(); await page.click(".scene [data-skip]", { label: "let the model follow the rule" }); await settled();
+      let s = await state(); check("frame: a followed rule leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 2, s.words);
+      await page.click(".scene [data-control]:nth-child(3)", { label: "put the key in code" }); await settled();
+      s = await state(); check("frame: the key leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 3, s.words);
+      await page.click(".scene [data-control]:nth-child(3)", { label: "take the key out" }); await settled();
+      s = await state(); check("frame: with no control the retry books twice", s.words.includes("fails: 2 rows") && s.on[0] === 1, s.words);
     } },
   ];
 

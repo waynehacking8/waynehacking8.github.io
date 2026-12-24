@@ -53,7 +53,8 @@ python3 tools/vault_to_post.py "$NOTE" agent-harness-design-frame \
   --link "poteto方法論_pstack與名詞解釋=poteto-seven-layers" \
   --link "poteto軟體工廠_先修迴圈再自動化=poteto-software-factory" \
   --drop-section "Your own evidence" \
-  --drop-block "threads-q2-q3.png"
+  --drop-block "threads-q2-q3.png" \
+  --hero frame
 
 SF=raw/articles/poteto-software-factory_2026-12-14
 NOTE=$(python3 "$FIND" "poteto軟體工廠_先修迴圈再自動化.md")
