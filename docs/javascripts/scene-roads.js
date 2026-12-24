@@ -7,30 +7,26 @@ import { stage } from "/javascripts/toys.js";
 const BUILD = 40, UPKEEP = 10, YEARS = 2, CUSTOM = 8, CONFIG = 1, MOST = 20;  // the appendix's assumptions
 const FIRST = BUILD + UPKEEP * YEARS;
 const STEPS = [[3, 100], [9, 100], [12, 60], [15, 60]];  // customers, and the share the feature fits
-const FIRSTX = -3.1, LONG = 3.5, BACK = -0.8, FRONT = 1.08, FAR = -2.75, HQ = -4.4;
+const FIRSTX = -3.1, LONG = 3.5, BACK = -0.8, FRONT = 0.95, HQ = -4.5;
 const HOUSES = ["house-a", "house-q", "house-o"];
 const BLOCK = 4, ROW = 5;  // days in a block, blocks in a row: a row is 20 days and the build is three rows
-const WALLS = { cube: 0.55, x: [2.55, 4.3], z: 0.6 };  // right of the town
+// The two walls stand right of the town on a wide canvas, and in front of it on a phone. LINE is where the names go below them; a phone has no room below, so each name stands beside its wall.
+const BESIDE = { cube: 0.55, x: [2.5, 4.75], z: 1.6, line: 1.95, rows: 8 }, BEFORE = { cube: 0.55, x: [-2.9, -0.65], z: 3.4, side: [-4.75, 1.2], rows: 5.5 };
 const days = (v) => `${+v.toFixed(1)}`;
 const toward = (v, to, by) => v + Math.sign(to - v) * Math.min(Math.abs(to - v), by);
 
 export async function mount(root) {
   const count = root.querySelector("[data-count]"), fit = root.querySelector("[data-fit]");
-  const [outN, outH, outHand, outFeature, outNet, outFrom] = ["n", "h", "hand", "feature", "net", "from"].map((n) => root.querySelector(`[data-${n}]`));
-  const world = await stage(root.querySelector(".toy"), () => ({ from: [4, 46], at: [0.2, 0.45, -0.75], wide: 12.2 }),
+  const [outN, outH, outNet, outFrom] = ["n", "h", "net", "from"].map((n) => root.querySelector(`[data-${n}]`));
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0.55, 0.4, -0.6], wide: 12.6 } : { from: [0, 52], at: [-1.55, 0.2, 0.55], wide: 9.5 },
     { cast: ["/assets/toys/roads-town.glb", "/assets/toys/roads-street.glb", "/assets/toys/roads-days.glb", "/assets/toys/worker.glb"], reach: 8 });
   const road = world.many("road", 16), cap = world.put("road-end", [0, 0, 0], { turn: Math.PI }), stones = world.many("stones", 700);
   stones.mesh.castShadow = false;  // flat on the ground
   world.put("hq", [HQ, 0, -0.1], { scale: 0.95 });
-  for (const [x, z, s] of [[-4.95, -1.15, 1.5], [-4.4, -1.75, 1.15], [-4.95, 0.7, 1.1]]) world.put("tree", [x, 0, z], { scale: s });
+  for (const [x, z, s] of [[-5.05, -1.15, 1.5], [-4.5, -1.75, 1.15], [-5.05, 0.7, 1.1]]) world.put("tree", [x, 0, z], { scale: s });
   const team = world.actor("worker", [HQ, 0, 0.85], { scale: 0.95, turn: 0.25 });
   const byHand = world.many("day", 60), built = world.many("day-build", FIRST / BLOCK), setUp = world.many("day-setup", 60), custom = world.many("day", 60);
-  const houses = Array.from({ length: MOST }, (_, i) => ({ here: 0, paved: 1, px: 0, pz: BACK, ps: 0.6, gx: 0, gz: FAR, gs: 0.6, o: world.put(HOUSES[i % 3], [0, 0, 0], { tap: `h${i}` }) }));
-
-  world.label("team", [HQ, 0, 1.2], { under: true });
-  world.label("paved road", [-1.2, 0, FRONT + 0.55], { under: true });
-  const gravelled = world.label("gravel", [-0.8, 1, FAR - 0.6]);
-  ["by hand", "feature"].forEach((words, i) => world.label(words, [WALLS.x[i], 0, WALLS.z + 0.45], { under: true }));
+  const houses = Array.from({ length: MOST }, (_, i) => ({ here: 0, paved: 1, px: 0, pz: BACK, ps: 0.6, gx: 0, gz: -2.75, gs: 0.6, o: world.put(HOUSES[i % 3], [0, 0, 0], { tap: `h${i}` }) }));
 
   let n = 3, share = 1, chosen = null, hand = 0, feature = FIRST, end = -2.5, gait = 0;
   const paves = () => chosen || Array.from({ length: n }, (_, k) => Math.round((k + 1) * share) > Math.round(k * share));
@@ -39,17 +35,23 @@ export async function mount(root) {
     return { h, all, saved, with: all - saved, from: h ? Math.ceil(FIRST / ((CUSTOM - CONFIG) * h)) : Infinity };
   };
 
-  /* Where every house belongs: the paved ones by turns behind and in front of the road, the others at the back, in
-     two rows when they are many. A short street has bigger houses, further apart. */
+  /* Where every house belongs: the paved ones by turns behind and in front of the road, the others behind them. A street
+     with many customers gets more rows, so that each house stays big enough to know and to tap. */
   function places() {
-    const paved = paves(), far = paved.filter((p) => !p).length, cols = Math.ceil((n - far) / 2);
-    const apart = Math.min(1.25, LONG / Math.max(1, cols - 1)), gap = Math.min(1.1, 4.1 / Math.max(1, far - 1)), rows = far > 8 ? 2 : 1;
+    const paved = paves(), on = paved.filter(Boolean).length, far = n - on;
+    const per = on > 10 ? 4 : 2, cols = Math.ceil(on / per), apart = Math.min(1.25, LONG / Math.max(1, cols - 1));
+    const rows = far > 12 ? 3 : far > 6 ? 2 : 1, gap = Math.min(1.1, 3.4 / Math.max(1, Math.ceil(far / rows) - 1)), first = per > 2 ? -2.75 : -2.1;
     let a = 0, b = 0;
     for (let k = 0; k < n; k++) {
       const o = houses[k];
       o.to = +paved[k];
-      if (paved[k]) { o.tpx = FIRSTX + apart * Math.floor(a / 2); o.tpz = a % 2 ? FRONT : BACK; o.tps = Math.min(0.85, apart * 0.72); a++; }
-      else { o.tgx = FIRSTX + 0.9 + gap * b; o.tgz = rows > 1 ? FAR + 0.3 - (b % 2) * 0.75 : FAR; o.tgs = Math.min(0.75, gap * rows * 0.66); b++; }
+      if (paved[k]) {
+        const j = a % per, row = Math.floor(j / 2);
+        o.tpx = FIRSTX + apart * Math.floor(a / per); o.tpz = j % 2 ? FRONT + row * 0.8 - (per > 2 ? 0.2 : 0) : BACK - row * 0.85; o.tps = Math.min(per > 2 ? 0.68 : 0.85, apart * 0.72); a++;
+      } else {
+        const r = b % rows;
+        o.tgx = FIRSTX + 0.9 + gap * (Math.floor(b / rows) + r / rows); o.tgz = first - r * 0.85; o.tgs = Math.min(0.75, gap * 0.8); b++;
+      }
     }
     return FIRSTX + apart * Math.max(0, cols - 1);
   }
@@ -58,7 +60,7 @@ export async function mount(root) {
     const last = places(), k9 = at_once ? 1 : 1 - Math.exp(-dt * 7);
     for (let k = 0; k < MOST; k++) {
       const o = houses[k], wanted = +(k < n);
-      if (wanted && !o.here) { o.paved = o.to; o.px = o.tpx ?? o.tgx; o.pz = o.tpz ?? BACK; o.gx = o.tgx ?? o.tpx; o.gz = o.tgz ?? FAR; o.gs = o.tgs ?? 0.6; o.ps = o.tps ?? 0.6; }
+      if (wanted && !o.here) { o.paved = o.to; o.px = o.tpx ?? o.tgx; o.pz = o.tpz ?? BACK; o.gx = o.tgx ?? o.tpx; o.gz = o.tgz ?? -2.75; o.gs = o.tgs ?? 0.6; o.ps = o.tps ?? 0.6; }
       // New houses rise one after another.
       if (at_once) o.here = wanted; else if (!wanted || !k || houses[k - 1].here > 0.25) o.here = toward(o.here, wanted, dt * 3.2);
       if (!wanted) continue;
@@ -66,7 +68,7 @@ export async function mount(root) {
       if (o.to) { o.px = mix(o.px, o.tpx, k9); o.pz = mix(o.pz, o.tpz, k9); o.ps = mix(o.ps, o.tps, k9); } else { o.gx = mix(o.gx, o.tgx, k9); o.gz = mix(o.gz, o.tgz, k9); o.gs = mix(o.gs, o.tgs, k9); }
       if (at_once) { o.px = o.tpx ?? o.px; o.pz = o.tpz ?? o.pz; o.gx = o.tgx ?? o.gx; o.gz = o.tgz ?? o.gz; o.gs = o.tgs ?? o.gs; o.ps = o.tps ?? o.ps; }
     }
-    const to = last + 0.55, now = numbers();
+    const to = last + 0.1, now = numbers();
     end = at_once ? to : mix(end, to, k9); if (Math.abs(end - to) < 0.002) end = to;
     hand = at_once ? now.all : toward(hand, now.all, dt * Math.max(24, Math.abs(now.all - hand) * 2.5));
     feature = at_once ? now.with : toward(feature, now.with, dt * Math.max(24, Math.abs(now.with - feature) * 2.5));
@@ -74,7 +76,7 @@ export async function mount(root) {
 
   /* A wall `v` days high, block by block, the top one as thin as the days left over. A new block falls the last bit. */
   function wall(at, x, v, meshOf) {
-    const w = 0.6 * at.cube + 0.014, h = 0.55 * at.cube + 0.008;
+    const w = 0.6 * at.cube, h = 0.55 * at.cube;  // block on block, no light between
     const used = new Map();
     for (let i = 0; i < v / BLOCK - 1e-6; i++) {
       const share = Math.min(1, v / BLOCK - i), layer = Math.floor(i / ROW), y = layer * h, many = meshOf(i);
@@ -115,21 +117,26 @@ export async function mount(root) {
       }
     });
     stones.end();
-    gravelled.show(off > 0);
 
-    const now = numbers(), [left, right] = WALLS.x;
+    const now = numbers(), at = world.canvas.clientWidth > 600 ? BESIDE : BEFORE, [left, right] = at.x;
     const tanTo = FIRST / BLOCK + Math.round((1 - now.h) * n * CUSTOM / BLOCK);
     byHand.begin(); built.begin(); setUp.begin(); custom.begin();
-    wall(WALLS, left, hand, () => byHand);
-    wall(WALLS, right, feature, (i) => (i < FIRST / BLOCK ? built : i < tanTo ? custom : setUp));
+    // Tall walls get smaller blocks: on a phone they stay under the town, on a wide canvas inside it.
+    const rows = Math.ceil(Math.max(hand, feature) / BLOCK / ROW), blocks = { ...at, cube: at.cube * Math.min(1, at.rows / Math.max(1, rows)) };
+    wall(blocks, left, hand, () => byHand);
+    wall(blocks, right, feature, (i) => (i < FIRST / BLOCK ? built : i < tanTo ? custom : setUp));
     byHand.end(); built.end(); setUp.end(); custom.end();
 
-    outHand.textContent = hand === now.all ? days(now.all) : Math.round(hand);
-    outFeature.textContent = feature === now.with ? days(now.with) : Math.round(feature);
-    outNet.textContent = now.saved > 0 ? `saves ${days(now.saved)}` : now.saved < 0 ? `loses ${days(-now.saved)}` : "even";
-    outHand.classList.toggle("is-hot", now.saved > 0);
-    outFeature.classList.toggle("is-hot", now.saved < 0);
-    outFrom.textContent = now.from > MOST ? "Never in 20" : `From no. ${now.from}`;
+    outNet.textContent = now.saved > 0 ? `saves ${days(now.saved)} days` : now.saved < 0 ? `loses ${days(-now.saved)} days` : "even";
+    outNet.classList.toggle("is-hot", now.saved < 0);
+    outFrom.textContent = now.from > MOST ? "none of 20" : `customer ${now.from}`;
+
+    const wide = at === BESIDE, both = [[hand, now.all], [feature, now.with]];
+    both.forEach(([v, last], i) => world.say(["hand", "feature"][i], `${["by hand", "feature"][i]}<br><small>${v === last ? days(v) : Math.round(v)} days</small>`, wide ? [at.x[i], 0, at.line] : [at.side[i], 0.6, at.z],
+      (i ? now.saved < 0 : now.saved > 0) ? "toy__below toy__hot" : "toy__below"));
+    world.say("team", "team", wide ? [HQ, 0, at.line] : [HQ - 0.3, 0, 1.2], "toy__below");
+    world.say("paved", "paved road<br><small>1 day each</small>", wide ? [-1.3, 0, at.line] : [2.3, 0, -0.1], "toy__below");
+    world.say("gravel", off ? "gravel<br><small>8 days each</small>" : "", [-4, 0, -2.6]);
   }
 
   const words = () => {
