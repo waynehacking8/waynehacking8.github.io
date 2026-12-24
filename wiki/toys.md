@@ -21,6 +21,7 @@ site's colors, and Three.js lights and draws them. A scene places the parts and 
 | City Kit Suburban | <https://kenney.nl/assets/city-kit-suburban> | CC0 |
 | City Kit Roads | <https://kenney.nl/assets/city-kit-roads> | CC0 |
 | Furniture Kit | <https://kenney.nl/assets/furniture-kit> | CC0 |
+| Minigolf Kit | <https://kenney.nl/assets/minigolf-kit> | CC0 |
 
 CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
