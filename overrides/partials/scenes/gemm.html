@@ -1,8 +1,13 @@
 {# Opening picture of the CUDA GEMM post (front matter `hero: gemm`), drawn by javascripts/scene-gemm.js. #}
-<figure class="scene scene--gemm" data-scene="/javascripts/scene-gemm.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-gemm.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 298" font-size="14.5" role="img" aria-label="Three matrices: A on the left of C and B above it. A block of threads fills one tile of C, and every value of A and B darkens each time it is fetched from memory."></svg>
+    <div class="toy" role="img" aria-label="Three matrices of 32 by 32 as the corner of a room: A and B are the two walls and C is the floor. A block of threads fills one tile of C, and a cell of A or B turns darker each time it is fetched from memory."></div>
     <div class="scene__try">
+      <dl>
+        <div><dt>Value read</dt><dd data-reads></dd></div>
+        <div><dt>Fetches</dt><dd data-fetches></dd></div>
+        <div><dt>Products</dt><dd data-work></dd></div>
+      </dl>
       <label>Tile side <b data-size>1 × 1</b><input type="range" min="0" max="4" step="1" value="0"></label>
     </div>
   </div>
@@ -19,5 +24,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 3</output>
   </div>
-  <figcaption>Drag the corner of the tile, or use the slider. A toy with 32 × 32 matrices that counts loads as the kernel asks for them, without hardware caches. It shows memory traffic only, no speed.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Drag the tile button along the front of C, or use the slider. A toy with 32 × 32 matrices that counts loads as the kernel asks for them, without hardware caches. It shows memory traffic only, no speed.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

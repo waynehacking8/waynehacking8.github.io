@@ -1,19 +1,23 @@
 {# Opening picture of FDE chapter 4 (front matter `hero: lock`), drawn by javascripts/scene-lock.js. #}
-<figure class="scene scene--lock" data-scene="/javascripts/scene-lock.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-lock.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 300" font-size="15" role="group" aria-label="A pin tumbler lock with one pin for each release criterion. The lock turns only when every pin stands at the shear line."></svg>
+    <div class="toy" role="img" aria-label="A path through four gates, one for each line a release must pass: cheaper, errors, access and owners. A gate swings open as its evidence comes in. A robot, the release, walks as far as the open gates let it."></div>
     <div class="scene__try">
+      <dl><div><dt>Launch</dt><dd>HOLD, 4 lines not passed</dd></div></dl>
       <label>Tests with no failure <b data-n>120</b><input type="range" min="0" max="8" step="1" value="3"></label>
-      <button type="button" data-swap>Change the model</button>
-      <button type="button" data-fail aria-pressed="false">One test fails</button>
+      <button type="button" data-pin="0" aria-pressed="false">Cheaper</button>
+      <button type="button" data-pin="2" aria-pressed="false">Access</button>
+      <button type="button" data-pin="3" aria-pressed="false">Owners</button>
+      <button type="button" data-swap>New model</button>
+      <button type="button" data-fail aria-pressed="false">A test fails</button>
     </div>
   </div>
   <div class="scene__text">
     <p class="scene__ask">What does it take to say GO?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Not measured yet means wait</p><p>Each pin is one line that must pass. While one is short of the line, the launch is on HOLD. Tap a pin to do its work.</p></li>
+      <li class="is-on"><p class="scene__title">Not measured yet means wait</p><p>Each gate is one line that must pass. While one is shut, the launch is on HOLD. Tap a gate to do its work.</p></li>
       <li><p class="scene__title">One line needs 299 clean tests</p><p>To claim a serious error rate under 1%, run 299 tests with no failure. After 120, the rate could still be 2.5%.</p></li>
-      <li><p class="scene__title">Every line passes, so GO</p><p>Real receipts show it is cheaper, the access is checked and the owners have signed. All pins meet one line.</p></li>
+      <li><p class="scene__title">Every line passes, so GO</p><p>Real receipts show it is cheaper, the access is checked and the owners have signed. All four gates are open.</p></li>
       <li><p class="scene__title">A new model voids the signatures</p><p>A signature covers one exact release. The results measured on the old model do not carry over either.</p></li>
       <li><p class="scene__title">One serious error is a NO-GO</p><p>More tests and more signatures cannot outweigh it. The work goes back to the build.</p></li>
     </ol>
@@ -23,5 +27,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 5</output>
   </div>
-  <figcaption>Tap a pin to do its work, slide to run tests, or change the model. The audit case is hypothetical and the thresholds are the chapter's assumptions (section 3.2). The bound is the one of section 3.3, and the chance of being cheaper is that of section 3.4 with the uniform prior: 30% on 20 receipts, 98% on 250.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Tap a gate to do its work, slide to run tests, or change the model. The audit case is hypothetical and the thresholds are the chapter's assumptions (section 3.2). The bound is the one of section 3.3, and the chance of being cheaper is that of section 3.4 with the uniform prior: 30% on 20 receipts, 98% on 250.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

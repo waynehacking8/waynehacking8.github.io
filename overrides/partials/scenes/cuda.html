@@ -1,8 +1,9 @@
 {# Opening picture of the CUDA guide (front matter `hero: cuda`), drawn by javascripts/scene-cuda.js. #}
-<figure class="scene scene--cuda" data-scene="/javascripts/scene-cuda.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-cuda.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 296" font-size="14" role="img" aria-label="The 32 threads of a warp in a row, above a strip of global memory. Boxes of 32 bytes rise from the memory to the threads, and lines join each thread to the float it asked for."></svg>
+    <div class="toy" role="img" aria-label="A memory machine hands out trays of eight cups, one float a cup, to a counter with 32 seats for the 32 threads of a warp. The wanted cups go to the seats; each tray then goes on a pile with the rust cups nobody asked for."></div>
     <div class="scene__try">
+      <dl><div><dt>One read</dt> <dd data-loads>4 loads</dd></div> <div><dt>Bytes used</dt> <dd data-used>128 of 128</dd></div></dl>
       <label>Distance between two reads <b data-size>1 float</b><input type="range" min="1" max="8" step="1" value="1"></label>
       <button type="button" aria-pressed="false">Start one float late</button>
     </div>
@@ -21,5 +22,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Change the distance or the start. The loads are counted with NVIDIA's rule for compute capability 6.0 and later, for 4-byte floats and without a cache hit. The time between loads is only for the eye.<span class="pb-cap-src">Image source: drawn by me from the <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">CUDA C++ Best Practices Guide</a>, section 10.2.1.</span></figcaption>
+  <figcaption>Drag the stride button in front of the counter, or use the slider; tap the memory to start one float late. The loads are counted with NVIDIA's rule for compute capability 6.0 and later, for 4-byte floats and without a cache hit. The time between loads is only for the eye.<span class="pb-cap-src">Image source: drawn by me from the <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">CUDA C++ Best Practices Guide</a>, section 10.2.1, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>
