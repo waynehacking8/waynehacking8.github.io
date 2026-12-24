@@ -6,3 +6,4 @@ nccl factory kits/factory gpu=machine-window:9.3>15.3 barrier=structure-yellow-s
 train factory kits/train loco=train-diesel-a wagon=train-carriage-container-red rail=track-single
 mflashkv factory kits/factory layer=machine-window:9.3>15.3 post=structure-medium box=box-small
 mflashkv-rail factory kits/train rail=track-single:15.3>5.3
+gemm factory kits/factory blank=box-small:11.2>9.2,15.2>9.2 once=box-small read=box-small:11.2>13.2,15.2>13.2 lit=box-small:11.2>3.1,15.2>3.1 knob=button-floor-round
