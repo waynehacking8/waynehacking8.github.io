@@ -4,7 +4,8 @@ face the strip's cell for its material, so cast.py takes the parts like any othe
     python furniture.py kits/furniture-raw kits/furniture
 
 Each part is one mesh, centered, standing on the floor and drawn out to the size in SIZES, so that cast.py bevels
-the shape as it is shown. The files are written as top-NAME.glb: it bevels flat sides by the start of the file name.
+the shape as it is shown. A doorway keeps its leaf apart, hanging on an empty named "door" at the hinge, and takes
+the leaf's color from another cell than the frame's, so that a scene can swing it and cast.py can recolor it. The files are written as top-NAME.glb: it bevels flat sides by the start of the file name.
 """
 import pathlib
 import sys
@@ -18,20 +19,41 @@ OTHER = (9, 2)
 SIZES = {"desk": (3.3, 0.55, 1.6), "sideTableDrawers": (1.8, 0.55, 1.6), "rugRectangle": (0.68, 0.045, 0.9), "rugDoormat": (0.46, 0.012, 0.07),
          "rugSquare": (0.32, 0.055, 0.42), "rugRounded": (0.32, 0.08, 0.66)}
 src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
+def paint(o, cells):
+    o.data = o.data.copy()  # two drawers share one mesh
+    uv = o.data.uv_layers.active or o.data.uv_layers.new()
+    for face in o.data.polygons:
+        material = o.data.materials[face.material_index]
+        col, row = cells.get(material.name.split(".")[0] if material else "", OTHER)
+        for i in face.loop_indices: uv.data[i].uv = ((col + 0.5) / 16, 1 - (row + 0.5) / 4)
+    o.data.materials.clear()
+    place = o.matrix_world.copy()
+    o.parent = None; o.data.transform(place); o.matrix_world = Matrix()
+
+
+def doorway():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=str(src / "doorway.glb"))
+    leaf = bpy.data.objects["door"]; frame = leaf.parent
+    hinge = leaf.matrix_world.translation.copy()
+    paint(frame, CELLS); paint(leaf, {"wood": CELLS["woodDark"]})
+    wide = [f(v.co.x for v in frame.data.vertices) for f in (min, max)]
+    deep = [f(v.co.y for v in frame.data.vertices) for f in (min, max)]
+    center = Vector((sum(wide) / 2, sum(deep) / 2, 0))
+    frame.data.transform(Matrix.Translation(-center)); leaf.data.transform(Matrix.Translation(-hinge))
+    door = bpy.data.objects.new("door", None); bpy.context.scene.collection.objects.link(door)
+    door.location = hinge - center; door.parent = frame; leaf.parent = door
+    frame.name, leaf.name = "top-doorway", "leaf"
+    bpy.ops.export_scene.gltf(filepath=str(out / "top-doorway.glb"), export_format="GLB", export_yup=True)
+
+
+doorway()
 for file in (src / f"{name}.glb" for name in SIZES):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(file))
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in meshes:
-        o.data = o.data.copy()  # two drawers share one mesh
-        uv = o.data.uv_layers.active or o.data.uv_layers.new()
-        for face in o.data.polygons:
-            material = o.data.materials[face.material_index]
-            col, row = CELLS.get(material.name.split(".")[0] if material else "", OTHER)
-            for i in face.loop_indices: uv.data[i].uv = ((col + 0.5) / 16, 1 - (row + 0.5) / 4)
-        o.data.materials.clear()
-        place = o.matrix_world.copy()
-        o.parent = None; o.data.transform(place); o.matrix_world = Matrix()
+        paint(o, CELLS)
     for o in bpy.data.objects: o.select_set(o.type == "MESH")
     bpy.context.view_layer.objects.active = meshes[0]
     if len(meshes) > 1: bpy.ops.object.join()
