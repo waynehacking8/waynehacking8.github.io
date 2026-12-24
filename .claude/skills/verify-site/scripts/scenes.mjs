@@ -146,6 +146,14 @@ const tab = (page) => {
       const bare = [await at(40), await at(41)];
       check("savings: pays from 40.7% of the labor, 60.7% with running cost", String([bare, run]) === "false,true,false,true", [bare, run]);
     } },
+    { post: "fde/0-foundations", steps: 4, has: [["95.0% arrive"], ["35.8% arrive", "64 fell"], ["81.8% arrive"], ["77.4% arrive", "15 by code"]], async own() {
+      const set = async (i, value) => { await page.evaluate(([i, value]) => { const input = document.querySelectorAll(".scene input")[i]; input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); }, [i, value]); await settled(); return (await state()).words; };
+      const table = [];
+      for (const [p, n] of [[95, 5], [95, 10], [95, 20], [99, 10], [99, 20]]) { await set(1, p); table.push((await set(0, n)).match(/([\d.]+)% arrive/)?.[1]); }
+      check("errors: the sliders give the table of 3.3", String(table) === "77.4,59.9,35.8,90.4,81.8", table);
+      await page.click(".scene [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
+      check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0% arrive") && s.includes("5 by code"), s);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };

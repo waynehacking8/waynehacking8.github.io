@@ -2,6 +2,7 @@
 description: "Chapter 0 of the FDE textbook: what a model can do, who should own the control flow, and what constrains its actions on external systems. Ends with a lab on a tool-gated agent loop."
 date: "2026-12-23"
 language: "en"
+hero: errors
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
