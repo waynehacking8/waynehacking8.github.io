@@ -27,8 +27,8 @@ function floor() {
 /* view(width of the canvas): { from: [angle, height] in degrees, at: [x, y, z], wide: world units across at `at` }.
    cast: the GLB files with the parts, each part a node with its name. */
 export async function stage(root, view, { cast, reach = 7 }) {
-  const canvas = document.createElement("canvas"), notes = document.createElement("div"), names = [], still = matchMedia("(prefers-reduced-motion: reduce)");
-  canvas.setAttribute("aria-hidden", "true"); notes.className = "toy__labels";
+  const canvas = document.createElement("canvas"), notes = document.createElement("div"), names = new Map(), still = matchMedia("(prefers-reduced-motion: reduce)");
+  canvas.setAttribute("aria-hidden", "true"); notes.className = "toy__notes";
   const gl = new WebGLRenderer({ canvas, powerPreference: "low-power" }); gl.shadowMap.enabled = true; gl.shadowMap.type = VSMShadowMap; gl.toneMapping = NoToneMapping;
   const scene = new Scene(); scene.background = new Color(PAPER);
   const rooms = new PMREMGenerator(gl); scene.environment = rooms.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.38;
@@ -54,7 +54,7 @@ export async function stage(root, view, { cast, reach = 7 }) {
     size = now; gl.setPixelRatio(dpr); gl.setSize(w, h, false); passes.setPixelRatio(dpr); passes.setSize(w, h);
     const { from, at, wide } = view(w), [a, up] = from.map((d) => d * Math.PI / 180), far = wide / 2 / Math.tan(eye.fov * Math.PI / 360) / (w / h);
     eye.aspect = w / h; eye.position.set(at[0] + far * Math.sin(a) * Math.cos(up), at[1] + far * Math.sin(up), at[2] + far * Math.cos(a) * Math.cos(up)); eye.lookAt(...at); eye.updateProjectionMatrix(); eye.updateMatrixWorld();
-    sun.target.position.set(at[0], 0, 0); sun.position.set(at[0] - 5, 9, 6); names.forEach((n) => n.place());
+    sun.target.position.set(at[0], 0, 0); sun.position.set(at[0] - 5, 9, 6);
     return true;
   }
 
@@ -96,12 +96,13 @@ export async function stage(root, view, { cast, reach = 7 }) {
     for (const o of scene.children) if (o.userData.tap && o.visible && !o.isInstancedMesh) { const [x, y] = spot([o.position.x, o.position.y + 0.3, o.position.z]), far = Math.hypot(x * b.width + b.left - e.clientX, y * b.height + b.top - e.clientY); if (far < near) { near = far; best = o.userData.tap; } }
     return best;
   };
-  /* A label over a point of the world, below it with { under: true }. It never moves or changes; show(false) fades it out. */
-  const label = (words, at, { under = false } = {}) => {
-    const n = document.createElement("span"); n.textContent = words; n.classList.toggle("is-under", under); notes.append(n);
-    n.place = () => { const [x, y] = spot(at); n.style.left = x * 100 + "%"; n.style.top = y * 100 + "%"; };
-    n.place(); names.push(n);
-    return { show: (on) => n.classList.toggle("is-off", !on) };
+  /* A label at a point of the world. Without words it goes. */
+  const say = (key, words, at, kind = "") => {
+    let n = names.get(key);
+    if (!words) { n?.remove(); names.delete(key); return; }
+    if (!n) { n = document.createElement("span"); notes.append(n); names.set(key, n); }
+    if (n.innerHTML !== words) n.innerHTML = words;
+    n.className = kind; const [x, y] = spot(at); n.style.left = x * 100 + "%"; n.style.top = y * 100 + "%";
   };
 
   /* Calls step(seconds passed) before each frame while the canvas is on the screen; with reduced motion only when wake()
@@ -122,5 +123,5 @@ export async function stage(root, view, { cast, reach = 7 }) {
   new ResizeObserver(wake).observe(root); still.addEventListener("change", wake); document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake);
   canvas.addEventListener("webglcontextrestored", wake);
   root.append(canvas, notes); fit();
-  return { canvas, scene, put, actor, many, label, under, world, spot, wake, draw, still, play: (f) => { step = f; wake(); } };
+  return { canvas, scene, put, actor, many, say, under, world, spot, wake, draw, still, play: (f) => { step = f; wake(); } };
 }
