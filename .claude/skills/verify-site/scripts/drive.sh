@@ -14,8 +14,9 @@ mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 NAME="$(basename "$SCRIPT" .mjs)"
 # The browser space is opened and closed here, so a script that throws leaves none behind.
+# Its name holds the process id: two runs with one name would share a space, and the first to end would close it for both.
 {
-  echo "const task = await taskSpace(\"verify-site ${NAME//-/ }\"); try {"
+  echo "const task = await taskSpace(\"verify-site ${NAME//-/ } $$\"); try {"
   sed -e "s#__BASE__#$BASE#g" -e "s#__OUT__#$OUT#g" "$SCRIPT"
   echo '} finally { await task.finish({ keep: [] }); }'
 } | ego-browser nodejs >"$OUT/$NAME.log" 2>&1 || { head -c 600 "$OUT/$NAME.log" >&2; exit 1; }
