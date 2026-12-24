@@ -156,6 +156,7 @@
   {% if page.meta.peak %}{% set peak, peak_from = page.meta.peak, page.meta.peak_from %}{% include "partials/peak.html" %}{% endif %}
   <h1 class="pb-page-title">{{ page.title }}</h1>
 </header>
+{% if page.meta.hero %}{% include "partials/scenes/" ~ page.meta.hero ~ ".html" %}{% endif %}
 {% endif %}
 {% endif %}
 {% if is_post %}

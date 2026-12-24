@@ -783,9 +783,9 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .pb-filters:not(:has(.active)) + .pb-posts > a.pb-post-card:first-child .pb-post-title { font-size: 1.45rem; }
 }
 
-/* ---------- the opening picture of a post ----------
+/* ---------- the picture to play with, on a post or on Patches ----------
    Base: a figure that lists its steps. .is-live (scene.js): the drawing, and one step beside it. */
-.md-content .md-typeset .pb-main--post > .scene { display: block; margin: 0 calc(50% - 50vw + var(--frame)) 3.5rem; text-align: left; }
+.md-content .md-typeset .pb-main > .scene { display: block; margin: 0 calc(50% - 50vw + var(--frame)) 3.5rem; text-align: left; }
 .scene:not(.is-live) :is(.scene__stage, .scene__steps) { display: none; }
 .md-typeset .scene p { margin: 0; }
 .md-typeset .scene__ask { color: var(--pb-muted); font: 400 0.95rem/1.3 var(--pb-head-font); }
@@ -793,7 +793,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-content .md-typeset .scene li { margin: 0 0 1.2rem; }
 .md-typeset .scene__title { margin-bottom: 0.3rem; font: 400 1.25rem/1.2 var(--pb-head-font); text-wrap: balance; }
 
-.md-content .md-typeset .pb-main--post > .scene.is-live { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3.5rem; }
+.md-content .md-typeset .pb-main > .scene.is-live { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3.5rem; }
 .is-live .scene__stage { grid-row: 1 / 3; touch-action: pan-y; }
 .scene svg { display: block; width: 100%; max-height: min(34rem, 100svh - 7rem); overflow: visible; font-family: var(--md-text-font); }
 .is-live .scene__text { align-self: end; min-height: 13.5rem; display: flex; flex-direction: column; justify-content: end; }
@@ -806,6 +806,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .scene__steps button:disabled { opacity: 0.35; cursor: default; }
 .scene__steps output { margin-left: auto; color: var(--pb-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .md-typeset .scene.is-live figcaption { grid-column: 1 / -1; max-width: var(--col); padding-top: 1.2rem; }
+.md-content .md-typeset .pb-main:not(.pb-main--post) > .scene figcaption { margin-inline: 0; }
 
 .scene :is(.layer, .name) { cursor: pointer; }
 .scene .name { fill: var(--pb-muted); }
@@ -871,7 +872,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 @media (min-width: 760px) { .scene--frame .scene__try { column-gap: 0.4rem; } .scene--frame .scene__try button { padding: 0 0.5rem; } }
 
 @media (max-width: 759px) {
-  .md-content .md-typeset .pb-main--post > .scene.is-live { display: block; margin-bottom: 2rem; }
+  .md-content .md-typeset .pb-main > .scene.is-live { display: block; margin-bottom: 2rem; }
   .scene svg { height: min(54svh, 100vw); }
   .scene:has(.scene__try) svg { height: auto; max-height: 40svh; }
   .scene__try { gap: 0.3rem; margin-top: 0.4rem; font-size: 0.75rem; }

@@ -1,0 +1,25 @@
+{# Picture on the Patches page (front matter `hero: patches`), drawn by javascripts/scene-patches.js. #}
+<figure class="scene scene--patches" data-scene="/javascripts/scene-patches.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 300" font-size="14.5" role="img" aria-label="One merged patch at a time, drawn twice: what the code did before it above, what it does with it below."></svg>
+    <div class="scene__try">
+      <button type="button" data-again>Play again</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Five merged patches, before and after</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">The root got lost</p><p>nccl.broadcast sends one GPU's data to all the others. PyTorch took the root you named, dropped it, and sent from GPU 0. Tap a GPU to make it the root. <a href="https://github.com/pytorch/pytorch/pull/187216">PyTorch 187216</a></p></li>
+      <li><p class="scene__title">The whole list copied for 16 tokens</p><p>LMCache reports the tokens each request added, and copied its full list to do so. Now it copies the new part. Times are for 32 requests of 128k tokens. <a href="https://github.com/LMCache/LMCache/pull/6436">LMCache 6436</a></p></li>
+      <li><p class="scene__title">The workspace grew, the kernels went stale</p><p>FlashInfer compiles a kernel for one workspace size. When that grew, small batches compiled again. Now it starts at 128 rows and doubles. <a href="https://github.com/flashinfer-ai/flashinfer/pull/3836">FlashInfer 3836</a></p></li>
+      <li><p class="scene__title">Calling a worker that is gone</p><p>Dynamo's router kept calling a removed worker, with twice the wait after each call, for 25 seconds. Now the removal ends the calls. <a href="https://github.com/ai-dynamo/dynamo/pull/10616">Dynamo 10616</a></p></li>
+      <li><p class="scene__title">The first one out reset the count</p><p>Seven GPU blocks wait until all have arrived. One that looked late found the count at 0 and hung the sampler. Now the last one out resets it. <a href="https://github.com/flashinfer-ai/flashinfer/pull/3615">FlashInfer 3615</a></p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Numbers are from the linked pull requests. The token list and the pace of the motion are not to scale, and the worker is removed after 1 second as an example.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>
