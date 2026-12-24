@@ -41,7 +41,7 @@ savings factory kits/factory coin-audit=button-floor-round-small:1.3>9.2,5.3>9.2
 sampling factory kits/factory source=machine-window:9.3>11.3 bin=hopper-high-round:9.3>11.3
 sampling-flag factory kits/minigolf flag=flag-red:9.3>5.1,9.2>5.1
 fed-model people kits/people model=character-robot@idle,walk
-fed-a people kits/people a=character-female-a@idle,walk
+fed-a people kits/people a=character-female-b@idle,walk
 fed-b people kits/people b=character-male-b@idle,walk
 fed-c people kits/people c=character-female-d@idle,walk
 fed-d people kits/people d=character-male-e@idle,walk

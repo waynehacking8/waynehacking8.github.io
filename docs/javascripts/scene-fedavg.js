@@ -7,9 +7,11 @@ import { mix, part, steps } from "/javascripts/scene.js";
 
 const RATE = .3, START = [44, 262], CLIP = 46;
 const SHAPE = [[1, .1, .5], [.12, 1, .2], [.9, .16, -.7], [.2, .8, 1.1]];  // how steep each loss is along its two axes, and their turn
-const NEAR = [[240, 134], [293, 174], [352, 132], [298, 88]], FAR = [[118, 52], [338, 74], [196, 232], [352, 226]];
+const NEAR = [[214, 88], [156, 134], [209, 174], [268, 132]], FAR = [[118, 52], [196, 232], [352, 226], [338, 74]];
 const STEPS = [[0, 30, ""], [100, 30, ""], [100, 1, ""], [100, 30, "noise"], [100, 30, "mask"]];  // how far apart, local steps, protection
-const NAMES = ["a", "b", "c", "d"], ROOM = [[-.6, -.1], [1.15,1.6], [.45, .5], [1.75, -.35]], AWAY = [[-.3, 0], [0, 0], [-1.1, .15], [0, 0]], RING = .62, ASIDE = .6, SLOW = 1.6, REST = 2.4, FLAG = 1.9, HOLD = .4;
+const NAMES = ["a", "b", "c", "d"], RING = .62, SLOW = 1.6, REST = 2.4, FLAG = 1.9, HOLD = .4;
+// Where the four people stand when their data is alike and when it is far apart: an open ring round the model.
+const STAND = [[[-2.1, -1.2], [-2.5, -1.5]], [[-3.4, 1.2], [-3.3, 1.3]], [[3.4, 1.2], [3.5, 1.3]], [[2.1, -1.2], [2.7, -1.5]]];
 
 const matrix = ([a, b, turn]) => { const c = Math.cos(turn), s = Math.sin(turn); return [a * c * c + b * s * s, (a - b) * c * s, a * s * s + b * c * c]; };
 const LOSS = SHAPE.map(matrix);
@@ -48,7 +50,7 @@ export async function mount(root) {
   const size = root.querySelector("[data-local]"), far = root.querySelector("[data-apart]");
   const [outSize, outApart, outRound, outEnd] = ["[data-l]", "[data-f]", "[data-round]", "[data-end]"].map((q) => root.querySelector(q));
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 31], at: [0, 0.75, 0], wide: 11 } : { from: [4, 40], at: [0, 0.75, 0], wide: 10 },
-    { cast: ["/assets/toys/fed-model.glb", ...NAMES.map((n) => `/assets/toys/fed-${n}.glb`), "/assets/toys/fed-dot.glb", "/assets/toys/sampling-flag.glb"], reach: 7 });
+    { cast: ["/assets/toys/fed-model.glb", "/assets/toys/fed-a.glb", "/assets/toys/fed-b.glb", "/assets/toys/fed-c.glb", "/assets/toys/fed-d.glb", "/assets/toys/fed-dot.glb", "/assets/toys/sampling-flag.glb"], reach: 7 });
   // The map of the simulation on the floor of the stage. A narrow canvas has room for more depth.
   const small = () => world.canvas.clientWidth <= 600;
   const across = () => small() ? 46 : 40, deep = () => small() ? 40 : 56;
@@ -97,7 +99,7 @@ export async function mount(root) {
   function show(dt) {
     // The name of the model is shown while the training is over: on its way the model passes under the other names.
     if (clock < 0) {  // a beat on the last picture, then everyone sets off
-      world.say("model"); dots.begin(); dots.end();
+      world.say("model"); world.say("copies"); dots.begin(); dots.end();
       outRound.textContent = `1 of ${rounds.length}`; outEnd.textContent = "Not yet";
       return;
     }
@@ -109,15 +111,11 @@ export async function mount(root) {
       const length = mix(RING, Math.max(RING, d), now.out);
       walk(copies[i], [middle[0] + Math.cos(a) * length, 0, middle[2] + Math.sin(a) * length], place[i], dt);
     });
-    const mean = [0, 1].map((k) => homes.reduce((sum, h) => sum + h[k], 0) / 4);
-    homes.forEach((home, i) => {  // a person stands just beyond their own best point, so that their copy arrives in front of them
-      const [x, , z] = floor(home), dx = home[0] - mean[0], dy = home[1] - mean[1], d = Math.hypot(dx, dy) || 1;
-      // Where the data is alike the points crowd together: the people make room for each other.
-      const near = Math.max(0, 1 - Math.hypot(home[0] - NEAR[i][0], home[1] - NEAR[i][1]) / Math.hypot(FAR[i][0] - NEAR[i][0], FAR[i][1] - NEAR[i][1]));
-      const [ax, az] = [0, 1].map((k) => mix(AWAY[i][k], ROOM[i][k], near));
-      const lower = small() && i === 1 ? near * .4 : 0;  // a phone's labels are wider against the picture
-      walk(people[i], [x + ASIDE * dx / d + ax, 0, z + ASIDE * dy / d + az + lower], stand[i], dt);
-      world.say(NAMES[i], `client ${NAMES[i].toUpperCase()}`, [people[i].position.x, 1.34, people[i].position.z]);
+    const share = +far.value, line = apart(share);
+    homes.forEach((home, i) => {  // a dragged person moves away from their place by as much as their data does
+      const at = [0, 1].map((k) => mix(STAND[i][0][k], STAND[i][1][k], share / 100) + (home[k] - line[i][k]) / (k ? deep() : across()));
+      walk(people[i], [at[0], 0, at[1]], stand[i], dt);
+      world.say(NAMES[i], `client ${NAMES[i].toUpperCase()}`, [people[i].position.x, 1.65, people[i].position.z]);
     });
     const [gx, , gz] = floor(goal);
     flag.position.set(gx, 0, gz - 0.45); flag.scale.setScalar(FLAG);
@@ -125,11 +123,23 @@ export async function mount(root) {
     // The name goes in front of the model and of every copy that stands close before it.
     const front = copies.map((c) => c.position).filter((p) => Math.abs(p.x - model.position.x) < 1.3 && p.z > model.position.z)
       .sort((p, q) => p.z - q.z).reduce((z, p) => p.z < z + 1.6 ? Math.max(z, p.z) : z, model.position.z);
-    world.say("model", now.done && centre.gait < 0.1 ? "shared model" : "", [model.position.x, 0, front + 0.55], "toy__hot toy__below");
+    const still = now.done && centre.gait < 0.1, off = Math.hypot(rounds.at(-1).next[0] - goal[0], rounds.at(-1).next[1] - goal[1]);
+    world.say("model", still ? "shared model" : "", [model.position.x, 0, front + 0.55], off < 7 ? "toy__below" : "toy__hot toy__below");
+    // The copies are named once: above or beside whichever copy leaves those words clearest on screen.
+    const w = world.canvas.clientWidth, h = world.canvas.clientHeight, px = (at) => { const [u, v] = world.spot(at); return [u * w, v * h]; };
+    const words = (at, text, below) => { const [x, y] = px(at), half = text.length * 4 + 6; return [x - half, y - (below ? 0 : 22), x + half, y + (below ? 22 : 0)]; };
+    const body = (o, tall, wide) => { const p = o.position, [x, y] = px([p.x, 0, p.z]), top = px([p.x, tall, p.z])[1], half = Math.abs(px([p.x + wide, 0, p.z])[0] - x); return [x - half, top, x + half, y]; };
+    const taken = still ? [...people.map((o, i) => words([o.position.x, 1.65, o.position.z], `client ${NAMES[i]}`)), words([gx, FLAG * 1.04, gz - 0.45], "best for all"),
+      words([model.position.x, 0, front + 0.55], "shared model", true), body(model, 1.4, 0.55), ...copies.map((o) => body(o, 0.85, 0.3)), ...people.map((o) => body(o, 1.25, 0.45)),
+      body({ position: { x: gx, z: gz - 0.45 } }, FLAG, 0.75)] : [];
+    const covered = (at) => { const r = words(at, "copies"); return (r[0] < 4 || r[2] > w - 4 || r[1] < 4 ? 1e6 : 0) +
+      taken.reduce((sum, t) => sum + Math.max(0, Math.min(r[2], t[2] + 4) - Math.max(r[0], t[0] - 4)) * Math.max(0, Math.min(r[3], t[3] + 4) - Math.max(r[1], t[1] - 4)), 0); };
+    const spots = [[0, 1.05], [0.9, 0.2], [-0.9, 0.2], [0, -0.6], [1.2, 0.7], [-1.2, 0.7], [1.3, -0.2], [-1.3, -0.2]].flatMap(([dx, y]) => copies.map((c) => [c.position.x + dx, y, c.position.z]));
+    const named = spots.map((at) => [covered(at), at]).reduce((best, next) => next[0] < best[0] ? next : best)[1];
+    world.say("copies", still ? "copies" : "", named);
     dots.begin();
     for (let r = 0; r <= now.r; r++) dots.add(floor(rounds[r].at), 0, 1);
     dots.end();
-    const off = Math.hypot(rounds.at(-1).next[0] - goal[0], rounds.at(-1).next[1] - goal[1]);
     outRound.textContent = `${now.r + 1} of ${rounds.length}`;
     outEnd.textContent = !now.done ? "Not yet" : off < 7 ? "Yes" : "No, beside it";
   }
