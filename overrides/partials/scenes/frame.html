@@ -1,7 +1,9 @@
 {# Opening picture of the harness interview post (front matter `hero: frame`), drawn by javascripts/scene-frame.js. #}
-<figure class="scene scene--frame" data-scene="/javascripts/scene-frame.js">
+<style>@media (max-width: 759px) { .scene--frame .toy { height: min(64vw, 33svh); } .scene--frame dl { column-gap: 1.2rem; } }</style>
+<figure class="scene scene--toy scene--frame" data-scene="/javascripts/scene-frame.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 300" font-size="14" role="img" aria-label="An agent, a booking tool and a database pass messages for one flight booking. The reply can get lost, and a done check counts the bookings in the database."></svg>
+    <div class="toy" role="img" aria-label="A workshop floor. A robot agent sends one flight booking along a belt through the booking tool into the database, and the reply rides a second belt back. A cone beside that belt loses the reply, a board holds the prompt rule and a lever holds the key."></div>
+    <dl><div><dt>Frame step</dt><dd>1 Task</dd></div><div><dt>Done check</dt><dd>running</dd></div></dl>
     <div class="scene__try">
       <button type="button" data-lose aria-pressed="false">Lose reply</button>
       <button type="button" data-control aria-pressed="false">Prompt rule</button>
@@ -24,5 +26,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 5</output>
   </div>
-  <figcaption>Lose the reply, place the control, and let the model skip the rule. A schematic run of the flight booking example, with the five steps of the answer frame on top.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Drag or tap the cone to lose the reply, place the control, and let the model skip the rule. A schematic run of the flight booking example.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

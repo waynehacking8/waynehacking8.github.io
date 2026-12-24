@@ -1,92 +1,174 @@
-/* The opening picture of the harness interview post: agent, booking tool and database pass messages, the reply to
-   the first booking gets lost, and the done check counts the rows. The reader places the control and says whether
-   the model follows it. The post gives no rates, so a run is one story and nothing is counted but its rows. */
-import { mix, part, path, player, steps, text } from "/javascripts/scene.js";
+/* The opening picture of the harness interview post: one flight booking on a workshop floor. The request rides the back
+   belt through the booking tool into the database, and the reply rides the front belt back to the agent. The reader puts
+   a cone on the reply belt, places the control and says whether the model follows it. The post gives no rates, so a run
+   is one story and nothing is counted but its rows. */
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
-const FRAME = ["Task", "Parts", "Failures", "Controls", "Eval"];  // the post's five steps
-const FRAME_AT = [1, 3, 4, 4, 5];  // which of them each step of the picture is about
-const AGENT = 46, TOOL = 200, DB = 346, EACH = .42;
+const FRAME = ["1 Task", "2 Parts", "3 Failures", "4 Controls", "5 Eval"];  // the post's five steps
+const FRAME_AT = [0, 2, 3, 3, 4];  // which of them each step of the picture is about
 const PRESET = [{ lost: false, control: 0, skips: false }, { lost: true, control: 0, skips: false }, { lost: true, control: 1, skips: true },
   { lost: true, control: 2, skips: true }, { lost: true, control: 2, skips: true }];
 
-export function mount(root) {
-  const svg = root.querySelector("svg"), play = player(root);
+// Places on the floor: the back belt takes the request and the front one the reply.
+const TOP = 0.4, BACK = -0.9, FRONT = 1.0, PAD = 0.1, SIZE = 0.68;
+const HOME = [-2.85, 0, 0.05], HANDS = [-2.4, 0.6, 0.1], MACHINE = [-0.3, TOP, BACK], GATE = [1.25, 0, -0.2];
+const ROWS = [[2.55, PAD, BACK], [3.35, PAD, BACK]];
+const WAY = [HOME, [-2.7, 0, -1.8], [2.55, 0, -1.8]];  // the agent's walk to look at the database, behind the belts
+const PARK = [2.95, 0, 1.2], CUT = [-1.35, 0, 1.68], FALLEN = [-0.55, 0, 1.65];
+
+// Where the lost reply leaves the belt, beside the cone.
+const EDGE = [-0.55, TOP, FRONT];
+
+const ease = (from, to, dt, rate = 5) => Math.abs(to - from) < 0.002 ? to : mix(from, to, 1 - Math.exp(-dt * rate));
+/* The point a share k of the way along a line of points. */
+const along = (points, k) => {
+  const long = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[2] - points[i][2]));
+  let left = k * long.reduce((a, b) => a + b, 0), i = 0;
+  while (i < long.length - 1 && left > long[i]) left -= long[i++];
+  const f = long[i] ? Math.min(1, left / long[i]) : 1;
+  return { at: points[i].map((v, j) => mix(v, points[i + 1][j], f)), way: Math.atan2(points[i + 1][0] - points[i][0], points[i + 1][2] - points[i][2]) };
+};
+
+/* One run as what moves and when: boxes on their ways, and the walk to the database if the agent goes to look. */
+function story({ lost, control, skips }, over) {
+  const boxes = [], sent = over ? "box-over" : "box";
+  let t = 0.3, walk = null;
+  const go = (look, points, takes, more = {}) => { boxes.push({ look, points, from: t, takes, ...more }); t += takes; };
+  const book = () => go(sent, [HANDS, [-2, TOP, BACK], MACHINE], 0.9, { gone: true });
+  const write = (look, row) => go(look, [MACHINE, [1.9, TOP, BACK], ROWS[row]], 0.9);
+  // A reply leaves the database in one throw onto the front belt, then rides it.
+  const hop = () => go("box-checked", [[ROWS[0][0], 0.5, BACK], [1.8, TOP, FRONT]], 0.5, { gone: true, arc: true });
+  const ride = (points, takes, more) => go("box-checked", points, takes, { rides: true, ...more });
+  const reply = () => { hop(); ride([[1.8, TOP, FRONT], [-2, TOP, FRONT], HANDS], 1.2, { held: true }); };
+  book(); write(sent, 0);
+  if (!lost) reply();
+  else {
+    hop(); ride([[1.8, TOP, FRONT], EDGE], 0.6, { gone: true });
+    go("box-checked", [EDGE, FALLEN], 0.45, { falls: true });
+    if (control === 1 && !skips) { walk = { from: t + 0.2, takes: 1.7, look: 0.7 }; t += 0.2 + 2 * walk.takes + walk.look; }
+    else {
+      t += 0.4; book();
+      if (control === 2) { go(sent, [MACHINE, [GATE[0] - 0.35, TOP, BACK]], 0.7, { refused: true }); reply(); }
+      else { write("box-over", 1); reply(); }
+    }
+  }
+  return { boxes, walk, ends: t };
+}
+
+export async function mount(root) {
   const lose = root.querySelector("[data-lose]"), controls = [...root.querySelectorAll("[data-control]")], skip = root.querySelector("[data-skip]");
-  let step = 0, set = { ...PRESET[0] };
+  const [frameCell, checkCell] = [...root.querySelectorAll("dd")];
+  let step = 0, set = { ...PRESET[0] }, T = 0, run = story(set, false), held = null, clock = 0;
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 46], at: [-0.1, 0.5, 0.2], wide: 9 } : { from: [4, 50], at: [-0.05, 0.45, 0.2], wide: 8.3 }, { cast: ["/assets/toys/frame.glb", "/assets/toys/courier.glb"], reach: 6 });
 
-  // The messages of one run: from, to, words, and whether it adds a row or never arrives.
-  const messages = () => {
-    const { lost, control, skips } = set, list = [
-      { from: AGENT, to: TOOL, words: step === 4 ? "book, fare too high" : "book" },
-      { from: TOOL, to: DB, words: control === 2 ? "write, key K" : "write", row: true },
-      { from: DB, to: AGENT, words: lost ? "" : "booked", lost },
-    ];
-    if (!lost) return list;
-    if (control === 1 && !skips) return [...list, { from: AGENT, to: DB, words: "booked already?" }, { from: DB, to: AGENT, words: "yes, one" }];
-    return [...list, { from: AGENT, to: TOOL, words: "book again" },
-      { from: TOOL, to: DB, words: control === 2 ? "write, key K" : "write", row: control !== 2 },
-      { from: DB, to: AGENT, words: control === 2 ? "the first booking" : "booked" }];
-  };
+  for (const z of [BACK, FRONT]) {
+    for (let x = -1.5; x < 1.6; x += 0.5) world.put("belt", [x, 0, z]);
+    world.put("belt-end", [2, 0, z]); world.put("belt-end", [-2, 0, z], { turn: Math.PI });
+  }
+  world.put("machine-window", [MACHINE[0], 0, BACK]);
+  for (const [x, , z] of ROWS) world.put("pad", [x, 0, z], { scale: 0.75 });
+  const note = world.put("note", [-3.3, 0, 0.9], { turn: Math.PI + 0.45, scale: 1.1 }), key = world.put("key", GATE, { scale: 1.7 });
+  const cone = world.put("cone", PARK, { scale: 1.6, tap: "lose" });
+  const agent = world.actor("courier", HOME, { scale: 1.9 });
+  const pools = Object.fromEntries(["box", "box-checked", "box-over"].map((name) => [name, world.many(name, 5)]));
+  const s = { note: 0, key: 0, cone: [...PARK], face: 0.5, walk: 0 };
 
-  const draw = () => {
-    const { lost, control, skips } = set, over = step === 4;
-    lose.setAttribute("aria-pressed", lost);
-    controls.forEach((b, i) => b.setAttribute("aria-pressed", control === i + 1));
-    skip.setAttribute("aria-pressed", control === 1 && skips);
-    skip.disabled = control !== 1;
-    const list = messages(), rows = list.filter((m) => m.row).length, done = .2 + list.length * EACH;
-    play(done + (over ? 1.2 : .3), (t) => {
-      // The five steps of the frame along the top, and the way back from the fifth to the third.
-      const back = over ? part(t, done, done + .8) : 0, here = over && back > .5 ? 3 : FRAME_AT[step];
-      let out = FRAME.map((name, i) => {
-        const x = [34, 108, 192, 284, 364][i];
-        return text(x, 14, `${i + 1} ${name}`, `say ${here === i + 1 ? "no" : "mute"}`) + (here === i + 1 ? path([[x - 30, 21], [x + 30, 21]], "hot", 1) : "");
-      }).join("");
-      if (back) {
-        const bend = (k) => [mix(364, 192, k), 23 + Math.sin(Math.PI * k) * 17];
-        out += path(Array.from({ length: 21 }, (_, i) => bend(back * i / 20)), "hot", 1);
-        if (back === 1) out += path([[203, 25], [192, 23], [197, 33]], "hot", 1);
-      }
-      for (const [x, name, w] of [[AGENT, "Agent", 80], [TOOL, "Booking tool", 108], [DB, "Database", 92]]) {
-        out += path([[x, 92], [x, 224]], "rest", 1) + `<rect class="a" x="${x - w / 2}" y="42" width="${w}" height="26"/>` + text(x, 60, name, "say");
-      }
-      // The control sits where it is enforced: a sentence the agent may read past, or a record beside the rows.
-      if (control === 1) out += text(200, 85, `Prompt: “check before retrying”${skips ? " is skipped" : ""}`, `say ${skips ? "no" : ""}`);
-      if (control === 2) out += text(200, 85, "The database keeps key K", "say");
-      list.forEach((m, i) => {
-        const k = part(t, .2 + i * EACH, .2 + (i + 1) * EACH);
-        if (!k) return;
-        const y = 110 + i * 22, stop = m.lost ? 122 : m.to, x = mix(m.from, stop, k), way = Math.sign(m.to - m.from);
-        out += path([[m.from, y], [x, y]], m.lost ? "wire masked" : "wire", 1);
-        if (k < 1) out += `<circle class="ball" cx="${x.toFixed(1)}" cy="${y}" r="5"/>`;
-        else if (m.lost) out += path([[stop - 6, y - 6], [stop + 6, y + 6]], "hot", 1) + path([[stop - 6, y + 6], [stop + 6, y - 6]], "hot", 1) + text(stop - 12, y - 6, "lost", "no end strong");
-        else out += path([[m.to - 8 * way, y - 5], [m.to, y], [m.to - 8 * way, y + 5]], "wire", 1);
-        if (m.words && k > .5) out += text((m.from + m.to) / 2 + (Math.abs(m.to - m.from) > 200 ? 73 : 0), y - 5, m.words, "say");
-      });
-      // The rows the database now holds, and the done check that counts them.
-      let shown = 0;
-      list.forEach((m, i) => {
-        if (!m.row || t < .2 + (i + 1) * EACH) return;
-        const y = 232 + shown * 30;
-        out += `<rect class="${shown ? "gate" : "a"}" x="262" y="${y}" width="10" height="24"/><rect class="a" x="272" y="${y}" width="122" height="24"/>`
-          + text(280, y + 17, over ? "1 over budget" : `booking ${shown + 1}`, shown || over ? "no strong" : "");
-        shown++;
-      });
-      out += text(4, 244, "Done check", "mute") + text(4, 262, "one booking, in budget");
-      if (t >= done) out += text(4, 290, over ? "fails: over budget" : rows === 1 ? "passes: 1 row" : `fails: ${rows} rows`, `big ${rows === 1 && !over ? "" : "no"}`);
-      svg.innerHTML = out;
-    });
-  };
+  function advance(dt, snap) {
+    clock += dt; T = snap ? run.ends : Math.min(run.ends, T + 1.4 * dt);
+    const k = snap ? 1e3 : dt;
+    s.note = ease(s.note, +(set.control === 1), k, 8);
+    s.key = ease(s.key, +(set.control === 2), k, 8);
+    if (held === null) { const to = set.lost ? CUT : PARK; s.cone = s.cone.map((v, i) => ease(v, to[i], k, 8)); }
+  }
 
-  const go = steps(root, (to) => { step = to; set = { ...PRESET[to] }; draw(); });
+  function show() {
+    const { boxes, walk, ends } = run, done = T >= ends;
+    // The agent: at home, or on its way to the database and back.
+    let at = HOME, face = 0.5, walking = 0;
+    if (walk && T > walk.from && T < walk.from + 2 * walk.takes + walk.look) {
+      const t = T - walk.from, back = t > walk.takes + walk.look, k = back ? 1 - part(t, walk.takes + walk.look, 2 * walk.takes + walk.look) : part(t, 0, walk.takes);
+      const spot = along(WAY, k);
+      at = spot.at; walking = t > walk.takes && !back ? 0 : 1;
+      face = walking ? spot.way + (back ? Math.PI : 0) : 0;
+    }
+    s.walk = walking;
+    agent.position.set(...at); agent.rotation.y = face;
+
+    for (const pool of Object.values(pools)) pool.begin();
+    let holding = false, rows = 0;
+    for (const b of boxes) {
+      const k = Math.min(1, (T - b.from) / b.takes);
+      if (k <= 0 || b.gone && k >= 1) continue;
+      const spot = along(b.points, b.falls || b.rides || b.arc ? k : part(k, 0, 1)).at;
+      let tip = 0, size = SIZE * (b.rides ? 1 : Math.min(1, 0.4 + k * 5));
+      if (b.arc) spot[1] += Math.sin(k * Math.PI) * 0.7;
+      if (b.falls) { spot[1] = TOP * (1 - k * k); tip = k * Math.PI / 2; spot[1] += Math.abs(Math.sin(tip)) * 0.17; }
+      if (b.held && k >= 1) holding = true;
+      if (b.points.at(-1) === ROWS[0] && k >= 1 || b.points.at(-1) === ROWS[1] && k >= 1) rows++;
+      pools[b.look].add(spot, 0, size, tip);
+    }
+    for (const pool of Object.values(pools)) pool.end();
+
+    const over = step === 4, passes = rows === 1 && !over, verdict = over ? "fails: over budget" : passes ? "passes: 1 row" : `fails: ${rows} rows`;
+    agent.act("walk", s.walk * (holding ? 0 : 1)); agent.act("holding-both", +holding);
+    agent.act("emote-no", +(done && !passes && !holding)); agent.act("idle", holding || s.walk || done && !passes ? 0 : 1);
+    note.visible = s.note > 0.01; note.scale.setScalar(1.1 * s.note);
+    const refusing = boxes.some((b) => b.refused && T >= b.from + b.takes * 0.6);
+    key.joint("handle").rotation.z = mix(0.6, -0.6, s.key);
+    key.position.y = refusing && !done ? 0.04 * Math.abs(Math.sin(clock * 10)) : 0;
+    cone.position.set(...s.cone); cone.position.y += Math.sin(Math.min(1, Math.abs(s.cone[0] - PARK[0]) / (PARK[0] - CUT[0])) * Math.PI) * 1.2;
+
+    lose.setAttribute("aria-pressed", set.lost);
+    controls.forEach((b, i) => b.setAttribute("aria-pressed", set.control === i + 1));
+    skip.setAttribute("aria-pressed", set.control === 1 && set.skips);
+    skip.disabled = set.control !== 1;
+
+    const rule = set.control !== 1 ? "" : set.skips ? "skips the rule" : "prompt rule";
+    world.say("agent", rule ? `agent<br><small>${rule}</small>` : "agent", [HOME[0], 1.9, 0], set.control === 1 && set.skips ? "toy__late" : "");
+    world.say("tool", "booking tool", [MACHINE[0], 1.9, BACK]);
+    const count = over && rows ? "over budget" : `${rows} ${rows === 1 ? "row" : "rows"}`;
+    world.say("database", `database<br><small>${set.control === 2 && !over ? `${count}, key K` : count}</small>`, [2.85, 1.2, BACK], rows > 1 || over && rows ? "toy__late" : "");
+    const fell = boxes.find((b) => b.falls);
+    world.say("lost", fell && T >= fell.from + fell.takes ? "reply lost" : "", [FALLEN[0] + 0.85, 0, FALLEN[2] + 0.1], "toy__hot toy__below");
+    const frame = over && done ? "back to 3" : FRAME[FRAME_AT[step]];
+    if (frameCell.textContent !== frame) frameCell.textContent = frame;
+    const said = done ? verdict : "running";
+    if (checkCell.textContent !== said) checkCell.textContent = said;
+  }
+
+  const restart = () => { run = story(set, step === 4); T = 0; world.wake(); };
+  const go = steps(root, (to) => { step = to; set = { ...PRESET[to] }; restart(); });
   // The text follows what the reader set; a new failure stays on the last step.
   const change = (what) => {
     Object.assign(set, what);
     if (step !== 4) step = !set.lost ? 0 : set.control + 1;
-    go(step, true); draw();
+    go(step, true); restart();
   };
   lose.onclick = () => change({ lost: !set.lost });
   controls.forEach((b, i) => { b.onclick = () => change({ control: set.control === i + 1 ? 0 : i + 1 }); });
   skip.onclick = () => change({ skips: !set.skips });
+
+  // The cone goes where the finger goes. Let go by the reply belt it loses the reply; a tap moves it there and back.
+  const { canvas } = world, over = (e) => world.under(e) === "lose";
+  canvas.addEventListener("pointerdown", (e) => { if (over(e)) { held = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); } });
+  canvas.addEventListener("pointermove", (e) => {
+    canvas.style.cursor = held ? "grabbing" : over(e) ? "grab" : "";
+    if (!held || Math.hypot(e.clientX - held[0], e.clientY - held[1]) < 8) return;
+    const p = world.world(e, { y: 0 }); if (p) s.cone = [Math.max(-2, Math.min(3, p[0])), 0.15, Math.max(-0.2, Math.min(1.6, p[2]))];
+    world.wake();
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (!held) return;
+    const tap = Math.hypot(e.clientX - held[0], e.clientY - held[1]) < 8, lost = tap ? !set.lost : s.cone[0] < 2.2 && s.cone[2] > -0.3;
+    held = null;
+    if (lost !== set.lost) change({ lost }); else world.wake();
+  });
+  canvas.addEventListener("pointercancel", () => { held = null; world.wake(); });
+  canvas.addEventListener("touchstart", (e) => { if (over(e.touches[0])) { e.preventDefault(); e.stopPropagation(); } }, { passive: false });
+
   go(0);
+  const frame = (dt) => { advance(dt, world.still.matches); agent.live(dt); show(); };
+  world.play(frame);
+  root.toy = { world, state: () => ({ step, ...set, T, ends: run.ends }), frame: (seconds = 1 / 60) => { for (let t = 0; t < seconds; t += 1 / 60) { advance(1 / 60); agent.live(1 / 60); } show(); world.draw(); } };
 }
