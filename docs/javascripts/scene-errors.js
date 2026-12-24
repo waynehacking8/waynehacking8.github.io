@@ -30,7 +30,7 @@ export async function mount(root) {
   const left = () => { let k = 0; return [SHEETS, ...Array.from({ length: n }, (_, i) => Math.round(SHEETS * (p / 100) ** (code.has(i) ? k : ++k)))]; };
   // The row keeps its two ends; more steps stand closer together.
   let long = n;
-  const x = (k) => LEFT + k * SPAN / long;
+  const x = (k) => LEFT + Math.min(k, long) * SPAN / long;  // steps not yet spread wait at the end
 
   function show() {
     const h = left();
@@ -61,7 +61,7 @@ export async function mount(root) {
     const h = left();
     for (const [key, words, is, share] of [["model", "Model", false, 0.25], ["code", `Code<br><small>${code.size} of ${n}</small>`, true, 0.7]]) {
       const all = [...Array(n - 1).keys()].filter((i) => code.has(i) === is), i = all.sort((a, b) => Math.abs(a - share * n) - Math.abs(b - share * n))[0];
-      world.say(key, i === undefined ? "" : words, i === undefined ? [0, 0, 0] : [x(i + 1), BASE + h[i + 1] * HIGH + 0.45, 0]);
+      world.say(key, i === undefined ? "" : words, i === undefined ? [0, 0, 0] : [LEFT + (i + 1) * SPAN / n, BASE + h[i + 1] * HIGH + 0.45, 0]);
     }
   }
 

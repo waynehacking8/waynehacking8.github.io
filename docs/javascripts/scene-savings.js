@@ -10,17 +10,17 @@ const BEFORE = AUDITS + TODAY + LABOR;
 const EVEN = (AUDITS + NEW + MODEL + LABOR - BEFORE) / LABOR, EVEN_RUN = EVEN + RUN / LABOR;  // share of labor to recover
 const STEPS = [[0, false], [1, false], [EVEN, false], [EVEN_RUN, true]];
 const COIN = 20000, SIZE = 2.4, HIGH = 0.05 * SIZE, PEOPLE = 5;
-const BEFORE_AT = -2.3, AFTER_AT = -0.7;  // the two stacks
+const BEFORE_AT = -2.7, AFTER_AT = -0.85;  // the two stacks
 const usd = (n) => Math.round(n).toLocaleString("en");
 // Where a person holds labor, and where the same person stands after moving to other work.
-const HERE = (i) => [0.65 + i * 0.55, 0, i % 2 ? -0.35 : 0.35], AWAY = (i) => [2.05 + i * 0.55, 0, i % 2 ? -1.55 : -0.95];
+const HERE = (i) => [0.85 + i * 0.55, 0, i % 2 ? -0.35 : 0.35], AWAY = (i) => [2.25 + i * 0.55, 0, i % 2 ? -1.55 : -0.95];
 
 export async function mount(root) {
   const slider = root.querySelector("input"), out = root.querySelector("[data-share]"), running = root.querySelector("button[data-run]"), said = root.querySelector("dd");
   // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
   const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(62vw, 31svh)" : ""; };
   phone.addEventListener("change", low); low();
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 22], at: [0.45, 1.15, -0.1], wide: 10 } : { from: [4, 26], at: [0.45, 1.2, -0.1], wide: 8.8 },
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 22], at: [0.2, 1.2, -0.1], wide: 9.9 } : { from: [4, 26], at: [0.02, 1.2, -0.1], wide: 9.9 },
     { cast: ["/assets/toys/savings.glb", "/assets/toys/routing-people.glb"], reach: 7 });
   // Coins are taken from a pile of each color and put back before the stacks are built again.
   const coins = Object.fromEntries(["audit", "miss", "labor", "model", "run"].map((k) => [k, { all: [], used: 0 }]));
@@ -62,9 +62,9 @@ export async function mount(root) {
     world.say("today", `Today<br><small>${usd(today)}</small>`, [BEFORE_AT, 0, 0.6], below);
     world.say("new", `New system<br><small>${usd(now)}</small>`, [AFTER_AT, 0, 0.6], below);
     // The names of the colors, beside today's stack, which never changes.
-    for (const [key, words, y] of [["audit", "Audits", 0.2], ["miss", "Mistakes", 0.8], ["labor", "Labor", 1.55]]) world.say(key, words, [BEFORE_AT - 1, y, 0], key === "miss" ? "toy__hot" : "");
-    world.say("run", run ? `Running<br><small>${usd(RUN)}</small>` : "", [AFTER_AT + 0.85, 1.55, 0]);
-    world.say("here", gone < PEOPLE ? `Still paid<br><small>${usd(LABOR * (1 - share))}</small>` : "", [1.75, 0, 0.9], below);
+    for (const [key, words, y] of [["audit", "Audits", 0.2], ["miss", "Mistakes", 0.8], ["labor", "Labor", 1.55]]) world.say(key, words, [BEFORE_AT - 1.2, y, 0], key === "miss" ? "toy__hot" : "");
+    world.say("run", run ? `Running<br><small>${usd(RUN)}</small>` : "", [AFTER_AT + 1, 1.7, 0]);
+    world.say("here", gone < PEOPLE ? `Still paid<br><small>${usd(LABOR * (1 - share))}</small>` : "", [1.95, 0, 0.9], below);
     world.say("away", gone ? "Other work" : "", [3.6, 1.45, -1.3]);
   }
 

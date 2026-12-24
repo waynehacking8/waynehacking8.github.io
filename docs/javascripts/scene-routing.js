@@ -25,7 +25,7 @@ const CHECKS = [
 
 export async function mount(root) {
   const slider = root.querySelector("input"), out = root.querySelector("[data-unsure]"), buttons = [...root.querySelectorAll("button[data-check]")];
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [7, 36], at: [0, 0.85, 0.3], wide: 9 } : { from: [4, 46], at: [0, 0.9, 0.3], wide: 8.9 },
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [7, 36], at: [0, 0.95, 0.3], wide: 9.4 } : { from: [4, 46], at: [0, 0.9, 0.3], wide: 8.9 },
     { cast: ["/assets/toys/routing.glb", "/assets/toys/routing-desk.glb", "/assets/toys/routing-people.glb", "/assets/toys/robot.glb"], reach: 7 });
   world.put("desk", DESK); world.put("cabinet", CABINET);
   const coins = Array.from({ length: COINS }, (_, i) => world.put("coin", [-0.4 + i * 0.36, 0, 1.55], { scale: 1.25 }));
@@ -103,7 +103,7 @@ export async function mount(root) {
 
   function name() {
     const room = limit(unsure / 100), share = !both() ? `${TODAY}%` : room > 0 ? `may be ${(100 * room).toFixed(1)}%` : "none pays";
-    world.say("desk", `Accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 2.05, -1.1]);
+    world.say("desk", `Accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 1.85, -1.1]);
     world.say("done", handled() < N ? `Approved<br><small>${N - handled()} unread</small>` : "", [CABINET[0], 1.35, CABINET[2] - 0.3]);
     CHECKS.forEach((c, i) => world.say(c.key, `${i ? "Travel" : "Rules"}<br><small>${handed[i] ? (i ? "model" : "code") : "person"}</small>`, [c.at[0], 1.55, c.at[2]]));
     world.say("coins", `Missed audits<br><small>${share}</small>`, [-0.4 + (COINS - 1) * 0.18, 0, 1.8], "toy__hot toy__below");
