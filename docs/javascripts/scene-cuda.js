@@ -13,7 +13,7 @@ const SQUAT = 0.62;  // a canister's height against its own shape, so that a pil
 const SLIDE = 0.55, LEAVE = 0.5;  // seconds from the memory to the counter, and from there to the pile
 const across = (i) => (i % WORDS - 3.5) * SEAT, deep = (i) => FRONT + Math.floor(i / WORDS) * SEAT;
 // Used trays go on eight stacks, two rows of four, the far row first.
-const pile = (n) => [(n % 4 - 1.5) * (TRAY * 2 + 0.14) + 0.3, n % 8 < 4 ? BACK - 0.45 : BACK + 0.35];
+const pile = (n) => [(n % 4 - 1.5) * (TRAY * 2 + 0.14) - 0.1, n % 8 < 4 ? BACK - 0.45 : BACK + 0.35];
 const notch = (stride) => (stride - 4.5) * 0.4;
 
 /* A part of several meshes, drawn together like world.many. `skip` leaves out meshes of a name. */
@@ -60,12 +60,13 @@ export async function mount(root) {
   function show() {
     used.begin(); waste.begin(); tray.begin();
     const heights = Array(8).fill(0);
-    let served = 0, left = 0;
+    let served = 0, spare = false;  // spare: a cup that nobody wants is on the stage
     order.forEach(([, wants], n) => {
       const since = t - n * gap, hand = Math.min(0.4, gap), col = n % 8, [px, pz] = pile(n);
       const rest = heights[col], unused = WORDS - wants.length;
       heights[col] += board + (unused ? tall : 0);  // the next tray rests on the cups, or on this tray when it is empty
       if (since < 0) return;
+      if (unused) spare = true;
       const come = part(since, 0, SLIDE), give = part(since, SLIDE, SLIDE + hand), go = part(since, SLIDE + hand, SLIDE + hand + LEAVE);
       const x = mix(mix(DOOR, 0, come), px, go), z = mix(LANE, pz, go), y = mix(0, rest, part(since, SLIDE + hand, SLIDE + hand + LEAVE * 0.55)) + Math.sin(go * Math.PI) * 0.5;
       for (const side of [-0.5, 0.5]) tray.add([x + side * TRAY, y, z], plate);
@@ -76,13 +77,12 @@ export async function mount(root) {
         used.add([mix(cx, across(i), give), mix(y + board, sat, give) + Math.sin(give * Math.PI) * 0.6, mix(cz, deep(i), give)], cup, SQUAT);
         if (give >= 1) served++;
       }
-      if (go >= 1) left += unused;
     });
     used.end(); waste.end(); tray.end();
     const unused = order.length * WORDS - THREADS;
     world.say("memory", "memory<br><small>32 bytes a tray</small>", [DOOR, 0, LANE + 0.85], "toy__below");
     world.say("warp", `32 threads<br><small>${served < THREADS ? "waiting" : "all served"}</small>`, [2.7, 0, FRONT + SEAT * 1.6], served < THREADS ? "toy__below toy__late" : "toy__below");
-    world.say("waste", unused ? `came along<br><small>${unused} floats unused</small>` : "came along<br><small>nothing</small>", [3.05, 0, -0.75], left ? "toy__below toy__hot" : "toy__below");
+    world.say("waste", `unused<br><small>${unused ? `${unused} floats` : "none"}</small>`, [3.45, 0, -1.5], spare ? "toy__below toy__hot" : "toy__below");
     world.say("stride", `stride<br><small>${stride} float${stride > 1 ? "s" : ""}</small>`, [knob.position.x, 0, knob.position.z + 0.35], "toy__below");
   }
 
