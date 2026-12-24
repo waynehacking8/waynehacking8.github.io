@@ -18,17 +18,18 @@ const GAP = 0.78, SPEED = 0.95, DECK = 0.42, SHEET = 0.04, COLUMN = 22;  // a fu
 // Where each step begins: how far the rule is (reading all, the good ones in a row, the reads since the last), and
 // after how many seconds its event has happened, which is what a reader without motion sees.
 const BEGIN = [{ full: true, good: 45, since: 0, settle: 6, bad: [] }, { full: false, good: 0, since: 7, settle: 6, bad: [2, 7, 10] }, { full: true, good: 0, since: 0, settle: 6, bad: [1, 4, 7, 10] }, { full: true, good: 0, since: 0, settle: 6, bad: [1, 2, 4, 7, 10] }];
+const FLAG = 0.86;  // the flag stands as tall as a full column
 const pct = (v, digits) => `${(100 * v).toFixed(digits)}%`;
 
 export async function mount(root) {
   const rate = root.querySelector("[data-wrong]"), sharp = root.querySelector("[data-catch]");
   const [outP, outC, readOut, outOut] = ["[data-p]", "[data-c]", "[data-read]", "[data-out]"].map((q) => root.querySelector(q));
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 30], at: [-0.1, 0.75, 0.1], wide: 10.6 } : { from: [10, 36], at: [0, 0.8, 0.1], wide: 8.8 },
-    { cast: ["/assets/toys/kv.glb", "/assets/toys/sampling.glb", "/assets/toys/sample-slips.glb", "/assets/toys/worker.glb"], reach: 8 });
+    { cast: ["/assets/toys/kv.glb", "/assets/toys/sampling.glb", "/assets/toys/sampling-flag.glb", "/assets/toys/sample-slips.glb", "/assets/toys/worker.glb"], reach: 8 });
   const layout = () => world.canvas.clientWidth > 600 ? { left: -3.8, right: 3.4, station: -0.5, pile: [2.2, 1.6] } : { left: -2.7, right: 2.5, station: -0.5, pile: [1.1, 1.55] };
-  const source = world.put("source"), exit = world.put("source"), hopper = world.put("bin");
+  const source = world.put("source", [0, 0, 0], { tap: "system" }), exit = world.put("source"), hopper = world.put("bin"), limitFlag = world.put("flag");
   const belt = world.many("belt", 20), slips = world.many("slip", 40), read = world.many("slip-alt", 40), wrong = world.many("slip-wrong", 130), ink = world.many("ink", 130);
-  const person = world.actor("worker", [0, 0, 0], { scale: 1.95 });
+  const person = world.actor("worker", [0, 0, 0], { scale: 1.95, tap: "reviewer" });
   let scene = 0, clock = 0, items = new Map(), pile = 22, busy = 0;
   const p = () => RATES[rate.value], c = () => sharp.value / 100, begin = () => BEGIN[scene];
 
@@ -82,11 +83,19 @@ export async function mount(root) {
     slips.end(); read.end(); wrong.end(); ink.end();
     const limit = 1000 * LIMIT, over = 1000 * long(p(), c()).out > limit + 1e-3;
     person.position.set(l.station, 0, -0.95); person.act("interact-right", reading); person.act("idle", 1 - reading);
-    world.say("system", "system", [l.left - 0.45, 1.65, 0]);
-    world.say("exit", "gets out", [l.right + 0.45, 1.65, 0]);
-    world.say("rule", state.full ? `every one<br><small>${state.good} of ${RUN} good</small>` : `1 in 10<br><small>until one is bad</small>`, [l.station - (wide ? 0 : 0.45), 2.15, -0.95]);
-    world.say("caught", "caught", [l.station + 1.6, 1.85, -1.25]);
-    world.say("pile", `per 1,000<br><small>${Math.round(pile)} get out, limit ${Math.round(limit)}</small>`, [l.pile[0] + Math.floor((Math.ceil(pile - 0.01) - 1) / COLUMN) * 0.3, 0, l.pile[1] + 0.45], over ? "toy__late toy__below" : "toy__below");
+    // The four names stand on one line of the screen, over whatever lies under each.
+    const top = world.spot([l.station, 1.85, -0.95])[1] - 42 / world.canvas.clientHeight;
+    const name = (key, words, x, z) => {
+      let low = 0, high = 6;
+      for (let i = 0; i < 20; i++) { const mid = (low + high) / 2; if (world.spot([x, mid, z])[1] > top) low = mid; else high = mid; }
+      world.say(key, words, [x, low, z], "toy__below");
+    };
+    name("system", "system", l.left - 0.45, 0);
+    name("reviewer", `reviewer<br><small>reads ${state.full ? "every one" : "1 in 10"}</small>`, l.station - (wide ? 0 : 0.45), -0.95);
+    name("caught", "caught", l.station + 1.6, -1.25);
+    name("exit", "gets out", l.right + 0.45, 0);
+    limitFlag.position.set(l.pile[0] - 0.48, 0, l.pile[1]); limitFlag.scale.setScalar(FLAG);
+    world.say("pile", `wrong, gets out<br><small>${Math.round(pile)} of 1,000, limit ${Math.round(limit)}</small>`, [l.pile[0] + Math.floor((Math.ceil(pile - 0.01) - 1) / COLUMN) * 0.3, 0, l.pile[1] + 0.4], over ? "toy__late toy__below" : "toy__below");
   }
 
   const words = () => {
@@ -108,6 +117,16 @@ export async function mount(root) {
     words();
   };
   rate.oninput = sharp.oninput = said;
+
+  // A tap on the machine changes how often it is wrong, one on the reviewer how much gets caught.
+  world.canvas.addEventListener("click", (e) => {
+    const what = world.under(e);
+    if (what === "system") rate.value = (+rate.value + 1) % RATES.length;
+    else if (what === "reviewer") sharp.value = +sharp.value <= 50 ? 100 : +sharp.value - 10;
+    else return;
+    said();
+  });
+  world.canvas.addEventListener("pointermove", (e) => { world.canvas.style.cursor = world.under(e) ? "pointer" : ""; });
 
   go(0);
   const run = (seconds) => { for (let s = 0; s < seconds; s += 1 / 60) move(1 / 60); };

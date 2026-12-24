@@ -9,3 +9,4 @@ sample-yard factory kits/minigolf ball-in=ball-green:3.2>1.1~0.25 ball-out=ball-
 sample-slips factory kits/furniture slip=top-rugRectangle slip-alt=top-rugRectangle:9.2>14.2 ink=top-rugDoormat:9.2>3.2 slip-wrong=top-rugRectangle:9.2>7.1
 sample-fence suburb kits/suburb rail=fence~0.35
 sampling factory kits/factory source=machine-window:9.3>11.3 bin=hopper-high-round:9.3>11.3
+sampling-flag factory kits/minigolf flag=flag-red:9.3>5.1,9.2>5.1
