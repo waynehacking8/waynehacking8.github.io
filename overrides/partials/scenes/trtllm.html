@@ -1,0 +1,25 @@
+{# Opening picture of the TensorRT-LLM post (front matter `hero: trtllm`), drawn by javascripts/scene-trtllm.js. #}
+<figure class="scene scene--trtllm" data-scene="/javascripts/scene-trtllm.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 312" font-size="15" role="img" aria-label="One step of an inference engine drawn as a dial. Launching and GPU work take turns around it. In the middle, the requests in the step. A CUDA Graph merges the launches into one and leaves part of the dial free."></svg>
+    <div class="scene__try">
+      <button type="button" aria-pressed="false">Many requests</button>
+      <button type="button" aria-pressed="false">CUDA Graph</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">TensorRT-LLM or vLLM: which is faster?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">A small batch waits on launches</p><p>Each GPU operation in a step has to be launched. With few requests there is little work, so launching takes much of the step.</p></li>
+      <li><p class="scene__title">A CUDA Graph launches once</p><p>One call replays the whole chain and the step ends early. At low to middle concurrency TensorRT-LLM with CUDA Graphs leads.</p></li>
+      <li><p class="scene__title">A big batch hides the launches</p><p>A launch costs what it did before. The work around it grew, so the graph now saves a small part of each step.</p></li>
+      <li><p class="scene__title">Then the scheduler decides</p><p>What counts now is a GPU that stays packed. vLLM's scheduler does that, and at high concurrency vLLM leads.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Switch the two settings. A schematic: the lengths on the dial are no measurements, and the post gives no load at which the lead changes. Run the sweep on your own hardware.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>

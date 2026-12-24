@@ -62,6 +62,12 @@ const SCENES = [
     const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
     await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
   } },
+  { post: "notes-trtllm-triton-serving", steps: 4, has: [["Few requests", "launch"], ["Few requests", "saved"], ["Many requests", "waiting"], ["Many requests", "waiting"]], async own() {
+    const [many, graph] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
+    await page.click(graph, { label: "launch with a CUDA Graph" }); await settled();
+    const a = await state(); await page.click(many, { label: "add requests" }); await settled();
+    const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 2 && b.words.includes("Many requests"), [a.count, b.count]);
+  } },
 ];
 
 // Less motion shows the end picture of each step at once, so every step can be read without waiting.
