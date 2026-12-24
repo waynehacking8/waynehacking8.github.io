@@ -18,6 +18,8 @@
   {% set image = page.meta.image if page and page.meta and page.meta.image else "https://wayne.is-a.dev/assets/profile.jpg" %}
   {% set is_post = page and page.url and page.url.startswith('blog/') and page.title and page.title != 'Blog' %}
 
+  <link rel="alternate" type="application/atom+xml" title="Wayne Chiu" href="/feed.xml">
+  {% if is_post %}<link rel="alternate" type="text/markdown" href="{{ page.canonical_url }}index.md">{% endif %}
   <meta name="author" content="Wei Cheng (Wayne) Chiu">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="google-site-verification" content="pN4RB1iqwSojWvWtpmDesMXHlDIpM-DswD1Wtt_rWIU">

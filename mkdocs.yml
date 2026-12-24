@@ -117,6 +117,7 @@ plugins:
 
 hooks:
   - hooks/build.py
+  - hooks/copies.py
   - hooks/figures.py
   - hooks/icons.py
   - hooks/latest.py

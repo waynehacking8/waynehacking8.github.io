@@ -146,6 +146,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Keep what the live site says of itself, for IndexNow
+        run: curl -fsS -m 20 "https://wayne.is-a.dev/build.json?before=$GITHUB_RUN_ID" -o "$RUNNER_TEMP/before.json" || true
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       # deploy-pages finds a deployment by its commit, so "success" can belong to an older deploy of the
@@ -155,7 +157,8 @@ jobs:
           WANT: ${{ needs.build.outputs.run }}
         run: |
           for i in $(seq 18); do
-            got=$(curl -fsS "https://wayne.is-a.dev/build.json?run=$GITHUB_RUN_ID-$i" | jq -r .run || true)
+            curl -fsS "https://wayne.is-a.dev/build.json?run=$GITHUB_RUN_ID-$i" -o "$RUNNER_TEMP/after.json" || true
+            got=$(jq -r .run "$RUNNER_TEMP/after.json" || true)
             [ "$got" = "$WANT" ] && exit 0
             sleep 10
           done
@@ -164,4 +167,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Tell the search engines which addresses changed
+        run: python3 tools/indexnow.py "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"
       - run: .claude/skills/verify-site/scripts/check.sh live outside
