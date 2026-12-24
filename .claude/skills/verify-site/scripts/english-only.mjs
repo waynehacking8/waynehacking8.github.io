@@ -1,5 +1,5 @@
 // English-only posts (Wayne, 2026-12-15: 「把中譯都拿掉」): no blog post shows a 中譯 box, and the
-// article text holds no Chinese except the cited names that tools/post_copy.py allows (CJK_NAMES).
+// article text holds no Chinese except the cited names that tools/posts/post_copy.py allows (CJK_NAMES).
 // Run through drive.sh (it fills __BASE__ and __OUT__). Prints one JSON line: { pass, checks }.
 const BASE = "__BASE__";
 // 邱偉誠 is the author name the theme prints on every page; the others are CJK_NAMES.
