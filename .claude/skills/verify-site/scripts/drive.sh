@@ -5,6 +5,7 @@
 # (evidence directory) first.
 # Usage: drive.sh BASE_URL SCRIPT.mjs EVIDENCE_DIR
 #   BASE_URL      http://127.0.0.1:PORT from launch.sh, or https://wayne.is-a.dev for the live site
+#   ONLY          in the environment: the posts scenes.mjs drives, with commas between; all of them without it
 #   EVIDENCE_DIR  created if missing; stdout is saved there as <script name>.json
 set -euo pipefail
 [ $# -eq 3 ] || { echo "usage: drive.sh BASE_URL SCRIPT.mjs EVIDENCE_DIR" >&2; exit 2; }
@@ -21,7 +22,7 @@ RUN="$OUT/$NAME.run.mjs"
 {
   command -v ego-browser >/dev/null || echo "import { taskSpace } from \"$HERE/ci/browser.mjs\";"
   echo "const task = await taskSpace(\"verify-site ${NAME//-/ } $$\"); try {"
-  sed -e "s#__BASE__#$BASE#g" -e "s#__OUT__#$OUT#g" "$SCRIPT"
+  sed -e "s#__BASE__#$BASE#g" -e "s#__OUT__#$OUT#g" -e "s#__ONLY__#${ONLY:-}#g" "$SCRIPT"
   echo '} finally { await task.finish({ keep: [] }); }'
 } >"$RUN"
 drive() { if command -v ego-browser >/dev/null; then ego-browser nodejs <"$RUN"; else node "$RUN"; fi; }

@@ -10,7 +10,8 @@ const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof
 // A tab: its page, the moves on it, and the posts' own checks bound to it. Four tabs share the posts.
 const tab = (page) => {
   const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-  const until = (fn, arg, timeout = 14000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
+  // A machine without a graphics chip takes most of a minute to start a toy scene; a wait ends as soon as it is met.
+  const until = (fn, arg, timeout = 60000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
   const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-reduced-motion", value }] : [] });
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
@@ -260,7 +261,9 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
 // ego-browser draws only the tab in front, and a picture that waits for a frame would wait for its turn.
 await Promise.all(tabs.map((t) => t.page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true })));
-const posts = tabs[0].SCENES.map((_, i) => i);
+const only = "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !tabs[0].SCENES.some((s) => s.post === o));
+if (unknown.length) throw new Error(`no picture for ${unknown}`);
+const posts = tabs[0].SCENES.flatMap((s, i) => !only.length || only.includes(s.post) ? [i] : []);
 await Promise.all(tabs.map(async (t) => {
   for (let i = posts.shift(); i !== undefined; i = posts.shift()) {
     // Less motion shows the end picture of each step at once, so every step can be read without waiting.
