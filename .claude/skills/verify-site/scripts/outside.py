@@ -33,6 +33,10 @@ ROOT = {
     "sitemap.xml": "crawlers",
     "sitemap.xml.gz": "crawlers",
 }
+# Every folder at the root that holds no page.
+FOLDERS = {"assets", "javascripts", "search", "stylesheets"}
+ICONS = ("icon", "apple-touch-icon", "manifest")
+PICTURE = (b"\x89PNG", b"\xff\xd8\xff", b"RIFF", b"GIF8", b"<svg", b"<?xml")
 
 
 class Head(HTMLParser):
@@ -46,7 +50,8 @@ class Head(HTMLParser):
         if tag == "meta" and (a.get("property") or a.get("name")):
             self.meta[a.get("property") or a["name"]] = a.get("content") or ""
         if tag == "link" and a.get("rel"):
-            self.link.setdefault(a["rel"], a.get("href") or "")
+            for rel in a["rel"].split():
+                self.link.setdefault(rel, []).append(a.get("href") or "")
         self.inside = tag == "title" and not self.title
 
     def handle_data(self, data):
@@ -96,9 +101,15 @@ def check(target):
 
     for name, who in ROOT.items():
         want(read(HOME + name), f"/{name} is missing ({who})")
+    pages = re.findall(r"<loc>([^<]+)</loc>", (read(HOME + "sitemap.xml") or b"").decode())
+    want(pages, "the sitemap is empty")
     if not target.startswith("http"):
+        built = {HOME + p.parent.relative_to(target).as_posix().removeprefix(".") for p in Path(target).rglob("index.html")}
+        built = {u if u.endswith("/") else u + "/" for u in built}
+        want(built == set(pages), f"the sitemap and the pages of the build differ: {sorted(built ^ set(pages))}")
+        folders = FOLDERS | {urlsplit(u).path.split("/")[1] for u in pages}
         for path in sorted(Path(target).iterdir()):
-            want(path.is_dir() or path.name == "index.html" or path.name in ROOT,
+            want(path.name in folders if path.is_dir() else path.name == "index.html" or path.name in ROOT,
                  f"/{path.name} is not in ROOT of .claude/skills/verify-site/scripts/outside.py: say there who asks for it, or take it out of docs/")
 
     want({16, 32, 48} <= ico_sizes(read(HOME + "favicon.ico")), "/favicon.ico does not hold 16, 32 and 48 pixels")
@@ -108,27 +119,32 @@ def check(target):
     for i in icons:
         size = png_size(read(urljoin(HOME, i["src"])))
         want(size and "{}x{}".format(*size) == i["sizes"], f"manifest icon {i['src']} is {size}, it says {i['sizes']}")
-    want("Sitemap: " + HOME + "sitemap.xml" in (read(HOME + "robots.txt") or b"").decode(), "robots.txt does not name the sitemap")
+    robots = (read(HOME + "robots.txt") or b"").decode()
+    want("Sitemap: " + HOME + "sitemap.xml" in robots, "robots.txt does not name the sitemap")
+    want(not re.search(r"^\s*disallow:\s*\S", robots, re.I | re.M), "robots.txt keeps crawlers out of a part of the site")
+    want((read(HOME + "CNAME") or b"").decode().strip() == urlsplit(HOME).netloc, "CNAME is not the domain of the site")
 
-    pages = re.findall(r"<loc>([^<]+)</loc>", (read(HOME + "sitemap.xml") or b"").decode())
-    want(pages, "the sitemap is empty")
     with ThreadPoolExecutor(8) as pool:
         heads = dict(zip([*pages, HOME + "404.html"], pool.map(lambda u: Head((read(u) or b"").decode()), [*pages, HOME + "404.html"])))
-        links = {urljoin(HOME, h.link[r]) for h in heads.values() for r in ("icon", "apple-touch-icon", "manifest") if h.link.get(r)}
-        links |= {h.meta[m] for h in heads.values() for m in ("og:image", "twitter:image") if h.meta.get(m, "").startswith(HOME)}
-        answers = dict(zip(links, pool.map(lambda u: bool(read(u)), links)))
+        links = {urljoin(HOME, href) for h in heads.values() for r in ICONS for href in h.link.get(r, [])}
+        links |= {h.meta[m] for h in heads.values() for m in ("og:image", "twitter:image") if h.meta.get(m)}
+        links = {u for u in links if u.startswith(HOME)}
+        answers = dict(zip(links, pool.map(lambda u: (read(u) or b"")[:64].lstrip(), links)))
+    versions = {urlsplit(href).query for h in heads.values() for r in ICONS for href in h.link.get(r, [])}
+    want(len(versions) == 1 and "" not in versions, f"the icon links carry {sorted(versions)}: all of them come from hooks/icons.py, with one ?v=")
     titles = {}
     for url, h in heads.items():
-        for rel in ("icon", "apple-touch-icon", "manifest"):
-            href = h.link.get(rel, "")
-            want(href.startswith("/") and answers.get(urljoin(HOME, href)), f"{url}: rel={rel} is {href or 'missing'}, it must be an address from the root that answers")
+        for rel in ICONS:
+            for href in h.link.get(rel, [""]):
+                want(href.startswith("/") and answers.get(urljoin(HOME, href)), f"{url}: rel={rel} is {href or 'missing'}, it must be an address from the root that answers")
         if url.endswith("404.html"):
             continue
         for m in ("description", "og:title", "og:description", "og:image", "twitter:card", "twitter:title", "twitter:image"):
             want(h.meta.get(m), f"{url}: no {m}")
         for m in ("og:image", "twitter:image"):
-            want(h.meta.get(m, "").startswith("https://") and answers.get(h.meta[m], True), f"{url}: {m} {h.meta.get(m)} does not answer")
-        want(h.link.get("canonical") == url and h.meta.get("og:url") == url, f"{url}: canonical {h.link.get('canonical')}, og:url {h.meta.get('og:url')}")
+            want(answers.get(h.meta.get(m), b"").startswith(PICTURE), f"{url}: {m} {h.meta.get(m)} is not a picture of this site")
+        want("noindex" not in h.meta.get("robots", ""), f"{url}: search engines are told to leave it out")
+        want(h.link.get("canonical") == [url] and h.meta.get("og:url") == url, f"{url}: canonical {h.link.get('canonical')}, og:url {h.meta.get('og:url')}")
         want(h.title.strip() and h.title not in titles, f"{url}: title {h.title!r} is empty or also on {titles.get(h.title)}")
         titles[h.title] = url
     return len(pages), wrong

@@ -4,7 +4,8 @@ covers:
   - patches.yml
   - docs/patches.md
   - docs/assets/logos/*
-  - cv/*
+  - cv/cv.tex
+  - cv/stats.tex
   - docs/cv.pdf
 checks:
   - tests/test_patches.py

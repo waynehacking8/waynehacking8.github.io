@@ -1,7 +1,8 @@
 ---
 covers:
-  - docs/blog/*
-  - docs/assets/blog/*
+  - docs/blog/*.md
+  - docs/blog/fde/*.md
+  - docs/assets/blog/**
   - hooks/latest.py
   - tools/posts/*
   - tools/research/*
@@ -33,6 +34,7 @@ The method is in the wayne-writing skill; here is what is special to this site.
 Notes live in Wayne's Obsidian vault, with sources under `raw/articles/<slug>_<date>/`; the vault is never pushed. The refresh
 script finds the notes by name, drops the Chinese and private lines, and stops on an option that changes nothing (delete
 it) or on a quote from a private source (reword it in the note). `tools/posts/post_to_vault.py` makes a note from a post.
+`split_long_paragraphs.py` splits a long paragraph of a note and its translation at the same sentence.
 Agree the outline with Wayne before writing.
 What is only in Chinese in a note vanishes from its post; `--replace` lines in the script reword English that pointed at it.
 `sane_lists` stays on in mkdocs.yml for these copies.
@@ -62,5 +64,15 @@ python3 tools/posts/check_quotes.py docs/blog/SLUG.md SOURCE_DIR          # read
 
 ## Research for a post
 
-`tools/research/` counts signals in repositories, fetches design documents at a pinned commit, and checks quotes from a
-recording against two transcripts. Each script says how it is used.
+`tools/research/` holds one script for each step. The top of each says how it is used.
+
+| Need | Script |
+| --- | --- |
+| README, stars and licence of a list of repositories, at the current commit | `fetch_repo_snapshot.sh` |
+| their design documents at a pinned commit | `fetch_design_docs.py` |
+| how much of a repository coding agents wrote | `agent_signals.py` |
+| who made it and where people discussed it | `community_signals.py` |
+| links to files at pinned commits, written as short macros | `expand_links.py` |
+| who speaks when in a recording of two people | `pitch_segments.py` |
+| a second transcript by another model | `second_pass.py` |
+| quotes from a recording against both transcripts | `check_stream_quotes.py` |

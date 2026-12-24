@@ -2,7 +2,7 @@
 covers:
   - hooks/figures.py
   - tools/figs/*.py
-  - docs/assets/blog/*
+  - docs/assets/blog/**
 checks:
   - .claude/skills/verify-site/scripts/figures.mjs
   - tests/test_figures.py

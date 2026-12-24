@@ -35,6 +35,12 @@ class BlogCards(unittest.TestCase):
         posts = {os.path.basename(p)[:-3] for p in glob.glob(os.path.join(ROOT, "docs/blog/*.md"))} - {"index"}
         self.assertEqual(posts - {slug for slug, _, _ in cards()}, set())
 
+    def test_every_post_is_in_the_menu(self):
+        with open(os.path.join(ROOT, "mkdocs.yml"), encoding="utf-8") as fh:
+            menu = re.findall(r"^\s+- (?:[^:\n]+: )?(blog/\S+\.md)$", fh.read(), re.M)
+        posts = [os.path.relpath(p, os.path.join(ROOT, "docs")) for p in glob.glob(os.path.join(ROOT, "docs/blog/**/*.md"), recursive=True)]
+        self.assertEqual(sorted(menu), sorted(posts))
+
     def test_card_image_is_a_credited_source_cover(self):
         own = own_figures()
         bad = []

@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXT = (".md", ".html", ".css", ".js", ".mjs", ".yml", ".yaml", ".txt", ".py", ".sh", ".tex", ".json", ".xml", ".toml")
@@ -20,6 +21,14 @@ EXTERNAL = {
 
 
 class Assets(unittest.TestCase):
+    def test_every_script_and_stylesheet_is_loaded(self):
+        def files(*patterns):
+            return {f.name: f.read_text(encoding="utf-8") for p in patterns for f in Path(ROOT).glob(p) if f.is_file()}
+        ours = files("docs/javascripts/*", "docs/stylesheets/*")
+        pages = files("mkdocs.yml", "overrides/**/*") | ours
+        stale = [f for f in ours if not any(f in text for name, text in pages.items() if name != f)]
+        self.assertEqual(stale, [], "no page loads these")
+
     def test_every_asset_is_named_somewhere(self):
         files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
         corpus = []

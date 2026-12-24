@@ -21,7 +21,7 @@ done
 if [ -z "$BASE" ]; then
   PORT="$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
   trap '"$HERE/cleanup.sh" "$PORT" >/dev/null' EXIT
-  "$HERE/launch.sh" "$PORT" ${BUILD:+"$BUILD"} >/dev/null
+  BUILD="$("$HERE/launch.sh" "$PORT" ${BUILD:+"$BUILD"})/site"
   BASE="http://127.0.0.1:$PORT"
 fi
 

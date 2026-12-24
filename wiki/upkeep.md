@@ -1,7 +1,14 @@
 ---
 covers:
-  - .claude/*
-  - .github/*
+  - .claude/skills/verify-site/SKILL.md
+  - .claude/skills/verify-site/scripts/check.sh
+  - .claude/skills/verify-site/scripts/cleanup.sh
+  - .claude/skills/verify-site/scripts/doctor.sh
+  - .claude/skills/verify-site/scripts/drive.sh
+  - .claude/skills/verify-site/scripts/launch.sh
+  - .claude/skills/verify-site/scripts/ci/*
+  - .github/dependabot.yml
+  - .github/workflows/deploy.yml
   - .gitignore
   - CLAUDE.md
   - README.md
@@ -10,7 +17,6 @@ covers:
   - hooks/versions.py
   - mkdocs.yml
   - requirements.txt
-  - tests/*
   - tools/state.sh
   - wiki/*
 checks:
