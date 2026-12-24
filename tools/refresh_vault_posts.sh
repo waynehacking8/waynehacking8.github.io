@@ -74,6 +74,8 @@ python3 tools/vault_to_post.py "$NOTE" inference-engine-lessons \
   --vault "$VAULT" --date 2026-12-14 \
   --description "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
   --image "/assets/blog/inference-engine-lessons/cover-llamacpp.png" \
+  --hero experts \
+  --drop-block "fig_engine_memory_map" \
   --tag Serving --tag Architecture
 
 NOTE=$(python3 "$FIND" "最近大家在討論的推理引擎.md")

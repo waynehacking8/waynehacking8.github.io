@@ -6,17 +6,13 @@ image: "https://wayne.is-a.dev/assets/blog/inference-engine-lessons/cover-llamac
 tags:
   - Serving
   - Architecture
+hero: experts
 ---
 # Seven lessons from today's inference engines
 
 When a mixture-of-experts (MoE) model is bigger than GPU memory, an inference engine must decide where the experts live and where the KV cache lives. The KV cache holds the attention keys and values of the tokens so far. New engines show up every week, and many are built for one model on one kind of machine ([ds4](https://github.com/antirez/ds4/blob/68112aaa8e8edefd8657d7f7a648c8f98666ed12/README.md?plain=1#L16)).
 
 I read the design docs of 23 projects to see how each one decides. I picked them by stars or discussion. They include llama.cpp, vLLM and SGLang, one-person engines, a few forks and one public log of experiments (list at the end). I skipped the benchmarks. Seven design lessons follow. The Exercises section turns them into six questions to ask any new engine.
-
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/inference-engine-lessons/fig_engine_memory_map.svg" alt="Where experts and KV live on one machine. A missing expert reaches the GPU in one of two ways. In A, its weights are copied over PCIe. In B, the CPU computes it where it sits and only activations cross. Experts and KV share GPU memory, so each engine also decides which one gives way." loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> Where experts and KV live on one machine. A missing expert reaches the GPU in one of two ways. In A, its weights are copied over PCIe. In B, the CPU computes it where it sits and only activations cross. Experts and KV share GPU memory, so each engine also decides which one gives way.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below.</span></figcaption>
-</figure>
 
 ## Experts form a working set
 

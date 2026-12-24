@@ -95,36 +95,6 @@ def answer_frame(f):
     f.run(0, 4, dur=8)
 
 
-def memory_map(f):
-    tiers = [("GPU memory", [("key", "Hot experts", ["working set,", "a cache policy"]), ("model", "Attention, router", ["run for", "every token"]), ("code", "Recent KV", ["paged blocks,", "read at every step"])]),
-             ("Host RAM", [("code", "All experts", ["pinned or mapped,", "the full set"]), ("model", "CPU cores", ["compute a missing", "expert in place"]), ("code", "Older KV", ["prefix cache,", "reused across turns"])]),
-             ("SSD", [("code", "Cold experts", ["streamed when", "RAM is too small"]), None, ("code", "Parked sessions", ["saved KV, resume", "a loop later"])])]
-    f.title("Where experts and KV live on one machine", "Where experts and KV live")
-    f.key([("model", "computes"), ("code", "stored"), ("key", "kept by policy"), ("pale", "memory tier")])
-    links = [((1, 0), (0, 0), "A: copy weights"), ((0, 1), (1, 1), "B: send activations"), ((2, 0), (1, 0), "read on a miss"), ((0, 2), (1, 2), "offload"), ((1, 2), (2, 2), "park")]
-    if f.phone:
-        short = {(0, 0): ["A: weights copied from RAM"], (1, 1): ["B: computes a missing expert"], (1, 0): ["read from SSD on a miss"], (1, 2): ["offloaded from the GPU"], (2, 2): ["parked, resume later"], (0, 2): ["read at every step"], (2, 0): ["streamed when RAM is short"]}
-        y = 96
-        for i, (tier, nodes) in enumerate(tiers):
-            have = {(i, k): n for k, n in enumerate(nodes) if n}
-            top = y
-            f.text(336, y + 26, tier, 18, INK, True, "end")
-            y = f.lanes({k: (role, name, short.get(k, [" ".join(notes)])) for k, (role, name, notes) in have.items()}, [(k, k[1]) for k in have], [], y=y + 62, tx=142)
-            f.area(0, top, 350, y - top - 22)
-            y += 6
-        for a, b, _ in links:
-            f.line(a, b, at=0)
-        return
-    for i, (tier, nodes) in enumerate(tiers):
-        y = 140 + 165 * i
-        f.area(0, y - 52, 920, 104); f.text(22, y + 6, tier, 18, INK, True)
-        for k, n in enumerate(nodes):
-            if n:
-                f.node((i, k), 210 + 240 * k, y, *n, "right")
-    for a, b, s in links:
-        f.line(a, b, s=s)
-
-
 def family_tree(f):
     n = {"s": ("model", "Strata", ["NVIDIA, AMD, Intel, Apple", "desktop app for big models"]), "b": ("code", "Basalt", ["NVIDIA Blackwell", "for RTX 50"]),
          "x": ("code", "Xolotl", ["RTX 4090 and 110 GB of RAM", "adds engines for huge models"]), "a": ("code", "Basalt-Ada", ["RTX 40", "long context on 8 to 16 GB cards"]),
@@ -142,7 +112,7 @@ def family_tree(f):
 
 
 FIGURES = {"poteto-seven-layers/fig_flow_router": router, "poteto-seven-layers/fig_flow_panel": panel, "poteto-seven-layers/fig_flow_loop": turn,
-           "agent-harness-design-frame/fig_harness_answer_frame": answer_frame, "inference-engine-lessons/fig_engine_memory_map": memory_map, "inference-engines-talked-about/fig_engine_family_tree": family_tree}
+           "agent-harness-design-frame/fig_harness_answer_frame": answer_frame, "inference-engines-talked-about/fig_engine_family_tree": family_tree}
 
 if __name__ == "__main__":
     for name, draw in FIGURES.items():

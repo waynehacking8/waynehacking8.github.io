@@ -101,6 +101,13 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
       check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
     } },
+    { post: "inference-engine-lessons", steps: 4, has: [["2 idle parked, experts evicted 2 times", "less time"], ["Nothing on the GPU moved", "×4", "less time"], ["experts evicted 12 times", "less time"], ["experts evicted 6 times", "less time"]], async own() {
+      const set = async (n, value) => { await page.evaluate(([n, v]) => { const i = document.querySelectorAll(".scene input")[n]; i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [n, value]); await settled(); };
+      await set(0, 3); let s = await state(); check("experts: with room for all four, three tokens a run still favour copying", s.words.includes("less time") && !s.words.includes("a tie") && s.on[0] === 0, s.words);
+      await pull("kv", -138, 0); s = await state(); check("experts: pulling the wall gives KV the experts' room", s.words.includes("experts evicted 8 times") && s.words.includes("a tie") && s.on[0] === 2, s.words);
+      await page.evaluate(() => document.querySelector('.scene [data-drag="kv"]').focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector('.scene [data-drag="kv"]').getAttribute("aria-valuenow") === "4"); await settled();
+      check("experts: an arrow key moves the wall and stays on it", await page.evaluate(() => document.activeElement.dataset.drag === "kv" && document.activeElement.getAttribute("aria-valuenow") === "4"), "4 slots");
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
