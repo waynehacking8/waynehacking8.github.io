@@ -2,12 +2,12 @@
 description: "My notes for agent harness interview questions: an answer frame, what a harness is made of, evals and tool use, a weaker model, guardrails, and build or buy a software factory."
 date: "2026-12-08"
 language: "en"
-hero: frame
 image: "https://wayne.is-a.dev/assets/blog/agent-harness-design-frame/cover-cs329z.png"
 tags:
   - Agents
   - Evals
   - Security
+hero: frame
 ---
 # Agent harness interview prep
 

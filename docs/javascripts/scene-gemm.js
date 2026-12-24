@@ -4,7 +4,7 @@ import { drag, iso, path, player, steps, text } from "/javascripts/scene.js";
 
 const N = 32, CELL = 4.25, WIDE = N * CELL, AX = 8, CX = 152, BY = 16, CY = 160;
 const STEPS = [1, 4, 16];  // tile sides
-const FLUSH = ' shape-rendering="crispEdges"';  // neighbouring bands without a seam
+const FLUSH = ' shape-rendering="crispEdges"';  // neighboring bands without a seam
 const count = (n) => n.toLocaleString("en");
 const rect = (x, y, w, h, c, more = "") => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"${more}/>`;
 

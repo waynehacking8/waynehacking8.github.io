@@ -9,7 +9,7 @@
   <div class="scene__text">
     <p class="scene__ask">Why is a correct matrix multiply so slow?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Every thread fetches for itself</p><p>One thread computes one element of C. It reads a whole row of A and column of B from DRAM, and its neighbour reads that row again.</p></li>
+      <li class="is-on"><p class="scene__title">Every thread fetches for itself</p><p>One thread computes one element of C. It reads a whole row of A and column of B from DRAM, and its neighbor reads that row again.</p></li>
       <li><p class="scene__title">Share a tile, reuse it</p><p>A block of threads loads a tile of A and B into shared memory on the chip. They all use it, so far fewer trips go to DRAM.</p></li>
       <li><p class="scene__title">A Tensor Core takes 16 at a time</p><p>With WMMA, a warp of 32 threads loads fragments of A and B. One instruction does 16×16×16 multiply-adds on them.</p></li>
     </ol>
