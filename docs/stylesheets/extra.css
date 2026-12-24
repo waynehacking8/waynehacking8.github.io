@@ -21,7 +21,7 @@
    @import this replaced fell back to system sans on a real iPhone over
    cellular, and a request never made cannot be dropped.
    SIL OFL 1.1, after 青柳衡山's 衡山毛筆フォント; Reserved Font Name, hence the
-   private family name here. Licence text in tools/OFL.txt. */
+   private family name here. Licence text in tools/fonts/OFL.txt. */
 /* Marcellus draws 0 and 1 like O and I (H100 reads HIOO): the digits in titles are Gilda Display's (OFL). */
 @font-face { font-family: "PB Digits"; src: url("../assets/fonts/title-digits.woff2") format("woff2"); font-display: swap; unicode-range: U+30-39; }
 @font-face {
@@ -169,7 +169,10 @@
 /* MathJax mirrors pbb's readable inline symbols while display equations get
    their own quiet reading surface and remain scrollable on narrow screens. */
 .md-typeset .arithmatex { max-width: 100%; }
-.md-typeset span.arithmatex { white-space: nowrap; }
+/* Flex keeps the formula on the line of the text; an inline-block that scrolls would sit on its lower edge. */
+.md-typeset span.arithmatex { display: inline-flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; }
+/* MathJax's hidden copy for screen readers is a little wider than the formula and would make every one scroll. */
+.md-typeset mjx-assistive-mml { max-width: 100%; }
 .md-typeset div.arithmatex {
   margin: 1rem 0;
   padding: .7rem .85rem;
@@ -321,7 +324,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 .md-content .md-typeset .admonition-title { margin: 0 0 0.3rem; padding: 0; background: none; font-weight: 700; }
 .md-content .md-typeset .admonition-title::before { display: none; }
 
-/* Posts copied verbatim from Obsidian notes (tools/vault_to_post.py) keep the vault's
+/* Posts copied verbatim from Obsidian notes (tools/posts/vault_to_post.py) keep the vault's
    inline styles, which use Obsidian's theme variables; map them to the site palette. */
 .md-typeset {
   --text-muted: var(--md-default-fg-color--light);
@@ -338,7 +341,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
 }
 @media (prefers-reduced-motion: reduce) { .fig-run { display: none; } }
 
-/* Grouped tables from tools/vault_to_post.py: the merged first-column cell sits in the middle
+/* Grouped tables from tools/posts/vault_to_post.py: the merged first-column cell sits in the middle
    of its group, and the same rule as the vault's own grouped tables marks the next group. */
 .md-typeset table:not([class]) td[rowspan],
 .md-typeset table:not([class]) td.pb-group { vertical-align: middle; text-align: center; font-weight: 600; }
