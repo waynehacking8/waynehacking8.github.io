@@ -1,18 +1,19 @@
 {# Opening picture of the FDE appendix (front matter `hero: roads`), drawn by javascripts/scene-roads.js. #}
-<figure class="scene scene--roads" data-scene="/javascripts/scene-roads.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-roads.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 300" font-size="15" role="img" aria-label="A map. One paved road leads from the team past the customers it fits. Every other customer has a gravel track of its own. The engineer days of both ways are compared as customers are added."></svg>
-    <div class="scene__try">
-      <label>Customers who need it <b data-n></b><input data-count type="range" min="1" max="20" step="1" value="3"></label>
-      <label>The paved road fits <b data-h></b><input data-fit type="range" min="20" max="100" step="20" value="100"></label>
+    <div class="toy" role="img" aria-label="A small town. A paved road leads from the team past the customers that a product feature fits. Every other customer is at the end of a gravel track of its own. Two walls of blocks compare the engineer days of doing all by hand and of building the feature."></div>
+    <div class="scene__try" style="column-gap: 1.8rem">
+      <label style="flex: 1 1 7rem">Customers <b data-n>3</b><input data-count type="range" min="1" max="20" step="1" value="3"></label>
+      <label style="flex: 1 1 7rem">Feature fits <b data-h>100%</b><input data-fit type="range" min="20" max="100" step="20" value="100"></label>
+      <dl style="flex: 1 1 100%"><div><dt>Against by hand</dt><dd data-net>loses 39 days</dd></div><div><dt>Pays from</dt><dd data-from>customer 9</dd></div></dl>
     </div>
   </div>
   <div class="scene__text">
     <p class="scene__ask">When is a paved road worth it?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">The paved road costs 60 days first</p><p>By hand, each customer costs 8 engineer days. A product feature costs 60 first, then 1 for each customer.</p></li>
+      <li class="is-on"><p class="scene__title">The paved road costs 60 days first</p><p>By hand, each customer costs 8 engineer days. The paved road is a product feature: 60 days first, then 1 for each customer.</p></li>
       <li><p class="scene__title">It pays from the 9th customer</p><p>Each customer on the paved road saves 7 days. Nine of them earn back the 60.</p></li>
-      <li><p class="scene__title">A poor fit pushes it back</p><p>Say it fits 6 customers in 10. The others still need gravel, and at 12 customers it is 9.6 days behind.</p></li>
+      <li><p class="scene__title">A poor fit pushes it back</p><p>Say it fits 6 customers in 10. The others need gravel, by hand. At 12 customers it is 9.6 days behind.</p></li>
       <li><p class="scene__title">Now it takes 15</p><p>With the same fit it pays from the 15th customer. Check how many it fits before you build.</p></li>
     </ol>
   </div>
@@ -21,5 +22,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Add customers and set how many of them the feature fits. A gravel track is custom work, the paved road is a product feature. The values are the appendix's assumptions: 40 days to build, 10 a year to maintain for 2 years, 8 days for custom work and 1 to set up the feature. The days are averages, and the map rounds to whole customers.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Tap a house to change whether the feature fits it. One block is 4 engineer days, so a row of five is 20. The rust blocks build the feature, and a thin block on top is what is left over. The values are the appendix's assumptions: 40 days to build, 10 a year to maintain for 2 years, 8 days for custom work and 1 to set up the feature. The days are averages, and the town rounds to whole customers.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

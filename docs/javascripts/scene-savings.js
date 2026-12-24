@@ -15,8 +15,8 @@ const usd = (n) => Math.round(n).toLocaleString("en");
 /* x of the color names, the stacks and the first place; z of the table, of other work behind it and of the names in
    front; and how far the camera looks down. The stacks stand left of two rows of five, so each person is as large as
    the stage allows. The color names keep their size in pixels, so a phone's canvas needs more room around them. */
-const view = (w) => ({ from: [0, AT.up], at: w < 500 ? [0.05, 0.6, -0.9] : [0.4, 0.35, -0.9], wide: w < 500 ? 10.8 : 10 });
-const AT = { legend: -3.05, before: -2.55, after: -1.1, first: 0.35, z: 0, away: -3, front: 1.25, coin: 2.1, up: 31 };
+const view = (w) => ({ from: [0, AT.up], at: w < 500 ? [0.05, 0.4, -0.9] : [0.4, 0.15, -0.9], wide: w < 500 ? 10.8 : 10 });
+const AT = { legend: -3.05, before: -2.55, after: -1.1, first: 0.35, z: 0, away: -3, front: 1.55, coin: 2.1, up: 31 };
 
 export async function mount(root) {
   const slider = root.querySelector("input"), out = root.querySelector("[data-share]"), running = root.querySelector("button[data-run]"), said = root.querySelector("dd");
@@ -82,11 +82,12 @@ export async function mount(root) {
     world.say("here", gone < PEOPLE ? `Still paid<br><small>${usd(LABOR * (1 - share))}</small>` : "", [seat(2), 0, AT.front], below);
     // Other work is the row behind, so its name stands above it.
     world.say("away", "Other work", [seat(2), 1.45, AT.away]);
-    // The names of the colors, flush against today's stack, which never changes.
-    const unit = (world.spot([AT.legend + 1, 0.8, 0])[0] - world.spot([AT.legend, 0.8, 0])[0]) * world.canvas.clientWidth;
+    // The names of the colors, flush against today's stack, which never changes. The camera looks down, so a height
+    // changes where an x lands on the screen: each name is moved until all of them end at one place.
+    const px = (x, y) => world.spot([x, y, 0])[0] * world.canvas.clientWidth, end = px(AT.legend, 0.65);
     for (const [key, words, y] of [["audit", "Audits", 0.1], ["miss", "Mistakes", 0.65], ["labor", "Labor", 1.45]]) {
-      const half = widths.get(words) || 0, hot = key === "miss" ? "toy__hot" : "";
-      world.say(key, words, [AT.legend - (unit ? half / unit : 0), y, 0], hot);
+      const half = widths.get(words) || 0, hot = key === "miss" ? "toy__hot" : "", unit = px(AT.legend + 1, y) - px(AT.legend, y);
+      world.say(key, words, [AT.legend + (unit ? (end - half - px(AT.legend, y)) / unit : 0), y, 0], hot);
       if (!half) { const n = [...root.querySelectorAll(".toy__notes span")].find((e) => e.textContent === words); if (n?.offsetWidth) widths.set(words, n.offsetWidth / 2); }
     }
     world.say("run", run ? `Running<br><small>${usd(RUN)}</small>` : "", [AT.after, tall + 0.32, 0]);
