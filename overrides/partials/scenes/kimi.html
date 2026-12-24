@@ -1,0 +1,24 @@
+{# Opening picture of the Kimi K3 post (front matter `hero: kimi`), drawn by javascripts/scene-kimi.js. #}
+<figure class="scene scene--kimi" data-scene="/javascripts/scene-kimi.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 294" font-size="14.5" role="img" aria-label="A row of tokens. Full attention keeps every one of them. The other way writes them into four channels, where each token fades at the speed of the channel."></svg>
+    <div class="scene__try">
+      <label>Tokens read <b data-size>24</b><input type="range" min="1" max="24" step="1" value="24"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">How can a model carry a long past?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Full attention keeps everything</p><p>To handle a new token, it reads the key and value of every token before it. The longer the text, the more there is to keep and to read.</p></li>
+      <li><p class="scene__title">A small state that forgets</p><p>Linear attention writes each token into a state of fixed shape and scales down what was there. Forget fast everywhere, and the early word is gone.</p></li>
+      <li><p class="scene__title">Keeping it all has a cost too</p><p>Now every channel holds on to the early word. It also holds everything since, so old and new words crowd the same state.</p></li>
+      <li><p class="scene__title">Each channel picks its own speed</p><p>This is KDA's channel-wise gating. Some channels follow the newest words while another still carries the early one.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Move along the text, or pull the dot of a channel to change how far back it remembers. A sketch of S = G ⊙ S + U: four channels, 24 tokens and fixed rates. In the model each token sets its own gate, and the lab has not published K3's exact update.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>

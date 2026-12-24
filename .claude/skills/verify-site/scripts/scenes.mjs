@@ -62,6 +62,10 @@ const SCENES = [
     const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
     await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
   } },
+  { post: "kimi-k3-architecture", steps: 4, has: [["Token 1,000,000 reads 999,999 others"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {
+    await next(); await pull("0", -400, 0); let s = await state(); check("kimi: pulling a channel back keeps the word in it", s.words.includes("still in 1 of 4") && s.on[0] === 3, s.words);
+    await slide(3); s = await state(); check("kimi: reading less stops before the marked word", s.words.includes("not read yet"), s.words);
+  } },
 ];
 
 // Less motion shows the end picture of each step at once, so every step can be read without waiting.
@@ -108,6 +112,9 @@ for (const { post } of SCENES) {
 }
 
 // The arrow keys belong to the picture only while the focus is in it.
+await open(SCENES[4].post);
+await drawn();
+await next();
 const count = async () => (await state()).count;
 await page.evaluate(() => document.querySelector(".scene [data-next]").focus());
 await page.keyboard.press("ArrowRight");
