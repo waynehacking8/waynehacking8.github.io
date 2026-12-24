@@ -20,7 +20,7 @@ out the whole contents list. Reading never writes `#section` anchors into the UR
 
 ## Driving it with ego-browser
 
-Run `drive.sh BASE scripts/article-toc.mjs verification/runs/DATE-article-toc`. It reads the post at
+Run `check.sh article-toc`. It reads the post at
 1470x700, 1470x900, 390x844 and 1280x585 (a Windows laptop at 150% scaling), opens the contents of that post and of the longest one
 (poteto-seven-layers), follows a contents link and goes through the blog index.
 `article-toc.json` has `"pass": true`; look at `contents-desktop.png`, `contents-longest.png` and

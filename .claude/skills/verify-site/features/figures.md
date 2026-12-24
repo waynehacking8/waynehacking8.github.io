@@ -19,7 +19,7 @@ the one that fits the window.
 
 ## Driving it with ego-browser
 
-Run `drive.sh BASE scripts/figures.mjs verification/runs/DATE-figures`. It finds every post that has a
+Run `check.sh figures`. It finds every post that has a
 drawn figure through the sitemap and measures each figure at 1470 and 390 px. `figures.json` has
 `"pass": true`; a failed check names the figure and the words. It measures boxes, not looks: after a
 change to a drawing, look at screenshots of it at both widths.

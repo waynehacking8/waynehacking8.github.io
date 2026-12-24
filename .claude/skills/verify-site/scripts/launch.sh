@@ -13,8 +13,9 @@ if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   echo "port $PORT is already in use; pick another port (never drive a server this run did not start)" >&2
   exit 1
 fi
+export PATH="$REPO/.venv/bin:$PATH"
 if ! command -v mkdocs >/dev/null 2>&1; then
-  echo "mkdocs is not on PATH: activate a Python 3.12 venv with requirements.txt installed" >&2
+  echo "no mkdocs: make $REPO/.venv with Python 3.12 and install requirements.txt in it" >&2
   exit 1
 fi
 

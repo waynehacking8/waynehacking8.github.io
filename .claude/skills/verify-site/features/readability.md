@@ -16,20 +16,5 @@ contents that stays in the window without writing anchors into the URL.
 
 ## Driving it with ego-browser
 
-Preconditions:
-
-- `doctor.sh PORT` prints OK, or the live site is the target.
-
-- **Whole site.** Run `mkdir -p verification/runs/DATE-readability`, then `sed 's#__BASE__#http://127.0.0.1:PORT#' tools/readability_audit.mjs | ego-browser nodejs > verification/runs/DATE-readability/audit.json`.
-  The output is one JSON array of `{ width, path, issues }`; an empty array is clean.
-- **Some pages.** Add `-e 's#^const paths = \(.*\);$#const paths = \1.filter((p) => p.includes("/blog/"));#'`
-  to the `sed` to audit only matching paths.
-- **Proof.** Keep `audit.json`. Every finding is either fixed or one of the accepted kinds below.
-
-## Gotchas
-
-- Accepted findings: `lineTooLong` on CJK lines, `wallOfText`, `imageShrunk` on diagrams on a phone, and
-  `codeScrolls` on the pp-intro post. Anything else is a regression.
-- Use `127.0.0.1`, never `localhost`: `localhost` can resolve to `::1`, where another session's server
-  may listen on 8765.
-- The full run visits every sitemap page twice and takes several minutes.
+Run `check.sh readability`. It visits every sitemap page twice and takes several minutes. Findings that were looked at and
+stay are in `ACCEPTED` in the script; every other one is fixed.

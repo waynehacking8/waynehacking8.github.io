@@ -19,10 +19,9 @@ with all pressed topics, and the URL records the topics so a filtered view can b
 
 Preconditions:
 
-- `doctor.sh PORT` prints OK, or the live site is the target.
 - At least one post card carries the `Serving` tag in `data-tags`, and at least one does not.
 
-- **Press a topic.** Run `drive.sh BASE scripts/blog-filter.mjs verification/runs/DATE-blog-filter`. After
+- **Press a topic.** Run `check.sh blog-filter`. After
   the click on `.pb-filters button[data-tag="Serving"]` some cards show, none of the shown cards lacks
   the tag, the button reports `aria-pressed="true"`, and the URL has `tag=Serving`.
 - **Press again.** Every card shows and the URL has no `tag=`.

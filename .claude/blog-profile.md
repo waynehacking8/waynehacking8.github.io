@@ -19,7 +19,7 @@ $V/python tools/post_copy.py && $V/python -m unittest discover -s tests -q   # E
 NO_MKDOCS_2_WARNING=1 $V/mkdocs build --strict -d <scratch>/site         # the CI build
 ```
 
-   Then serve the build on a free port and run the repo's `verify-site` skill: it drives the pages in a browser, runs the readability audit (`tools/readability_audit.mjs`) at desktop and phone width and the English-only check. Display math: `tools/math_overflow.mjs`. Long paragraphs of a note-first post are split in the note with `tools/split_long_paragraphs.py`.
+   Then serve the build on a free port and run the repo's `verify-site` skill: it drives the pages in a browser, runs the readability audit at desktop and phone width and the English-only check. Display math: `tools/math_overflow.mjs`. Long paragraphs of a note-first post are split in the note with `tools/split_long_paragraphs.py`.
 7. **Commit and push**: stage only your own files or hunks and check `git diff --cached --name-only`. Before pushing, `git log origin/main..HEAD` must hold only commits whose owners and Wayne agreed. Never `--no-verify`.
 8. **Read back**: `gh run watch <id> --exit-status`, then `verify-site` on the live page with the cache disabled.
 9. **Close**: a line in `docs/HANDOFF.md` (finished entries move to `docs/HISTORY.md`, `tests/test_handoff.py` keeps it inside the SessionStart hook budget). For a note, a line in the vault `index.md` and `log.md` and links from related notes.

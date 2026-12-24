@@ -1,8 +1,8 @@
 /* The pencil drawings of Yushan turn: the real ground (yushan-terrain.webp and yushan-slope.webp, tools/figs/yushan/terrain.py) drawn
    in WebGL the way tools/figs/yushan/render.py and draw.py made the pictures. It turns by itself like a turntable and a
    sideways drag turns it too. The <img> stays underneath for readers without WebGL 2 and while the graphics memory is gone.
-   Every number of the motion is in this block; the standard behind each one and its check are in
-   .claude/skills/verify-site/features/peaks.md. */
+   Every number of the motion is in this block; the standard behind each one stands with its check in
+   .claude/skills/verify-site/scripts/peaks.mjs. */
 const TURNTABLE = 180 / 32 / 1000;  // degrees a ms, one turn in 64 s
 const REST = 3000;               // ms it waits after a drag before it goes on
 const EASE = 350;                // ms in which a change of speed is two thirds done
@@ -313,7 +313,10 @@ async function turn(img, signal, pose, shown, again) {
     drawn = null;
     return paint;
   };
-  if (!build()) return;
+  if (!build()) {  // no canvas to be had right now: the <img> stays, and the next visit to the tab tries again
+    document.addEventListener("visibilitychange", again, { signal, once: true });
+    return;
+  }
 
   const wake = () => { if (seen && !lost && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
   const sleep = () => { cancelAnimationFrame(frame); frame = 0; };

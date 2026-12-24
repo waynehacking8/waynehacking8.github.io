@@ -1,20 +1,22 @@
 // Readability audit for every page in the site's sitemap, at desktop and phone width.
-// Runs in ego-browser (Ego Lite). The script cannot read argv or env, so substitute
-// the base URL when piping it in:
-//   sed 's#__BASE__#http://localhost:8765#' tools/readability_audit.mjs | ego-browser nodejs
-//   sed 's#__BASE__#https://wayne.is-a.dev#' tools/readability_audit.mjs | ego-browser nodejs
-// Prints one JSON array: [{ width, path, issues: { check: [samples] } }]. Empty array = clean.
+// Run through check.sh or drive.sh (it fills __BASE__).
+// Prints one JSON line: { pass, checks: [{ name, ok, detail }], accepted: { kind: count } }.
 const BASE = "__BASE__";
 const WIDTHS = [1470, 390];
-
-const task = await taskSpace("blog readability audit");
-try {
+// Findings that were looked at and stay. Everything else fails.
+const ACCEPTED = {
+  wallOfText: () => true,
+  imageShrunk: () => true,
+  codeScrolls: (path) => path.includes("pp-intro"),
+  lineTooLong: (path, sample) => /CJK chars/.test(sample),
+};
 const page = task.page("p1");
 
 const sitemap = await (await fetch(`${BASE}/sitemap.xml?nc=${Date.now()}`)).text();
 const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 
-const report = [];
+const checks = [], accepted = {};
+checks.push({ name: "the sitemap lists the pages", ok: paths.length > 10, detail: paths.length });
 for (const width of WIDTHS) {
   await page.cdp("Emulation.setDeviceMetricsOverride", {
     width, height: 900, deviceScaleFactor: 1, mobile: width < 600,
@@ -196,11 +198,12 @@ for (const width of WIDTHS) {
       return out;
     });
     for (const [k, v] of Object.entries(toc)) (issues[k] ||= []).push(...v);
-    if (Object.keys(issues).length) report.push({ width, path, issues });
+    for (const [kind, samples] of Object.entries(issues)) {
+      const wrong = samples.filter((sample) => !ACCEPTED[kind]?.(path, sample));
+      accepted[kind] = (accepted[kind] || 0) + samples.length - wrong.length;
+      if (wrong.length) checks.push({ name: `${width}px ${path} ${kind}`, ok: false, detail: wrong });
+    }
   }
 }
 await page.cdp("Emulation.clearDeviceMetricsOverride", {});
-console.log(JSON.stringify(report, null, 1));
-} finally {
-  await task.finish({ keep: [] });
-}
+console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks, accepted }));

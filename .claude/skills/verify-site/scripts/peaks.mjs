@@ -1,12 +1,21 @@
 // The drawings of Yushan turn by themselves at the standard speed, stop for the button and for readers who want less motion,
 // turn under a finger or the mouse, let the page scroll, come back after the graphics memory is lost, and leave nothing behind after a page change. Run through drive.sh (it fills __BASE__ and __OUT__).
-// Prints one JSON line: { pass, checks: [{ name, ok, detail }] }.
+// Prints one JSON line: { pass, checks: [{ name, ok, detail, standard }] }. The standard says whose behaviour it is and where peaks.js sets it.
 const BASE = "__BASE__";
 const OUT = "__OUT__";
 const { writeFileSync } = await import("node:fs");
 const page = task.page("p1");
 const checks = [];
-const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof detail === "string" ? detail : JSON.stringify(detail) });
+const check = (name, ok, detail, standard) => checks.push({ name, ok: !!ok, detail: typeof detail === "string" ? detail : JSON.stringify(detail), standard });
+const STANDARD = {
+  speed: "model-viewer DEFAULT_ROTATION_SPEED, https://github.com/google/model-viewer/blob/master/packages/model-viewer/src/features/staging.ts; TURNTABLE",
+  rest: "model-viewer AUTO_ROTATE_DELAY_DEFAULT, https://github.com/google/model-viewer/blob/master/packages/model-viewer/src/features/staging.ts; REST",
+  button: "WCAG 2.2.2, https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html; button()",
+  calm: "https://web.dev/articles/prefers-reduced-motion; playing()",
+  restore: "three.js WebGLRenderer and MapLibre map.ts: preventDefault on webglcontextlost, build again on webglcontextrestored",
+  rescue: "our own: Safari has had releases that never gave the memory back, https://bugs.webkit.org/show_bug.cgi?id=262628; RESCUE",
+  size: "model-viewer SCALE_STEPS, https://github.com/google/model-viewer/blob/master/packages/model-viewer/src/three-components/Renderer.ts; SIZES and pacer()",
+};
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
@@ -91,37 +100,37 @@ for (const [w, h] of [[1470, 830], [390, 800]]) {
 // The standard of a turntable: model-viewer turns 180/32 = 5.6 degrees a second and waits 3 s after a drag.
 await size(390, 800); await open("/");
 let s = await states(3000);
-check("turns at the standard speed", s.state === "turning" && s.perSecond > 4.8 && s.perSecond < 6.2, s);
+check("turns at the standard speed", s.state === "turning" && s.perSecond > 4.8 && s.perSecond < 6.2, s, STANDARD.speed);
 const spot = await page.evaluate(() => {
   const b = document.querySelector(".pb-peak > .pb-turn"), box = b.getBoundingClientRect(); b.scrollIntoView({ block: "center" });
   const now = b.getBoundingClientRect(), links = [...document.querySelectorAll(".pb-peak a, .pb-night a")].map((a) => a.getBoundingClientRect());
   return { width: box.width, height: box.height, all: document.querySelectorAll(".pb-turn").length, x: now.x + now.width / 2, y: now.y + now.height / 2,
     onTop: document.elementFromPoint(now.x + now.width / 2, now.y + now.height / 2) === b, over: links.some((l) => l.right > now.left && l.left < now.right && l.bottom > now.top && l.top < now.bottom), wide: document.documentElement.scrollWidth - innerWidth };
 });
-check("the button is 44 px wide and high and covers nothing", spot.width >= 44 && spot.height >= 44 && spot.onTop && !spot.over && spot.wide <= 0, spot);
+check("the button is 44 px wide and high and covers nothing", spot.width >= 44 && spot.height >= 44 && spot.onTop && !spot.over && spot.wide <= 0, spot, STANDARD.button);
 for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, spot.x, spot.y);
 await wait(1500); s = await states();
-check("the button stops it, and no frame is drawn", s.state === "paused" && !s.turned && !s.drawn && /^Turn/.test(s.button), s);
+check("the button stops it, and no frame is drawn", s.state === "paused" && !s.turned && !s.drawn && /^Turn/.test(s.button), s, STANDARD.button);
 await press(); await wait(500); s = await states();
-check("the button starts it again", s.state === "turning" && s.turned > 3 && /^Pause/.test(s.button), s);
+check("the button starts it again", s.state === "turning" && s.turned > 3 && /^Pause/.test(s.button), s, STANDARD.button);
 
 // The system setting, before and while the page is open, and a reader who presses play all the same.
 await motion("reduce");
 await open("/"); s = await states();
-check("stands still for readers who ask for less motion", s.state === "paused" && !s.turned && !s.drawn && s.shown && /^Turn/.test(s.button), s);
+check("stands still for readers who ask for less motion", s.state === "paused" && !s.turned && !s.drawn && s.shown && /^Turn/.test(s.button), s, STANDARD.calm);
 await press(); await wait(500); s = await states();
-check("the button moves it for them too", s.state === "turning" && s.turned > 3, s);
+check("the button moves it for them too", s.state === "turning" && s.turned > 3, s, STANDARD.calm);
 await open("/"); await states(300); await motion(""); await wait(500); s = await states();
-check("starts when the setting goes off, without a reload", s.state === "turning" && s.turned > 3, s);
+check("starts when the setting goes off, without a reload", s.state === "turning" && s.turned > 3, s, STANDARD.calm);
 await open("/"); await states(300); await motion("reduce"); await wait(1500); s = await states();
-check("stops when the setting goes on, without a reload", s.state === "paused" && !s.turned, s);
+check("stops when the setting goes on, without a reload", s.state === "paused" && !s.turned, s, STANDARD.calm);
 await motion("");
 
 await open("/");
 const hold = await at(".pb-peak"); await states(300);
 await mouse("mousePressed", hold.x, hold.y); await mouse("mouseMoved", hold.x - 40, hold.y); await wait(200); await mouse("mouseReleased", hold.x - 40, hold.y);
 await wait(700); const rest = await states(1200); await wait(3500); s = await states();
-check("rests 3 s after a drag, then goes on", rest.state === "resting" && !rest.turned && s.state === "turning" && s.turned > 3, { rest, then: s });
+check("rests 3 s after a drag, then goes on", rest.state === "resting" && !rest.turned && s.state === "turning" && s.turned > 3, { rest, then: s }, STANDARD.rest);
 
 await size(1470, 830);
 const clicks = [];
@@ -191,10 +200,22 @@ const lose = (back) => page.evaluate((back) => {
 await open("/"); await states(300); await lose(true); await wait(300);
 const gone = await states(100); await wait(1500);
 const kept = await watch(".pb-peak > canvas[data-old]"), given = await states();
-check("goes on in the same canvas when the graphics memory comes back", gone.state === "lost" && !gone.shown && good(kept) && given.restored === 1, { gone, kept, given });
+check("goes on in the same canvas when the graphics memory comes back", gone.state === "lost" && !gone.shown && good(kept) && given.restored === 1, { gone, kept, given }, STANDARD.restore);
 await lose(false); await wait(5000);
 const back = await watch(".pb-peak > canvas:not([data-old])");
-check("gets a new canvas when it does not come back", good(back) && (await states(100)).canvases === 1, back);
+check("gets a new canvas when it does not come back", good(back) && (await states(100)).canvases === 1, back, STANDARD.rescue);
+// The browser refuses the new canvas as well: the <img> stays, and the next visit to the tab tries again.
+await open("/"); await states(300);
+await page.evaluate(() => {
+  const real = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === "webgl2" && window.refuse && !this.isConnected ? null : real.call(this, type, ...rest); };
+  window.refuse = true;
+});
+await lose(false); await wait(4000);
+const refused = await states(100);
+await page.evaluate(() => { window.refuse = false; document.dispatchEvent(new Event("visibilitychange")); }); await wait(1500);
+const retried = await watch(".pb-peak > canvas");
+check("tries again in the next visit when the new canvas is refused", refused.canvases === 0 && good(retried), { refused, retried }, STANDARD.rescue);
 // Back and forth between tabs, with a finger left on the drawing, and with the graphics memory taken away on every second one.
 await open("/"); await states(300);
 const tabs = await page.evaluate(async () => {
@@ -247,7 +268,7 @@ for (const [name, stages, wanted] of [
     window.requestAnimationFrame = real; queue.forEach((f) => real(f));
     return { width: canvas.width, bare };
   }, stages);
-  check(name, wanted(got.width) && !got.bare, got);
+  check(name, wanted(got.width) && !got.bare, got, STANDARD.size);
 }
 await size(1470, 830);
 

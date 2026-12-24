@@ -17,11 +17,10 @@ Posts on the site are English only. Wayne reversed the bilingual format on 2026-
 
 Preconditions:
 
-- `doctor.sh PORT` prints OK, or the live site is the target.
 - The posts were regenerated with `tools/refresh_vault_posts.sh` (vault_to_post.py drops the Chinese
   through `tools/english_only.py`).
 
-- **Load.** Run `drive.sh BASE scripts/english-only.mjs verification/runs/DATE-english-only`. It
+- **Load.** Run `check.sh english-only`. It
   reads every `/blog/.../` page from the sitemap.
 - **Proof.** `english-only.json` has `"pass": true`.
 

@@ -14,7 +14,7 @@ whole map. `overrides/partials/climb.html` holds the content, `docs/javascripts/
 
 ## Driving it with ego-browser
 
-Run `drive.sh BASE scripts/climb.mjs verification/runs/DATE-climb`. `climb.json` has `"pass": true`.
+Run `check.sh climb`. `climb.json` has `"pass": true`.
 Look at `climb-less-motion.png` and `climb-no-script.png`, and at captures of the scene itself at
 1470 and 390 px: the script checks states and boxes, not looks.
 
