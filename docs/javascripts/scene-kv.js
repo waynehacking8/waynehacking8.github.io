@@ -16,12 +16,13 @@ const pool = (m) => { const tb = RATE * m / 60; return tb < 1 ? `${Math.round(tb
 const where = (m) => LEFT + (RIGHT - LEFT) * Math.log(m / SHORT) / Math.log(DAY / SHORT), when = (x) => SHORT * (DAY / SHORT) ** ((x - LEFT) / (RIGHT - LEFT));
 
 export async function mount(root) {
-  const size = root.querySelector("input"), out = root.querySelector("[data-size]"), dram = root.querySelector("[data-dram]"), nvme = root.querySelector("[data-nvme]");
+  const size = root.querySelector("input"), out = root.querySelector("[data-size]"), dram = root.querySelector("[data-dram]"), nvme = root.querySelector("[data-nvme]"), back = root.querySelectorAll("[data-back-after] dd");
   const texts = [...root.querySelectorAll("li")], written = texts.map((li) => li.innerHTML);
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [12, 33], at: [0.1, 1.0, -0.1], wide: 11.2 } : { from: [24, 38], at: [0.05, 1.15, -0.1], wide: 11 }, { cast: ["/assets/toys/kv.glb", "/assets/toys/robot.glb"], reach: 7.5 });
   world.put("machine-window", [LEFT - 0.45, 0, 0]);
   const belt = world.many("belt", 20, "end"), tail = world.put("belt-end", [0, 0, 0], { tap: "end" }), boxes = world.many("box", 24), taken = world.many("box-checked", PAUSES.length);
   const pull = [-1, 1].map((s) => world.put("arrow", [0, 0, 0], { turn: s < 0 ? 0 : Math.PI, scale: 0.62, tap: "end" }));
+  world.label("KV blocks", [LEFT - 0.45, 1.72, 0]); for (const [m, name] of PAUSES) world.label(name, [where(m), 1.5, BACK]);
   const sessions = PAUSES.map(([m]) => ({ m, x: where(m), robot: world.actor("robot", [where(m), 0, BACK], { scale: 1.5 }), has: 0, sad: 0 }));
   let keep = STEPS[0], end = 0, ride = 20, spill = [], held = null;  // spill: the blocks that fell off the end, with their age in seconds; held: from the finger to the end of the belt
 
@@ -54,14 +55,12 @@ export async function mount(root) {
       s.robot.act("holding-both", k); s.robot.act("emote-no", 1 - k);
     }
     boxes.end(); taken.end();
-    for (const s of sessions) { const [, name] = PAUSES.find(([m]) => m === s.m), ok = s.has > 0.5; world.say(name, `${name}<br><small>${ok ? "0.84 s" : "7.7 s"}</small>`, [s.x, 1.5, BACK], ok ? "" : "toy__late"); }
-    world.say("pool", "KV blocks", [LEFT - 0.45, 1.72, 0]);
-    world.say("end", `kept ${span(keep)}`, [end, 0, 1.2], "toy__hot toy__below");
+    sessions.forEach((s, i) => { const ok = s.has > 0.5; back[i].textContent = ok ? "0.84 s" : "7.7 s"; back[i].classList.toggle("is-hot", !ok); });
   }
 
   const words = () => {
-    size.value = Math.round(Math.log(keep) / Math.log(DAY) * 1000); out.textContent = pool(keep);
-    size.setAttribute("aria-valuetext", `${out.textContent}, keeps a block ${span(keep)}`);
+    size.value = Math.round(Math.log(keep) / Math.log(DAY) * 1000); out.textContent = `${pool(keep)}, kept ${span(keep)}`;
+    size.setAttribute("aria-valuetext", out.textContent);
     dram.textContent = money(DRAM * RATE * keep / 60); nvme.textContent = `about ${money(NVME)}`;
     if (world.still.matches) { end = goal(); spill = []; for (const s of sessions) s.has = +(s.m <= keep); }
     world.wake();
