@@ -72,10 +72,10 @@ export async function mount(root) {
     work.textContent = count(N ** 3);
     world.say("a", "A<br><small>in DRAM</small>", [-WALL, up(N) + 0.25, 1]);
     world.say("b", "B<br><small>in DRAM</small>", [1, up(N) + 0.25, -WALL]);
-    world.say("c", "C", [HALF + 0.35, 0, -0.5], "toy__below");
+    world.say("c", "C", [HALF + 0.35, 0, 0.55], "toy__below");
     world.say("tile", `tile<br><small>${tile} × ${tile}</small>`, [slot(power), 0, TRACK + 0.35], "toy__below");
     world.say("bench", wmma ? `16 × 16 × 16<br><small>8 mma in all</small>` : tile > 1 ? `shared<br><small>${tile} × ${tile} each</small>` : "",
-      [BENCH[0], up(tile) + 0.3 + tile * Q * 0.35, BENCH[1]]);
+      [BENCH[0], 0, BENCH[1] + tile * Q / 2 + 0.35], "toy__below");  // under the tiles: clear of the shadow and of a tile in flight
   }
 
   /* Sets the tile; `play` fills C from the start, otherwise the picture stands at the end. */

@@ -103,7 +103,7 @@ const tab = (page) => {
       await page.click(".scene [data-layer='2']", { label: "make it local again" }); await settled();
       await pull("fact", 150, 0); s = await state(); check("inkling: pulling the fact closer brings it into reach", /Seen after [1-6] local layers/.test(s.words), s.words);
     } },
-    { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
+    { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
     { post: "kimi-k3-architecture", steps: 4, has: [["Token 1,000,000 reads 999,999 others"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {

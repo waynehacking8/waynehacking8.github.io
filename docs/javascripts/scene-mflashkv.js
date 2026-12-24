@@ -9,7 +9,7 @@ const STEPS = [[0, false, 600], [1, false, 600], [2, false, 600], [2, true, 600]
 const SPAN = 2.5, FINISH = 2;  // one layer of time, and where both lanes end: attention of layer ℓ
 const LAYERS = [-1.5, -0.5, 0.5].map((k) => FINISH + k * SPAN * 1.16);  // the GPU stops short of the last layer
 const SHELF = 1.3, DECK = 0.15, ENDS = [-3.5, 4.5];  // ENDS: the GPU's rail, past all three layers  // the SSD shelf stands this far left of where the courier starts; the rail's height
-const BEHIND = -2.25, WALK = 0, ROAD = 1.85, FIRST = 0, PACE = 0.62;  // the three rows, the first moment shown, and layers a second
+const BEHIND = -2.65, WALK = 0, ROAD = 1.85, FIRST = 0, PACE = 0.62;  // the three rows, the first moment shown, and layers a second
 
 /* When each thing happens, in layers: 0 is attention of layer ℓ−2, 2 is where attention of layer ℓ should start. */
 function plan(lead, poll, r) {
@@ -27,7 +27,7 @@ export async function mount(root) {
   // On a wide screen it is taller, so the front track's shadow ends inside it.
   const phone = matchMedia("(max-width: 759px)"), fit = () => { Object.assign(root.querySelector(".toy").style, phone.matches ? { height: "min(86vw, 32svh)", aspectRatio: "" } : { height: "", aspectRatio: "16 / 8.3" }); };
   phone.addEventListener("change", fit); fit();
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0.35, 0.3, -0.34], wide: 10.9 } : { from: [0, 48], at: [0.35, 0.3, -0.34], wide: 10.3 },
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0.35, 0.3, -0.54], wide: 10.9 } : { from: [0, 48], at: [0.35, 0.3, -0.44], wide: 10.8 },
     { cast: ["/assets/toys/mflashkv.glb", "/assets/toys/mflashkv-rail.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7 });
   LAYERS.forEach((x, i) => world.put("layer", [x, 0, BEHIND], { turn: -Math.PI / 2, scale: 0.68, tap: `lead${2 - i}` }));
   const rail = world.many("rail", 18);  // two tracks alike: the GPU's in the middle, the courier's in front
@@ -73,10 +73,10 @@ export async function mount(root) {
 
     // The second pick of a guess is named at layer ℓ while it is made and after. An empty line keeps the names level.
     const picked = (i) => i === 2 && lead === 1 && t >= 2 ? "second pick" : 2 - i !== lead ? "&nbsp;" : lead === 1 ? "guess ℓ" : "pick ℓ";
-    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.3, BEHIND]));
+    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.18, BEHIND]));
     world.say("pool", `SSD pool<br><small>${Math.round(shown)} µs away</small>`, [poolX, 0, ROAD + 0.42], "toy__below");
     world.say("fix", second.visible ? "fix reads" : "", [sx, 0, ROAD + 0.42], "toy__below");
-    world.say("gpu", `GPU<br><small>${waiting ? poll ? "polls" : "waiting" : "&nbsp;"}</small>`, [x - 1.15, 0, WALK - 0.45], waiting ? "toy__late" : "");
+    world.say("gpu", `GPU<br><small>${waiting ? poll ? "polls" : "waiting" : "&nbsp;"}</small>`, [x - 1.15, 0, WALK - 0.8], waiting ? "toy__late" : "");
   }
 
   const words = () => {
