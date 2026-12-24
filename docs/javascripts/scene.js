@@ -51,6 +51,8 @@ export function steps(root, show) {
     if (e.key === "ArrowRight") go(now + 1); else if (e.key === "ArrowLeft") go(now - 1);
   });
   const stage = root.querySelector("svg");
+  // Back to top would lie on the picture, a short scroll from the top.
+  new IntersectionObserver(([seen]) => root.classList.toggle("is-seen", seen.isIntersecting)).observe(stage);
   let from = null;
   stage.addEventListener("touchstart", (e) => { from = e.target.closest("[data-drag]") ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
   stage.addEventListener("touchend", (e) => {

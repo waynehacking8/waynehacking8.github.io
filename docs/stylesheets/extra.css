@@ -388,6 +388,7 @@ dialog.pb-zoom::backdrop { background: rgba(30, 22, 12, .86); }
    Material's [dir=ltr] .md-top margin and its [dir=rtl] transforms. */
 [dir] .md-top { left: 0; right: 0; width: fit-content; margin-inline: auto; transform: none; }
 [dir] .md-top[hidden] { transform: translateY(4px); }
+body:has(.scene.is-seen) .md-top { visibility: hidden; }
 /* Long lab listings wrap: a fenced block marked `.wrap` never scrolls sideways. */
 .md-typeset .wrap pre > code { white-space: pre-wrap; }
 

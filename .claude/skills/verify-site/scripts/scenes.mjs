@@ -194,10 +194,16 @@ await Promise.all(tabs.map(async (t) => {
 }));
 const { page, SCENES, until, shot, open, drawn, next, state } = tabs[0];
 
-// The arrow keys belong to the picture only while the focus is in it.
 const post = SCENES[4].post;
 await open(post);
 await drawn();
+// Back to top shows after a scroll up, and it would lie on the picture.
+const chip = async (y) => { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y); await page.waitForTimeout(300); return page.evaluate(() => { const c = document.querySelector(".md-top"); return !c.hidden && getComputedStyle(c).visibility === "visible"; }); };
+await chip(4000); const [below, near] = [await chip(3600), await chip(300)];
+check("back to top shows in the text and leaves the picture free", below && !near, [below, near]);
+await open(post);
+await drawn();
+// The arrow keys belong to the picture only while the focus is in it.
 await next();
 const count = async () => (await state()).count;
 await page.evaluate(() => document.querySelector(".scene [data-next]").focus());
