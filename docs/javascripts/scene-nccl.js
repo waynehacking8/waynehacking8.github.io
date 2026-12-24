@@ -9,12 +9,12 @@ const PLAY = 3.2;  // seconds for the time that the transfer takes today, at any
 const STEPS = [[13, 1, 0], [13, 2, 0], [13, 1, 1], [24, 1, 0], [30, 2, 0]];  // size as a power of 2, links, graph
 
 const BARRIER = 0.05, NOSE = BARRIER - 0.2, SCALE = 0.65, LOCO = 1.59, CAR = 1.81, RAIL = 0.097, RAILS = 0.75;
-const Z = [-0.6, 0.62], BACK = 0.4;  // the two tracks, and how far the launcher out of charge steps back
+const Z = [-0.5, 0.42], BACK = 0.4;  // the two tracks, and how far the launcher out of charge steps back
 const TILES = 10, STEP = 0.52;  // each block is a tenth of the time that one all-reduce takes today
 /* Where things stand: a long line on a computer, a shorter one on a phone. gpu: how far out and how big,
-   who: the CPU and the CUDA Graph, button: the second link, row: the time. */
-const WIDE = { gpu: [3.7, 1.35], who: [0.6, 1.9], back: -2.2, button: [-1.3, -1.7], row: 1.75 };
-const NARROW = { gpu: [2.8, 1.15], who: [0.55, 1.95], back: -2.05, button: [-1.15, -1.6], row: 1.75 };
+   who: the CPU and the CUDA Graph, row: the time. */
+const WIDE = { gpu: [3.7, 1.35], who: [-0.4, 0.95], back: -2.5, row: 1.75 };
+const NARROW = { gpu: [2.8, 1.3], who: [-0.45, 0.85], back: -2.4, row: 1.55 };
 const bytes = (power) => `${2 ** (power % 10)} ${["", "KB", "MB", "GB"][Math.floor(power / 10)]}`;
 const time = (us) => us >= 1000 ? `${(us / 1000).toFixed(2)} ms` : us >= 100 ? `${us.toFixed(0)} μs` : us >= .1 ? `${us.toFixed(1)} μs` : `${us.toFixed(2)} μs`;
 const cars = (power) => 1 + Math.round(7 * Math.min(1, Math.max(0, (power - 13) / 17)) ** 1.3);
@@ -24,20 +24,20 @@ export async function mount(root) {
   const size = root.querySelector("input"), out = root.querySelector("[data-size]");
   const [wide, graph] = root.querySelectorAll("[aria-pressed]");
   const [all, crossing, row] = root.querySelectorAll("dd");
-  const P = root.querySelector(".toy").clientWidth <= 600 ? NARROW : WIDE;
+  const phone = matchMedia("(max-width: 759px)"), narrow = phone.matches, P = narrow ? NARROW : WIDE;
+  // Three rows of controls and text stand under the picture, so it is lower here than other toys to fit one screen.
+  const fit = () => { root.querySelector(".toy").style.height = phone.matches ? "min(86vw, 33svh)" : ""; };
+  phone.addEventListener("change", fit); fit();
   const GPU0 = -P.gpu[0], GPU1 = P.gpu[0], [CPU, GRAPHAT] = P.who, ROW = P.row;
-  const world = await stage(root.querySelector(".toy"), (w) => w > 600 ? { from: [0, 37], at: [0, 0.4, 0], wide: 10 } : { from: [0, 47], at: [0, 0.3, -0.35], wide: 8 }, { cast: ["/assets/toys/nccl.glb", "/assets/toys/train.glb", "/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
+  const world = await stage(root.querySelector(".toy"), (w) => w > 600 ? { from: [0, 45], at: [0, 0.45, -0.2], wide: 11 } : { from: [0, 50], at: [0, 0.5, -0.2], wide: 8.8 }, { cast: ["/assets/toys/nccl.glb", "/assets/toys/train.glb", "/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
 
-  world.put("gpu", [GPU0, 0, 0], { scale: P.gpu[1] }); world.put("gpu", [GPU1, 0, 0], { scale: P.gpu[1] });
+  world.put("gpu", [GPU0, 0, 0], { scale: P.gpu[1], tap: "link" }); world.put("gpu", [GPU1, 0, 0], { scale: P.gpu[1] });
   const rails = Z.map(() => Array.from({ length: Math.round((GPU1 - GPU0 - RAILS) / RAILS) + 1 }, (_, i) => world.put("rail", [GPU0 + (i + 0.5) * RAILS, 0, 0], { turn: Math.PI / 2, scale: RAILS })));
   rails.forEach((all, t) => all.forEach((o) => { o.position.z = Z[t]; }));
   const barriers = Z.map((z) => world.put("barrier", [BARRIER, 0, z], { scale: 0.65 }));
   const train = Z.map((z) => ({ loco: world.put("loco", [0, RAIL, z], { turn: Math.PI / 2, scale: SCALE, tap: "train" }), wagons: Array.from({ length: 8 }, () => world.put("wagon", [0, RAIL, z], { turn: Math.PI / 2, scale: SCALE, tap: "train" })) }));
   const you = world.actor("worker", [CPU, 0, P.back], { scale: 1.6, tap: "cpu" }), bot = world.actor("robot", [GRAPHAT, 0, P.back], { scale: 1.6, tap: "graph" });
-  world.label("GPU 0", [GPU0, 1.5, 0]); world.label("GPU 1", [GPU1, 1.5, 0]);
-  world.label("CPU", [CPU, 1.75, P.back - BACK]); world.label("CUDA Graph", [GRAPHAT, 1.75, P.back - BACK]);
   const lever = world.put("lever", [CPU, 0, P.back + 0.55], { turn: Math.PI / 2, scale: 1.45, tap: "cpu" }), auto = world.put("lever", [GRAPHAT, 0, P.back + 0.55], { turn: Math.PI / 2, scale: 1.45, tap: "graph" });
-  const press = world.put("button-floor-round", [P.button[0], 0, P.button[1]], { scale: 1.55, tap: "link" });
   const lamps = world.many("lamp", TILES), bytesRow = world.many("byte", TILES), blanks = world.many("blank", TILES);
 
   let power = 13, links = 1, launcher = EAGER;
@@ -56,7 +56,6 @@ export async function mount(root) {
     s.t += dt;
     s.lay = near(s.lay, links - 1, dt * 1.5);
     s.by = near(s.by, launcher === GRAPH ? 1 : 0, dt * 2);
-    press.slide("button", "y", -0.04 * part(s.lay, 0, 0.25));
     if (stale && (s.phase === "in" || s.phase === "wait")) {
       // Back into GPU 0, and the new one comes out.
       s.head = near(s.head, GPU0 - 0.3, dt * 9); s.shut = near(s.shut, 1, dt * 5); s.t = 0;
@@ -90,7 +89,7 @@ export async function mount(root) {
   }
 
   function show() {
-        train.forEach((track, i) => {
+    train.forEach((track, i) => {
       const on = i === 0 || s.second === 1, z = Z[i];
       track.loco.position.x = s.head - LOCO / 2; track.loco.visible = on && s.head - LOCO / 2 > GPU0 && s.head - LOCO / 2 < GPU1;
       track.wagons.forEach((o, k) => {
@@ -108,10 +107,10 @@ export async function mount(root) {
     const byGraph = launcher === GRAPH, work = s.phase === "wait" ? part(s.t, 0, 0.25) * (1 - part(k, 0.9, 1)) : 0;
     lever.joint("handle").rotation.x = mix(-0.55, 0.55, byGraph ? 0 : pulled);
     auto.joint("handle").rotation.x = mix(-0.55, 0.55, byGraph ? pulled : 0);
-    const moving = s.by !== (byGraph ? 1 : 0);
+    const hopping = s.by !== (byGraph ? 1 : 0);
     for (const [who, mine, z] of [[you, !byGraph, s.by], [bot, byGraph, 1 - s.by]]) {
       who.position.z = P.back - BACK * part(z, 0, 1); who.position.y = 0.1 * Math.sin(Math.PI * s.by);  // one hop to change places
-      const pull = mine && !moving ? work : 0;
+      const pull = mine && !hopping ? work : 0;
       who.act("interact-right", pull); who.act("idle", 1 - pull);
     }
 
@@ -124,6 +123,17 @@ export async function mount(root) {
       what.add([x, what === blanks ? 0 : 0.08, ROW], 0, 0.8);
     }
     lamps.end(); bytesRow.end(); blanks.end();
+
+    // The two parts of the time are named under their blocks, far enough apart to be read.
+    const middle = (from, n) => (from + (n - TILES) / 2) * STEP, moving = middle(rust, tan), waiting = middle(0, rust);
+    world.say("waiting", "waiting", [tan ? Math.min(waiting, moving - (narrow ? 1.7 : 1.35)) : waiting, 0, ROW + 0.4], "toy__hot toy__below");
+    world.say("moving", tan ? "moving data" : "", [moving, 0, ROW + 0.4], "toy__below");
+
+    // Each launcher's measured floor under its name; the one in charge turns rust while the launch outlasts the data.
+    const slow = launcher > now.data / now.links ? "toy__hot" : "";
+    world.say("gpu0", "GPU 0", [GPU0, narrow ? 1.4 : 1.7, -0.9]); world.say("gpu1", "GPU 1", [GPU1, narrow ? 1.4 : 1.7, -0.9]);
+    world.say("cpu", `CPU<br><small>${time(EAGER)}</small>`, [CPU - 1.05, 0.65, P.back], byGraph ? "" : slow);
+    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.4 : 1.25), 0.65, P.back], byGraph ? slow : "");
   }
 
   /* The end of a transfer as a still: the train on the link and every block of the time filled. */
