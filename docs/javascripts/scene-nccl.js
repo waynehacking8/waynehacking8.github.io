@@ -13,8 +13,8 @@ const Z = [-0.6, 0.62], BACK = 0.4;  // the two tracks, and how far the launcher
 const TILES = 10, STEP = 0.52;  // each block is a tenth of the time that one all-reduce takes today
 /* Where things stand: a long line on a computer, a shorter one on a phone. gpu: how far out and how big,
    who: the CPU and the CUDA Graph, button: the second link, row: the time. */
-const WIDE = { gpu: [3.7, 1.35], who: [0.6, 1.9], back: -2.2, button: [3.55, 1.75], row: 1.75 };
-const NARROW = { gpu: [2.8, 1.15], who: [0.55, 1.95], back: -2.05, button: [2.9, 1.6], row: 1.75 };
+const WIDE = { gpu: [3.7, 1.35], who: [0.6, 1.9], back: -2.2, button: [-1.3, -1.7], row: 1.75 };
+const NARROW = { gpu: [2.8, 1.15], who: [0.55, 1.95], back: -2.05, button: [-1.15, -1.6], row: 1.75 };
 const bytes = (power) => `${2 ** (power % 10)} ${["", "KB", "MB", "GB"][Math.floor(power / 10)]}`;
 const time = (us) => us >= 1000 ? `${(us / 1000).toFixed(2)} ms` : us >= 100 ? `${us.toFixed(0)} μs` : us >= .1 ? `${us.toFixed(1)} μs` : `${us.toFixed(2)} μs`;
 const cars = (power) => 1 + Math.round(7 * Math.min(1, Math.max(0, (power - 13) / 17)) ** 1.3);
@@ -24,9 +24,10 @@ export async function mount(root) {
   const size = root.querySelector("input"), out = root.querySelector("[data-size]");
   const [wide, graph] = root.querySelectorAll("[aria-pressed]");
   const [all, crossing, row] = root.querySelectorAll("dd");
-  const P = root.querySelector(".toy").clientWidth <= 600 ? NARROW : WIDE;
+  const narrow = root.querySelector(".toy").clientWidth <= 600, P = narrow ? NARROW : WIDE;
+  if (narrow) root.querySelector(".toy").style.height = "212px";  // no empty floor: the numbers and the text need the room
   const GPU0 = -P.gpu[0], GPU1 = P.gpu[0], [CPU, GRAPHAT] = P.who, ROW = P.row;
-  const world = await stage(root.querySelector(".toy"), (w) => w > 600 ? { from: [0, 37], at: [0, 0.4, 0], wide: 10 } : { from: [0, 47], at: [0, 0.3, -0.1], wide: 8 }, { cast: ["/assets/toys/nccl.glb", "/assets/toys/train.glb", "/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
+  const world = await stage(root.querySelector(".toy"), (w) => w > 600 ? { from: [0, 37], at: [0, 0.4, 0], wide: 10 } : { from: [0, 47], at: [0, 0.3, -0.35], wide: 8 }, { cast: ["/assets/toys/nccl.glb", "/assets/toys/train.glb", "/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
 
   world.put("gpu", [GPU0, 0, 0], { scale: P.gpu[1] }); world.put("gpu", [GPU1, 0, 0], { scale: P.gpu[1] });
   const rails = Z.map(() => Array.from({ length: Math.round((GPU1 - GPU0 - RAILS) / RAILS) + 1 }, (_, i) => world.put("rail", [GPU0 + (i + 0.5) * RAILS, 0, 0], { turn: Math.PI / 2, scale: RAILS })));
@@ -122,7 +123,6 @@ export async function mount(root) {
       what.add([x, what === blanks ? 0 : 0.08, ROW], 0, 0.8);
     }
     lamps.end(); bytesRow.end(); blanks.end();
-
   }
 
   /* The end of a transfer as a still: the train on the link and every block of the time filled. */

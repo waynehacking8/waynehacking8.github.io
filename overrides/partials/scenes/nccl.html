@@ -2,7 +2,7 @@
 <figure class="scene scene--toy" data-scene="/javascripts/scene-nccl.js">
   <div class="scene__stage">
     <div class="toy" role="img" aria-label="A message is a train from GPU 0 to GPU 1, longer for a larger message. It stands at a barrier until the CPU has launched it, then crosses. A row of blocks in front splits the time into launch and data."></div>
-    <dl><div><dt>One all-reduce</dt><dd>23.1 μs</dd></div><div><dt>Data in it</dt><dd>0.02 μs</dd></div><div><dt>Ten blocks</dt><dd>23.1 μs</dd></div></dl>
+    <dl><div><dt>All-reduce</dt><dd>23.1 μs</dd></div><div><dt>Its data</dt><dd>0.02 μs</dd></div><div><dt>Ten blocks</dt><dd>23.1 μs</dd></div></dl>
     <div class="scene__try">
       <label>Message size <b data-size>8 KB</b><input type="range" min="10" max="30" step="1" value="13"></label>
       <button type="button" aria-pressed="false">Link twice as fast</button>
