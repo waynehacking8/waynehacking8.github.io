@@ -15,3 +15,4 @@ Run `drive.sh BASE scripts/peaks.mjs verification/runs/DATE-peaks`. `peaks.json`
 - The check runs in Chromium. After a change here, open the site on a real iPhone as well, and once
   more after the phone was locked: Safari takes the graphics memory away then.
 - Bump `?v=` of peaks.js in pb-filter.js, and of pb-filter.js in mkdocs.yml, with every change.
+- `/?peaks` prints the state of the loop over the drawing. On a phone that misbehaves, read it there before changing code.

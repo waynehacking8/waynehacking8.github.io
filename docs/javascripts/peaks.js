@@ -255,6 +255,24 @@ function pacer(pose, paint) {
   };
 }
 
+// ?peaks in the address prints the state of the loop over the drawing: a phone has no console to look at.
+function readout(canvas, state) {
+  const box = document.createElement("pre"), from = performance.now(); let frames = 0, errors = "";
+  box.style.cssText = "position:absolute;left:0;bottom:0;margin:0;padding:6px;font:12px/1.4 monospace;color:#000;background:#fffd;z-index:9;pointer-events:none;white-space:pre-wrap";
+  const note = (e) => { errors = String(e.message || e.reason).slice(0, 120); };
+  addEventListener("error", note); addEventListener("unhandledrejection", note);
+  const count = () => { frames++; requestAnimationFrame(count); }; requestAnimationFrame(count);
+  let last = 0;
+  const timer = setInterval(() => {
+    if (!canvas.isConnected && box.isConnected) { clearInterval(timer); box.remove(); return; }
+    if (canvas.isConnected && !box.isConnected) canvas.after(box);
+    const gl = canvas.getContext("webgl2");
+    box.textContent = Object.entries({ script: import.meta.url.split("=")[1], after: Math.round((performance.now() - from) / 1000) + " s", screen: frames - last + " frames/s", ...state(),
+      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, hidden: document.hidden, lost: gl.isContextLost(), gl: gl.getError(), errors }).map(([k, v]) => `${k}: ${v}`).join("\n");
+    last = frames;
+  }, 1000);
+}
+
 /* pose outlives one canvas: the angle, the time of the sway and the size. shown() runs when the first frame is in the page. */
 async function turn(img, calm, signal, pose, shown, lost) {
   const [, side, day] = img.currentSrc.match(/yushan-([a-z]+)(-day)?(?:\.phone)?\.webp/) || [], cut = CUTS[img.naturalHeight];
@@ -273,7 +291,10 @@ async function turn(img, calm, signal, pose, shown, lost) {
   let before = 0, frame = 0, seen = false, speed = 0, held = null, drawn = null, drew = false;
   const sway = () => { const t = Math.min(pose.time / 2500, 1); return SWAY * t * t * (3 - 2 * t) * Math.sin(pose.time / (calm ? CALM : PERIOD) * 2 * Math.PI); };
   const wake = () => { if (seen && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
+  let ticks = 0, draws = 0;
+  if (new URLSearchParams(location.search).has("peaks")) readout(canvas, () => ({ ticks, draws, time: Math.round(pose.time), angle: (pose.azimuth + sway()).toFixed(2), speed, held: !!held, seen, size: canvas.width }));
   function tick(now) {
+    ticks++;
     frame = requestAnimationFrame(tick);
     const passed = Math.min(now - (before || now - FRAME), 60), free = !held && Math.abs(speed) < 0.002;
     if (passed < FRAME - 6) return;
@@ -285,7 +306,7 @@ async function turn(img, calm, signal, pose, shown, lost) {
     }
     const at = pose.azimuth + sway();
     drew = at !== drawn;
-    if (drew) paint.draw(drawn = at);
+    if (drew) { paint.draw(drawn = at); draws++; }
     if (!canvas.isConnected) {
       img.closest("picture").after(canvas);
       if (!shown() && !calm) canvas.animate({ opacity: [0, 1] }, 500);
