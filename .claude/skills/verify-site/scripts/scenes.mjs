@@ -136,13 +136,39 @@ const tab = (page) => {
       for (const i of [0, 2, 3, 4, 5]) await page.evaluate((i) => document.querySelector(`.scene [data-door='${i}']`).dispatchEvent(new MouseEvent("click", { bubbles: true })), i);
       await settled(); s = await state(); check("pentest: all doors replayed, it is fixed", s.words.includes("| fixed") && s.words.includes("reads it"), s.words);
     } },
+    { post: "fde/1-prioritize", steps: 4, has: [["costs USD 81,333 more", "461,333"], ["saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
+      const said = async () => (await state()).words;
+      await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("saves USD 118,667"), s);
+      await page.click(".scene [data-run]", { label: "add the running cost" }); await settled(); s = await said(); check("savings: running cost leaves 78,667", s.includes("saves USD 78,667"), s);
+      const at = async (share) => { await slide(share); return (await said()).includes("saves USD"); };
+      const run = [await at(60), await at(61)];
+      await page.click(".scene [data-run]", { label: "drop the running cost" }); await settled();
+      const bare = [await at(40), await at(41)];
+      check("savings: pays from 40.7% of the labor, 60.7% with running cost", String([bare, run]) === "false,true,false,true", [bare, run]);
+    } },
+    { post: "fde/0-foundations", steps: 4, has: [["95.0% arrive"], ["35.8% arrive", "64 fell"], ["81.8% arrive"], ["77.4% arrive", "15 by code"]], async own() {
+      const set = async (i, value) => { await page.evaluate(([i, value]) => { const input = document.querySelectorAll(".scene input")[i]; input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); }, [i, value]); await settled(); return (await state()).words; };
+      const table = [];
+      for (const [p, n] of [[95, 5], [95, 10], [95, 20], [99, 10], [99, 20]]) { await set(1, p); table.push((await set(0, n)).match(/([\d.]+)% arrive/)?.[1]); }
+      check("errors: the sliders give the table of 3.3", String(table) === "77.4,59.9,35.8,90.4,81.8", table);
+      await page.click(".scene [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
+      check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0% arrive") && s.includes("5 by code"), s);
+    } },
+    { post: "fde/2-discover-design", steps: 4, has: [["People handle 100 of 100", "by a person"], ["People handle 13 of 100", "miss 8.5%"], ["People handle 43 of 100", "miss 4.2%"], ["People handle 73 of 100", "No miss rate"]], async own() {
+      const said = async () => (await state()).words;
+      const table = [];
+      for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/miss ([\d.]+)%|No miss rate/); table.push(m?.[1] ?? m?.[0]); }
+      check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,No miss rate", table);
+      await page.click(".scene [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
+      check("routing: one check by a person still means every receipt", s.includes("People handle 100 of 100"), s);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
 };
 
 const still = async ({ page, size, shot, open, drawn, settled, next, state }, { post, steps, has, own }) => {
-  const name = post;
+  const name = post.replace("/", "-");  // a chapter lies in a folder, a capture does not
   await size(1470, 830);
   await open(post);
   await drawn();

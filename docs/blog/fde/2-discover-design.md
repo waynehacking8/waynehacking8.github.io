@@ -2,6 +2,7 @@
 description: "FDE textbook chapter 2: run discovery, measure the baseline, write the Agent Requirement Document, redesign the workflow, set the permission boundary and agree on testable acceptance criteria."
 date: "2026-12-23"
 language: "en"
+hero: routing
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
