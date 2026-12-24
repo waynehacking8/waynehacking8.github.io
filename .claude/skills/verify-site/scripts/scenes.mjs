@@ -4,80 +4,97 @@
 const BASE = "__BASE__";
 const OUT = "__OUT__";
 
-const page = task.page("p1");
 const checks = [];
 const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof detail === "string" ? detail : JSON.stringify(detail) });
-const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-const until = (fn, arg, timeout = 9000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
-const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-reduced-motion", value }] : [] });
-// A page that was swapped a moment ago may miss its first capture.
-const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
-const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
-const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1);
-const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
-const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
-const state = () => page.evaluate(() => {
-  const root = document.querySelector(".scene"), svg = root.querySelector("svg"), box = svg.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
-  const words = [...svg.querySelectorAll("text")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
-  const over = [];
-  words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
-    if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
-  }));
-  return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
-    picture: svg.innerHTML, words: words.map((w) => w.words).join(" | "), over, out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words),
-    drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
-});
-const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".scene input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
-// Pulls a part of the picture by so many pixels, the way a hand does.
-const pull = async (part, dx, dy) => {
-  const [x, y] = await page.evaluate((part) => {
-    document.querySelector(".scene svg").scrollIntoView({ block: "center" });
-    const b = document.querySelector(`.scene [data-drag="${part}"] circle:not(.reach)`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];
-  }, part);
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up(); await settled();
+
+// A tab: its page, the moves on it, and the posts' own checks bound to it. Four tabs share the posts.
+const tab = (page) => {
+  const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+  const until = (fn, arg, timeout = 9000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
+  const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-reduced-motion", value }] : [] });
+  // A page that was swapped a moment ago may miss its first capture.
+  const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
+  const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
+  const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1);
+  const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
+  const state = () => page.evaluate(() => {
+    const root = document.querySelector(".scene"), svg = root.querySelector("svg"), box = svg.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
+    const words = [...svg.querySelectorAll("text")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
+    const over = [];
+    words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
+      if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
+    }));
+    return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
+      picture: svg.innerHTML, words: words.map((w) => w.words).join(" | "), over, out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words),
+      drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
+  });
+  const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".scene input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
+  // Pulls a part of the picture by so many pixels, the way a hand does.
+  const pull = async (part, dx, dy) => {
+    const [x, y] = await page.evaluate((part) => {
+      document.querySelector(".scene svg").scrollIntoView({ block: "center" });
+      const b = document.querySelector(`.scene [data-drag="${part}"] circle:not(.reach)`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];
+    }, part);
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up(); await settled();
+  };
+
+
+  // What each step has to say, and what the reader's own hand does. `has` is one list of words for each step.
+  const SCENES = [
+    { post: "poteto-seven-layers", steps: 10, async own() {
+      await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView()); await page.click(".scene .name[data-step='4']", { label: "open the fourth layer" }); await settled();
+      const s = await state(); check("poteto: a click on a layer opens it", s.count === "5 of 10" && s.on[0] === 4, s.count);
+    } },
+    { post: "nccl-nvlink-bandwidth", steps: 5, has: [["launch 23.1 μs", "One all-reduce: 23.1 μs"], ["One all-reduce: 23.1 μs", "nothing saved"], ["One all-reduce: 13.7 μs", "was 23.1 μs"], ["launch 23.1 μs", "data 45.8 μs"], ["data 1.47 ms", "was 2.96 ms"]], async own() {
+      const said = await page.evaluate(() => document.querySelector(".scene ol").textContent);
+      check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
+      await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
+    } },
+    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["for 5 min", "$12,000", "about $59,000"], ["for 31 min", "$76,000"], ["for a day", "$3.5 million"]], async own() {
+      const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
+      const seen = [await late()]; await next(); seen.push(await late()); await next(); seen.push(await late());
+      check("kv: 3, 2 and 0 sessions come back too late", String(seen) === "3,2,0", seen);
+      await pull("end", -90, -45); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("for a day") && await late() > 0, s.words);
+    } },
+    { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
+      await page.click(".scene .sieve[data-gate='1'] .reach", { label: "switch on the second gate" }); await settled();
+      const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("39 made up, 14 sound"), s.words);
+    } },
+    { post: "notes-federated-learning-dp", steps: 5, has: [["Settles on"], ["Settles beside"], ["Settles on"], ["Settles beside"], ["Settles beside"]], async own() {
+      const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
+      await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
+    } },
+    { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
+      await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
+    } },
+    { post: "kimi-k3-architecture", steps: 4, has: [["Token 1,000,000 reads 999,999 others"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {
+      await next(); await pull("0", -400, 0); let s = await state(); check("kimi: pulling a channel back keeps the word in it", s.words.includes("still in 1 of 4") && s.on[0] === 3, s.words);
+      await slide(3); s = await state(); check("kimi: reading less stops before the marked word", s.words.includes("not read yet"), s.words);
+    } },
+    { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
+      await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
+      await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
+    } },
+    { post: "notes-trtllm-triton-serving", steps: 4, has: [["Few requests", "launch"], ["Few requests", "374", "300"], ["Many requests", "waiting"], ["13,802", "22,783", "at 128 requests"]], async own() {
+      const [many, graph] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
+      await page.click(graph, { label: "launch with a CUDA Graph" }); await settled();
+      const a = await state(); await page.click(many, { label: "add requests" }); await settled();
+      const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("Many requests"), [a.count, b.count]);
+    } },
+    { post: "meta-rl", steps: 5, has: [["0 of 10", "Nothing inside changes"], ["0 of 10", "9 of 10", "arm 2 pays"], ["arm 1: 0%", "arm 2: 100%"], ["9 of 10", "policy"], ["10 of 10", "Reads a hint"]], async own() {
+      await next(); await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView({ block: "center" }));
+      await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
+      const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);
+      await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
+      check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
+    } },
+  ];
+
+  return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
 };
 
-// What each step has to say, and what the reader's own hand does. `has` is one list of words for each step.
-const SCENES = [
-  { post: "poteto-seven-layers", steps: 10, async own() {
-    await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView()); await page.click(".scene .name[data-step='4']", { label: "open the fourth layer" }); await settled();
-    const s = await state(); check("poteto: a click on a layer opens it", s.count === "5 of 10" && s.on[0] === 4, s.count);
-  } },
-  { post: "nccl-nvlink-bandwidth", steps: 5, has: [["launch 23.1 μs", "One all-reduce: 23.1 μs"], ["One all-reduce: 23.1 μs", "nothing saved"], ["One all-reduce: 13.7 μs", "was 23.1 μs"], ["launch 23.1 μs", "data 45.8 μs"], ["data 1.47 ms", "was 2.96 ms"]], async own() {
-    const said = await page.evaluate(() => document.querySelector(".scene ol").textContent);
-    check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
-    await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
-  } },
-  { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["for 5 min", "$12,000", "about $59,000"], ["for 31 min", "$76,000"], ["for a day", "$3.5 million"]], async own() {
-    const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
-    const seen = [await late()]; await next(); seen.push(await late()); await next(); seen.push(await late());
-    check("kv: 3, 2 and 0 sessions come back too late", String(seen) === "3,2,0", seen);
-    await pull("end", -90, -45); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("for a day") && await late() > 0, s.words);
-  } },
-  { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
-    await page.click(".scene .sieve[data-gate='1'] .reach", { label: "switch on the second gate" }); await settled();
-    const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("39 made up, 14 sound"), s.words);
-  } },
-  { post: "notes-federated-learning-dp", steps: 5, has: [["Settles on"], ["Settles beside"], ["Settles on"], ["Settles beside"], ["Settles beside"]], async own() {
-    const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
-    await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
-  } },
-  { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
-    await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
-  } },
-  { post: "kimi-k3-architecture", steps: 4, has: [["Token 1,000,000 reads 999,999 others"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {
-    await next(); await pull("0", -400, 0); let s = await state(); check("kimi: pulling a channel back keeps the word in it", s.words.includes("still in 1 of 4") && s.on[0] === 3, s.words);
-    await slide(3); s = await state(); check("kimi: reading less stops before the marked word", s.words.includes("not read yet"), s.words);
-  } },
-  { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
-    await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
-    await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
-  } },
-];
-
-// Less motion shows the end picture of each step at once, so every step can be read without waiting.
-await motion("reduce");
-for (const { post, steps, has, own } of SCENES) {
+const still = async ({ page, size, shot, open, drawn, settled, next, state }, { post, steps, has, own }) => {
   const name = post.split("-")[0];
   await size(1470, 830);
   await open(post);
@@ -101,11 +118,9 @@ for (const { post, steps, has, own } of SCENES) {
   }
   await size(1470, 830);
   await own();
-}
+};
 
-// With motion a step plays.
-await motion("");
-for (const { post } of SCENES) {
+const moving = async ({ page, until, open, drawn }, { post }) => {
   await open(post);
   await drawn();
   await page.evaluate(() => {
@@ -116,7 +131,21 @@ for (const { post } of SCENES) {
   await until(() => window.__frames.size > 20);
   const frames = await page.evaluate(() => window.__frames.size);
   check(`${post.split("-")[0]}: a step plays`, frames > 20, `${frames} pictures`);
-}
+};
+
+const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
+const posts = tabs[0].SCENES.map((_, i) => i);
+await Promise.all(tabs.map(async (t) => {
+  for (let i = posts.shift(); i !== undefined; i = posts.shift()) {
+    // Less motion shows the end picture of each step at once, so every step can be read without waiting.
+    await t.motion("reduce");
+    await still(t, t.SCENES[i]);
+    // With motion a step plays.
+    await t.motion("");
+    await moving(t, t.SCENES[i]);
+  }
+}));
+const { page, SCENES, until, shot, open, drawn, next, state } = tabs[0];
 
 // The arrow keys belong to the picture only while the focus is in it.
 const post = SCENES[4].post;
