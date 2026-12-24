@@ -10,18 +10,17 @@ const ACCEPTED = {
   codeScrolls: (path) => path.includes("pp-intro"),
   lineTooLong: (path, sample) => /CJK chars/.test(sample),
 };
-const page = task.page("p1");
-
 const sitemap = await (await fetch(`${BASE}/sitemap.xml?nc=${Date.now()}`)).text();
 const paths = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 
 const checks = [], accepted = {};
 checks.push({ name: "the sitemap lists the pages", ok: paths.length > 10, detail: paths.length });
-for (const width of WIDTHS) {
+// Most of a visit is waiting for the page to settle, so two tabs for each width share the list.
+const audit = async (page, width, left) => {
   await page.cdp("Emulation.setDeviceMetricsOverride", {
     width, height: 900, deviceScaleFactor: 1, mobile: width < 600,
   });
-  for (const path of paths) {
+  for (let path; (path = left.shift());) {
     await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
     await new Promise((r) => setTimeout(r, 1500));
     const issues = await page.evaluate(async () => {
@@ -204,6 +203,8 @@ for (const width of WIDTHS) {
       if (wrong.length) checks.push({ name: `${width}px ${path} ${kind}`, ok: false, detail: wrong });
     }
   }
-}
-await page.cdp("Emulation.clearDeviceMetricsOverride", {});
+  await page.cdp("Emulation.clearDeviceMetricsOverride", {});
+};
+const lists = WIDTHS.flatMap((width) => { const left = [...paths]; return [[width, left], [width, left]]; });
+await Promise.all(lists.map(async ([width, left], i) => audit(i ? await task.newPage() : task.page("p1"), width, left)));
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks, accepted }));
