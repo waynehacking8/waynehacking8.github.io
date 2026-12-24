@@ -2,6 +2,7 @@
 description: "Build, evaluate and prove an agent in production: cost model, golden dataset, graders, judge calibration, intervals, hillclimbing, identity and permissions, and shadow mode, worked through a receipt audit case with a runnable lab."
 date: "2026-12-23"
 language: "en"
+hero: sample
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents

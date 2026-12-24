@@ -136,13 +136,18 @@ const tab = (page) => {
       for (const i of [0, 2, 3, 4, 5]) await page.evaluate((i) => document.querySelector(`.scene [data-door='${i}']`).dispatchEvent(new MouseEvent("click", { bubbles: true })), i);
       await settled(); s = await state(); check("pentest: all doors replayed, it is fixed", s.words.includes("| fixed") && s.words.includes("reads it"), s.words);
     } },
+    { post: "fde/3-build-evaluate", steps: 5, has: [["$261,333", "$380,000", "0 of 8 missed, 1 of 12"], ["30% to 54%"], ["63% to 78%", "of 24", "of 36"], ["84% to 91%"], ["98% to 99%", "of 100", "of 150"]], async own() {
+      await slide(11); let s = await state(); check("sample: 500 receipts leave no doubt", s.words.includes("100% to 100%") && s.on[0] === 4, s.words);
+      await slide(5); s = await state(); check("sample: 120 receipts are 84% to 91%", s.words.includes("84% to 91%") && s.on[0] === 3, s.words);
+      await slide(2); s = await state(); check("sample: 60 receipts are 63% to 78%", s.words.includes("63% to 78%") && s.on[0] === 2, s.words);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
 };
 
 const still = async ({ page, size, shot, open, drawn, settled, next, state }, { post, steps, has, own }) => {
-  const name = post;
+  const name = post.replaceAll("/", "-");  // a chapter lives one folder down
   await size(1470, 830);
   await open(post);
   await drawn();
