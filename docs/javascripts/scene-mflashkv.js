@@ -1,14 +1,15 @@
-/* The opening picture of the MFlashKV post: a race. The GPU walks through three layers, and a courier brings the KV
-   blocks from the SSD pool at the same speed, so the pool's distance from layer ℓ is the time the read takes. */
+/* The opening picture of the MFlashKV post: a race in two lanes. The GPU walks past three layers, and a courier brings
+   the KV blocks down a second track from the SSD pool at the same speed, so the rail's length is the time the read takes. */
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
 const LAYER = 812;  // µs, one decode layer
 const PICK = 0.36;  // schematic: a pick, and the fix reads after a guess
 const STEPS = [[0, false, 600], [1, false, 600], [2, false, 600], [2, true, 600], [2, false, 1100]];
-const SPAN = 2.6, LAYERS = [-SPAN, 0, SPAN], MEET = 1.7;  // one layer of time, and where the courier stops
-const ASIDE = 0.8, LEAVE = 0.72;  // the GPU stands this far right of the courier; the courier starts this far right of the pool
-const BEHIND = -1.2, WALK = 0.05, ROAD = 1.3, FIRST = -0.3, PACE = 0.62;  // the three lanes, the first moment shown, and layers a second
+const SPAN = 2.5, FINISH = 2;  // one layer of time, and where both lanes end: attention of layer ℓ
+const LAYERS = [-1.5, -0.5, 0.5].map((k) => FINISH + k * SPAN * 1.16);  // the GPU stops short of the last layer
+const SHELF = 1.3, DECK = 0.15, ENDS = [-3.5, 4.5];  // ENDS: the GPU's rail, past all three layers  // the SSD shelf stands this far left of where the courier starts; the rail's height
+const BEHIND = -2.25, WALK = 0, ROAD = 1.85, FIRST = 0, PACE = 0.62;  // the three rows, the first moment shown, and layers a second
 
 /* When each thing happens, in layers: 0 is attention of layer ℓ−2, 2 is where attention of layer ℓ should start. */
 function plan(lead, poll, r) {
@@ -23,52 +24,59 @@ export async function mount(root) {
   const read = root.querySelector("input"), out = root.querySelector("[data-size]"), waits = root.querySelector("[data-waits]"), span = root.querySelector("[data-span]");
   const leads = [...root.querySelectorAll("[data-lead]")], polls = root.querySelector("[data-poll]");
   // Two rows of controls and one of text stand under the picture, so it is lower on a phone than other toys.
-  const phone = matchMedia("(max-width: 759px)"), fit = () => { root.querySelector(".toy").style.height = phone.matches ? "min(86vw, 32svh)" : ""; };
+  // On a wide screen it is taller, so the front track's shadow ends inside it.
+  const phone = matchMedia("(max-width: 759px)"), fit = () => { Object.assign(root.querySelector(".toy").style, phone.matches ? { height: "min(86vw, 32svh)", aspectRatio: "" } : { height: "", aspectRatio: "16 / 8.3" }); };
   phone.addEventListener("change", fit); fit();
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [-10, 34], at: [-0.1, 0.45, 0.1], wide: 9.6 } : { from: [-8, 32], at: [-0.1, 0.45, 0.1], wide: 8.8 },
-    { cast: ["/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7 });
-  LAYERS.forEach((x, i) => world.put("machine-window", [x, 0, BEHIND], { turn: -Math.PI / 2, scale: 0.85, tap: `lead${2 - i}` }));
-  const pool = world.put("hopper-high-round", [0, 0, ROAD], { scale: 0.8, tap: "read" });
-  const gpu = world.actor("robot", [0, 0, WALK], { scale: 1.5, tap: "poll" });
-  const courier = world.actor("worker", [0, 0, ROAD], { scale: 1.45 }), second = world.actor("worker", [0, 0, ROAD], { scale: 1.45 });
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0.35, 0.3, -0.34], wide: 10.9 } : { from: [0, 48], at: [0.35, 0.3, -0.34], wide: 10.3 },
+    { cast: ["/assets/toys/mflashkv.glb", "/assets/toys/mflashkv-rail.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7 });
+  LAYERS.forEach((x, i) => world.put("layer", [x, 0, BEHIND], { turn: -Math.PI / 2, scale: 0.68, tap: `lead${2 - i}` }));
+  const rail = world.many("rail", 18);  // two tracks alike: the GPU's in the middle, the courier's in front
+  // The SSD pool: a shelf of KV blocks between two posts. It rides on the end of the rail.
+  const put = (name, dy, scale) => world.put(name, [0, DECK + dy, ROAD], { scale, tap: "read" });
+  const pool = put("post", 0, 0.68), shelf = [pool, put("post", 0, 0.68)], at = [-0.76, 0.76];
+  for (const dy of [0, 0.35]) for (const dx of [-0.42, 0, 0.42]) { shelf.push(put("box", dy, 0.64)); at.push(dx); }
+  const gpu = world.actor("robot", [0, DECK, WALK], { scale: 1.5, tap: "poll" });
+  const courier = world.actor("worker", [0, DECK, ROAD], { scale: 1.45 }), second = world.actor("worker", [0, DECK, ROAD], { scale: 1.45 });
   const load = world.put("box", [0, 0, 0], { scale: 0.85 }), extra = world.put("box", [0, 0, 0], { scale: 0.62 });
   let lead = 0, poll = false, us = 600, p = plan(0, false, 600 / LAYER), t = FIRST, held = null, shown = 600;
 
-  const where = (at) => MEET - LEAVE - SPAN * at / LAYER, reach = () => p.go + 0.02;
+  const start = (us) => FINISH - SPAN * us / LAYER, reach = () => p.go + 0.02;
   /* The GPU walks one layer in one layer of time, and stands while it has to wait. */
-  const walked = (t) => MEET + ASIDE - SPAN * (2 - (t < p.stop ? t : t < p.go ? p.stop : p.stop + t - p.go));
+  const walked = (t) => FINISH - SPAN * (2 - (t < p.stop ? t : t < p.go ? p.stop : p.stop + t - p.go));
 
   function show() {
-    const x = walked(t), waiting = t >= p.stop + (lead === 1 && !poll ? PICK : 0) && t < p.go, poolX = where(shown);
-    pool.position.x = poolX;
+    const x = walked(t), waiting = t >= p.stop + (lead === 1 && !poll ? PICK : 0) && t < p.go, from = start(shown), poolX = from - SHELF;
+    shelf.forEach((o, i) => { o.position.x = poolX + at[i]; });
+    rail.begin();
+    for (let e = ENDS[0]; e < ENDS[1]; e += 1) rail.add([e + 0.5, 0, WALK]);
+    // The courier's rail begins at the shelf, so it is as long as the read.
+    for (let e = poolX - 0.75; e < FINISH + 0.45; e += 1) rail.add([e + 0.5, 0, ROAD]);
+    rail.end();
     // The courier leaves the pool when the pick is known, and the GPU takes the box when it may go on.
     const w = part(t, p.start - 0.02, p.start + 0.02), run = Math.min(1, Math.max(0, (t - p.start) / (p.land - p.start)));
-    const hand = part(t, reach() - 0.14, reach() + 0.06), cx = mix(poolX + LEAVE, MEET, run);
-    courier.position.x = cx; courier.visible = true;
-    const moving = run > 0 && run < 1;
+    const hand = part(t, reach() - 0.14, reach() + 0.06), cx = mix(from, FINISH, run), moving = run > 0 && run < 1;
+    courier.position.x = cx;
     courier.act("holding-both", w * (1 - hand)); courier.act("idle", 1 - w * (1 - hand));
-    courier.position.y = moving ? Math.abs(Math.sin(t * 16)) * 0.05 : 0;
-    const from = [cx, 0.36 + courier.position.y, ROAD + 0.45], to = [x, 0.36, WALK + 0.5];
+    courier.position.y = DECK + (moving ? Math.abs(Math.sin(t * 16)) * 0.05 : 0);
+    const here = [cx, 0.36 + courier.position.y, ROAD + 0.45], there = [x, 0.36 + DECK, WALK + 0.5];
     load.visible = t > p.start - 0.02;
-    load.position.set(mix(from[0], to[0], hand), mix(from[1], to[1], hand) + Math.sin(hand * Math.PI) * 0.5, mix(from[2], to[2], hand));
-    // A guess leaves blocks out: a second courier brings them after the second pick.
+    load.position.set(mix(here[0], there[0], hand), mix(here[1], there[1], hand) + Math.sin(hand * Math.PI) * 0.5, mix(here[2], there[2], hand));
+    // A guess leaves blocks out: a second courier brings them down the same rail after the second pick.
     const fix = lead === 1 ? Math.min(1, Math.max(0, (t - p.fix) / PICK)) : 0, took = part(t, p.go - 0.08, p.go + 0.04);
     second.visible = extra.visible = lead === 1 && t >= p.fix;
-    const sx = mix(poolX + LEAVE, MEET - 0.75, fix);
+    const sx = mix(from, FINISH - 1, fix);
     second.position.x = sx; second.act("holding-both", 1 - took); second.act("idle", took);
-    extra.position.set(mix(sx, x + 0.05, took), mix(0.4, 0.78, took) + Math.sin(took * Math.PI) * 0.4, mix(ROAD + 0.45, WALK + 0.5, took));
+    extra.position.set(mix(sx, x + 0.05, took), mix(0.4 + DECK, 0.78 + DECK, took) + Math.sin(took * Math.PI) * 0.4, mix(ROAD + 0.45, WALK + 0.5, took));
     gpu.position.x = x;
     gpu.act("holding-both", hand); gpu.act("emote-no", waiting && !poll ? 1 - hand : 0); gpu.act("idle", (1 - hand) * (waiting && !poll ? 0 : 1));
     gpu.rotation.y = poll && waiting ? -0.75 * part(t, p.stop, p.stop + 0.15) * (1 - part(t, p.go - 0.15, p.go)) : 0;
 
-    // The second pick of a guess is named at layer ℓ while it is made and after.
-    const picked = (i) => i === 2 && lead === 1 && t >= 2 ? "second pick" : 2 - i !== lead ? "" : lead === 1 ? "guess ℓ" : "pick ℓ";
-    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, picked(i) ? `${name}<br><small>${picked(i)}</small>` : name, [LAYERS[i], 1.5, BEHIND]));
-    world.say("pool", `SSD pool<br><small>${Math.round(shown)} µs away</small>`, [poolX, 0, ROAD + 0.45], "toy__hot toy__below");
-    world.say("fix", second.visible ? "fix reads" : "", [sx + 0.15, 0, ROAD + 0.45], "toy__below");
-    // A wait is named beside the GPU, clear of the courier in front of it.
-    if (waiting) world.say("gpu", poll ? "polls" : "waiting", [x + (poll ? 0.72 : 0.85), 0.25, WALK + 0.2], "toy__late toy__below");
-    else world.say("gpu", Math.abs(x - poolX) > 1.1 && Math.abs(x - cx) > 1 ? "GPU" : "", [x, 0, WALK + 0.45], "toy__below");  // not over what walks in front
+    // The second pick of a guess is named at layer ℓ while it is made and after. An empty line keeps the names level.
+    const picked = (i) => i === 2 && lead === 1 && t >= 2 ? "second pick" : 2 - i !== lead ? "&nbsp;" : lead === 1 ? "guess ℓ" : "pick ℓ";
+    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.3, BEHIND]));
+    world.say("pool", `SSD pool<br><small>${Math.round(shown)} µs away</small>`, [poolX, 0, ROAD + 0.42], "toy__below");
+    world.say("fix", second.visible ? "fix reads" : "", [sx, 0, ROAD + 0.42], "toy__below");
+    world.say("gpu", `GPU<br><small>${waiting ? poll ? "polls" : "waiting" : "&nbsp;"}</small>`, [x - 1.15, 0, WALK - 0.45], waiting ? "toy__late" : "");
   }
 
   const words = () => {
@@ -77,7 +85,7 @@ export async function mount(root) {
     polls.setAttribute("aria-pressed", poll); polls.disabled = lead !== 2;
     const wait = Math.round(Math.min(us, p.wait * LAYER));
     waits.textContent = lead === 1 ? "for the fix" : wait > 0 ? `${wait} µs` : "never";
-    span.textContent = lead === 2 ? "window" : "one layer";
+    span.textContent = lead === 2 ? "Window" : "One layer";
   };
   /* Sets the race up. `play` runs it from the start; otherwise it stands at the moment that decides it. */
   const set = (play) => {
@@ -96,7 +104,7 @@ export async function mount(root) {
   const { canvas } = world;
   canvas.addEventListener("pointerdown", (e) => {
     const on = world.under(e);
-    if (on === "read") { held = where(us) - world.world(e, { y: 0.6 })[0]; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); }
+    if (on === "read") { held = start(us) - world.world(e, { y: 0.6 })[0]; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); }
     else if (on === "poll") { if (lead === 2) toggle(); }
     else if (on) choose(+on.slice(4));
   });
@@ -104,8 +112,8 @@ export async function mount(root) {
     const on = world.under(e);
     canvas.style.cursor = held !== null ? "grabbing" : on === "read" ? "grab" : on && (on !== "poll" || lead === 2) ? "pointer" : "";
     if (held === null) return;
-    const at = world.world(e, { y: 0.6 });
-    if (at) { us = Math.round(Math.min(1100, Math.max(50, (MEET - LEAVE - at[0] - held) / SPAN * LAYER)) / 10) * 10; own(false); }
+    const to = world.world(e, { y: 0.6 });
+    if (to) { us = Math.round(Math.min(1100, Math.max(50, (FINISH - to[0] - held) / SPAN * LAYER)) / 10) * 10; own(false); }
   });
   for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { held = null; });
   canvas.addEventListener("touchstart", (e) => { if (world.under(e.touches[0]) === "read") { e.preventDefault(); e.stopPropagation(); } }, { passive: false });

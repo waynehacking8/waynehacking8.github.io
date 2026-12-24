@@ -91,10 +91,10 @@ const tab = (page) => {
       const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
       await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
     } },
-    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess ℓ", "fix reads", "GPU waits for the fix"], ["GPU waits never", "window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
+    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess ℓ", "fix reads", "GPU waits for the fix"], ["GPU waits never", "Window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
       await slide(1100); let s = await state(); check("mflashkv: a long read shows as waiting", s.words.includes("GPU waits 1100 µs"), s.words);
       await page.click(".scene [data-lead='2']", { label: "pick two layers early" }); await settled(); s = await state(); check("mflashkv: two layers early hides one layer of it", s.words.includes("GPU waits 288 µs") && s.on[0] === 4, s.words);
-      await pull("read", 260, 0); s = await state(); check("mflashkv: dragging the pool nearer ends the wait", s.words.includes("GPU waits never") && s.on[0] === 2, s.words);
+      await pull("read", 260, 0); s = await state(); check("mflashkv: dragging the shelf nearer ends the wait", s.words.includes("GPU waits never") && s.on[0] === 2, s.words);
     } },
     { post: "inkling-975b-architecture", steps: 5, has: [["Seen through a global layer", "work: 100%"], ["Seen after 4 local layers", "work: 10%"], ["Out of sight", "work: 10%"], ["Seen through a global layer", "work: 25%"], ["work: 17.5%"]], async own() {
       await next(); await next();
