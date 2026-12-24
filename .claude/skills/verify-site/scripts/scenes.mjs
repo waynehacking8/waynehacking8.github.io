@@ -68,6 +68,13 @@ const SCENES = [
     const a = await state(); await page.click(many, { label: "add requests" }); await settled();
     const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 2 && b.words.includes("Many requests"), [a.count, b.count]);
   } },
+  { post: "meta-rl", steps: 5, has: [["0 of 10", "Average of your two choices: 5"], ["9 of 10", "Average of your two choices: 9.5", "arm 2 pays"], ["arm 1: 0%", "arm 2: 100%"], ["9 of 10", "policy"], ["10 of 10", "Average: 10"]], async own() {
+    await next(); await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView({ block: "center" }));
+    await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
+    const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);
+    await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
+    check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
+  } },
 ];
 
 // Less motion shows the end picture of each step at once, so every step can be read without waiting.

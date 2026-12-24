@@ -3,6 +3,7 @@ description: "Meta-RL as inference over tasks: recurrent policies, gradient adap
 date: "2025-01-11"
 updated: "2026-12-15"
 language: "en"
+hero: metarl
 image: "https://wayne.is-a.dev/assets/blog/meta-rl.webp"
 tags:
   - Machine Learning
@@ -12,16 +13,16 @@ tags:
 
 # Meta-RL: Teaching a Policy to Update Itself Within an Episode
 
-<figure class="pb-article-hero">
-  <img src="/assets/blog/meta-rl.webp" alt="DeepMind meta-reinforcement-learning experiment visualization" loading="eager" decoding="async">
-  <figcaption>Prefrontal cortex as a meta-RL system<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://deepmind.google/blog/prefrontal-cortex-as-a-meta-reinforcement-learning-system/">Source: Google DeepMind</a></span></figcaption>
-</figure>
-
 Ordinary reinforcement learning looks for one policy (the rule that picks actions) in a fixed MDP (Markov decision process). Meta-RL adds a layer: the training data is a **task distribution**. On a new task, the agent has to infer from a few trajectories what the dynamics and reward are this time. It then changes its behavior with the experience gathered within the episode. The weights may stay fixed, but the effective state of the policy has to update. That is what it means to put the learning algorithm inside the agent.
 
 Three questions organize the post: where the task information is stored, how adaptation updates it, and how exploration helps identify the task. The post then lists four evaluation mistakes that hide memorization, and ends with a rule for picking a method and exercises.
 
 A toy task returns in several sections. It is my own illustration and does not come from the cited papers. A two-armed bandit has one paying arm per task: that arm returns 1 on every pull, and the other returns 0. The task is which arm pays, and a fair coin picks it for each task. The agent gets 10 pulls.
+
+<figure class="pb-article-hero">
+  <img src="/assets/blog/meta-rl.webp" alt="DeepMind meta-reinforcement-learning experiment visualization" loading="lazy" decoding="async">
+  <figcaption>Prefrontal cortex as a meta-RL system<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://deepmind.google/blog/prefrontal-cortex-as-a-meta-reinforcement-learning-system/">Source: Google DeepMind</a></span></figcaption>
+</figure>
 
 ## Problem setup: optimizing over a task distribution
 

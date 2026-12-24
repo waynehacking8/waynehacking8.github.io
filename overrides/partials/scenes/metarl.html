@@ -1,0 +1,22 @@
+{# Opening picture of the meta-RL post (front matter `hero: metarl`), drawn by javascripts/scene-metarl.js. #}
+<figure class="scene scene--metarl" data-scene="/javascripts/scene-metarl.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 322" font-size="15" role="group" aria-label="Two arms, of which one pays. Below them, what changes inside the agent, and two rows of ten pulls: a rule that ignores the rewards and an agent that adapts."></svg>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">A new task. What has to change inside?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Ignore the rewards, average 5</p><p>One arm pays 1, the other 0. This rule stays on arm 1, so it wins all 10 pulls or none. Tap the other arm and see.</p></li>
+      <li><p class="scene__title">RL² writes it into its state</p><p>The weights stay fixed. After one pull the recurrent state holds which arm pays, even if that pull missed. It scores 10 or 9.</p></li>
+      <li><p class="scene__title">PEARL and VariBAD keep a belief</p><p>The agent starts at 50/50 over the two arms. One pull settles it. That is one bit of information, and later pulls add none.</p></li>
+      <li><p class="scene__title">MAML changes the weights</p><p>Training found a starting point that a few gradient steps can fix. Here each step pushes the policy toward the paying arm.</p></li>
+      <li><p class="scene__title">A perfect first pull is a warning</p><p>If a hint in the observation gives the task away, the agent scores 10 without using a reward. Report every trial.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Tap an arm to make it the paying one. Each circle is a pull, with the number of the arm; filled means it paid. The first pull goes to arm 1, and a fair coin picks the paying arm, so the average is that of your two choices. The gradient steps are schematic.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>
