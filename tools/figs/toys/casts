@@ -5,3 +5,5 @@ kv factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 belt-end=co
 roads-town suburb kits/suburb house-a=building-type-a house-q=building-type-q:1.1>2.1 house-o=building-type-o hq=building-type-k stones=path-stones-long tree=tree-small
 roads-street streets kits/streets road=road-straight road-end=road-end-round
 roads-days factory kits/factory day=box-small day-setup=box-small:11.2>9.2,15.2>3.1 day-build=box-small:11.2>7.1,15.2>6.1
+sample-balls factory kits/minigolf ball-in=ball-green:3.2>3.1 ball-out=ball-blue flag=flag-red:9.3>7.1,9.2>7.1
+sample-fence suburb kits/suburb rail=fence
