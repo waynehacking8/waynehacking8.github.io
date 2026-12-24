@@ -1,55 +1,153 @@
-/* The opening picture of the FDE appendix: a map with one paved road for the customers a product feature
-   fits and a gravel track for each of the others, on their own side of it, and the engineer days of both ways (section 4.2). */
-import { part, player, steps, text } from "/javascripts/scene.js";
+/* The opening picture of the FDE appendix: customers live in a small town. The ones a product feature fits stand on the
+   paved road, every other one at the end of a gravel track of its own, and two walls of blocks, one block four
+   engineer days, compare doing all by hand with building the feature (section 4.2). */
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
 const BUILD = 40, UPKEEP = 10, YEARS = 2, CUSTOM = 8, CONFIG = 1, MOST = 20;  // the appendix's assumptions
 const FIRST = BUILD + UPKEEP * YEARS;
 const STEPS = [[3, 100], [9, 100], [12, 60], [15, 60]];  // customers, and the share the feature fits
-const HOME = 28, ROAD = 209, FAR = 92;  // the team, the paved road, and the houses the feature does not fit
+const FIRSTX = -3.1, LONG = 3.5, BACK = -0.8, FRONT = 1.08, FAR = -3, HQ = -4.4;
+const HOUSES = ["house-a", "house-q", "house-o"];
+const BLOCK = 4, ROW = 5;  // days in a block, blocks in a row: a row is 20 days and the build is three rows
+// The two walls stand right of the town on a wide canvas, and in front of it on a phone.
+const BESIDE = { cube: 0.55, x: [2.55, 4.3], z: 0.6 }, BEFORE = { cube: 0.55, x: [-2.75, -0.85], z: 2.75 };
+const days = (v) => `${+v.toFixed(1)}`;
+const toward = (v, to, by) => v + Math.sign(to - v) * Math.min(Math.abs(to - v), by);
 
-export function mount(root) {
-  const svg = root.querySelector("svg"), count = root.querySelector("[data-count]"), fit = root.querySelector("[data-fit]");
-  const [outN, outH] = [root.querySelector("[data-n]"), root.querySelector("[data-h]")], play = player(root);
-  const days = (v) => `${+v.toFixed(1)}`;
-  const house = (x, y, c) => `<path class="${c}" d="M${x - 9} ${y + 8}v-10l9 -8l9 8v10Z"/>`;
+export async function mount(root) {
+  const count = root.querySelector("[data-count]"), fit = root.querySelector("[data-fit]");
+  const [outN, outH, outHand, outFeature, outNet, outFrom] = ["n", "h", "hand", "feature", "net", "from"].map((n) => root.querySelector(`[data-${n}]`));
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [4, 46], at: [0.3, 0.5, -0.8], wide: 12 } : { from: [3, 52], at: [-1.8, 0.2, 0.45], wide: 9.5 },
+    { cast: ["/assets/toys/roads-town.glb", "/assets/toys/roads-street.glb", "/assets/toys/roads-days.glb", "/assets/toys/worker.glb"], reach: 8 });
+  const road = world.many("road", 16), cap = world.put("road-end", [0, 0, 0], { turn: Math.PI }), stones = world.many("stones", 700);
+  stones.mesh.castShadow = false;  // flat on the ground
+  world.put("hq", [HQ, 0, -0.1], { scale: 0.95 });
+  for (const [x, z, s] of [[-4.95, -1.15, 1.5], [-4.4, -1.75, 1.15], [-4.95, 0.7, 1.1]]) world.put("tree", [x, 0, z], { scale: s });
+  const team = world.actor("worker", [HQ, 0, 0.85], { scale: 0.95, turn: 0.25 });
+  const byHand = world.many("day", 60), built = world.many("day-build", FIRST / BLOCK), setUp = world.many("day-setup", 60), custom = world.many("day", 60);
+  const houses = Array.from({ length: MOST }, (_, i) => ({ here: 0, paved: 1, px: 0, pz: BACK, ps: 0.6, gx: 0, gz: FAR, gs: 0.6, o: world.put(HOUSES[i % 3], [0, 0, 0], { tap: `h${i}` }) }));
 
-  const draw = () => {
-    const n = +count.value, h = fit.value / 100;
-    const custom = CUSTOM * n, saved = (CUSTOM - CONFIG) * h * n - FIRST, from = Math.ceil(FIRST / ((CUSTOM - CONFIG) * h));
-    outN.textContent = n; outH.textContent = `${fit.value}% of them`;
-    fit.setAttribute("aria-valuetext", `${fit.value}%`);
-    play(2.4, (t) => {
-      let gravel = "", lanes = "", homes = "", fits = 0, others = 0;
-      const all = n - Math.round(n * h), gap = Math.min(34, 306 / Math.max(1, all - 1));
-      for (let k = 1; k <= n; k++) {
-        const here = part(t, (k - 1) / n * 1.6, (k - 1) / n * 1.6 + .8), paved = Math.round(k * h) > Math.round((k - 1) * h);
-        const slot = paved ? fits++ : others++, x = 74 + (paved ? 34 * Math.floor(slot / 2) : gap * slot);
-        const y = !paved ? FAR : slot % 2 ? 247 : 177;
-        if (!here) continue;
-        if (paved) lanes += `<path class="data" d="M${x - 4} ${ROAD}V${(ROAD + (y - ROAD) * here).toFixed(1)}h8V${ROAD}Z"/>`;
-        // Gravel: at every height the tracks keep the order of their houses, so none crosses another or a house.
-        else gravel += `<path class="wire" style="stroke-width:3.5;stroke-linecap:round;stroke-dasharray:.1 7" opacity="${here.toFixed(2)}" d="M18 ${ROAD - 27}Q${(18 + .35 * (x - 18)).toFixed(1)} ${FAR + 34} ${x.toFixed(1)} ${FAR + 13}"/>`;
-        homes += house(x, y, paved ? "a" : "sound");
+  let n = 3, share = 1, chosen = null, hand = 0, feature = FIRST, end = -2.5, gait = 0;
+  const paves = () => chosen || Array.from({ length: n }, (_, k) => Math.round((k + 1) * share) > Math.round(k * share));
+  const numbers = () => {
+    const h = chosen ? chosen.filter(Boolean).length / n : share, all = CUSTOM * n, saved = (CUSTOM - CONFIG) * h * n - FIRST;
+    return { h, all, saved, with: all - saved, from: h ? Math.ceil(FIRST / ((CUSTOM - CONFIG) * h)) : Infinity };
+  };
+
+  /* Where every house belongs: the paved ones by turns behind and in front of the road, the others at the back, in
+     two rows when they are many. A short street has bigger houses, further apart. */
+  function places() {
+    const paved = paves(), far = paved.filter((p) => !p).length, cols = Math.ceil((n - far) / 2);
+    const apart = Math.min(1.25, LONG / Math.max(1, cols - 1)), gap = Math.min(1.1, 4.1 / Math.max(1, far - 1)), rows = far > 8 ? 2 : 1;
+    let a = 0, b = 0;
+    for (let k = 0; k < n; k++) {
+      const o = houses[k];
+      o.to = +paved[k];
+      if (paved[k]) { o.tpx = FIRSTX + apart * Math.floor(a / 2); o.tpz = a % 2 ? FRONT : BACK; o.tps = Math.min(0.85, apart * 0.72); a++; }
+      else { o.tgx = FIRSTX + 0.9 + gap * b; o.tgz = rows > 1 ? FAR + 0.3 - (b % 2) * 0.75 : FAR; o.tgs = Math.min(0.75, gap * rows * 0.66); b++; }
+    }
+    return FIRSTX + apart * Math.max(0, cols - 1);
+  }
+
+  function move(dt, at_once = false) {
+    const last = places(), k9 = at_once ? 1 : 1 - Math.exp(-dt * 7);
+    for (let k = 0; k < MOST; k++) {
+      const o = houses[k], wanted = +(k < n);
+      if (wanted && !o.here) { o.paved = o.to; o.px = o.tpx ?? o.tgx; o.pz = o.tpz ?? BACK; o.gx = o.tgx ?? o.tpx; o.gz = o.tgz ?? FAR; o.gs = o.tgs ?? 0.6; o.ps = o.tps ?? 0.6; }
+      // New houses rise one after another.
+      if (at_once) o.here = wanted; else if (!wanted || !k || houses[k - 1].here > 0.25) o.here = toward(o.here, wanted, dt * 3.2);
+      if (!wanted) continue;
+      o.paved = at_once ? o.to : toward(o.paved, o.to, dt * 1.5);
+      if (o.to) { o.px = mix(o.px, o.tpx, k9); o.pz = mix(o.pz, o.tpz, k9); o.ps = mix(o.ps, o.tps, k9); } else { o.gx = mix(o.gx, o.tgx, k9); o.gz = mix(o.gz, o.tgz, k9); o.gs = mix(o.gs, o.tgs, k9); }
+      if (at_once) { o.px = o.tpx ?? o.px; o.pz = o.tpz ?? o.pz; o.gx = o.tgx ?? o.gx; o.gz = o.tgz ?? o.gz; o.gs = o.tgs ?? o.gs; o.ps = o.tps ?? o.ps; }
+    }
+    const to = last + 0.55, now = numbers();
+    end = at_once ? to : mix(end, to, k9); if (Math.abs(end - to) < 0.002) end = to;
+    hand = at_once ? now.all : toward(hand, now.all, dt * Math.max(24, Math.abs(now.all - hand) * 2.5));
+    feature = at_once ? now.with : toward(feature, now.with, dt * Math.max(24, Math.abs(now.with - feature) * 2.5));
+  }
+
+  /* A wall `v` days high, block by block, the top one as thin as the days left over. A new block falls the last bit. */
+  function wall(at, x, v, meshOf) {
+    const w = 0.6 * at.cube + 0.014, h = 0.55 * at.cube + 0.008;
+    const used = new Map();
+    for (let i = 0; i < v / BLOCK - 1e-6; i++) {
+      const share = Math.min(1, v / BLOCK - i), layer = Math.floor(i / ROW), y = layer * h, many = meshOf(i);
+      const last = used.get(many) || 0; used.set(many, last + 1);
+      many.add([x + (i % ROW - (ROW - 1) / 2) * w, y, at.z], 0, at.cube);
+      if (share < 1) {
+        const m = many.mesh.matrix.clone();
+        many.mesh.getMatrixAt(last, m);
+        const e = m.elements, f = Math.max(0.12, share);
+        e[1] *= f; e[5] *= f; e[9] *= f; e[13] = y + (e[13] - y) * f;
+        many.mesh.setMatrixAt(last, m);
       }
-      const wins = saved > 0;
-      svg.innerHTML = text(0, 18, "all by hand", "mute") + text(0, 42, `${custom} days`, "big")
-        + `<text class="end mute" x="398" y="18">with the feature</text><text class="end big${wins ? "" : " no"}" x="398" y="42">${days(custom - saved)} days</text>`
-        + text(200, 30, wins ? `saves ${days(saved)}` : saved < 0 ? `loses ${days(-saved)}` : "even", "say")
-        + `<path class="data" d="M${HOME} ${ROAD - 8}H398v16H${HOME}Z"/><path class="rest" d="M${HOME} ${ROAD}H398"/>`
-        + gravel + lanes + homes
-        + `<path class="top" d="M${HOME - 20} ${ROAD + 14}v-26l8 6v-6l8 6v-6l12 9v17Z"/>` + text(0, ROAD + 34, "team", "mute")
-        + (all ? text(65, FAR - 24, `gravel: ${CUSTOM} days each`, "mute") : "")
-        + text(65, 273, `paved: ${FIRST} days first, then ${CONFIG} each`, "mute")
-        + text(200, 297, from > MOST ? `does not pay within ${MOST} customers` : `pays from customer ${from}`, "say");
+    }
+    return Math.ceil(v / BLOCK / ROW - 1e-6) * h;
+  }
+
+  function show() {
+    road.begin(); for (let x = end - 0.4; x > HQ - 0.2; x -= 0.8) road.add([x, 0, 0], 0, 0.8); road.end();
+    cap.position.set(end + 0.4, 0, 0); cap.scale.setScalar(0.8);
+    stones.begin();
+    const off = houses.slice(0, n).filter((o) => !o.to).length, size = Math.min(1, 0.4 + 3.6 / Math.max(1, off));
+    houses.forEach((o, k) => {
+      const up = part(o.here, 0, 1), p = part(o.paved, 0, 1);
+      o.o.visible = up > 0.01;
+      if (!o.o.visible) return;
+      o.o.position.set(mix(o.gx, o.px, p), Math.sin(p * Math.PI) * 0.6, mix(o.gz, o.pz, p));
+      o.o.scale.setScalar(mix(o.gs, o.ps, p) * up);
+      // The track of a house off the road, from the team to its door.
+      const gravel = up * (1 - part(o.paved, 0, 0.5));
+      if (gravel < 0.01) return;
+      const a = [HQ + 0.3, -0.55], b = [o.gx, o.gz + 1.3], c = [o.gx, o.gz + 0.5 * o.gs + 0.04];
+      const at = (t) => [0, 1].map((i) => (1 - t) * (1 - t) * a[i] + 2 * t * (1 - t) * b[i] + t * t * c[i]);
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1]), many = Math.ceil(long / (0.2 * size));
+      for (let i = 0; i < many; i++) {
+        const t = (i + 0.5) / many, here = part(gravel * many - i, 0, 1);
+        if (!here) continue;
+        const [x, z] = at(t), [x2, z2] = at(Math.min(1, t + 0.02)), [x1, z1] = at(Math.max(0, t - 0.02));
+        stones.add([x, 0.002 + k * 0.0003 + (i % 2) * 0.0002, z], Math.atan2(x2 - x1, z2 - z1), size * here);
+      }
     });
+    stones.end();
+
+    const now = numbers(), at = world.canvas.clientWidth > 600 ? BESIDE : BEFORE, [left, right] = at.x;
+    const tanTo = FIRST / BLOCK + Math.round((1 - now.h) * n * CUSTOM / BLOCK);
+    byHand.begin(); built.begin(); setUp.begin(); custom.begin();
+    // On a phone walls of more than six rows get smaller blocks, so that they stay under the town.
+    const rows = Math.ceil(Math.max(hand, feature) / BLOCK / ROW), blocks = at === BEFORE ? { ...at, cube: at.cube * Math.min(1, 6.5 / Math.max(1, rows)) } : at;
+    const tall = [wall(blocks, left, hand, () => byHand), wall(blocks, right, feature, (i) => (i < FIRST / BLOCK ? built : i < tanTo ? custom : setUp))];
+    byHand.end(); built.end(); setUp.end(); custom.end();
+
+    outHand.textContent = hand === now.all ? days(now.all) : Math.round(hand);
+    outFeature.textContent = feature === now.with ? days(now.with) : Math.round(feature);
+    outNet.textContent = now.saved > 0 ? `saves ${days(now.saved)}` : now.saved < 0 ? `loses ${days(-now.saved)}` : "even";
+    outFrom.textContent = now.from > MOST ? "Never in 20" : `From no. ${now.from}`;
+  }
+
+  const words = () => {
+    const fits = chosen ? `${chosen.filter(Boolean).length} of ${n}` : `${fit.value}%`;
+    outN.textContent = n; outH.textContent = fits; fit.setAttribute("aria-valuetext", fits);
+    if (world.still.matches) move(0, true);
+    world.wake();
   };
-  const go = steps(root, (step) => { [count.value, fit.value] = STEPS[step]; draw(); });
+  const go = steps(root, (step) => { [count.value, fit.value] = STEPS[step]; n = +count.value; share = fit.value / 100; chosen = null; words(); });
   // The text follows what the reader sets.
-  const said = () => {
-    const pays = (CUSTOM - CONFIG) * fit.value / 100 * count.value > FIRST;
-    go((fit.value < 100 ? 2 : 0) + pays, true);
-    draw();
-  };
-  count.oninput = fit.oninput = said;
-  go(0);
+  const said = () => { const now = numbers(); go((now.h < 1 ? 2 : 0) + (now.saved > 0), true); words(); };
+  count.oninput = fit.oninput = () => { n = +count.value; share = fit.value / 100; chosen = null; said(); };
+  world.canvas.addEventListener("click", (e) => {
+    const what = world.under(e);
+    if (!what) return;
+    chosen = paves().slice(); const k = +what.slice(1); chosen[k] = !chosen[k]; said();
+  });
+  world.canvas.addEventListener("pointermove", (e) => { world.canvas.style.cursor = world.under(e) ? "pointer" : ""; });
+
+  go(0); move(0, true);
+  const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };
+  const frame = (dt) => { if (dt) move(dt); team.live(dt); show(); };
+  team.act("idle", 1);
+  world.play(frame);
+  root.toy = { world, state: () => ({ n, share, chosen, hand, feature, houses }), frame: (seconds = 1 / 60) => { run(seconds); frame(1 / 60); world.draw(); } };
 }

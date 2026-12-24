@@ -13,7 +13,7 @@ import bpy  # first: it brings bmesh
 import bmesh
 
 OUT, STRIP, DIR, PARTS = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
-FLAT = ("box", "machine", "conveyor", "scanner", "screen", "door", "catwalk", "structure", "top", "character", "crane")  # flat sides take a bevel, the round ones a subdivision
+FLAT = ("box", "machine", "conveyor", "scanner", "screen", "door", "catwalk", "structure", "top", "character", "crane", "building", "road", "path", "driveway")  # flat sides take a bevel, the round ones a subdivision
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 paint = bpy.data.materials.new("paint"); paint.use_nodes = True
@@ -35,13 +35,13 @@ def soften(o, swaps, file):
     for e in bm.edges: a = math.degrees(e.calc_face_angle(math.pi)); e[crease] = 0.85 if a > 62 else 0.35 if a > 50 else 0
     soft = bm.edges.layers.float.get("bevel_weight_edge") or bm.edges.layers.float.new("bevel_weight_edge"); ends = [f(v.co.x for v in bm.verts) for f in (min, max)]
     for e in bm.edges:  # a tile of a row stays sharp where the next one joins it, or every joint shows
-        joint = file.endswith("-middle") and any(all(abs(v.co.x - x) < 1e-3 for v in e.verts) for x in ends)
+        joint = file.endswith(("-middle", "road-straight")) and any(all(abs(v.co.x - x) < 1e-3 for v in e.verts) for x in ends)
         e[soft] = float(e.is_manifold and not joint and math.degrees(e.calc_face_angle(0)) > 28)
     for f in bm.faces: f.smooth = True
     bm.to_mesh(me); bm.free()
     if me.attributes.get("custom_normal"): me.attributes.remove(me.attributes["custom_normal"])
     if flat:
-        m = o.modifiers.new("soft", "BEVEL"); m.width = 0.014 if file.startswith("character") else 0.022; m.segments = 3; m.limit_method = "WEIGHT"; m.use_clamp_overlap = True
+        m = o.modifiers.new("soft", "BEVEL"); m.width = 0.014 if file.startswith("character") else 0.022; m.segments = 2 if file.startswith("building") else 3; m.limit_method = "WEIGHT"; m.use_clamp_overlap = True
     else:
         m = o.modifiers.new("soft", "SUBSURF"); m.levels = 2; m.uv_smooth = "PRESERVE_BOUNDARIES"
     o.modifiers.move(len(o.modifiers) - 1, 0)

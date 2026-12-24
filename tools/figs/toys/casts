@@ -2,3 +2,6 @@ factory factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 machin
 robot people kits/people robot=character-robot@idle,interact-right,emote-yes,emote-no,holding-both
 worker people kits/people worker=character-worker:3.2>1.2,1.2>13.3@idle,holding-both,pick-up,interact-right
 kv factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 belt-end=conveyor-long-sides-part-end:1.3>3.3 machine-window arrow=arrow-basic-rounded:11.1>7.1 box=box-small box-checked=box-small:11.2>9.2,15.2>3.1
+roads-town suburb kits/suburb house-a=building-type-a house-q=building-type-q:1.1>2.1 house-o=building-type-o hq=building-type-k stones=path-stones-long tree=tree-small
+roads-street streets kits/streets road=road-straight road-end=road-end-round
+roads-days factory kits/factory day=box-small day-setup=box-small:11.2>9.2,15.2>3.1 day-build=box-small:11.2>7.1,15.2>6.1
