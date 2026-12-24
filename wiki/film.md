@@ -12,13 +12,14 @@ A film is a 3D animation in one HTML file, `docs/assets/films/NAME.html`, with e
 `hero: NAME` shows its first picture and a start button. `docs/javascripts/scene-film.js` then loads the film into a frame.
 `overrides/partials/scenes/NAME.html` holds the button, the bar under the picture and the text of every step.
 
-The one film, `b12x`, comes from `templates/scene-blender` of the `engineer-deck` repo: `web/build.sh OUT` writes the file.
-Change it there, since the same film runs in Wayne's talk.
+The one film, `b12x`, comes from `templates/scene-blender` of the `engineer-deck` repo: `web/build.sh OUT site` writes the file.
+`site` sets its words in Mulish and Marcellus; without it they get the talk's font. Change the film there, since the same one
+runs in Wayne's talk.
 
 ## What a film offers the page
 
 `window.film` has `next()`, `back()`, `start()`, `steps` and `step`, and the window gets the event `step` when the step changes. Inside a frame
-a tap goes to the next step at once and the page keys stay with the page.
+a tap goes to the next step at once, the old picture dissolves into the new one, and the page keys stay with the page.
 
 ## Sub-features
 

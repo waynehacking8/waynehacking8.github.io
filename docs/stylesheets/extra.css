@@ -38,6 +38,7 @@
   --md-text-font: "Mulish", "Avenir Next", "Segoe UI", "Helvetica Neue", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --pb-head-font: "PB Digits", "Marcellus", Optima, Georgia, "PingFang TC", "Microsoft JhengHei", serif;
   --pb-ui-font: var(--md-text-font);
+  --pb-label: 0.8rem; --pb-label-small: 0.72rem;  /* a name in a picture and the line under it: the toys, the climb */
   --md-code-font: var(--pb-mono);
 }
 /* ---------- light ---------- */
@@ -945,11 +946,11 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .climb__flag i::after { content: ""; position: absolute; left: 0; top: 0; width: 0.95rem; height: 0.62rem; background: #b14a30; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .md-typeset .climb__flag span {
   position: absolute; left: 50%; bottom: 2.2rem; transform: translateX(-50%);
-  color: var(--pb-ink); font-size: 0.75rem; font-weight: 400; line-height: 1.2; white-space: nowrap;
+  color: var(--pb-ink); font: 600 var(--pb-label)/1.25 var(--md-text-font); white-space: nowrap;
   opacity: 0; transition: opacity 0.6s var(--ease), color 0.3s var(--ease);
   -webkit-text-stroke: 0.25rem color-mix(in srgb, var(--pb-page) 88%, transparent); paint-order: stroke fill;
 }
-.md-typeset .climb__flag b { color: #b14a30; font-weight: 600; }
+.md-typeset .climb__flag b { color: var(--pb-link); font-weight: 600; }
 .climb__flag.is-named i { height: 1.8rem; }
 .climb__flag.is-named { pointer-events: auto; }
 .climb__flag.is-named span { opacity: 1; }
@@ -983,7 +984,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .md-content .md-typeset .climb__still { width: 114%; max-width: none; margin-left: -7%; }
   .climb__steps { width: 100%; margin: 0; order: -1; }
   .climb__steps button { flex: 1; }
-  .md-typeset .climb__flag span { font-size: 0.62rem; }
+  :root { --pb-label: 0.7rem; --pb-label-small: 0.62rem; }
 }
 
 /* An opening picture built of toys (toys.js): a wide canvas, its labels in HTML. */
@@ -993,7 +994,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 @media (min-width: 760px) { .md-content .md-typeset .pb-main--post > .scene--toy.is-live { margin-inline: calc(50% - 50vw + max(1.6rem, 50vw - 31rem)); } }
 .toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }  /* a shadow fades out at the edge */
 .toy__notes { position: absolute; inset: 0; pointer-events: none; }
-.toy__notes span { position: absolute; transform: translate(-50%, -100%); color: var(--pb-ink); font-size: 0.8rem; font-weight: 600; line-height: 1.25; text-align: center; white-space: nowrap; }
+.toy__notes span { position: absolute; transform: translate(-50%, -100%); color: var(--pb-ink); font: 600 var(--pb-label)/1.25 var(--md-text-font); text-align: center; white-space: nowrap; }
 .toy__notes .toy__below { transform: translate(-50%, 0); }
 .toy__notes .toy__hot { color: var(--pb-link); }
 .toy__notes .toy__late, .toy__notes .toy__late small { color: var(--pb-link); }
@@ -1001,11 +1002,9 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-content .md-typeset .scene--toy dl > div { margin: 0; }
 .md-content .md-typeset .scene--toy dt { color: var(--pb-muted); font-weight: 400; font-size: 0.8rem; }
 .md-content .md-typeset .scene--toy dd { margin: 0; white-space: nowrap; font: 400 1.35rem/1.3 var(--pb-head-font); }
-.toy__notes small { color: var(--pb-muted); font-size: 0.72rem; font-weight: 400; }
+.toy__notes small { color: var(--pb-muted); font-size: var(--pb-label-small); font-weight: 400; }
 @media (max-width: 759px) {
   .toy { aspect-ratio: auto; height: min(86vw, 39svh); margin: 0 -0.6rem; }
   .md-content .md-typeset .scene--toy dl { gap: 1.8rem; margin: 0.3rem 0; }
   .md-content .md-typeset .scene--toy dd { line-height: 1.15; }
-  .toy__notes span { font-size: 0.7rem; }
-  .toy__notes small { font-size: 0.62rem; }
 }

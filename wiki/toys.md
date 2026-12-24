@@ -41,6 +41,11 @@ WORK is a folder outside the repo:
 
 ## Gotchas
 
+- `world.say(key, words, at, kind)` names a part, in the pattern of the KV cache picture: a name of one to three words in clear
+  space over the part, `<small>` with its number under the name, `toy__late` or `toy__hot` (rust) for what goes wrong, and the
+  handle's own value under the handle. Only that one moves, with the finger. A result goes into the `dl` below the canvas.
+- All labels, the names on the climb too, share `--pb-label` and `--pb-label-small` in `extra.css`. A scene sets no font, size
+  or color of its own. The scenes check holds the style, the fonts and clear ground under every label.
 - `NAME-middle` tiles of a belt get no bevel where they meet, or a joint shows.
 - Faces look towards the reader: a block in a hand must not hide one.
 - A dragged part moves by as much as the finger does. Setting it to the finger makes it jump.
