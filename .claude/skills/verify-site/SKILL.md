@@ -17,7 +17,7 @@ its wiki page or stands on it under `checks`.
 ```
 
 It builds, serves, drives and cleans up by itself. A failed check says what it saw and, where the behaviour follows a
-standard, which one. Run one at a time: `peaks` measures frame rates. CI runs the same command in Chromium and WebKit.
+standard, which one. Run one at a time: `peaks` measures frame rates. CI runs the others in Chromium and WebKit before a deploy; `peaks` has only this Mac.
 
 ## Look at a build yourself
 

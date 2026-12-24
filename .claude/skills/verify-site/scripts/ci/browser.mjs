@@ -11,6 +11,13 @@ const forWebkit = (page) => {
     "Emulation.clearDeviceMetricsOverride": () => {},
     "Emulation.setEmulatedMedia": ({ features }) => page.emulateMedia({ reducedMotion: features[0]?.value || "no-preference" }),
     "Page.addScriptToEvaluateOnNewDocument": ({ source }) => page.addInitScript(source),
+    // WebKit has no switch for it, so the server's answer forbids every script.
+    "Emulation.setScriptExecutionDisabled": ({ value }) => value
+      ? page.route((url) => url.pathname.endsWith("/"), async (route) => {
+        const answer = await route.fetch();
+        await route.fulfill({ response: answer, headers: { ...answer.headers(), "content-security-policy": "script-src 'none'" } });
+      })
+      : page.unrouteAll(),
   };
   return async (name, given) => {
     if (!said[name]) throw new Error(`${name} has no counterpart for WebKit in ci/browser.mjs`);
@@ -20,7 +27,8 @@ const forWebkit = (page) => {
 
 export const taskSpace = async () => {
   const browser = phone ? await webkit.launch() : await chromium.launch({ channel: "chromium" });
-  const context = await browser.newContext(phone ? devices["iPhone 13"] : {});
+  // With a viewport of its own Playwright puts its size back at every screenshot.
+  const context = await browser.newContext(phone ? devices["iPhone 13"] : { viewport: null });
   const open = async () => {
     const page = await context.newPage();
     if (phone) return Object.assign(page, { cdp: forWebkit(page) });

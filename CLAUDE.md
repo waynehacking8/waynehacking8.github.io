@@ -22,7 +22,7 @@ What holds each rule:
 | A picture, a bar, a filter does what its page says | the check of its name in `check.sh` |
 | Text of posts: English, no dashes, no stock phrases, sound Markdown | `tests/test_post_*.py`, `tests/test_style_check.py` |
 | No unused file, no px sizes | `tests/test_assets.py`, `tests/test_css_units.py` |
-| Nothing unchecked is published, and what is live is what was built | `.github/workflows/deploy.yml` |
+| A build that fails a check is not published, and what is live is what was built. The turning mountain (`peaks`) is the exception: only the Mac can check it | `.github/workflows/deploy.yml` |
 
 A mistake that can come back becomes a check in one of these, proven by planting it once. A line of prose is for what no
 program can hold:

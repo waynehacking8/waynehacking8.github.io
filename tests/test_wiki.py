@@ -12,6 +12,8 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / "wiki"
 SKILL = ".claude/skills/verify-site"
+# Left out of deploy.yml on purpose, wiki/upkeep.md says why.
+ELSEWHERE = {("chromium", "peaks"), ("webkit", "peaks"), ("webkit", "readability")}
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 
@@ -45,6 +47,13 @@ class Wiki(unittest.TestCase):
         checks = {f for f in self.files if fnmatch(f, "tests/test_*.py")
                   or f.startswith(f"{SKILL}/scripts/") and f.count("/") == 4 and f.endswith((".mjs", ".py"))}
         self.assertEqual(named, checks, "the checks on the pages and those in the repo differ")
+
+    def test_every_browser_check_runs_before_a_deploy(self):
+        jobs = yaml.safe_load((ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8"))["jobs"]
+        runs = {(m["browser"], f) for m in jobs["check"]["strategy"]["matrix"]["include"] for f in m["features"].split()}
+        there = {Path(f).stem for f in self.files if fnmatch(f, f"{SKILL}/scripts/*.mjs") and f.count("/") == 4}
+        want = {(b, f) for b in ("chromium", "webkit") for f in there} - ELSEWHERE | {("chromium", "outside")}
+        self.assertEqual(runs, want, "the matrix in deploy.yml and the checks in the repo differ")
 
     def test_the_index_lists_every_page(self):
         listed = re.findall(r"^- \[[^\]]+\]\(([^)]+)\): \S", (WIKI / "README.md").read_text(encoding="utf-8"), re.M)

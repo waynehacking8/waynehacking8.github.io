@@ -27,8 +27,10 @@ checks:
   and cleans up. On the Mac ego-browser drives it; elsewhere the Playwright browsers of the skill's `scripts/ci/` do
   (`BROWSER=chromium` or `webkit`). How to use it by hand: the skill verify-site.
 - A push to main, a pull request, a run by hand on any branch and the hourly run all go through deploy.yml. A commit that is not
-  live yet has to pass `check.sh` in Chromium and WebKit; one that is live passed already, so the hourly run only brings the
-  upstream counts up to date. Only main is published.
+  live yet has to pass the checks in Chromium and in WebKit, the engine of Safari; one that is live passed already, so the
+  hourly run only brings the upstream counts up to date. Only main is published.
+- `peaks` runs on the Mac only: GitHub's machines have no graphics chip and draw the turning mountain once a second.
+  `readability` measures type, which is the same in both engines, so it runs in Chromium only.
 - GitHub's own cron fires a few times a day, so the hourly run comes from a Cloudflare Worker (the dispatcher in the tools
   of the my-pull-requests repo) as `workflow_dispatch`. Its token expires 2027-11-06; the renewal is in that README.
 - `/build.json` says which commit and which run the live site shows (`hooks/build.py`). The deploy reads it back, because
