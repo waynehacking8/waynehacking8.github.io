@@ -3,6 +3,7 @@ description: "MiniMax's MFlashKV keeps sparse attention KV on a remote SSD pool 
 date: "2026-12-08"
 updated: "2026-12-10"
 language: "en"
+hero: mflashkv
 image: "https://wayne.is-a.dev/assets/blog/mflashkv/cover-minimax.png"
 tags:
   - Architecture
@@ -12,16 +13,16 @@ tags:
 
 # MFlashKV: two-layer lookahead and KV on remote SSDs
 
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/mflashkv/fig_window.svg" alt="Decode timeline for one offloaded layer: without lookahead the SSD read sits before attention; with a two-layer lookahead the indexer runs beside layer l-2's MoE and the read overlaps layer l-1" loading="eager" decoding="async">
-  <figcaption>Where the KV read lands, with and without lookahead<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span>Wayne, after Figure 8 of the MFlashKV paper</span></figcaption>
-</figure>
-
 An agent that waits for a tool must keep its session's KV cache, or the next turn recomputes the whole history. In MiniMax's DeepSWE traces, a two-machine serving unit holds thousands of such sessions, which take 9.4 to 21.9 TB of KV. That is several times the unit's host memory and far more than its GPU memory[^paper]. A remote SSD pool is the only tier that fits, but one remote read takes tens of microseconds and each layer needs hundreds. MiniMax's MFlashKV closes that gap with a model that picks its blocks two layers early and a GPU that issues the NVMe (flash-drive interface) reads over RDMA (remote memory access). This post follows that chain of problems and fixes, and every number in it follows the paper.
 
 **Follows:** [the animated walkthrough by 轩辕的编程宇宙](https://www.youtube.com/watch?v=jlzn0KLOFik) (Chinese, 22 min)[^video]
 
 **Sources:** the MFlashKV paper and repo[^paper][^repo] | the Janus paper[^janus] | SGLang (LLM serving engine) HiCache[^hicache] | HiSparse[^hisparse] | LMCache docs[^lmcache] | SPDK (user-space NVMe toolkit) docs[^spdk]
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/mflashkv/fig_window.svg" alt="Decode timeline for one offloaded layer: without lookahead the SSD read sits before attention; with a two-layer lookahead the indexer runs beside layer l-2's MoE and the read overlaps layer l-1" loading="lazy" decoding="async">
+  <figcaption>Where the KV read lands, with and without lookahead<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span>Wayne, after Figure 8 of the MFlashKV paper</span></figcaption>
+</figure>
 
 ## The whole chain at a glance
 

@@ -3,6 +3,7 @@ description: "A walkthrough of the Thinking Machines Lab Inkling 975B architectu
 date: "2026-07-20"
 updated: "2026-12-15"
 language: "en"
+hero: inkling
 image: "https://wayne.is-a.dev/assets/blog/inkling-cover.png"
 tags:
   - Architecture
@@ -12,14 +13,14 @@ tags:
 
 # Inkling 975B: How 5:1 Hybrid Attention Reallocates Compute
 
-<figure class="pb-article-hero">
-  <img src="/assets/blog/inkling-cover.png" width="1200" height="630" alt="Official launch key visual for Thinking Machines Lab Inkling" loading="eager" decoding="async">
-  <figcaption>Official launch key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://thinkingmachines.ai/news/introducing-inkling/">Source: Thinking Machines Lab</a></span></figcaption>
-</figure>
-
 A 975B model with a 1M-token window has two costs to control: attention over long sequences and compute per token. On July 15, 2026, Thinking Machines Lab released its first open-weight model, **Inkling**. It has 975B total parameters and activates 41B per token. It supports up to 1M tokens of context and was pretrained on 45T text, image, audio and video tokens. The lab positions it as a natively multimodal base model meant for fine-tuning. It uses sparse activation and hybrid attention to keep inference cost under control.[^inkling-release][^inkling-card]
 
 This post follows the architecture from attention to the multimodal input. On the way it covers position encoding, local mixing, the mixture of experts and the optimizer. It separates what the lab published from what I infer, and it ends with exercises on the numbers.
+
+<figure class="pb-article-hero">
+  <img src="/assets/blog/inkling-cover.png" width="1200" height="630" alt="Official launch key visual for Thinking Machines Lab Inkling" loading="lazy" decoding="async">
+  <figcaption>Official launch key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://thinkingmachines.ai/news/introducing-inkling/">Source: Thinking Machines Lab</a></span></figcaption>
+</figure>
 
 ## Architecture at a glance
 

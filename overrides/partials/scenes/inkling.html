@@ -1,0 +1,25 @@
+{# Opening picture of the Inkling post (front matter `hero: inkling`), drawn by javascripts/scene-inkling.js. #}
+<figure class="scene scene--inkling" data-scene="/javascripts/scene-inkling.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 286" font-size="14" role="group" aria-label="A line of text with an old fact on it, and six attention layers below. Local layers reach back one window at a time, a global layer reaches the fact in one leap. Each square shows how much score work its layer does."></svg>
+    <div class="scene__try">
+      <label>Window <b data-size>1/10 of the text</b><input type="range" min="0" max="8" step="1" value="3"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Can the newest token see an old fact?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Six global layers see everything</p><p>Every token scores all tokens before it, so the old fact is one leap away. The score work grows with the square of the text length.</p></li>
+      <li><p class="scene__title">A window reaches in hops</p><p>A local layer looks back one window. The next layer builds on what the last one gathered, so reach grows one window a layer.</p></li>
+      <li><p class="scene__title">A far fact stays out of sight</p><p>Six local layers reach six windows and stop there. The work is small, and the old fact never arrives.</p></li>
+      <li><p class="scene__title">One global layer in six</p><p>Inkling keeps five local layers and one global one. The fact is back in sight for a quarter of the work, at this window.</p></li>
+      <li><p class="scene__title">Longer text, closer to one sixth</p><p>With the text 100 windows long the six layers pay 17.5%. The global layer keeps them above one sixth.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Pull the fact, tap a layer to switch it, or change the window. Reach shows what can flow in, and work counts attention scores only, by the formula below. The window widths are examples.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>
