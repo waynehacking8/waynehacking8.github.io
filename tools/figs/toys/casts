@@ -16,3 +16,14 @@ lock-robot people kits/people runner=character-robot@idle,walk,emote-yes,emote-n
 boundaries factory kits/factory gate=lever-single:1.3>13.3 arm=robot-arm-a:5.3>13.2 store=button-floor-square:13.3>13.2 box=box-small box-checked=box-small:11.2>9.2,15.2>3.1 screen=screen-panel-wide:5.3>15.3 fence=structure-yellow-short secret=screen-small:5.3>3.3 pipe=pipe-large-valve:3.3>11.1 cone=cone
 courier people kits/people courier=character-robot@idle,walk,holding-both,emote-no,interact-right
 frame factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 belt-end=conveyor-long-sides-part-end:1.3>3.3 machine-window pad=button-floor-square:13.3>13.2 box=box-small box-checked=box-small:11.2>9.2,15.2>3.1 box-over=box-small:11.2>9.3 cone=cone note=screen-small:5.3>3.3,7.3>9.2 lines=indicator-special-lines:12.3>7.3 key=lever-single:1.3>13.3
+expert-a people kits/people expert-a=character-female-a:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-b people kits/people expert-b=character-male-a:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-c people kits/people expert-c=character-female-b:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-d people kits/people expert-d=character-male-b:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-e people kits/people expert-e=character-female-c:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-f people kits/people expert-f=character-male-c:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-g people kits/people expert-g=character-female-d:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+expert-h people kits/people expert-h=character-male-d:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,interact-right
+idle-talk people kits/people luggage=item-luggage-upright:1.1>7.1
+experts factory kits/factory gpu=button-floor-square:13.3>3.1 host=button-floor-square:13.3>11.1 gone=button-floor-square:13.3>7.1 wall=warning-orange:7.1>15.1 cog=cog-a grip=arrow-basic-rounded:11.1>7.1 kvbox=box-small token=box-small:11.2>9.2,15.2>9.2
+inkling factory kits/factory beam=button-floor-square:13.3>5.1

@@ -56,5 +56,6 @@ WORK is a folder outside the repo:
 - `NAME-middle` tiles of a belt get no bevel where they meet, or a joint shows.
 - Faces look towards the reader: a block in a hand must not hide one.
 - A dragged part moves by as much as the finger does. Setting it to the finger makes it jump.
+- One animated character to a GLB: two in one file clash over the names of their bones, and their movements break.
 - A device that cannot keep up gets fewer pixels, then a coarser contact shadow; the scene itself never changes.
 - Run one Blender render at a time on this Mac.
