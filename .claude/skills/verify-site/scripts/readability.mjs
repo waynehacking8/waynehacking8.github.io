@@ -200,7 +200,7 @@ const audit = async (page, width, left) => {
       const box = bar.querySelector("details"), list = box.querySelector(".pb-bar__fold");
       // A busy computer draws the bar late, so wait for it instead of a fixed time.
       const nameless = () => !bar.querySelector(".pb-bar__n").textContent && bar.querySelector(".pb-bar__t").textContent === "Contents";
-      for (let i = 0; i < 20 && nameless(); i++) await new Promise((r) => setTimeout(r, 100));
+      for (let i = 0; i < 100 && nameless(); i++) await new Promise((r) => setTimeout(r, 100));
       if (nameless()) add("barNamesNothing", "at 0.9");
       box.open = true;
       const b = list.getBoundingClientRect();

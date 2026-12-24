@@ -16,18 +16,35 @@ const tab = (page) => {
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
   const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
-  const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1 || document.querySelector(".scene.is-live .toy span"));
+  const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1 || document.querySelector(".scene.is-live")?.toy);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
   const state = () => page.evaluate(() => {
     const root = document.querySelector(".scene"), svg = root.querySelector("svg, .toy"), box = svg.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
-    const words = [...svg.querySelectorAll("text, span"), ...root.querySelectorAll(".scene--toy dd")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
+    const words = [...svg.querySelectorAll("text, span"), ...root.querySelectorAll(".scene--toy dl > div")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
+    const parts = () => root.toy.world.scene.children.map((o) => [...o.position, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
+    // Each label with its place, its style, and the share of its ground that a model covers.
+    const labels = () => {
+      const { world } = root.toy, gl = world.canvas.getContext("webgl2"), all = [...svg.querySelectorAll(".toy__labels span")], c = world.canvas.getBoundingClientRect(), k = world.canvas.width / c.width;
+      world.draw();
+      return all.filter((n) => !n.classList.contains("is-off")).map((n) => {
+        const b = n.getBoundingClientRect(), css = getComputedStyle(n), w = Math.round(b.width * k), h = Math.round(b.height * k), px = new Uint8Array(4 * w * h);
+        gl.readPixels(Math.round((b.left - c.left) * k), Math.round((c.bottom - b.bottom) * k), w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        let on = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] + px[i + 1] + px[i + 2] < 560) on++;
+        return { words: n.textContent, at: [n.style.left, n.style.top].join(), style: [css.fontFamily, css.fontSize, css.fontWeight, css.color].join(), covers: +(on / w / h).toFixed(2) };
+      });
+    };
     const over = [];
+    // Every word of the picture and beside it is set in one of the site's two fonts, and that font has arrived.
+    const own = [...root.querySelectorAll("*")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && e.getClientRects().length).flatMap((e) => {
+      const css = getComputedStyle(e), family = css.fontFamily.split(",").map((f) => f.replace(/"/g, "").trim()).find((f) => f !== "PB Digits");
+      return ["Mulish", "Marcellus"].includes(family) && document.fonts.check(`${css.fontWeight} 16px "${family}"`) ? [] : [`${family}: ${e.textContent.trim().slice(0, 30)}`];
+    });
     words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
     return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
-      picture: svg.innerHTML, words: words.map((w) => w.words).join(" | "), over, out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words),
+      picture: root.toy ? parts() : svg.innerHTML, own, labels: root.toy ? labels() : null, words: words.map((w) => w.words).join(" | "), over, out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words),
       drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
   });
   const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".scene input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
@@ -57,11 +74,11 @@ const tab = (page) => {
       check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
       await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
     } },
-    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["kept 5 minutes", "$12,000", "about $59,000"], ["kept 31 minutes", "$76,000"], ["kept a day", "$3.5 million"]], async own() {
+    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["$12,000", "about $59,000"], ["$76,000"], ["$3.5 million"]], async own() {
       const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
       const seen = [await late()]; await next(); seen.push(await late()); await next(); seen.push(await late());
       check("kv: 3, 2 and 0 sessions come back too late", String(seen) === "3,2,0", seen);
-      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("kept a day") && await late() > 0, s.words);
+      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("$3.5 million") && await late() > 0, s.words);
       await pull("end", 0, 0); check("kv: taking hold of the belt alone changes nothing", (await state()).words === s.words, (await state()).words);
     } },
     { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
@@ -129,10 +146,10 @@ const tab = (page) => {
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }
     } },
-    { post: "poteto-software-factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
-      const own = ".scene__try button", merged = (s) => +s.words.match(/merged (\d+)/)[1];
-      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /\d\d waiting for you/.test(s.words), s.words);
-      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
+    { post: "poteto-software-factory", steps: 4, has: [["Waiting", "Merged"], ["Waiting", "Merged"], ["Waiting", "Merged"], ["Waiting", "Merged"]], async own() {
+      const own = ".scene__try button", merged = (s) => +s.words.match(/Merged(\d+)/)[1], waits = (s) => +s.words.match(/Waiting for you(\d+)/)[1];
+      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && waits(s) > 9, s.words);
+      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && waits(s) < 2 && merged(s) > alone, s.words);
     } },
     { post: "pentest-intro", steps: 5, has: [["may be exposed?", "nothing proven yet", "not in scope"], ["gets in", "proven: it can be read"], ["403", "403, not yet retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
       const [door, owner] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
@@ -235,6 +252,12 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
     check(`${at}: every step has its own picture`, new Set(seen.map((s) => s.picture)).size === steps, `${new Set(seen.map((s) => s.picture)).size} of ${steps}`);
     check(`${at}: the buttons stay in place`, new Set(seen.map((s) => s.steps)).size === 1, seen.map((s) => s.steps));
     check(`${at}: drawing, text and buttons fit one screen`, seen.every((s) => s.drawing > 200 && s.foot <= h), seen.map((s) => [s.drawing, s.foot]));
+    if (seen[0].labels) {
+      const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key])).size;
+      check(`${at}: the labels share one style and stay in place`, by("style") === 1 && new Set(all.map((l) => l.words + l.at)).size === by("words"), all.map((l) => [l.words, l.at, l.style]));
+      check(`${at}: no label lies on a model`, all.every((l) => l.covers < 0.05), all.filter((l) => l.covers >= 0.05).map((l) => [l.words, l.covers]));
+    }
+    check(`${at}: every word is in the site's fonts`, seen.every((s) => !s.own.length), seen.flatMap((s) => s.own));
     check(`${at}: nothing runs off the page or over other words`, seen.every((s) => s.wide <= 0 && !s.out.length && !s.over.length), seen.map((s) => [s.wide, s.out, s.over]));
     if (has && w === 1470) check(`${name}: every step says the post's numbers`, has.every((words, i) => words.every((x) => seen[i].words.includes(x))), seen.map((s) => s.words));
   }
@@ -247,11 +270,13 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
   await drawn();
   await page.evaluate(() => {
     window.__frames = new Set(); const svg = document.querySelector(".scene :is(svg, .toy)");
-    new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
+    if (svg.localName === "svg") new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
     // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
     const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
     performance.now = () => from + (now() - from) / 10;
-    window.requestAnimationFrame = (draw) => frame(() => draw(performance.now()));
+    // A toy moves on its canvas, so its pictures are told apart by where its parts stand.
+    const toy = document.querySelector(".scene").toy, parts = () => toy.world.scene.children.map((o) => [...o.position, ...o.rotation, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
+    window.requestAnimationFrame = (draw) => frame(() => { draw(performance.now()); if (toy) window.__frames.add(parts()); });
     document.querySelector(".scene [data-next]").click();
   });
   // A jump is one or two pictures at any speed.

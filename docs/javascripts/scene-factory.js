@@ -20,8 +20,8 @@ const MOST = HEAP.length;
 const arc = (a, b, k, high) => a.map((v, i) => mix(v, b[i], k) + (i === 1 ? high * Math.sin(k * Math.PI) : 0));
 
 export async function mount(root) {
-  const rate = root.querySelector("input"), out = root.querySelector("[data-rate]"), own = root.querySelector("[aria-pressed]");
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 26], at: [-0.12, 0.72, -0.2], wide: 12.1 } : { from: [30, 32], at: [0, 0.7, -0.3], wide: 11 }, { cast: ["/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
+  const rate = root.querySelector("input"), out = root.querySelector("[data-rate]"), own = root.querySelector("[aria-pressed]"), waits = root.querySelector("[data-waits]"), merged = root.querySelector("[data-merged]");
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 26], at: [0.12, 0.72, -0.2], wide: 12.5 } : { from: [30, 32], at: [0.15, 0.8, -0.3], wide: 11.5 }, { cast: ["/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
   const belt = world.many("belt", 15); belt.begin(); for (let i = 0; i < 15; i++) belt.add([START + i / 2, 0, 0]); belt.end();
   const press = world.put("piston-thin-round", [-4.95, 1.62, 0.35], { scale: 0.95 }), arch = world.put("scanner-low", [-4.95, 0, 0.35], { scale: 1.45 }), button = world.put("button-floor-round", [-4.95, 0, 0.35], { scale: 2, tap: "trigger" });
   press.rotation.x = Math.PI;
@@ -29,6 +29,8 @@ export async function mount(root) {
   const gate = world.put("scanner-high", [GATE, 0, 0], { tap: "gate" }); world.put("machine-fortified", [END, 0, 0]);
   const agent = world.actor("robot", [-3.72, 0, 0.42], { turn: 1.15, scale: 1.6, tap: "agent" }), you = world.actor("worker", [YOU, 0, -1.12], { scale: 1.75 });
   const open = world.many("box", MOST + 40), sound = world.many("box-checked", 40);
+  world.label("trigger", [-4.95, 2.35, 0.1]); world.label("agent", [-3.72, 0, 0.95], { under: true }); world.label("you", [YOU, 1.62, -1.12]); world.label("merged", [END, 1.56, -0.3]);
+  const checked = world.label("checks itself", [GATE + 0.75, 1.5, -0.7]);
   let often = 0, checks = 0, s;
   const clear = () => { s = { t: 0, next: 0.2, runs: [], heap: 0, hand: null, merged: 0, push: 0, gate: checks, auto: +(often > 0), belt: 0 }; };
   const begin = () => { s.runs.push({ born: s.t, x: START }); s.push = 1; };
@@ -50,7 +52,7 @@ export async function mount(root) {
     else if (s.heap) { s.heap--; s.hand = { k: 0, from: HEAP[Math.min(s.heap, MOST - 1)] }; }
   }
 
-  const HOLD = [YOU - 0.02, 0.62, -0.62];
+  const HOLD = [YOU - 0.02, 0.44, -0.6];
   function show() {
     const last = s.runs.reduce((a, r) => Math.max(a, r.born), -9), work = Math.min(1, (s.t - last) / WORK), busy = Math.sin(work * Math.PI);
     open.begin(); sound.begin();
@@ -73,14 +75,8 @@ export async function mount(root) {
     const a = part(s.auto, 0, 1), hit = part(s.push, 0, 1); press.visible = arch.visible = a > 0.01;
     arch.position.y = (a - 1) * 1.7; press.position.y = 1.5 + (a - 1) * 1.7; for (const j of ["arm", "top"]) press.slide(j, "y", hit * 0.23);
     button.slide("button", "y", -0.045 * hit);
-    const g = part(s.gate, 0, 1); gate.visible = g > 0.01; gate.position.y = (g - 1) * 1.4;
-    world.say("trigger", often ? "trigger" : "you ask", [-4.95, often ? 1.85 : 1.1, 0.1]);
-    world.say("agent", "agent", [-3.72, 0, 0.95], "toy__below");
-    world.say("gate", g > 0.9 ? "checks itself" : "", [GATE + 0.75, 1.5, -0.7]);
-    world.say("you", "you", [YOU, 1.62, -1.12]);
-    const top = HEAP.slice(0, s.heap).reduce((h, q) => Math.max(h, q.at[1]), 0);
-    world.say("heap", s.heap > 1 ? `${s.heap} waiting for you` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
-    world.say("merged", `merged ${s.merged}`, [END, 1.56, -0.3]);
+    const g = part(s.gate, 0, 1); gate.visible = g > 0.01; gate.position.y = (g - 1) * 1.4; checked.show(g > 0.9);
+    waits.textContent = s.heap; merged.textContent = s.merged; waits.classList.toggle("is-hot", s.heap > 1);
   }
   const words = () => { rate.value = often; out.textContent = RATE[often][0]; rate.setAttribute("aria-valuetext", RATE[often][0]); own.setAttribute("aria-pressed", !!checks); world.wake(); };
   const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };
