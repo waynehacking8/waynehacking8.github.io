@@ -42,17 +42,19 @@ The lab has published only the architecture ratio and benchmarks so far, with no
 
 ### Writing the 5:1 saving as a cost formula
 
-Let the sequence length be $n$ and the sliding-window width $w$. The estimate assumes $w$ is fixed and ignores head dimension and constants. The score computation of one global attention layer is about $n^2$, and a local layer is about $nw$. For a group of six layers:
+Let the sequence length be $n$ and the sliding-window width $w$. The estimate counts attention scores for the newest token, at the end of the sequence, with $w$ fixed and $w \le n$. A global layer scores that token against $n$ positions, and a local layer against $w$. For a group of six layers:
 
 $$
-C_{\text{Inkling}} \propto 5nw+n^2,
+C_{\text{Inkling}} \propto 5w+n,
 \qquad
 \frac{C_{\text{Inkling}}}{C_{\text{all-global}}}
-=\frac{5nw+n^2}{6n^2}
+=\frac{5w+n}{6n}
 =\frac{1}{6}+\frac{5w}{6n}.
 $$
 
-When $n \gg w$, the attention-score term approaches one sixth of six global layers, and it never drops to zero. The global layer still costs $O(n^2)$. End-to-end latency also includes the QKV projections, MoE, communication and memory movement, so the formula does not mean the whole model gets six times faster.
+Summed over every token of a causal sequence, a global layer computes about $n^2/2$ scores and a local layer about $nw-w^2/2$, so the share is somewhat higher: $\frac{1}{6}+\frac{5}{6}\left(\frac{2w}{n}-\frac{w^2}{n^2}\right)$. At $n=10w$ that is 32.5%, against 25% for the newest token.
+
+When $n \gg w$, both shares approach one sixth of six global layers, and they never drop to zero. Over the whole sequence the global layer still costs $O(n^2)$. End-to-end latency also includes the QKV projections, MoE, communication and memory movement, so the formula does not mean the whole model gets six times faster.
 
 ## Relative position embeddings replace RoPE
 
@@ -109,13 +111,13 @@ The lab says pretraining started from scratch. For post-training, the initial SF
 
 ## Exercises
 
-1. With sliding-window width $w$ and sequence length $n=100w$, what share of the all-global attention-score cost does one Inkling group of six layers pay? Use the formula above.
+1. With sliding-window width $w$ and sequence length $n=100w$, what share of the all-global attention-score cost does one Inkling group of six layers pay for the newest token? Use the first formula above.
 2. What share of the 975B parameters is active per token? How many experts take part in one token's MoE output, counting shared experts?
 3. Compute the weight memory of 975B parameters at 8 bits each, and the BF16 weight memory of only the 41B active parameters. Which number sets the minimum deployment size?
 4. The lab states a minimum aggregate VRAM of 600 GB for NVFP4. How much of it is left after the 4-bit weights alone?
 
 ??? success "Answers"
-    1. $\frac{1}{6}+\frac{5w}{6\cdot100w}=\frac{1}{6}+\frac{5}{600}\approx0.175$, so about 17.5%. The estimate leaves out projections, MoE and communication.
+    1. $\frac{1}{6}+\frac{5w}{6\cdot100w}=\frac{1}{6}+\frac{5}{600}\approx0.175$, so about 17.5%. Over the whole sequence it is about 18.3%. The estimate leaves out projections, MoE and communication.
     2. $41/975\approx4.2\%$. Each token uses 6 routed experts and the 2 shared experts, which makes 8 of the 258 experts in a layer.
     3. About 975 GB at 8 bits, and $41\times10^9\times2=82$ GB for the active weights in BF16. The 975 GB total sets the minimum, because every expert has to be resident.
     4. $600-487.5=112.5$ GB, about 19% of the budget. It has to hold scales, metadata, embeddings, KV cache and runtime workspace.

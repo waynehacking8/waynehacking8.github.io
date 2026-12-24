@@ -15,7 +15,7 @@ const tab = (page) => {
   const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-reduced-motion", value }] : [] });
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
-  const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
+  const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 });
   const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1 || document.querySelector(".scene.is-live")?.toy);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
@@ -44,7 +44,8 @@ const tab = (page) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
     return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
-      picture: root.toy ? parts() : svg.innerHTML, own, labels: root.toy ? labels() : null, words: words.map((w) => w.words).join(" | "), over, out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words),
+      picture: root.toy ? parts() : svg.innerHTML, own, labels: root.toy ? labels() : null, words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
+      out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
       drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
   });
   const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".scene input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
@@ -77,16 +78,18 @@ const tab = (page) => {
       });
       await pull("7", x - from[0], y - from[1]); s = await state(); check("poteto: the note dropped on a machine becomes its check", s.on[0] === 9 && s.words.includes("3 of 7"), s.count);
     } },
-    { post: "nccl-nvlink-bandwidth", steps: 5, has: [["launch 23.1 μs", "One all-reduce: 23.1 μs"], ["One all-reduce: 23.1 μs", "nothing saved"], ["One all-reduce: 13.7 μs", "was 23.1 μs"], ["launch 23.1 μs", "data 45.8 μs"], ["data 1.47 ms", "was 2.96 ms"]], async own() {
+    { post: "nccl-nvlink-bandwidth", steps: 5, has: [["23.1 μs", "0.02 μs"], ["23.1 μs", "0.01 μs"], ["13.7 μs", "23.1 μs"], ["68.9 μs", "45.8 μs"], ["1.49 ms", "1.47 ms", "2.96 ms"]], async own() {
       const said = await page.evaluate(() => document.querySelector(".scene ol").textContent);
       check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
-      await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
+      await slide(24); let s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
+      await slide(30); s = await state(); check("nccl: a 1 GB message is all data", s.words.includes("2.93 ms") && s.on[0] === 4, s.words);
+      await slide(13); await pull("graph", 0, 0); s = await state(); check("nccl: a tap on the robot records a graph", s.words.includes("13.7 μs") && s.on[0] === 2, s.words);
     } },
-    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["$12,000", "about $59,000"], ["$76,000"], ["$3.5 million"]], async own() {
+    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["kept 5 minutes", "$12,000", "about $59,000"], ["kept 31 minutes", "$76,000"], ["kept a day", "$3.5 million"]], async own() {
       const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
       const seen = [await late()]; await next(); seen.push(await late()); await next(); seen.push(await late());
       check("kv: 3, 2 and 0 sessions come back too late", String(seen) === "3,2,0", seen);
-      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("$3.5 million") && await late() > 0, s.words);
+      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("kept a day") && await late() > 0, s.words);
       await pull("end", 0, 0); check("kv: taking hold of the belt alone changes nothing", (await state()).words === s.words, (await state()).words);
     } },
     { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
@@ -102,12 +105,13 @@ const tab = (page) => {
       await page.click(".scene [data-lead='2']", { label: "pick two layers early" }); await settled(); s = await state(); check("mflashkv: two layers early hides one layer of it", s.words.includes("GPU waits 288 µs") && s.on[0] === 4, s.words);
       await pull("read", -200, 0); s = await state(); check("mflashkv: pulling the read shorter ends the wait", s.words.includes("GPU never waits") && s.on[0] === 2, s.words);
     } },
-    { post: "inkling-975b-architecture", steps: 5, has: [["Seen through a global layer", "work: 100%"], ["Seen after 4 local layers", "work: 10%"], ["Out of sight", "work: 10%"], ["Seen through a global layer", "work: 25%"], ["work: 17.5%"]], async own() {
+    { post: "inkling-975b-architecture", steps: 5, has: [["Seen, global", "100%"], ["Seen in 4 hops", "10%"], ["Out of sight", "10%"], ["Seen, global", "25%"], ["17.5%"]], async own() {
+      const tap = async (i) => { const at = await page.evaluate((i) => { const root = document.querySelector(".scene"); root.querySelector(".toy").scrollIntoView({ block: "center" }); const { world } = root.toy, o = world.scene.children.find((o) => o.userData.tap === `layer${i}`), a = world.spot([o.position.x, 0.2, o.position.z]), c = world.canvas.getBoundingClientRect(); return [c.x + a[0] * c.width, c.y + a[1] * c.height]; }, i); await page.mouse.click(...at); await settled(); };
       await next(); await next();
-      await page.click(".scene [data-layer='2']", { label: "make one layer global" }); await settled();
-      let s = await state(); check("inkling: one global layer brings the fact back", s.words.includes("Seen through a global layer") && s.words.includes("work: 25%"), s.words);
-      await page.click(".scene [data-layer='2']", { label: "make it local again" }); await settled();
-      await pull("fact", 150, 0); s = await state(); check("inkling: pulling the fact closer brings it into reach", /Seen after [1-6] local layers/.test(s.words), s.words);
+      await tap(2);
+      let s = await state(); check("inkling: one global layer brings the fact back", s.words.includes("Seen, global") && s.words.includes("25%"), s.words);
+      await tap(2);
+      await pull("fact", 150, 0); s = await state(); check("inkling: pulling the fact closer brings it into reach", /Seen in [1-6] hops/.test(s.words), s.words);
     } },
     { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
@@ -133,12 +137,12 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
       check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
     } },
-    { post: "inference-engine-lessons", steps: 4, has: [["2 idle parked, experts evicted 2 times", "less time"], ["Nothing on the GPU moved", "×4", "less time"], ["experts evicted 12 times", "less time"], ["experts evicted 6 times", "less time"]], async own() {
+    { post: "inference-engine-lessons", steps: 4, has: [["2 + 2", "12 units", "faster"], ["8, 8, 4, 4", "faster"], ["Experts out12", "faster"], ["Experts out6", "faster"]], async own() {
       const set = async (n, value) => { await page.evaluate(([n, v]) => { const i = document.querySelectorAll(".scene input")[n]; i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [n, value]); await settled(); };
-      await set(0, 3); let s = await state(); check("experts: with room for all four, three tokens a run still favor copying", s.words.includes("less time") && !s.words.includes("a tie") && s.on[0] === 0, s.words);
-      await pull("kv", -138, 0); s = await state(); check("experts: pulling the wall gives KV the experts' room", s.words.includes("experts evicted 8 times") && s.words.includes("a tie") && s.on[0] === 2, s.words);
-      await page.evaluate(() => document.querySelector('.scene [data-drag="kv"]').focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector('.scene [data-drag="kv"]').getAttribute("aria-valuenow") === "4"); await settled();
-      check("experts: an arrow key moves the wall and stays on it", await page.evaluate(() => document.activeElement.dataset.drag === "kv" && document.activeElement.getAttribute("aria-valuenow") === "4"), "4 slots");
+      await set(0, 3); let s = await state(); check("experts: with room for all four, three tokens a run still favor copying", s.words.includes("faster") && !s.words.includes("a tie") && s.on[0] === 0, s.words);
+      await pull("kv", -90, 0); s = await state(); check("experts: pulling the post gives KV the experts' room", s.words.includes("Experts out8") && s.words.includes("a tie") && s.on[0] === 2, s.words);
+      await page.evaluate(() => document.querySelector(".scene [data-in=room]").focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector(".scene [data-in=room]").value === "4"); await settled();
+      check("experts: an arrow key gives the experts a slot back and stays on the slider", await page.evaluate(() => document.activeElement.dataset.in === "room" && document.activeElement.value === "4"), "4 slots");
     } },
     { post: "inference-engines-talked-about", steps: 4, has: [["6 of 18", "on a Mac", "M3 or newer"], ["Strata's", "family"], ["8 of 18", "on RTX 40", "lots of RAM"], ["3 of 18", "on a server"]], async own() {
       const lit = () => page.evaluate(() => [...document.querySelectorAll(".scene svg text.strong")].map((t) => t.textContent).slice(0, -1).filter((w) => !/ of 18|^on |^with /.test(w)).join(", "));
@@ -154,10 +158,10 @@ const tab = (page) => {
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }
     } },
-    { post: "poteto-software-factory", steps: 4, has: [["Waiting", "Merged"], ["Waiting", "Merged"], ["Waiting", "Merged"], ["Waiting", "Merged"]], async own() {
-      const own = ".scene__try button", merged = (s) => +s.words.match(/Merged(\d+)/)[1], waits = (s) => +s.words.match(/Waiting for you(\d+)/)[1];
-      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && waits(s) > 9, s.words);
-      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && waits(s) < 2 && merged(s) > alone, s.words);
+    { post: "poteto-software-factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
+      const own = ".scene__try button", merged = (s) => +s.words.match(/merged (\d+)/)[1];
+      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /\d\d waiting for you/.test(s.words), s.words);
+      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
     } },
     { post: "pentest-intro", steps: 5, has: [["may be exposed?", "not proven", "not in scope"], ["gets in", "proven"], ["403", "not retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
       await pull("block", 0, 0); let s = await state(); check("pentest: a tap on the cone blocks the one request", s.on[0] === 2 && s.words.includes("403"), s.words);
@@ -166,31 +170,31 @@ const tab = (page) => {
       for (const tag of ["d0", "d2", "d3", "d4", "a"]) await pull(tag, 0, 0);
       s = await state(); check("pentest: every way in replayed, it is fixed", s.words.includes("Findingfixed") && s.words.includes("reads it"), s.words);
     } },
-    { post: "fde/1-prioritize", steps: 4, has: [["costs USD 81,333 more", "461,333"], ["saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
+    { post: "fde/1-prioritize", steps: 4, has: [["Costs USD 81,333 more", "461,333"], ["Saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
       const said = async () => (await state()).words;
-      await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("saves USD 118,667"), s);
-      await page.click(".scene [data-run]", { label: "add the running cost" }); await settled(); s = await said(); check("savings: running cost leaves 78,667", s.includes("saves USD 78,667"), s);
-      const at = async (share) => { await slide(share); return (await said()).includes("saves USD"); };
+      await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("Saves USD 118,667"), s);
+      await page.click(".scene [data-run]", { label: "add the running cost" }); await settled(); s = await said(); check("savings: running cost leaves 78,667", s.includes("Saves USD 78,667"), s);
+      const at = async (share) => { await slide(share); return (await said()).includes("Saves USD"); };
       const run = [await at(60), await at(61)];
       await page.click(".scene [data-run]", { label: "drop the running cost" }); await settled();
       const bare = [await at(40), await at(41)];
       check("savings: pays from 40.7% of the labor, 60.7% with running cost", String([bare, run]) === "false,true,false,true", [bare, run]);
     } },
-    { post: "fde/0-foundations", steps: 4, has: [["95.0% arrive"], ["35.8% arrive", "64 fell"], ["81.8% arrive"], ["77.4% arrive", "15 by code"]], async own() {
+    { post: "fde/0-foundations", steps: 4, has: [["95.0%"], ["35.8%", "64 of 100"], ["81.8%"], ["77.4%", "15 of 20"]], async own() {
       const set = async (i, value) => { await page.evaluate(([i, value]) => { const input = document.querySelectorAll(".scene input")[i]; input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); }, [i, value]); await settled(); return (await state()).words; };
       const table = [];
-      for (const [p, n] of [[95, 5], [95, 10], [95, 20], [99, 10], [99, 20]]) { await set(1, p); table.push((await set(0, n)).match(/([\d.]+)% arrive/)?.[1]); }
+      for (const [p, n] of [[95, 5], [95, 10], [95, 20], [99, 10], [99, 20]]) { await set(1, p); table.push((await set(0, n)).match(/([\d.]+)%/)?.[1]); }
       check("errors: the sliders give the table of 3.3", String(table) === "77.4,59.9,35.8,90.4,81.8", table);
       await page.click(".scene [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
-      check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0% arrive") && s.includes("5 by code"), s);
+      check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0%") && s.includes("5 of 20"), s);
     } },
-    { post: "fde/2-discover-design", steps: 4, has: [["People handle 100 of 100", "by a person"], ["People handle 13 of 100", "miss 8.5%"], ["People handle 43 of 100", "miss 4.2%"], ["People handle 73 of 100", "No miss rate"]], async own() {
+    { post: "fde/2-discover-design", steps: 4, has: [["100 of 100", "3%"], ["13 of 100", "8.5%"], ["43 of 100", "4.2%"], ["73 of 100", "none pays"]], async own() {
       const said = async () => (await state()).words;
       const table = [];
-      for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/miss ([\d.]+)%|No miss rate/); table.push(m?.[1] ?? m?.[0]); }
-      check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,No miss rate", table);
+      for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/([\d.]+)%|none pays/); table.push(m?.[1] ?? m?.[0]); }
+      check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,none pays", table);
       await page.click(".scene [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
-      check("routing: one check by a person still means every receipt", s.includes("People handle 100 of 100"), s);
+      check("routing: one check by a person still means every receipt", s.includes("100 of 100"), s);
     } },
     { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["not written", "changed", "breakresult"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
       const said = () => page.evaluate(() => document.querySelector(".scene li.is-on").textContent);
@@ -209,12 +213,14 @@ const tab = (page) => {
       await page.click(".scene [data-control]:nth-child(3)", { label: "take the key out" }); await settled();
       s = await state(); check("frame: with no control the retry books twice", s.words.includes("fails: 2 rows") && s.on[0] === 1, s.words);
     } },
-    { post: "fde/3-build-evaluate", steps: 5, has: [["$261,333", "$380,000", "0 of 8 missed, 1 of 12"], ["30% to 54%"], ["63% to 78%", "of 24", "of 36"], ["84% to 91%"], ["98% to 99%", "of 100", "of 150"]], async own() {
-      await slide(11); let s = await state(); check("sample: 500 receipts leave no doubt", s.words.includes("100% to 100%") && s.on[0] === 4, s.words);
+    { post: "fde/3-build-evaluate", steps: 5, has: [["$261,333", "$380k", "0/8", "1/12"], ["30% to 54%"], ["63% to 78%", "0/24", "3/36"], ["84% to 91%"], ["98% to 99%", "0/100", "12/150"]], async own() {
+      await slide(11); let s = await state(); check("sample: 500 receipts leave no doubt", s.words.includes("over 99%") && !s.words.includes("100% to") && s.on[0] === 4, s.words);
       await slide(5); s = await state(); check("sample: 120 receipts are 84% to 91%", s.words.includes("84% to 91%") && s.on[0] === 3, s.words);
       await slide(2); s = await state(); check("sample: 60 receipts are 63% to 78%", s.words.includes("63% to 78%") && s.on[0] === 2, s.words);
+      const [x, y] = await page.evaluate(() => { const { world } = document.querySelector(".scene").toy, at = world.spot([-4.17, 0.15, 1.35]), c = world.canvas.getBoundingClientRect(); return [c.x + at[0] * c.width, c.y + at[1] * c.height]; });
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); await settled(); s = await state(); check("sample: a tap on the slips checks the next receipts", s.words.includes("80 checked"), s.words);
     } },
-    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO | every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
+    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO, every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
       await slide(1); let s = await state(); check("lock: 8 clean tests leave up to 31.2%", s.words.includes("up to 31.2%"), s.words);
       await slide(2); s = await state(); check("lock: 59 clean tests leave up to 5.0%", s.words.includes("up to 5.0%"), s.words);
       await slide(8); s = await state(); check("lock: 2,995 clean tests reach 0.1%", s.words.includes("under 0.1%") && s.on[0] === 1, s.words);
@@ -222,13 +228,13 @@ const tab = (page) => {
       await settled(); s = await state(); check("lock: the reader's own taps open it", s.words.includes("every line passed") && s.on[0] === 2, s.words);
       await page.click(".scene [data-swap]", { label: "change the model" }); await settled(); s = await state(); check("lock: a new model voids the signatures", s.words.includes("void") && s.words.includes("HOLD") && s.on[0] === 3, s.words);
     } },
-    { post: "fde/5-sustain", steps: 4, has: [["reading 1 in 10", "23.4%", "1.53%"], ["reading every one", "46.1%", "2.16%", "limit 2.16%"], ["99.5%", "0.07%"], ["4.68%"]], async own() {
+    { post: "fde/5-sustain", steps: 4, has: [["1 in 10", "23.4%", "1.53%"], ["every one", "46.1%", "2.16%", "Limit2.16%"], ["99.5%", "0.07%"], ["4.68%"]], async own() {
       const set = async (name, value) => { await page.evaluate(([name, v]) => { const i = document.querySelector(`.scene [data-${name}]`); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [name, value]); await settled(); };
       await set("wrong", 0); let s = await state(); check("sampling: 0.5% wrong reads 12.5% and lets 0.44% out", s.words.includes("12.5%") && s.words.includes("0.44%") && s.on[0] === 0, s.words);
       await set("wrong", 5); s = await state(); check("sampling: 8% wrong reads 87.8% and lets 0.98% out", s.words.includes("87.8%") && s.words.includes("0.98%"), s.words);
       await set("wrong", 3); await set("catch", 70); s = await state(); check("sampling: at 4% and 7 in 10, 3.12% get out", s.words.includes("3.12%") && s.on[0] === 3, s.words);
     } },
-    { post: "fde/appendix", steps: 4, has: [["24 days", "63 days", "loses 39", "pays from customer 9"], ["saves 3"], ["loses 9.6", "pays from customer 15"], ["saves 3"]], async own() {
+    { post: "fde/appendix", steps: 4, has: [["24 days", "63 days", "loses 39", "customer 9"], ["saves 3"], ["loses 9.6", "customer 15"], ["saves 3"]], async own() {
       const set = async (name, value) => { await page.evaluate(([name, v]) => { const i = document.querySelector(`.scene [data-${name}]`); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [name, value]); await settled(); };
       await set("count", 12); let s = await state(); check("roads: 12 customers that all fit save 24 days", s.words.includes("saves 24") && s.on[0] === 1, s.words);
       await set("count", 4); s = await state(); check("roads: 4 customers lose 32 days", s.words.includes("loses 32") && s.on[0] === 0, s.words);
@@ -294,7 +300,8 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
 // ego-browser draws only the tab in front, and a picture that waits for a frame would wait for its turn.
 await Promise.all(tabs.map((t) => t.page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true })));
-const only = "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !tabs[0].SCENES.some((s) => s.post === o));
+const [, share, shares] = "__ONLY__".match(/^(\d+)\/(\d+)$/) ?? [];  // 2/3 is the second third of the posts
+const only = share ? tabs[0].SCENES.filter((s, i) => i % shares === share - 1).map((s) => s.post) : "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !tabs[0].SCENES.some((s) => s.post === o));
 if (unknown.length) throw new Error(`no picture for ${unknown}`);
 const posts = tabs[0].SCENES.flatMap((s, i) => !only.length || only.includes(s.post) ? [i] : []);
 await Promise.all(tabs.map(async (t) => {
@@ -306,6 +313,8 @@ await Promise.all(tabs.map(async (t) => {
     await t.motion("");
     await moving(t, t.SCENES[i]);
   }
+  // A toy goes on drawing, and would slow the tabs that still have posts to check.
+  await t.page.goto("about:blank");
 }));
 const { page, SCENES, until, shot, open, drawn, next, state } = tabs[0];
 
