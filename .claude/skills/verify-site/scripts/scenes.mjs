@@ -286,7 +286,8 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
 // ego-browser draws only the tab in front, and a picture that waits for a frame would wait for its turn.
 await Promise.all(tabs.map((t) => t.page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true })));
-const only = "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !tabs[0].SCENES.some((s) => s.post === o));
+const [, share, shares] = "__ONLY__".match(/^(\d+)\/(\d+)$/) ?? [];  // 2/3 is the second third of the posts
+const only = share ? tabs[0].SCENES.filter((s, i) => i % shares === share - 1).map((s) => s.post) : "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !tabs[0].SCENES.some((s) => s.post === o));
 if (unknown.length) throw new Error(`no picture for ${unknown}`);
 const posts = tabs[0].SCENES.flatMap((s, i) => !only.length || only.includes(s.post) ? [i] : []);
 await Promise.all(tabs.map(async (t) => {
