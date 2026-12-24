@@ -1006,6 +1006,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .toy__notes small { color: var(--pb-muted); font-size: var(--pb-label-small); font-weight: 400; }
 @media (max-width: 759px) {
   .toy { aspect-ratio: auto; height: min(86vw, 39svh); margin: 0 -0.6rem; }
-  .md-content .md-typeset .scene--toy dl { gap: 1.8rem; margin: 0.3rem 0; }
+  .md-content .md-typeset .scene--toy dl { gap: 1.2rem; margin: 0.3rem 0; }
   .md-content .md-typeset .scene--toy dd { line-height: 1.15; }
 }

@@ -44,7 +44,8 @@ const tab = (page) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
     return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
-      picture: root.toy ? parts() : svg.innerHTML, own, labels: root.toy ? labels() : null, words: words.map((w) => w.words).join(" | "), over, out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words),
+      picture: root.toy ? parts() : svg.innerHTML, own, labels: root.toy ? labels() : null, words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
+      out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
       drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
   });
   const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".scene input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
