@@ -76,7 +76,7 @@ export async function mount(root) {
     const g = part(s.gate, 0, 1); gate.visible = g > 0.01; gate.position.y = (g - 1) * 1.4;
     world.say("trigger", often ? "trigger" : "you ask", [-4.95, often ? 1.85 : 0.5, 0.1]);
     world.say("agent", "agent", [-3.72, 0, 0.95], "toy__below");
-    world.say("gate", g > 0.9 ? "checks itself" : "", [GATE, 1.5, -0.5]);
+    world.say("gate", g > 0.9 ? "checks itself" : "", [GATE + 0.45, 1.5, -0.5]);
     world.say("you", "you", [YOU, 1.62, -1.12]);
     const top = HEAP.slice(0, s.heap).reduce((h, q) => Math.max(h, q.at[1]), 0);
     world.say("heap", s.heap > 1 ? `${s.heap} waiting for you` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
