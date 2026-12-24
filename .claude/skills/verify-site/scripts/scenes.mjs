@@ -252,6 +252,8 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
 };
 
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
+// ego-browser draws only the tab in front, and a picture that waits for a frame would wait for its turn.
+await Promise.all(tabs.map((t) => t.page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true })));
 const posts = tabs[0].SCENES.map((_, i) => i);
 await Promise.all(tabs.map(async (t) => {
   for (let i = posts.shift(); i !== undefined; i = posts.shift()) {

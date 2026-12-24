@@ -9,6 +9,7 @@ const forWebkit = (page) => {
   const said = {
     "Emulation.setDeviceMetricsOverride": ({ width, height }) => page.setViewportSize({ width, height }),
     "Emulation.clearDeviceMetricsOverride": () => {},
+    "Emulation.setFocusEmulationEnabled": () => {},  // Playwright's pages all draw
     "Emulation.setEmulatedMedia": ({ features }) => page.emulateMedia({ reducedMotion: features[0]?.value || "no-preference" }),
     "Page.addScriptToEvaluateOnNewDocument": ({ source }) => page.addInitScript(source),
     // WebKit has no switch for it, so the server's answer forbids every script.
