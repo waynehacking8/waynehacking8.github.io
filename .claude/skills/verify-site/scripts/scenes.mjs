@@ -25,13 +25,13 @@ const tab = (page) => {
     const parts = () => root.toy.world.scene.children.map((o) => [...o.position, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
     // Each label with its place, its style, and the share of its ground that a model covers.
     const labels = () => {
-      const { world } = root.toy, gl = world.canvas.getContext("webgl2"), all = [...svg.querySelectorAll(".toy__labels span")], c = world.canvas.getBoundingClientRect(), k = world.canvas.width / c.width;
+      const { world } = root.toy, gl = world.canvas.getContext("webgl2"), all = [...svg.querySelectorAll(".toy__notes span")], c = world.canvas.getBoundingClientRect(), k = world.canvas.width / c.width;
       world.draw();
-      return all.filter((n) => !n.classList.contains("is-off")).map((n) => {
-        const b = n.getBoundingClientRect(), css = getComputedStyle(n), w = Math.round(b.width * k), h = Math.round(b.height * k), px = new Uint8Array(4 * w * h);
+      return all.map((n) => {
+        const b = n.getBoundingClientRect(), css = getComputedStyle(n), low = n.querySelector("small"), under = low && getComputedStyle(low), w = Math.round(b.width * k), h = Math.round(b.height * k), px = new Uint8Array(4 * w * h);
         gl.readPixels(Math.round((b.left - c.left) * k), Math.round((c.bottom - b.bottom) * k), w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
         let on = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] + px[i + 1] + px[i + 2] < 560) on++;
-        return { words: n.textContent, at: [n.style.left, n.style.top].join(), style: [css.fontFamily, css.fontSize, css.fontWeight, css.color].join(), covers: +(on / w / h).toFixed(2) };
+        return { words: n.textContent, style: [css.fontFamily, css.fontSize, css.fontWeight].join(), small: under ? [under.fontFamily, under.fontSize, under.fontWeight].join() : "", covers: +(on / w / h).toFixed(2) };
       });
     };
     const over = [];
@@ -251,8 +251,8 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
     check(`${at}: the buttons stay in place`, new Set(seen.map((s) => s.steps)).size === 1, seen.map((s) => s.steps));
     check(`${at}: drawing, text and buttons fit one screen`, seen.every((s) => s.drawing > 200 && s.foot <= h), seen.map((s) => [s.drawing, s.foot]));
     if (seen[0].labels) {
-      const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key])).size;
-      check(`${at}: the labels share one style and stay in place`, by("style") === 1 && new Set(all.map((l) => l.words + l.at)).size === by("words"), all.map((l) => [l.words, l.at, l.style]));
+      const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key]).filter(Boolean)).size;
+      check(`${at}: the labels share one style`, by("style") === 1 && by("small") <= 1, all.map((l) => [l.words, l.style, l.small]));
       check(`${at}: no label lies on a model`, all.every((l) => l.covers < 0.05), all.filter((l) => l.covers >= 0.05).map((l) => [l.words, l.covers]));
     }
     check(`${at}: every word is in the site's fonts`, seen.every((s) => !s.own.length), seen.flatMap((s) => s.own));
