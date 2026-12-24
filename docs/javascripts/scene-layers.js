@@ -32,7 +32,7 @@ function story(step, home) {
       leg("box-over", [x + lead * 0.3, TOP, z], 0.18); leg("box-over", [x + lead * 0.75, TOP, z], 0.35);
     } else if (k === 2) {
       ride("box-over", x, z); hit = t; stay("box-over", 0.8);
-      leg("box-checked", [x + 0.55, TOP, z], 0.45);
+      leg("box-checked", [x - 0.55, TOP, z], 0.45);  // handed back fixed, clear of the machines beyond
     } else if (k === 3) {
       ride("box", x, z, { gone: true }); hit = t; t += 0.7;
       leg("box-over", [x + 0.62, TOP, z], 0.45);
@@ -129,12 +129,15 @@ export async function mount(root) {
     const lifts = step === 8 && !done && hit !== null;
     person.act("pick-up", +lifts); person.act("idle", +!lifts);
 
-    world.say("agent", "agent", [AGENT[0], 1.85, BACK]);
-    world.say("person", step === 8 ? `human review<br><small>${caught ? `caught ${caught}` : "waiting"}</small>` : "human review", [PERSON[0] + 0.1, 0, FRONT + 0.75], step === 8 ? "toy__late toy__below" : "toy__below");
-    const n = step === 8 ? 0 : k;
-    const phone = root.clientWidth <= 600;
-    const where = n && (AT[n][1] === BACK ? [AT[n][0] + (n === 1 ? (phone ? 0.65 : 0.4) : 0), n === 4 ? 2.2 : 1.55, BACK - 0.2] : [AT[n][0] + (n === 7 ? 1.1 : 0), 0, FRONT + (phone ? 0.9 : 0.7)]);
-    world.say("layer", n ? `${NAMES[n]}<br><small>layer ${n}</small>` : "", where || [0, 0, 0], n && AT[n][1] === FRONT ? "toy__below" : "");
+    // The names behind the back belt stand on one line of the screen, and so do the names in front of the front one.
+    const phone = root.clientWidth <= 600, high = world.spot([AT[4][0], 2.2, BACK - 0.2])[1], low = world.spot([AT[5][0], 0, FRONT + (phone ? 0.83 : 0.75)])[1];
+    const above = (x) => { const a = world.spot([x, 1, BACK - 0.2])[1], b = world.spot([x, 2, BACK - 0.2])[1]; return [x, 1 + (high - a) / (b - a), BACK - 0.2]; };
+    const below = (x) => { const a = world.spot([x, 0, FRONT])[1], b = world.spot([x, 0, FRONT + 1])[1]; return [x, 0, FRONT + (low - a) / (b - a)]; };
+    world.say("agent", "agent<br><small>&nbsp;</small>", above(AGENT[0]));
+    world.say("person", step === 8 ? `human review<br><small>${caught ? `caught ${caught}` : "waiting"}</small>` : "human review", below(PERSON[0] + 0.1), step === 8 ? "toy__late toy__below" : "toy__below");
+    const n = step === 8 ? 0 : k, front = n && AT[n][1] === FRONT;
+    const where = !n ? [0, 0, 0] : front ? below(AT[n][0] + (n === 7 ? 1.1 : 0)) : above(AT[n][0] + (n === 1 ? (phone ? 0.65 : 0.4) : 0));
+    world.say("layer", n ? `${NAMES[n]}<br><small>layer ${n}</small>` : "", where, front ? "toy__below" : "");
     const layer = step === 0 ? "all seven" : step === 8 ? "none" : `${k} of 7`;
     const how = step === 0 ? "a mistake" : step === 7 ? "only if it is read" : step === 8 ? "a person, each time" : done ? "by itself" : "checking";
     if (layerCell.textContent !== layer) layerCell.textContent = layer;
