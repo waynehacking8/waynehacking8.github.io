@@ -28,7 +28,7 @@ export async function mount(root) {
   // On a wide screen it is taller, so the front track's shadow ends inside it.
   const phone = matchMedia("(max-width: 759px)"), fit = () => { Object.assign(root.querySelector(".toy").style, phone.matches ? { height: "min(86vw, 32svh)", aspectRatio: "" } : { height: "", aspectRatio: "16 / 8.3" }); };
   phone.addEventListener("change", fit); fit();
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0.2, 0.3, -0.2], wide: 8 } : { from: [0, 48], at: [0.2, 0.3, -0.15], wide: 7.9 },
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0.2, 0.3, -0.32], wide: 8 } : { from: [0, 48], at: [0.2, 0.3, -0.3], wide: 7.9 },
     { cast: ["/assets/toys/mflashkv.glb", "/assets/toys/mflashkv-path.glb", "/assets/toys/mflashkv-gpu.glb", "/assets/toys/mflashkv-runner.glb"], reach: 7 });
   LAYERS.forEach((x, i) => world.put("layer", [x, 0, BEHIND], { turn: -Math.PI / 2, scale: 0.68, tap: `lead${2 - i}` }));
   const path = world.many("path", 16);  // two footpaths alike: the GPU's in the middle, the courier's in front
@@ -83,10 +83,10 @@ export async function mount(root) {
 
     // The second pick of a guess is named at layer ℓ while it is made and after. An empty line keeps the names level.
     const picked = (i) => i === 2 && lead === 1 && t >= 2 ? "second pick" : 2 - i !== lead ? "&nbsp;" : lead === 1 ? "guess ℓ" : "pick ℓ";
-    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.08, BEHIND]));
+    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.24, BEHIND]));
     world.say("pool", `SSD pool<br><small>${Math.round(shown)} µs away</small>`, [poolX, 0, ROAD + 0.42], "toy__below");
     // Both names stand on one line below the path; the second keeps clear of the first.
-    world.say("fix", second.visible ? "fix reads<br><small>missed blocks</small>" : "", [Math.max(sx, poolX + 1.6), 0, ROAD + 0.42], "toy__below");
+    world.say("fix", second.visible ? "fix reads<br><small>missed blocks</small>" : "", [Math.max(sx, poolX + 1.85), 0, ROAD + 0.42], "toy__below");
     // The GPU is named at the left end of its path, as the pool is at the end of the other: there nothing passes.
     world.say("gpu", `GPU<br><small>${waiting ? poll ? "polls" : "waiting" : "&nbsp;"}</small>`, [-3.15, 0, WALK - 0.35], waiting ? "toy__late" : "");
   }
