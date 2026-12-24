@@ -11,11 +11,12 @@ const PRESET = [{ lost: false, control: 0, skips: false }, { lost: true, control
   { lost: true, control: 2, skips: true }, { lost: true, control: 2, skips: true }];
 
 // Places on the floor: the back belt takes the request and the front one the reply.
-const TOP = 0.4, BACK = -0.9, FRONT = 1.0, PAD = 0.1, SIZE = 0.68;
+const TOP = 0.4, BACK = -0.9, FRONT = 1.4, PAD = 0.1, SIZE = 0.68;
 const HOME = [-2.85, 0, 0.05], HANDS = [-2.4, 0.6, 0.1], MACHINE = [-0.3, TOP, BACK], GATE = [1.25, 0, -0.2];
 const ROWS = [[2.55, PAD, BACK], [3.35, PAD, BACK]];
+const SHUT = [GATE[0] - 0.55, TOP, BACK], ASIDE = [0.65, 0, -0.05], DONE = [-1.3, TOP, FRONT];  // where the key stops a retry and a reply arrives
 const WAY = [HOME, [-2.7, 0, -1.8], [2.55, 0, -1.8]];  // the agent's walk to look at the database, behind the belts
-const PARK = [2.95, 0, 1.2], CUT = [-1.35, 0, 1.68], FALLEN = [-0.55, 0, 1.65];
+const PARK = [2.95, 0, 1.6], CUT = [-1.35, 0, 2.08], FALLEN = [-0.55, 0, 2.05];
 
 // Where the lost reply leaves the belt, beside the cone.
 const EDGE = [-0.55, TOP, FRONT];
@@ -38,9 +39,9 @@ function story({ lost, control, skips }, over) {
   const book = () => go(sent, [HANDS, [-2, TOP, BACK], MACHINE], 0.9, { gone: true });
   const write = (look, row) => go(look, [MACHINE, [1.9, TOP, BACK], ROWS[row]], 0.9);
   // A reply leaves the database in one throw onto the front belt, then rides it.
-  const hop = () => go("box-checked", [[ROWS[0][0], 0.5, BACK], [1.8, TOP, FRONT]], 0.5, { gone: true, arc: true });
+  const hop = () => go("box-checked", [[ROWS[0][0], 0.5, BACK], [1.8, TOP, FRONT]], 0.5, { gone: true, arc: 0.7 });
   const ride = (points, takes, more) => go("box-checked", points, takes, { rides: true, ...more });
-  const reply = () => { hop(); ride([[1.8, TOP, FRONT], [-2, TOP, FRONT], HANDS], 1.2, { held: true }); };
+  const reply = () => { hop(); ride([[1.8, TOP, FRONT], DONE], 1, {}); };
   book(); write(sent, 0);
   if (!lost) reply();
   else {
@@ -49,7 +50,7 @@ function story({ lost, control, skips }, over) {
     if (control === 1 && !skips) { walk = { from: t + 0.2, takes: 1.7, look: 0.7 }; t += 0.2 + 2 * walk.takes + walk.look; }
     else {
       t += 0.4; book();
-      if (control === 2) { go(sent, [MACHINE, [GATE[0] - 0.35, TOP, BACK]], 0.7, { refused: true }); reply(); }
+      if (control === 2) { go(sent, [MACHINE, SHUT], 0.7, { gone: true }); go(sent, [SHUT, ASIDE], 0.6, { arc: 0.35, refused: true }); reply(); }
       else { write("box-over", 1); reply(); }
     }
   }
@@ -60,7 +61,7 @@ export async function mount(root) {
   const lose = root.querySelector("[data-lose]"), controls = [...root.querySelectorAll("[data-control]")], skip = root.querySelector("[data-skip]");
   const [frameCell, checkCell] = [...root.querySelectorAll("dd")];
   let step = 0, set = { ...PRESET[0] }, T = 0, run = story(set, false), held = null, clock = 0;
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 46], at: [-0.1, 0.5, 0.2], wide: 9 } : { from: [4, 50], at: [-0.05, 0.45, 0.2], wide: 8.3 }, { cast: ["/assets/toys/frame.glb", "/assets/toys/courier.glb"], reach: 6 });
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 46], at: [-0.1, 0.5, 0.4], wide: 9 } : { from: [4, 50], at: [-0.05, 0.65, 0.4], wide: 8.3 }, { cast: ["/assets/toys/frame.glb", "/assets/toys/courier.glb"], reach: 6 });
 
   for (const z of [BACK, FRONT]) {
     for (let x = -1.5; x < 1.6; x += 0.5) world.put("belt", [x, 0, z]);
@@ -68,7 +69,10 @@ export async function mount(root) {
   }
   world.put("machine-window", [MACHINE[0], 0, BACK]);
   for (const [x, , z] of ROWS) world.put("pad", [x, 0, z], { scale: 0.75 });
-  const note = world.put("note", [-3.3, 0, 0.9], { turn: Math.PI + 0.45, scale: 1.1 }), key = world.put("key", GATE, { scale: 1.7 });
+  const note = world.put("note", [-3.3, 0, 1.1], { turn: Math.PI + 0.45, scale: 1.1 }), key = world.put("key", GATE, { scale: 1.7 });
+  // The rule is a written notice: the kit's striped plate, turned so its stripes read as lines of text.
+  const lines = world.put("lines", [0, 0.65, 0.004], { scale: 0.27 });
+  lines.rotation.set(-1.37, -Math.PI / 4, 0); note.add(lines);
   const cone = world.put("cone", PARK, { scale: 1.6, tap: "lose" });
   const agent = world.actor("courier", HOME, { scale: 1.9 });
   const pools = Object.fromEntries(["box", "box-checked", "box-over"].map((name) => [name, world.many(name, 5)]));
@@ -96,25 +100,23 @@ export async function mount(root) {
     agent.position.set(...at); agent.rotation.y = face;
 
     for (const pool of Object.values(pools)) pool.begin();
-    let holding = false, rows = 0;
+    let rows = 0;
     for (const b of boxes) {
       const k = Math.min(1, (T - b.from) / b.takes);
       if (k <= 0 || b.gone && k >= 1) continue;
       const spot = along(b.points, b.falls || b.rides || b.arc ? k : part(k, 0, 1)).at;
-      let tip = 0, size = SIZE * (b.rides ? 1 : Math.min(1, 0.4 + k * 5));
-      if (b.arc) spot[1] += Math.sin(k * Math.PI) * 0.7;
+      let tip = 0, size = SIZE * (b.look === "box-over" && step === 4 ? 1.6 : 1) * (b.rides || b.arc ? 1 : Math.min(1, 0.4 + k * 5));
+      if (b.arc) spot[1] += Math.sin(k * Math.PI) * b.arc;
       if (b.falls) { spot[1] = TOP * (1 - k * k); tip = k * Math.PI / 2; spot[1] += Math.abs(Math.sin(tip)) * 0.17; }
-      if (b.held && k >= 1) holding = true;
       if (b.points.at(-1) === ROWS[0] && k >= 1 || b.points.at(-1) === ROWS[1] && k >= 1) rows++;
       pools[b.look].add(spot, 0, size, tip);
     }
     for (const pool of Object.values(pools)) pool.end();
 
     const over = step === 4, passes = rows === 1 && !over, verdict = over ? "fails: over budget" : passes ? "passes: 1 row" : `fails: ${rows} rows`;
-    agent.act("walk", s.walk * (holding ? 0 : 1)); agent.act("holding-both", +holding);
-    agent.act("emote-no", +(done && !passes && !holding)); agent.act("idle", holding || s.walk || done && !passes ? 0 : 1);
+    agent.act("walk", s.walk); agent.act("emote-no", +(done && !passes)); agent.act("idle", s.walk || done && !passes ? 0 : 1);
     note.visible = s.note > 0.01; note.scale.setScalar(1.1 * s.note);
-    const refusing = boxes.some((b) => b.refused && T >= b.from + b.takes * 0.6);
+    const refusing = boxes.some((b) => b.refused && T >= b.from - 0.3);
     key.joint("handle").rotation.z = mix(0.6, -0.6, s.key);
     key.position.y = refusing && !done ? 0.04 * Math.abs(Math.sin(clock * 10)) : 0;
     cone.position.set(...s.cone); cone.position.y += Math.sin(Math.min(1, Math.abs(s.cone[0] - PARK[0]) / (PARK[0] - CUT[0])) * Math.PI) * 1.2;
@@ -125,12 +127,14 @@ export async function mount(root) {
     skip.disabled = set.control !== 1;
 
     const rule = set.control !== 1 ? "" : set.skips ? "skips the rule" : "prompt rule";
-    world.say("agent", rule ? `agent<br><small>${rule}</small>` : "agent", [HOME[0], 1.9, 0], set.control === 1 && set.skips ? "toy__late" : "");
+    world.say("agent", `agent<br><small>${rule || "&nbsp;"}</small>`, [HOME[0], 1.9, 0], set.control === 1 && set.skips ? "toy__late" : "");
     world.say("tool", "booking tool", [MACHINE[0], 1.9, BACK]);
-    const count = over && rows ? "over budget" : `${rows} ${rows === 1 ? "row" : "rows"}`;
-    world.say("database", `database<br><small>${set.control === 2 && !over ? `${count}, key K` : count}</small>`, [2.85, 1.2, BACK], rows > 1 || over && rows ? "toy__late" : "");
+    const count = `${rows} ${rows === 1 ? "row" : "rows"}`;
+    world.say("database", `database<br><small>${over && rows ? `${count}, over budget` : set.control === 2 ? `${count}, key K` : count}</small>`, [2.85, root.clientWidth > 600 ? 1.72 : 1.43, BACK], rows > 1 || over && rows ? "toy__late" : "");
+    world.say("key", `key check<br><small>${set.control === 2 ? "on" : "off"}</small>`, [3.0, 0, -0.1], "toy__below");
     const fell = boxes.find((b) => b.falls);
-    world.say("lost", fell && T >= fell.from + fell.takes ? "reply lost" : "", [FALLEN[0] + 0.85, 0, FALLEN[2] + 0.1], "toy__hot toy__below");
+    const lost = fell && T >= fell.from + fell.takes;
+    world.say("reply", lost ? "reply lost" : "reply", [0.7, 0, FALLEN[2] + 0.1], lost ? "toy__hot toy__below" : "toy__below");
     const frame = over && done ? "back to 3" : FRAME[FRAME_AT[step]];
     if (frameCell.textContent !== frame) frameCell.textContent = frame;
     const said = done ? verdict : "running";
@@ -155,7 +159,7 @@ export async function mount(root) {
   canvas.addEventListener("pointermove", (e) => {
     canvas.style.cursor = held ? "grabbing" : over(e) ? "grab" : "";
     if (!held || Math.hypot(e.clientX - held[0], e.clientY - held[1]) < 8) return;
-    const p = world.world(e, { y: 0 }); if (p) s.cone = [Math.max(-2, Math.min(3, p[0])), 0.15, Math.max(-0.2, Math.min(1.6, p[2]))];
+    const p = world.world(e, { y: 0 }); if (p) s.cone = [Math.max(-2, Math.min(3, p[0])), 0.15, Math.max(-0.2, Math.min(2.1, p[2]))];
     world.wake();
   });
   canvas.addEventListener("pointerup", (e) => {
