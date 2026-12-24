@@ -115,7 +115,7 @@ export async function mount(root) {
     homes.forEach((home, i) => {  // a dragged person moves away from their place by as much as their data does
       const at = [0, 1].map((k) => mix(STAND[i][0][k], STAND[i][1][k], share / 100) + (home[k] - line[i][k]) / (k ? deep() : across()));
       walk(people[i], [at[0], 0, at[1]], stand[i], dt);
-      world.say(NAMES[i], `client ${NAMES[i].toUpperCase()}`, [people[i].position.x, 1.65, people[i].position.z]);
+      world.say(NAMES[i], `client ${NAMES[i].toUpperCase()}`, [people[i].position.x * 1.07, 1.65, people[i].position.z]);
     });
     const [gx, , gz] = floor(goal);
     flag.position.set(gx, 0, gz - 0.45); flag.scale.setScalar(FLAG);

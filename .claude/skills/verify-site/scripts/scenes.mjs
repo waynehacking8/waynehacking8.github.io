@@ -133,7 +133,7 @@ const tab = (page) => {
       const a = await state(); await page.click(many, { label: "add requests" }); await settled();
       const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("Many requests"), [a.count, b.count]);
     } },
-    { post: "meta-rl", steps: 5, has: [["0 of 10", "Weightsfixed"], ["0 of 10", "9 of 10", "Agentarm 2"], ["Belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "Reads a hint"]], async own() {
+    { post: "meta-rl", steps: 5, has: [["0 of 10", "Weightsfixed"], ["0 of 10", "9 of 10", "Agentarm 2"], ["Belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "Uses hint"]], async own() {
       await next(); await page.evaluate(() => document.querySelector(".scene .toy").scrollIntoView({ block: "center" }));
       await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
       const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);

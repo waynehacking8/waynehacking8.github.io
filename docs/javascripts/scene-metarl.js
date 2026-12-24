@@ -18,7 +18,7 @@ export async function mount(root) {
   // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
   const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(74vw, 32svh)" : ""; };
   phone.addEventListener("change", low); low();
-  const world = await stage(root.querySelector(".toy"), () => (phone.matches ? { from: [0, 44], at: [-.2, 1.45, .2], wide: 9.3 } : { from: [0, 33], at: [-.2, .85, 0], wide: 9.4 }),
+  const world = await stage(root.querySelector(".toy"), () => (phone.matches ? { from: [0, 44], at: [-.2, 1.45, .42], wide: 9.3 } : { from: [0, 33], at: [-.2, .85, 0], wide: 9.4 }),
     { cast: ["/assets/toys/metarl.glb", "/assets/toys/courier.glb"], reach: 7 });
   const levers = ARM.map((x, a) => {
     world.put("machine", [x, 0, BACK], { scale: 1.1, tap: `a${a}` });
@@ -131,7 +131,7 @@ export async function mount(root) {
     const two = Math.round((now.lean + 1) * 50), share = two >= 50 ? `arm 2: ${two}%` : `arm 1: ${100 - two}%`;
     world.say("policy", `${step === 2 ? "Belief" : "Policy"}<br><small>${two === 50 ? "50 : 50" : share}</small>`, [WEIGHTS, 0, lay.z[0] + .3]);
     world.say("hint", now.hint > .9 ? "Hint" : "", [beside(), 1.25, -1.1], "toy__hot");
-    const titles = ["Fixed rule", step === 4 ? "Reads a hint" : "Adapts"];
+    const titles = ["Fixed rule", step === 4 ? "Uses hint" : "Adapts"];
     rows.forEach((row, r) => {
       let shown = 0, got = 0;
       row.forEach((o) => { if (o.y > SUNK / 2) { shown++; got += o.hit; } });
