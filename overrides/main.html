@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block extrahead %}
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ config.extra.icon_v }}">
+<link rel="manifest" href="/site.webmanifest?v={{ config.extra.icon_v }}">
   {{ super() }}
   {# The site has one theme. Drop a dark choice saved before 2026-11-16 so Material does not re-apply it. #}
   <script>try { localStorage.removeItem(new URL("{{ base_url }}/", location).pathname.replace(/\/+$/, "/") + ".__palette"); } catch (e) {}</script>
