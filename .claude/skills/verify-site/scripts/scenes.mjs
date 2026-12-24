@@ -172,11 +172,11 @@ const tab = (page) => {
       for (const i of [0, 2, 3, 4, 5]) await page.evaluate((i) => document.querySelector(`.scene [data-door='${i}']`).dispatchEvent(new MouseEvent("click", { bubbles: true })), i);
       await settled(); s = await state(); check("pentest: all doors replayed, it is fixed", s.words.includes("| fixed") && s.words.includes("reads it"), s.words);
     } },
-    { post: "fde/1-prioritize", steps: 4, has: [["costs USD 81,333 more", "461,333"], ["saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
+    { post: "fde/1-prioritize", steps: 4, has: [["Costs USD 81,333 more", "461,333"], ["Saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
       const said = async () => (await state()).words;
-      await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("saves USD 118,667"), s);
-      await page.click(".scene [data-run]", { label: "add the running cost" }); await settled(); s = await said(); check("savings: running cost leaves 78,667", s.includes("saves USD 78,667"), s);
-      const at = async (share) => { await slide(share); return (await said()).includes("saves USD"); };
+      await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("Saves USD 118,667"), s);
+      await page.click(".scene [data-run]", { label: "add the running cost" }); await settled(); s = await said(); check("savings: running cost leaves 78,667", s.includes("Saves USD 78,667"), s);
+      const at = async (share) => { await slide(share); return (await said()).includes("Saves USD"); };
       const run = [await at(60), await at(61)];
       await page.click(".scene [data-run]", { label: "drop the running cost" }); await settled();
       const bare = [await at(40), await at(41)];
