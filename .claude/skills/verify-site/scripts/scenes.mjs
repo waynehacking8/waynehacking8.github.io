@@ -199,7 +199,7 @@ const tab = (page) => {
       await pull("break", 260, 0); s = await state(); check("boundaries: the cone dragged along the loop moves the break", !s.words.includes("unchanged") && s.on[0] === 1, s.words);
       await page.click(".scene [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
     } },
-    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["skips the rule", "fails: 2 rows"], ["key K", "passes: 1 row"], ["fails: over budget"]], async own() {
+    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["skips the rule", "fails: 2 rows"], ["key K", "passes: 1 row"], ["fails: budget"]], async own() {
       await next(); await next(); await page.click(".scene [data-skip]", { label: "let the model follow the rule" }); await settled();
       let s = await state(); check("frame: a followed rule leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 2, s.words);
       await page.click(".scene [data-control]:nth-child(3)", { label: "put the key in code" }); await settled();
