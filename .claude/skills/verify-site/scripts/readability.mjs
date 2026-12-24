@@ -153,6 +153,17 @@ const audit = async (page, width, left) => {
         if (img.naturalWidth > 300 && shown / img.naturalWidth < 0.3) add("imageShrunk", `${Math.round(shown)}/${img.naturalWidth}px ${img.getAttribute("src")}`);
       }
       await Promise.all(asked);
+      // 12b. Cover stretched past its own pixels, on the screens people have: 2x on a desktop, 3x on a phone.
+      for (const img of document.querySelectorAll('img[src*="/assets/blog/"]')) {
+        if (!img.closest("a") || img.closest("figure") || !visible(img) || /\.svg(\?|$)/.test(img.src)) continue;
+        const real = new Image();
+        real.src = img.currentSrc || img.src;
+        await real.decode().catch(() => {});
+        if (!real.naturalWidth) continue;  // reported as brokenImage
+        const box = img.getBoundingClientRect(), fit = getComputedStyle(img).objectFit === "contain" ? Math.min : Math.max;
+        const stretch = fit(box.width / real.naturalWidth, box.height / real.naturalHeight) * (window.innerWidth > 900 ? 2 : 3);
+        if (stretch > 1.25) add("coverBlurry", `${stretch.toFixed(2)}x of ${real.naturalWidth}px ${img.getAttribute("src")}`);
+      }
 
       // 14. Page scrolls sideways. 15. Heading level skipped.
       if (document.documentElement.scrollWidth > window.innerWidth + 1) add("pageScrollsSideways", `${document.documentElement.scrollWidth}px`);
@@ -187,7 +198,10 @@ const audit = async (page, width, left) => {
         if (location.hash) add("hashTracking", location.hash);
       }
       const box = bar.querySelector("details"), list = box.querySelector(".pb-bar__fold");
-      if (!bar.querySelector(".pb-bar__n").textContent && bar.querySelector(".pb-bar__t").textContent === "Contents") add("barNamesNothing", "at 0.9");
+      // A busy computer draws the bar late, so wait for it instead of a fixed time.
+      const nameless = () => !bar.querySelector(".pb-bar__n").textContent && bar.querySelector(".pb-bar__t").textContent === "Contents";
+      for (let i = 0; i < 20 && nameless(); i++) await new Promise((r) => setTimeout(r, 100));
+      if (nameless()) add("barNamesNothing", "at 0.9");
       box.open = true;
       const b = list.getBoundingClientRect();
       if (b.bottom > innerHeight + 1) add("tocBelowWindow", `${Math.round(b.bottom)}>${innerHeight}`);

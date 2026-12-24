@@ -18,7 +18,7 @@ peak_from: northeast
 
 <div class="pb-posts">
 <a class="pb-post-card" href="agentic-kv-cache-on-ssd/" data-tags="Serving,Architecture">
-<span class="pb-post-image"><img src="/assets/blog/agentic-kv/cover-vllm.png" alt="vLLM's chart: KV hit rate and throughput with GPU memory only, a DRAM pool and an NVMe pool" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
+<span class="pb-post-image"><img src="/assets/blog/agentic-kv/cover-vllm.png" alt="vLLM's chart: KV hit rate and throughput with GPU memory only, a DRAM pool and an NVMe pool" width="2400" height="1260" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Why agents put the KV cache on SSD, and what every layer must change</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -144,7 +144,7 @@ peak_from: northeast
 </span>
 </a>
 <a class="pb-post-card" href="notes-federated-learning-dp/" data-tags="Privacy,ML,Security">
-<span class="pb-post-image"><img src="/assets/blog/federated-dp.webp" alt="Google Research figure on federated learning with differential privacy" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Google Research</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/federated-dp.webp" alt="Google Research figure on federated learning with differential privacy" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Google Research</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">FedAvg Under Non-IID Data: What DP-SGD and Secure Aggregation Protect</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-red">Privacy</span><span class="pb-tag pb-tag-blue">FL</span></span>
