@@ -1,22 +1,22 @@
 #!/bin/sh
-# Regenerate the blog posts that are copies of Wayne's vault notes (tools/vault_to_post.py).
+# Regenerate the blog posts that are copies of Wayne's vault notes (tools/posts/vault_to_post.py).
 # The --drop-*, --replace and --url arguments keep private material in the vault: local paths,
 # wstack, his own experiment write-ups and links to raw/ copies (Wayne, 2026-12-10). The posts are
 # English only (Wayne, 2026-12-15): vault_to_post.py drops the 中譯, and the --replace lines that
 # name 中譯 or Chinese words reword the English sentences that pointed at them.
-# Usage: tools/refresh_vault_posts.sh
+# Usage: tools/posts/refresh_vault_posts.sh
 # The vault and each note are found by name (vault.py), so notes can move between folders.
 set -eu
-# tools/paper.py at the end needs Pillow in the python3 on PATH.
+# tools/figs/paper.py at the end needs Pillow in the python3 on PATH.
 FIND="$HOME/wstack/machines/mac/tools/vault.py"
 [ -f "$FIND" ] || { echo "refresh_vault_posts.sh: $FIND is missing; it finds the vault and its notes by name" >&2; exit 1; }
 VAULT=$(python3 "$FIND")
 PS=raw/articles/pstack_2026-12-08
 GH=https://github.com/cursor/plugins/blob/aa9d1df/pstack
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 NOTE=$(python3 "$FIND" "poteto方法論_pstack與名詞解釋.md")
-python3 tools/vault_to_post.py "$NOTE" poteto-seven-layers \
+python3 tools/posts/vault_to_post.py "$NOTE" poteto-seven-layers \
   --vault "$VAULT" --date 2026-12-08 \
   --description "My study notes on Lauren Tan's (poteto) pstack: the seven layers a rule for a coding agent can live in, the loops that move rules between them, and the task flow." \
   --image "/assets/blog/poteto-seven-layers/cover-talk.jpg" \
@@ -45,7 +45,7 @@ python3 tools/vault_to_post.py "$NOTE" poteto-seven-layers \
   --diagram "fig_poteto_overnight=A loop: check the finish condition, make the smallest justified change, verify against the real artifact, commit on progress or discard without it, log one decision row, and start again."
 
 NOTE=$(python3 "$FIND" "Agent harness面試準備.md")
-python3 tools/vault_to_post.py "$NOTE" agent-harness-design-frame \
+python3 tools/posts/vault_to_post.py "$NOTE" agent-harness-design-frame \
   --vault "$VAULT" --date 2026-12-08 \
   --description "$(sed -n 's/^description: "\(.*\)"$/\1/p' docs/blog/agent-harness-design-frame.md)" \
   --image "/assets/blog/agent-harness-design-frame/cover-cs329z.png" \
@@ -58,7 +58,7 @@ python3 tools/vault_to_post.py "$NOTE" agent-harness-design-frame \
 
 SF=raw/articles/poteto-software-factory_2026-12-14
 NOTE=$(python3 "$FIND" "poteto軟體工廠_先修迴圈再自動化.md")
-python3 tools/vault_to_post.py "$NOTE" poteto-software-factory \
+python3 tools/posts/vault_to_post.py "$NOTE" poteto-software-factory \
   --vault "$VAULT" --date 2026-12-14 \
   --description "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
   --image "/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" \
@@ -72,7 +72,7 @@ python3 tools/vault_to_post.py "$NOTE" poteto-software-factory \
   --url "$PS/software-factory/poteto-x-software-factory_2026-12-08=https://x.com/poteto"
 
 NOTE=$(python3 "$FIND" "推理引擎的七個設計啟發.md")
-python3 tools/vault_to_post.py "$NOTE" inference-engine-lessons \
+python3 tools/posts/vault_to_post.py "$NOTE" inference-engine-lessons \
   --vault "$VAULT" --date 2026-12-14 \
   --description "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
   --image "/assets/blog/inference-engine-lessons/cover-llamacpp.png" \
@@ -81,7 +81,7 @@ python3 tools/vault_to_post.py "$NOTE" inference-engine-lessons \
   --tag Serving --tag Architecture
 
 NOTE=$(python3 "$FIND" "最近大家在討論的推理引擎.md")
-python3 tools/vault_to_post.py "$NOTE" inference-engines-talked-about \
+python3 tools/posts/vault_to_post.py "$NOTE" inference-engines-talked-about \
   --vault "$VAULT" --date 2026-12-14 \
   --description "The local inference engines people discussed in 2026, from 云八云's video and the most starred new projects: what each one is, who builds it, why it drew attention and who it is for." \
   --image "/assets/blog/inference-engines-talked-about/cover-video.jpg" \
@@ -90,4 +90,4 @@ python3 tools/vault_to_post.py "$NOTE" inference-engines-talked-about \
   --tag Serving
 
 # The vault copies keep their white background; tint them like every other blog image.
-python3 tools/paper.py
+python3 tools/figs/paper.py

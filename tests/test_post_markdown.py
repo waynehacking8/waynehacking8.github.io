@@ -2,7 +2,7 @@
 
 On 2026-12-09, 30 lists in the two vault posts were glued into paragraphs, and pp-intro had
 flattened sublists and code blocks run into list text, all with a green build. Each fixture
-below is one of those real cases. Fix a failing post with: python3 tools/md_compat.py POST.md
+below is one of those real cases. Fix a failing post with: python3 tools/posts/md_compat.py POST.md
 """
 import glob
 import os
@@ -10,19 +10,19 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "posts"))
 import md_compat  # noqa: E402
 
 
 class PostMarkdown(unittest.TestCase):
     def test_every_post_is_already_compatible(self):
         bad = []
-        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/*.md"))):
+        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/**/*.md"), recursive=True)):
             with open(p, encoding="utf-8") as fh:
                 body = md_compat.split_front_matter(fh.read())[1].split("\n")
             if md_compat.fix(body) != body:
                 bad.append(os.path.basename(p))
-        self.assertEqual(bad, [], "run: python3 tools/md_compat.py " + " ".join(bad))
+        self.assertEqual(bad, [], "run: python3 tools/posts/md_compat.py " + " ".join(bad))
 
     def test_list_under_text_gets_a_blank_line(self):
         self.assertEqual(md_compat.fix(["Parameters:", "- a", "- b"]), ["Parameters:", "", "- a", "- b"])

@@ -13,7 +13,7 @@ silently break the page instead of failing the build:
 Admonition bodies (!!! and ??? blocks) are fixed as documents of their own.
 
 fix(lines) applies all four without touching any text. tests/test_post_markdown.py fails
-when a post still needs it. Usage: python3 tools/md_compat.py docs/blog/post.md [...]
+when a post still needs it. Usage: python3 tools/posts/md_compat.py docs/blog/post.md [...]
 rewrites the files in place (front matter is left alone).
 """
 import re

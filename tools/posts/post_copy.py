@@ -3,20 +3,20 @@
 Rules (docs/HANDOFF.md, Traps): posts are English only (2026-11-16), no dash punctuation and no
 emoji in anything published, never name the workstation GPU model (say "Blackwell workstation"),
 and no material from the private CS329Z course wiki. No private local detail either (Wayne,
-2026-12-10): home paths, wstack, vault or raw/ copies, "local copy"; tools/refresh_vault_posts.sh
+2026-12-10): home paths, wstack, vault or raw/ copies, "local copy"; tools/posts/refresh_vault_posts.sh
 keeps those parts of the vault notes out of the posts.
 Posts copied from vault notes kept the notes' Chinese translations from 2026-12-09 (the MFlashKV
 post from 2026-12-10) until Wayne reversed it on 2026-12-15: 「把中譯都拿掉」. Since then no post is
-exempt; tools/vault_to_post.py drops the Chinese (tools/english_only.py). CJK_NAMES lists the
+exempt; tools/posts/vault_to_post.py drops the Chinese (tools/posts/english_only.py). CJK_NAMES lists the
 Chinese proper names a post may cite: a channel name and a video title as their authors wrote them.
-Usage: python3 tools/post_copy.py [file.md ...]   (default: docs/blog/*.md); exit 1 on a finding.
+Usage: python3 tools/posts/post_copy.py [file.md ...]   (default: every post); exit 1 on a finding.
 """
 import glob
 import os
 import re
 import sys
 
-# Private sources: named in no post, and (tools/vault_to_post.py) never quoted from a vault mirror
+# Private sources: named in no post, and (tools/posts/vault_to_post.py) never quoted from a vault mirror
 # whose front matter `source:` matches.
 PRIVATE_SOURCES = re.compile(r"cs329z-learning-notes|bohr109", re.I)
 RULES = [
@@ -57,7 +57,7 @@ def skip_for(path):
 
 def main(paths) -> int:
     bad = 0
-    for p in paths or sorted(glob.glob("docs/blog/*.md")):
+    for p in paths or sorted(glob.glob("docs/blog/**/*.md", recursive=True)):
         with open(p, encoding="utf-8") as fh:
             for n, name, hit in findings(fh.read(), skip_for(p)):
                 print(f"{p}:{n}: {name}: {hit!r}")

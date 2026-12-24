@@ -1,6 +1,6 @@
 """Check a post's prose against the site's writing rules (AGENTS.md, STE-flavored mode).
 
-Usage: python3 tools/style_check.py POST.md [--max-words 25] [--strict]
+Usage: python3 tools/posts/style_check.py POST.md [--max-words 25] [--strict]
 
 Errors (exit 1): semicolons in prose, contrast templates ("X, not Y"), stock emphasis or
 conclusions, and filler verbs that AGENTS.md bans. Warnings (exit 0, or 1 with --strict):
@@ -9,7 +9,7 @@ paragraphs of more than six sentences. Quoted source words, code, math, links, f
 tables, headings and everything from "## Citation" on are skipped.
 
 The Chinese bans from AGENTS.md are checked too, so a vault note's 中譯 can be run through it
-(python3 tools/style_check.py NOTE.md). Quotations in 「...」 are skipped like English ones, and the
+(python3 tools/posts/style_check.py NOTE.md). Quotations in 「...」 are skipped like English ones, and the
 English length rules mean little for Chinese lines (AGENTS.md: no word-count rules for Chinese).
 
 Read each hit before changing the text: the contrast rule also matches a plain list such as

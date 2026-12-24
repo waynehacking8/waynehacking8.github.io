@@ -24,7 +24,7 @@ class Assets(unittest.TestCase):
         files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
         corpus = []
         for f in files:
-            if f.endswith(TEXT) and f != "docs/HISTORY.md" and os.path.isfile(os.path.join(ROOT, f)):
+            if f.endswith(TEXT) and os.path.isfile(os.path.join(ROOT, f)):
                 with open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore") as fh:
                     corpus.append(fh.read())
         corpus = "\n".join(corpus)

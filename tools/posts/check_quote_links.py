@@ -1,8 +1,8 @@
 """Check every quotation in a post or vault note against the web pages it links to.
 
-Usage: python3 -I tools/check_quote_links.py NOTE_OR_POST.md [--skip HOST ...]
+Usage: python3 -I tools/posts/check_quote_links.py NOTE_OR_POST.md [--skip HOST ...]
 
-tools/check_quotes.py checks quotes against saved local sources; this one fetches the cited pages.
+tools/posts/check_quotes.py checks quotes against saved local sources; this one fetches the cited pages.
 For each English paragraph before "## Citation" (中譯 callouts, indented blocks, <figure> HTML and
 code skipped), every "double-quoted" string of 12 or more characters is searched in the text of the
 pages linked in the same paragraph; a paragraph with no link uses the links of the nearest earlier paragraphs of the

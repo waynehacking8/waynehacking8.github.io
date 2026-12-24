@@ -5,14 +5,14 @@ a line "=== u001", then the Chinese for that unit. HEAD.md (frontmatter, title, 
 guide) and TAIL.md (vault-only sections) wrap the converted body; "@@REFS@@" in TAIL.md becomes the
 post's References list.
 
-  python3 tools/post_to_vault.py units POST.md > units.txt
+  python3 tools/posts/post_to_vault.py units POST.md > units.txt
       list every unit with its id and English, the input for writing ZH.md
-  python3 tools/post_to_vault.py build POST.md ZH.md HEAD.md TAIL.md OUT.md --fig-dir VAULT/RELATIVE/DIR
+  python3 tools/posts/post_to_vault.py build POST.md ZH.md HEAD.md TAIL.md OUT.md --fig-dir VAULT/RELATIVE/DIR
       write the note; exits 1 and names the ids when a unit has no Chinese or ZH.md has extra ids
 
 Unit ids follow block order, so adding or removing a block in the post shifts every later id:
 
-  python3 tools/post_to_vault.py shift ZH.md FROM BY
+  python3 tools/posts/post_to_vault.py shift ZH.md FROM BY
       renumber in place every id from uFROM on by BY (1 after adding a block at uFROM, -1 after
       deleting the block uFROM-1 and its Chinese)
  Headings, paragraphs, lists, tables, figure captions and

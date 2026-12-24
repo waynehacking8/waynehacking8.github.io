@@ -16,7 +16,7 @@ script only converts Obsidian syntax that MkDocs cannot render:
    Cell text is unchanged; each cell's inline Markdown (code, bold, links) is rendered to HTML
    here, since md_in_html leaves a table's cells unparsed.
 5. Lists, code blocks and tables follow Obsidian's (CommonMark) rules, which Python-Markdown
-   reads differently; tools/md_compat.py rewrites them so they render the same.
+   reads differently; tools/posts/md_compat.py rewrites them so they render the same.
 6. The vault front matter is replaced with the blog front matter given on the command line.
 7. Private material stays in the vault (Wayne, 2026-12-10: no local paths, wstack or other
    notes of our own in a post). --drop-section, --drop-block, --drop-line and --replace remove
@@ -25,16 +25,16 @@ script only converts Obsidian syntax that MkDocs cannot render:
    quotation found in a linked vault mirror of a private source (post_copy.PRIVATE_SOURCES in
    its front matter `source:`) fails as well: a post quotes only what its reader can open.
    --url points wikilinks to a raw/ copy at the public original (a prefix ending in / maps a
-   folder and appends .md). tools/refresh_vault_posts.sh holds the arguments for each post.
+   folder and appends .md). tools/posts/refresh_vault_posts.sh holds the arguments for each post.
 8. Lil'Log-style figures (Wayne, 2026-12-14): an embed followed on the next line by an italic
    caption `*Figure N. text (Image source: ...)*` becomes a <figure> with a numbered
    <figcaption>; the source note goes into the pb-cap-src span.
 9. The post is English only (Wayne, 2026-12-15: 「把中譯都拿掉」). The last step,
-   tools/english_only.py, drops the 中譯 callouts, the Chinese subtitles and every other Chinese
+   tools/posts/english_only.py, drops the 中譯 callouts, the Chinese subtitles and every other Chinese
    unit, and keeps the English as it is. The vault note keeps its 中譯.
 
 Every other line is copied byte for byte. Usage:
-  python3 tools/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image /assets/... \
+  python3 tools/posts/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image /assets/... \
       --tag Agents --tag Evals [--link "Other note=other-slug" ...] [--url "raw/x/=https://..."] \
       [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"] \
       [--diagram "fig_name=alt text"]
@@ -55,7 +55,7 @@ import post_copy  # noqa: E402
 import md_compat  # noqa: E402
 from markdown.extensions.toc import slugify
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CALLOUT = re.compile(r"^\[!(\w+)\]([-+]?)\s*(.*)$")
 EMBED = re.compile(r"!\[\[([^\]|]+?)(?:\\?\|(\d+))?\]\]")
 WIKILINK = re.compile(r"\[\[([^\]|#]*)(#[^\]|]*)?(?:\\?\|([^\]]*))?\]\]")

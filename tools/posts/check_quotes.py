@@ -1,6 +1,6 @@
 """Check that every quotation in a blog post appears word for word in its sources.
 
-Usage: python3 tools/check_quotes.py POST.md SOURCE [SOURCE ...] [--min 20]
+Usage: python3 tools/posts/check_quotes.py POST.md SOURCE [SOURCE ...] [--min 20]
 SOURCE is a file or a directory (all .md and .txt files under it). Quotes are the text between
 straight or curly double quotes on one line, paired in order, outside the front matter, <figure>
 blocks and footnote definitions. Matching ignores case, whitespace and curly versus straight

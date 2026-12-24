@@ -11,7 +11,7 @@ import pathlib
 from PIL import Image, ImageChops
 
 PAPER = (0xFA, 0xF1, 0xDC)
-BLOG = pathlib.Path(__file__).resolve().parents[1] / "docs/assets/blog"
+BLOG = pathlib.Path(__file__).resolve().parents[2] / "docs/assets/blog"
 
 
 def is_white(im):

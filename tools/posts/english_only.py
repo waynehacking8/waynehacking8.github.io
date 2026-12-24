@@ -1,7 +1,7 @@
 """Drop the Chinese from a blog post and keep its English byte for byte.
 
 Wayne, 2026-12-15: 「把中譯都拿掉」. Posts on the site are English only. The vault notes keep their
-中譯. tools/vault_to_post.py runs this on every post it copies from a note (always, no option),
+中譯. tools/posts/vault_to_post.py runs this on every post it copies from a note (always, no option),
 and it ran once by hand on the MFlashKV post, which has no note.
 
 A unit is a paragraph, a list item, a table cell segment or an admonition. A unit is Chinese when it
@@ -21,10 +21,10 @@ A heading whose section is left empty goes too (footnote definitions do not coun
 a Chinese caption goes and its figure stays.
 
 Code blocks, front matter, headings and an admonition title over an English body are left alone:
-tools/post_copy.py flags any Chinese still in the post, to fix by hand in the note.
+tools/posts/post_copy.py flags any Chinese still in the post, to fix by hand in the note.
 
-  python3 tools/english_only.py docs/blog/<slug>.md            # dry run: counts and what stays
-  python3 tools/english_only.py docs/blog/<slug>.md --write
+  python3 tools/posts/english_only.py docs/blog/<slug>.md            # dry run: counts and what stays
+  python3 tools/posts/english_only.py docs/blog/<slug>.md --write
 """
 import argparse
 import re

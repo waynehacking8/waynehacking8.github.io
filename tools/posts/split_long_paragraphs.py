@@ -5,7 +5,7 @@ dropped) is longer than LIMIT characters; the 中譯 callout after it is split a
 which works because the callouts hold one Chinese sentence per line. A paragraph whose callout line
 count does not match its sentence count is left alone and reported.
 
-Usage: python3 -I tools/split_long_paragraphs.py NOTE.md [--write] [--limit N]
+Usage: python3 -I tools/posts/split_long_paragraphs.py NOTE.md [--write] [--limit N]
 Run it dry first; hand-split what it skips; then check that no text changed and rerun the quote checks.
 """
 import re

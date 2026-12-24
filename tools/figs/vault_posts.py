@@ -1,7 +1,7 @@
 """Figures of the posts copied from vault notes: poteto-seven-layers, agent-harness-design-frame
 and inference-engines-talked-about. Run: python3 tools/figs/vault_posts.py
 
-tools/vault_to_post.py puts these in place of the note's own fig_*.png."""
+tools/posts/vault_to_post.py puts these in place of the note's own fig_*.png."""
 from paperfig import INK, RUST, save
 
 
