@@ -319,7 +319,7 @@ await Promise.all(tabs.map(async (t) => {
   // A toy goes on drawing, and would slow the tabs that still have posts to check.
   await t.page.goto("about:blank");
 }));
-const { page, SCENES, until, shot, open, drawn, next, state } = tabs[0];
+const { page, SCENES, until, shot, open, drawn, settled, next, state } = tabs[0];
 
 const post = SCENES[4].post;
 await open(post);
@@ -328,7 +328,7 @@ await drawn();
 const shows = () => { const c = document.querySelector(".md-top"); return !c.hidden && getComputedStyle(c).visibility === "visible"; };
 const chip = async (y, want) => {
   await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
-  await page.waitForTimeout(300);
+  await settled();  // the page notices a scroll when it draws, and a machine without a graphics card draws late
   await page.waitForFunction(`(${shows})() === ${want}`, null, { timeout: 5000 }).catch(() => {});
   return page.evaluate(shows);
 };
