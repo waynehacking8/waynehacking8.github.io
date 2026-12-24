@@ -5,6 +5,7 @@ import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
 const COUNT = 8, MARK = 3, FADE = .15, ALL = 9;  // words; the one to remember; what is left at a channel's reach; "forgets nothing"
+const HELD = .25;  // less of the early word than this counts as gone, in the picture and in the total
 const PITCH = 1.2, ROW = 2.1, BACK = -2, PAD = .172, PACE = .45;  // from word to word; the depths; a pad's top; seconds a word takes
 const TALL = .55;  // the height of one box at scale one
 const LEAD = 1.02, CARRY = .2;  // the reader stands just past the word, and its pair leaves a moment later
@@ -74,15 +75,15 @@ export async function mount(root) {
     // The stacks go in last, so that stretch() finds them at the end of each batch.
     const high = [[], [], []];
     shown.forEach((r, c) => {
-      const h = seen() ? HIGH * left(r, MARK) * state : 0, more = MORE * newer(r) * state;
+      const kept = left(r, MARK), h = seen() ? HIGH * kept * part(kept, HELD - .09, HELD) * state : 0, more = MORE * newer(r) * state;
       if (state > .02) { floors.add([0, 0, 0]); high[2].push([[colX(c), 0, BACK], [3.2 * state, 2 * PAD / TALL * state, 3.8 * state]]); }
-      if (h > .12) { rust.add([0, 0, 0]); high[0].push([[colX(c), TOP, BACK], [1.5, h / TALL, 1.5]]); }
-      if (more > .1) { boxes.add([0, 0, 0]); high[1].push([[colX(c), TOP + (h > .12 ? h : 0), BACK], [1.5 * .96, more / TALL, 1.5 * .96]]); }
+      if (h > .03) { rust.add([0, 0, 0]); high[0].push([[colX(c), TOP, BACK], [1.5, h / TALL, 1.5]]); }
+      if (more > .1) { boxes.add([0, 0, 0]); high[1].push([[colX(c), TOP + (h > .03 ? h : 0), BACK], [1.5 * .96, more / TALL, 1.5 * .96]]); }
     });
     boxes.end(); rust.end(); floors.end();
     stretch(rust, high[0]); stretch(boxes, high[1]); stretch(floors, high[2]);
 
-    const still = reach.filter((r) => left(r, MARK) > .25).length, lost = !full && seen() && !still;
+    const still = reach.filter((r) => left(r, MARK) > HELD).length, lost = !full && seen() && !still;
     // Names on one line of the screen: the camera looks a little from the side, so the ground they stand on slopes.
     const narrow = box.clientWidth <= 600, slope = Math.tan((narrow ? 2 : 3) * Math.PI / 180), line = (x, z) => [x, 0, z - x * slope];
     const name = (key, words, under, at, kind = "toy__below") => world.say(key, words && `${words}<br><small>${under}</small>`, at, kind);
