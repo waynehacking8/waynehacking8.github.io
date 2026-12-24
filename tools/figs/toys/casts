@@ -9,7 +9,7 @@ mflashkv-path suburb kits/suburb path=path-stones-long
 mflashkv-gpu people kits/people gpu=character-robot@idle,walk,holding-both,emote-no
 mflashkv-runner people kits/people runner=character-male-b:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,holding-both
 cuda factory kits/factory used=piston-round:9.3>3.1,1.3>3.1 waste=piston-round:9.3>7.1,1.3>7.1 tray=button-floor-square-small:13.3>11.2,1.3>11.2 seat=button-floor-round-small knob=button-floor-round memory=machine-window:9.3>13.2
-gemm factory kits/factory blank=box-small:11.2>9.2,15.2>9.2 once=box-small read=box-small:11.2>13.2,15.2>13.2 lit=box-small:11.2>3.1,15.2>3.1 knob=button-floor-round
+gemm factory kits/factory blank=box-small:11.2>9.2,15.2>9.2~0.2 once=box-small~0.2 read=box-small:11.2>13.2,15.2>13.2~0.2 lit=box-small:11.2>3.1,15.2>3.1~0.2 knob=button-floor-round
 roads-town suburb kits/suburb house-a=building-type-a house-q=building-type-q:1.1>2.1 house-o=building-type-o hq=building-type-k stones=path-stones-long tree=tree-small
 roads-street streets kits/streets road=road-straight road-end=road-end-round
 roads-days factory kits/factory day=box-small day-setup=box-small:11.2>9.2,15.2>3.1 day-build=box-small:11.2>7.1,15.2>6.1

@@ -60,5 +60,6 @@ WORK is a folder outside the repo:
 - Faces look towards the reader: a block in a hand must not hide one.
 - A dragged part moves by as much as the finger does. Setting it to the finger makes it jump.
 - One animated character to a GLB: two in one file clash over the names of their bones, and their movements break.
-- A device that cannot keep up gets fewer pixels, then a coarser contact shadow; the scene itself never changes.
+- A device that cannot keep up gets fewer pixels, then coarser shadows; the scene itself never changes. A scene draws under
+  500,000 triangles (checked): a part that is there a thousand times takes `~SHARE` in `casts`.
 - Run one Blender render at a time on this Mac.

@@ -46,7 +46,7 @@ export async function stage(root, view, { cast, reach = 7 }) {
   const eye = new PerspectiveCamera(22, 1, 0.5, 120), target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }), passes = new EffectComposer(gl, target);
   const ao = new N8AOPass(scene, eye, 1, 1); Object.assign(ao.configuration, { aoRadius: 0.55, distanceFalloff: 0.5, intensity: 5, color: new Color("#3a2410"), gammaCorrection: false }); ao.setQualityMode("High"); ao.beautyRenderTarget.samples = 4;
   passes.addPass(ao); passes.addPass(new OutputPass()); passes.addPass(new SMAAPass(1, 1));
-  let size = "", sharp = 2;
+  let size = "", sharp = Math.min(devicePixelRatio || 1, 2);
   function fit() {
     const w = root.clientWidth, h = root.clientHeight, dpr = Math.min(devicePixelRatio || 1, sharp), now = [w, h, dpr].join();
     if (!w || !h) return false;
@@ -106,15 +106,15 @@ export async function stage(root, view, { cast, reach = 7 }) {
   };
 
   /* Calls step(seconds passed) before each frame while the canvas is on the screen; with reduced motion only when wake()
-     is called. A device that cannot keep up gets fewer pixels, then no contact shadows. */
+     is called. A device that cannot keep up gets fewer pixels, then coarser shadows, then fewer pixels again. */
   let step, before = 0, run = 0, seen = false, slow = 0;
   const draw = () => { if (fit()) passes.render(); };
   const tick = (now) => {
     run = 0;
     if (!root.isConnected) return;
     const gap = before ? (now - before) / 1000 : 0; before = now;
-    slow = gap > 0.2 && gap < 3 ? slow + 9 : gap > 0.03 && gap < 3 ? slow + 1 : Math.max(0, slow - 1);  // a single long gap is a load or a pause
-    if (slow > 45) { slow = 0; if (sharp > 1.25) sharp -= 0.375; else if (!ao.configuration.halfRes) ao.configuration.halfRes = true; else if (gap > 0.2 && sharp > 0.6) sharp -= 0.25; }
+    slow = gap > 0.6 ? slow + 23 : gap > 0.2 ? slow + 9 : gap > 0.03 ? slow + 1 : Math.max(0, slow - 1);  // a single long gap is a load or a pause
+    if (slow > 45) { slow = 0; if (sharp > 1.25) sharp -= 0.375; else if (!ao.configuration.halfRes) { ao.configuration.halfRes = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 2; sun.shadow.blurSamples = 8; sun.shadow.map?.dispose(); sun.shadow.mapPass?.dispose(); sun.shadow.map = sun.shadow.mapPass = null; } else if (gap > 0.2 && sharp > 0.6) sharp -= 0.25; }
     fit(); step(still.matches ? 0 : Math.min(gap, 0.05)); draw();
     if (seen && !still.matches) run = requestAnimationFrame(tick); else before = 0;
   };

@@ -799,7 +799,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 
 .md-content .md-typeset .pb-main--post > .scene.is-live { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3.5rem; }
 .is-live .scene__stage { grid-row: 1 / 3; touch-action: pan-y; }
-.scene svg { display: block; width: 100%; max-height: min(34rem, 100svh - 7rem); overflow: visible; font-family: var(--md-text-font); }
 .scene code { padding: 0; background: none; font: inherit; font-weight: 600; }
 .is-live .scene__text { align-self: end; min-height: 13.5rem; display: flex; flex-direction: column; justify-content: end; }
 .md-content .md-typeset .scene.is-live li { margin: 0; }
@@ -811,58 +810,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .scene__steps button:disabled { opacity: 0.35; cursor: default; }
 .scene__steps output { margin-left: auto; color: var(--pb-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .md-typeset .scene.is-live figcaption { grid-column: 1 / -1; max-width: var(--col); padding-top: 1.2rem; }
-
-.scene :is(.layer, .name) { cursor: pointer; }
-.scene .name { fill: var(--pb-muted); }
-.scene .name.is-on { fill: var(--pb-ink); font-weight: 600; }
-.scene :is(.top, .side, .a, .b, .c) { stroke: var(--pb-ink); stroke-width: 1; stroke-linejoin: round; }
-.scene .top { fill: #f3e4c1; }
-.scene .side { fill: #dcc698; }
-.scene .a { fill: #fbf4e2; }
-.scene .b { fill: #e6d3a6; }
-.scene .c { fill: #cdb482; }
-.scene .bad .a { fill: #c97a37; }
-.scene .bad .b { fill: var(--pb-heading-accent); }
-.scene .bad .c { fill: #8c4a12; }
-.scene .prose > :is(.top, .side) { fill: var(--pb-page); stroke-dasharray: 4 3; }
-.scene .pit { fill: #8b7350; stroke: var(--pb-ink); }
-.scene .wire { fill: none; stroke: var(--pb-muted); stroke-width: 1.4; }
-.scene .hot { fill: none; stroke: var(--pb-heading-accent); stroke-width: 2.6; }
-.scene .ball { fill: var(--pb-heading-accent); stroke: var(--pb-ink); stroke-width: 1.1; }
-.scene .dot { fill: var(--pb-ink); }
-.scene .scan { fill: var(--pb-heading-accent); fill-opacity: 0.16; stroke: var(--pb-heading-accent); stroke-width: 1.6; }
-.scene .say { fill: var(--pb-ink); font-weight: 600; text-anchor: middle; paint-order: stroke; stroke: var(--pb-page); stroke-width: 4; stroke-linejoin: round; }
-.scene .say.no { fill: var(--pb-link); }
-
-.scene :is(.no, .count) { fill: var(--pb-link); }
-.scene .strong { font-weight: 600; }
-.scene .big { font: 400 1.35em var(--pb-head-font); }
-.scene .mute, .scene .how { fill: var(--pb-muted); }
-.scene .end { text-anchor: end; }
-.scene text { fill: var(--pb-ink); }
-.scene .launch { fill: var(--pb-heading-accent); }
-.scene .data { fill: #cdb482; }
-.scene .rest, .scene .gone { fill: none; stroke: var(--pb-muted); stroke-dasharray: 3 3; }
-.scene .gate { fill: var(--pb-heading-accent); stroke: var(--pb-ink); }
-.scene .slat { fill: none; stroke: #cdb482; }
-.scene .reach { fill: transparent; stroke: none; }
-.scene .grip { cursor: grab; touch-action: none; }
-.scene .grip circle:not(.reach) { fill: var(--pb-ink); }
-.scene .grip path { fill: none; stroke: var(--pb-page); stroke-width: 1.6; }
-.scene .grip text { fill: var(--pb-page); font-weight: 600; text-anchor: middle; }
-.scene .sieve { cursor: pointer; }
-.scene .sieve path { fill: none; stroke: var(--pb-muted); stroke-dasharray: 2 5; }
-.scene .sieve[aria-pressed=true] path { stroke: var(--pb-ink); stroke-width: 2.4; stroke-dasharray: 5 1.5; }
-.scene .sieve:not([aria-pressed=true]) text { opacity: 0.62; }
-.scene .floor { stroke: var(--pb-ink); }
-.scene .wrong { fill: var(--pb-heading-accent); stroke: var(--pb-link); }
-.scene .sound { fill: var(--pb-page); stroke: var(--pb-ink); }
-.scene .ring { fill: none; stroke: #dcc698; }
-.scene .ring.clip { stroke: var(--pb-ink); stroke-dasharray: 3 3; }
-.scene .goal { fill: none; stroke: var(--pb-ink); stroke-width: 2.4; }
-.scene .masked { stroke-dasharray: 5 4; }
-.scene--engines .scene__try button { flex: 1 0 30%; }
-.scene .slop { fill: none; stroke: var(--pb-page); stroke-width: 1.4; }
 
 .scene:not(.is-live) .scene__try { display: none; }
 .scene__try { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; align-items: center; max-width: 30rem; margin-top: 0.8rem; font-size: 0.8rem; }
@@ -877,8 +824,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 
 @media (max-width: 759px) {
   .md-content .md-typeset .pb-main--post > .scene.is-live { display: block; margin-bottom: 2rem; }
-  .scene svg { height: min(54svh, 100vw); }
-  .scene:has(.scene__try) svg { height: auto; max-height: 40svh; }
   .scene__try { gap: 0.3rem; margin-top: 0.4rem; font-size: 0.75rem; }
   .scene__try button { flex: 1; padding: 0 0.3rem; }
   .is-live .scene__text { display: block; min-height: 9.8rem; margin-top: 0.4rem; }
@@ -886,8 +831,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .md-typeset .is-live .scene__title { margin: 0.1rem 0 0.35rem; font-size: 1.3rem; }
   .md-typeset .scene.is-live li p:last-child { font-size: 0.85rem; line-height: 1.5; }
   .scene__steps { margin-top: 0.4rem; }
-  .scene--engines:has(.scene__try) svg { max-height: 44svh; }
-  .scene--engines .scene__try button { flex-basis: 18%; }
 }
 
 /* A film (scene-film.js) fills the column, on a phone the window. The bar under it stays on the same screen. Its list is for screen readers. */

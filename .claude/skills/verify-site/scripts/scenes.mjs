@@ -16,16 +16,16 @@ const tab = (page) => {
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
   const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 });
-  const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1 || document.querySelector(".scene.is-live")?.toy);
+  const drawn = () => until(() => document.querySelector(".scene.is-live")?.toy);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
   const state = () => page.evaluate(() => {
-    const root = document.querySelector(".scene"), svg = root.querySelector("svg, .toy"), box = svg.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
-    const words = [...svg.querySelectorAll("text, span"), ...root.querySelectorAll(".scene--toy dl > div")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
+    const root = document.querySelector(".scene"), stage = root.querySelector(".toy"), box = stage.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
+    const words = [...stage.querySelectorAll("span"), ...root.querySelectorAll(".scene--toy dl > div")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
     const parts = () => root.toy.world.scene.children.map((o) => [...o.position, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
     // Each label with its place, its style, and the share of its ground that a model covers.
     const labels = () => {
-      const { world } = root.toy, gl = world.canvas.getContext("webgl2"), all = [...svg.querySelectorAll(".toy__notes span")], c = world.canvas.getBoundingClientRect(), k = world.canvas.width / c.width;
+      const { world } = root.toy, gl = world.canvas.getContext("webgl2"), all = [...stage.querySelectorAll(".toy__notes span")], c = world.canvas.getBoundingClientRect(), k = world.canvas.width / c.width;
       world.draw();
       return all.map((n) => {
         const b = n.getBoundingClientRect(), css = getComputedStyle(n), low = n.querySelector("small"), under = low && getComputedStyle(low), w = Math.round(b.width * k), h = Math.round(b.height * k), px = new Uint8Array(4 * w * h);
@@ -44,7 +44,7 @@ const tab = (page) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
     return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
-      picture: root.toy ? parts() : svg.innerHTML, own, labels: root.toy ? labels() : null, words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
+      picture: parts(), own, labels: labels(), words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
       out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
       drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
   });
@@ -53,12 +53,9 @@ const tab = (page) => {
   const pull = async (part, dx, dy) => {
     const [x, y] = await page.evaluate((part) => {
       const root = document.querySelector(".scene");
-      root.querySelector("svg, .toy").scrollIntoView({ block: "center" });
-      if (root.toy) {
-        const { world } = root.toy, { x, y, z } = world.scene.children.find((o) => o.userData.tap === part && !o.isInstancedMesh).position, at = world.spot([x, y + 0.3, z]), c = world.canvas.getBoundingClientRect();
-        return [c.x + at[0] * c.width, c.y + at[1] * c.height];
-      }
-      const b = document.querySelector(`.scene [data-drag="${part}"] circle:not(.reach)`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];
+      root.querySelector(".toy").scrollIntoView({ block: "center" });
+      const { world } = root.toy, { x, y, z } = world.scene.children.find((o) => o.userData.tap === part && !o.isInstancedMesh).position, at = world.spot([x, y + 0.3, z]), c = world.canvas.getBoundingClientRect();
+      return [c.x + at[0] * c.width, c.y + at[1] * c.height];
     }, part);
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up(); await settled();
   };
@@ -285,20 +282,22 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
   await open(post);
   await drawn();
   await page.evaluate(() => {
-    window.__frames = new Set(); const svg = document.querySelector(".scene :is(svg, .toy)");
-    if (svg.localName === "svg") new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
+    window.__frames = new Set();
     // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
     const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
     performance.now = () => from + (now() - from) / 10;
     // A toy moves on its canvas, so its pictures are told apart by where its parts stand.
     const toy = document.querySelector(".scene").toy, parts = () => toy.world.scene.children.map((o) => [...o.position, ...o.rotation, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
-    window.requestAnimationFrame = (draw) => frame(() => { draw(performance.now()); if (toy) window.__frames.add(parts()); });
+    window.requestAnimationFrame = (draw) => frame(() => { draw(performance.now()); window.__frames.add(parts()); });
     document.querySelector(".scene [data-next]").click();
   });
   // A jump is one or two pictures at any speed.
   await until(() => window.__frames.size > 3);
   const frames = await page.evaluate(() => window.__frames.size);
   check(`${post}: a step plays`, frames > 3, `${frames} pictures`);
+  // Every triangle is drawn again for the shadow and the depth, so a phone feels a heavy part that is there a thousand times.
+  const triangles = await page.evaluate(() => { let n = 0; document.querySelector(".scene").toy.world.scene.traverse((o) => { const g = o.isMesh && o.geometry; if (g?.attributes?.position) n += (g.index ?? g.attributes.position).count / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); });
+  check(`${post}: light enough for a phone`, triangles < 500000, `${triangles} triangles`);
 };
 
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
@@ -335,10 +334,10 @@ const chip = async (y, want) => {
 };
 await chip(4000, false);
 // A page that is still settling can move by itself after the scroll, so a reader's second and third pull count too.
-let below = false;
+let below = false; const saw = () => page.evaluate(() => { const c = document.querySelector(".md-top"); return [scrollY, c.hidden, getComputedStyle(c).visibility, document.querySelector(".scene").className, document.hidden]; });
 for (const y of [3600, 3200, 2800]) below ||= await chip(y, true);
-const near = await chip(300, false);
-check("back to top shows in the text and leaves the picture free", below && !near, [below, near]);
+const far = await saw(), near = await chip(300, false);
+check("back to top shows in the text and leaves the picture free", below && !near, [below, near, ...far]);
 await open(post);
 await drawn();
 // The arrow keys belong to the picture only while the focus is in it.
