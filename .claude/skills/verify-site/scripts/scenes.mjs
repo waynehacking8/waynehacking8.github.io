@@ -108,12 +108,12 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
       check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
     } },
-    { post: "inference-engine-lessons", steps: 4, has: [["2 idle parked, experts evicted 2 times", "less time"], ["Nothing on the GPU moved", "×4", "less time"], ["experts evicted 12 times", "less time"], ["experts evicted 6 times", "less time"]], async own() {
+    { post: "inference-engine-lessons", steps: 4, has: [["2 chats, 2 experts", "less time"], ["×4", "less time"], ["12 experts", "less time"], ["6 experts", "less time"]], async own() {
       const set = async (n, value) => { await page.evaluate(([n, v]) => { const i = document.querySelectorAll(".scene input")[n]; i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [n, value]); await settled(); };
       await set(0, 3); let s = await state(); check("experts: with room for all four, three tokens a run still favor copying", s.words.includes("less time") && !s.words.includes("a tie") && s.on[0] === 0, s.words);
-      await pull("kv", -138, 0); s = await state(); check("experts: pulling the wall gives KV the experts' room", s.words.includes("experts evicted 8 times") && s.words.includes("a tie") && s.on[0] === 2, s.words);
-      await page.evaluate(() => document.querySelector('.scene [data-drag="kv"]').focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector('.scene [data-drag="kv"]').getAttribute("aria-valuenow") === "4"); await settled();
-      check("experts: an arrow key moves the wall and stays on it", await page.evaluate(() => document.activeElement.dataset.drag === "kv" && document.activeElement.getAttribute("aria-valuenow") === "4"), "4 slots");
+      await pull("kv", -205, 0); s = await state(); check("experts: pulling the post gives KV the experts' room", s.words.includes("8 experts") && s.words.includes("a tie") && s.on[0] === 2, s.words);
+      await page.evaluate(() => document.querySelector(".scene [data-in=room]").focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector(".scene [data-in=room]").value === "4"); await settled();
+      check("experts: an arrow key gives the experts a slot back and stays on the slider", await page.evaluate(() => document.activeElement.dataset.in === "room" && document.activeElement.value === "4"), "4 slots");
     } },
     { post: "inference-engines-talked-about", steps: 4, has: [["6 of 18", "on a Mac", "M3 or newer"], ["Strata's", "family"], ["8 of 18", "on RTX 40", "lots of RAM"], ["3 of 18", "on a server"]], async own() {
       const lit = () => page.evaluate(() => [...document.querySelectorAll(".scene svg text.strong")].map((t) => t.textContent).slice(0, -1).filter((w) => !/ of 18|^on |^with /.test(w)).join(", "));

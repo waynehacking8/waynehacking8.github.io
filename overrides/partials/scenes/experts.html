@@ -1,19 +1,25 @@
 {# Opening picture of the inference engine lessons post (front matter `hero: experts`), drawn by javascripts/scene-experts.js. #}
-<figure class="scene scene--experts" data-scene="/javascripts/scene-experts.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-experts.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 380 304" font-size="14.5" role="group" aria-label="Eight slots of GPU memory shared by experts and the KV cache, above twelve experts in host memory. Tokens ask for experts. A missing one is copied up over PCIe and takes the place of something else, or a small activation goes down and the CPU computes it there."></svg>
-    <div class="scene__try">
-      <label>Same experts in a row <b data-row>4 tokens</b><input type="range" min="1" max="6" step="1" value="4"></label>
+    <div class="toy" style="max-height: max(216px, calc((100vw - 759px) * 100))" role="img" aria-label="Experts are little people. Eight slots of GPU memory hold some of them and the KV cache. The rest wait in host memory. Tokens ask for experts. A missing one walks up over PCIe and takes the place of something else, or a small activation goes down and the CPU computes it there."></div>
+    <div class="scene__try" style="row-gap: 0.2rem; margin-top: 0.2rem">
+      <label style="flex: 1 1 40%">Same in a row <b data-row>4 tokens</b><input type="range" data-in="row" style="height: 1.3rem" min="1" max="6" step="1" value="4"></label>
+      <label style="flex: 1 1 40%">Expert slots <b data-room>6 of 8</b><input type="range" data-in="room" style="height: 1.3rem" min="2" max="6" step="1" value="6"></label>
       <button type="button" data-way="copy" aria-pressed="true">Copy weights</button>
       <button type="button" data-way="cpu" aria-pressed="false">Compute on CPU</button>
     </div>
+    <dl style="flex-wrap: wrap; row-gap: 0; margin: 0">
+      <div style="display: flex; gap: 0.5rem; align-items: baseline"><dt>Copy</dt><dd data-cost="copy"></dd></div>
+      <div style="display: flex; gap: 0.5rem; align-items: baseline"><dt>CPU</dt><dd data-cost="cpu"></dd></div>
+      <div style="display: flex; gap: 0.5rem; align-items: baseline; flex: 1 0 100%"><dt data-what>Evicted</dt><dd data-tally></dd></div>
+    </dl>
   </div>
   <div class="scene__text">
     <p class="scene__ask">A missing expert: move it, or move the work?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Copy the expert to the GPU</p><p>The model is too big for the GPU. A copy takes a slot: an idle conversation goes first, then an expert.</p></li>
-      <li><p class="scene__title">Or send the work to the CPU</p><p>Only activations cross the bus, and nothing is evicted. The CPU is slower and pays at every token.</p></li>
-      <li><p class="scene__title">KV takes the experts' room</p><p>KV in use stays. Four experts share three slots, so each is evicted before its next turn. CPU wins.</p></li>
+      <li class="is-on"><p class="scene__title">Copy the expert to the GPU</p><p>Experts A to H wait in host memory (tan pads), left to right. The GPU (green) is too small. A copy takes a slot: an idle chat, a suitcase, goes first.</p></li>
+      <li><p class="scene__title">Or send the work to the CPU</p><p>Only activations cross the bus, carried by the spinning box, and nothing is evicted. The CPU is slower and pays at every token.</p></li>
+      <li><p class="scene__title">KV takes the experts' room</p><p>KV in use, the boxes past the signal post, stays. Four experts share three slots, so each is evicted before its next turn. CPU wins.</p></li>
       <li><p class="scene__title">Longer runs favor copying</p><p>Each copy serves four tokens, so copying wins. It depends on your machine and model: measure.</p></li>
     </ol>
   </div>
@@ -22,5 +28,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Pull the wall in GPU memory to give KV more or less room, or choose what a miss does. All sizes and times are schematic: a copy is drawn as three runs on the CPU, hits are free, the expert unused longest leaves first, and each token asks for one expert, though a real model uses a few in every layer.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below.</span></figcaption>
+  <figcaption>Pull the signal post in GPU memory to give KV more or less room, or choose what a miss does. All sizes and times are schematic: a copy costs as much as three runs on the CPU, hits are free, the expert unused longest leaves first, and each token asks for one expert, though a real model uses a few in every layer. A suitcase is an idle conversation.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>
