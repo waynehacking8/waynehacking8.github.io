@@ -15,3 +15,5 @@ experts factory kits/factory gpu=button-floor-square:13.3>3.1 host=button-floor-
 inkling factory kits/factory beam=button-floor-square:13.3>5.1
 kimi factory kits/factory mark=box-small:11.2>7.1,15.2>7.1 slab=box-small:11.2>11.1,15.2>11.1 plate=box-small:11.2>3.1,15.2>3.1
 engines factory kits/factory cog=cog-a:1.3>5.1,5.3>5.1 cog-off=cog-a:1.3>11.1,5.3>11.1 cog-hot=cog-a:1.3>7.1,5.3>7.1
+trtllm cars kits/cars car=truck-flat lorry=delivery-flat
+trtllm-road streets kits/streets road=road-straight
