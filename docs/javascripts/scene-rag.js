@@ -1,54 +1,102 @@
-/* The opening picture of the RAG post: 200 answers fall through the gates that are switched on.
+/* The opening picture of the RAG post: the 200 answers of the run lie before the reader, rust if made up and gold if
+   sound. Each gate is a judge with a switch; what it blocks first hops back onto its own pile.
    One letter for each answer of the public run: bit 1 is "made up", the next five say which gate blocks it.
    From eval/report_squad_rows.json in github.com/waynehacking8/nim-agent-blueprint (unguarded answers). */
-import { player, steps, text } from "/javascripts/scene.js";
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
 const ROWS = "AhA_JAB5A9ABgAgAfDAJxgBB9owABoQAIoAABBAKAIJ9FAl2BBRxlBAzAAAAgA_BtBJAERIBxAB3xvtAgkAAAAvR3IFABnABIAAkAhE_AB-_3BBoAIm3_AIbAAB32BBA43AJAAlNJAJlkAAA_g1E7lgAAA3gkA_A_ItJ2pRB4BgAA_AB9IBJkBxBABm3AAh5FAAAAg4_";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-const GATES = [["Same family", "judges itself"], ["Other family", "judges it"], ["MiniCheck", "reads the source"], ["Same family", "thinks first"], ["Other family", "thinks first"]];
+const GATES = ["Same family", "Other family", "MiniCheck", "Same, thinking", "Other, thinking"];
 const STEPS = [[], [0], [0, 1], [0, 1, 2], [0, 1, 2, 3, 4]];
-const COLUMNS = 40, LEFT = 152, GAP = 6.1, TOP = 14, FIRST = 104, EACH = 58, FLOOR = 412, FALL = 420;
+const JUDGES = ["judge", "judge-other", "judge", "judge", "judge-other"], SIZE = [1.5, 1.5, .8, 1.5, 1.5];
+const X = [-3.92, -1.96, 0, 1.96, 3.92], BACK = -1.7, PILE = -.65, BOX = .32, PITCH = .21;
+const COLUMNS = 25, FRONT = .35, HOP = .7;
 
-export function mount(root) {
-  const svg = root.querySelector("svg"), play = player(root), on = new Set();
+export async function mount(root) {
+  const choose = [...root.querySelectorAll("button[data-gate]")], through = root.querySelector("[data-through]"), stopped = root.querySelector("[data-stopped]");
+  // On a phone the five judges need the height more than the usual canvas gives.
+  const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(86vw, 37svh)" : ""; };
+  phone.addEventListener("change", low); low();
+  // Five switches in one row, so the figure still fits one screen.
+  for (const b of choose) Object.assign(b.style, { flex: "1 1 0", padding: "0 .2rem" });
+  const world = await stage(root.querySelector(".toy"), () => (phone.matches ? { from: [0, 48], at: [0, 1.05, -.1], wide: 9.8 } : { from: [0, 38], at: [0, .9, 0], wide: 9.9 }),
+    { cast: ["/assets/toys/rag.glb", "/assets/toys/rag-people.glb"], reach: 7 });
+  const judges = X.map((x, g) => world.actor(JUDGES[g], [x - .15, 0, BACK], { scale: SIZE[g], tap: `g${g}` }));
+  const levers = X.map((x, g) => world.put("lever", [x + .5, 0, BACK + .2], { scale: 1.3, tap: `g${g}` }));
+  const reader = world.actor("reader", [2.9, 0, 1.1], { scale: 1.35 });
   // The run lists the answerable questions first; a stride of 73 mixes them.
-  const dots = Array.from(ROWS, (_, i) => LETTERS.indexOf(ROWS[i * 73 % ROWS.length])).map((bits, i) => ({ wrong: bits & 1, blocks: bits >> 1, column: i % COLUMNS, row: Math.floor(i / COLUMNS), late: (i * 37 % 100) / 90 }));
-  const line = (gate) => FIRST + gate * EACH;
-  svg.innerHTML = GATES.map(([name, how], i) => `<g class="sieve" data-gate="${i}" role="button" tabindex="0" aria-label="${name}, ${how}">
-      <rect class="reach" x="0" y="${line(i) - 40}" width="400" height="${EACH - 4}"/><path d="M${LEFT - 6} ${line(i)}H398"/>
-      <text class="strong" y="${line(i) - 22}">${name}</text><text class="how" y="${line(i) - 6}">${how}</text><text class="count" y="${line(i) + 10}"></text></g>`).join("")
-    + `<path class="floor" d="M${LEFT - 6} ${FLOOR}H398"/><g>${dots.map((d) => `<circle class="${d.wrong ? "wrong" : "sound"}" r="2.6"/>`).join("")}</g><g></g>`;
-  const gates = [...svg.querySelectorAll(".sieve")], circles = [...svg.querySelectorAll("circle")], words = svg.lastChild;
+  const all = Array.from(ROWS, (_, i) => LETTERS.indexOf(ROWS[i * 73 % ROWS.length])).map((bits, i) => ({ i, wrong: bits & 1, blocks: bits >> 1 }));
+  const byKind = (a, b) => b.wrong - a.wrong || a.i - b.i;
+  // Every answer keeps its own place before the reader, the made-up ones together on the left.
+  [...all].sort(byKind).forEach((d, k) => { d.home = [(Math.floor(k / 8) - (COLUMNS - 1) / 2) * PITCH - .85, 0, FRONT + (k % 8) * PITCH]; });
+  for (const d of all) Object.assign(d, { at: d.home, from: d.home, to: d.home, age: HOP, stop: -1 });
+  const meshes = [world.many("sound", 104), world.many("wrong", 96)];
 
-  const draw = () => {
-    gates.forEach((g, i) => g.setAttribute("aria-pressed", on.has(i)));
-    const piles = {};
-    for (const d of [...dots].sort((a, b) => b.row - a.row)) {
-      d.stop = GATES.findIndex((_, i) => on.has(i) && d.blocks >> i & 1);
-      const pile = `${d.stop} ${d.column}`; piles[pile] = (piles[pile] || 0) + 1;
-      d.from = TOP + d.row * 6.4; d.to = (d.stop < 0 ? FLOOR : line(d.stop)) - 4 - (piles[pile] - 1) * 6;
-      d.lands = d.late + Math.sqrt(2 * (d.to - d.from) / FALL);
+  const on = new Set();
+  let step = 0, clock = 0;
+  const lean = X.map(() => 0);
+
+  function aim() {
+    for (const d of all) d.stop = GATES.findIndex((_, g) => on.has(g) && d.blocks >> g & 1);
+    const filled = [0, 0, 0, 0, 0];
+    for (const d of [...all].sort(byKind)) {
+      let to = d.home;
+      if (d.stop >= 0) { const k = filled[d.stop]++; to = [X[d.stop] + (k % 7 - 3) * PITCH, Math.floor(k / 28) * .18, PILE + (Math.floor(k / 7) % 4) * PITCH]; }
+      if (to.some((v, a) => Math.abs(v - d.to[a]) > 1e-4)) Object.assign(d, { from: d.at, to, age: -(d.i * 37 % 100) / 125 });
     }
-    play(3, (t) => {
-      const sum = { "-1": [0, 0] }; GATES.forEach((_, i) => { sum[i] = [0, 0]; });
-      dots.forEach((d, i) => {
-        const y = Math.min(d.to, d.from + FALL / 2 * Math.max(0, t - d.late) ** 2);
-        circles[i].setAttribute("transform", `translate(${LEFT + d.column * GAP} ${y})`);
-        if (t >= d.lands) sum[d.stop][d.wrong ? 0 : 1]++;
-      });
-      gates.forEach((g, i) => { g.lastElementChild.textContent = on.has(i) ? `${sum[i][0]} made up, ${sum[i][1]} sound` : ""; });
-      words.innerHTML = `<circle class="wrong" cx="5" cy="17" r="3.6"/><circle class="sound" cx="5" cy="35" r="3.6"/>` + text(15, 22, "made up") + text(15, 40, "sound")
-        + text(0, FLOOR - 24, "Reader gets", "strong") + text(0, FLOOR - 8, `${sum[-1][0]} made up`, "no strong") + text(0, FLOOR + 8, `${sum[-1][1]} sound`);
+  }
+  function move(dt) {
+    clock += dt;
+    for (const d of all) {
+      d.age = Math.min(HOP, d.age + dt);
+      const t = d.age / HOP, early = part(t, 0, .7), late = part(t, .3, 1), home = d.to === d.home;
+      // Back first and sideways after (the reverse on the way home), so no box crosses the reader's head.
+      d.at = [mix(d.from[0], d.to[0], home ? early : late), mix(d.from[1], d.to[1], part(t, 0, 1)) + Math.sin(part(t, 0, 1) * Math.PI) * .25, mix(d.from[2], d.to[2], home ? late : early)];
+    }
+    lean.forEach((v, g) => { lean[g] = v + Math.sign(on.has(g) - v) * Math.min(Math.abs(on.has(g) - v), dt * 3); });
+  }
+  function settle() { for (const d of all) { d.age = HOP; d.at = d.to; } lean.forEach((_, g) => { lean[g] = +on.has(g); }); }
+
+  function show() {
+    for (const m of meshes) m.begin();
+    for (const d of all) meshes[d.wrong].add(d.at, 0, BOX);
+    for (const m of meshes) m.end();
+    const sums = [...GATES.map(() => [0, 0]), [0, 0]], busy = GATES.map(() => false);
+    for (const d of all) {
+      if (d.age >= HOP) sums[d.stop < 0 ? 5 : d.stop][d.wrong ? 0 : 1]++;
+      else if (d.stop >= 0 && d.age > 0) busy[d.stop] = true;
+    }
+    judges.forEach((o, g) => {
+      levers[g].joint("handle").rotation.z = mix(-.6, .6, lean[g]);
+      o.act("interact-right", +busy[g]); o.act("idle", +!busy[g]);
+      world.say(`gate${g}`, `${GATES[g].replace(" ", "<br>").replace("MiniCheck", "Mini<br>Check")}<br><small>${on.has(g) ? `${sums[g][0]} made up<br>${sums[g][1]} sound` : "switched<br>off"}</small>`, [X[g], 1.3, BACK]);
     });
-  };
-  const go = steps(root, (step) => { on.clear(); STEPS[step].forEach((i) => on.add(i)); draw(); });
-  const flip = (gate) => {
-    if (!on.delete(gate)) on.add(gate);
+    reader.act("idle", 1); reader.act("emote-yes", 0); reader.act("emote-no", 0);
+    world.say("reader", `Reader gets<br><small>${sums[5][0]} made up<br>${sums[5][1]} sound</small>`, [2.9, 0, 1.6], "toy__below");
+    through.textContent = `${sums[5][0]} of 96`; stopped.textContent = `${104 - sums[5][1]} of 104`;
+  }
+
+  function words() {
+    choose.forEach((b, g) => b.setAttribute("aria-pressed", on.has(g)));
+    aim();
+    if (world.still.matches) settle();
+    world.wake();
+  }
+  const go = steps(root, (to) => { step = to; on.clear(); STEPS[to].forEach((g) => on.add(g)); words(); });
+  const flip = (g) => {
+    if (!on.delete(g)) on.add(g);
     const same = STEPS.findIndex((s) => s.length === on.size && s.every((i) => on.has(i)));
-    if (same >= 0) go(same, true);
-    draw();
+    if (same >= 0) { step = same; go(same, true); }
+    words();
   };
-  svg.onclick = (e) => { const g = e.target.closest(".sieve"); if (g) flip(+g.dataset.gate); };
-  svg.onkeydown = (e) => { const g = e.target.closest(".sieve"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flip(+g.dataset.gate); } };
+  choose.forEach((b, g) => { b.onclick = () => flip(g); });
+  const { canvas } = world, under = (e) => { const tap = world.under(e); return tap ? +tap.slice(1) : -1; };
+  canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = under(e) >= 0 ? "pointer" : ""; });
+  canvas.addEventListener("click", (e) => { const g = under(e); if (g >= 0) flip(g); });
+
   go(0);
+  const frame = (dt) => { if (dt) move(dt); judges.forEach((o) => o.live(dt)); reader.live(dt); show(); };
+  world.play(frame);
+  root.toy = { world, state: () => ({ on: [...on], step, clock }), frame: (seconds = 1 / 60) => { for (let s = 0; s < seconds; s += 1 / 60) move(1 / 60); frame(1 / 60); world.draw(); } };
 }
