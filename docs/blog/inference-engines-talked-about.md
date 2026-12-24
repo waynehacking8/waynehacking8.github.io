@@ -28,7 +28,7 @@ Stars as of 2026-12-14.
 | [MTPLX](https://github.com/youssofal/MTPLX/tree/3657ab9c106bcea5ec00a9b6b76f9f363c34407b) | 3,025 | 2026-05 | Mac | multi-token prediction on the Mac |
 | [openset-llm](https://github.com/opensetlabs/openset-llm/tree/e817f14b0a6cf2f8678f19e978cc237fc1e25474) | 2,990 | 2026-11 | x86 CPU, no GPU | a 27B model in 8 GB of RAM |
 | [Kapitsa](https://github.com/nace-ai/kapitsa/tree/6c9d22bec173b7163ca155d770e2701445733ddc) | 1,028 | 2026-10 | Mac, M1 or newer | starts coding agents on a local model |
-| [Xolotl](https://github.com/Indras-Mirror/Xolotl/tree/2f11e87798ee6c697dcbc712bec9244293508481) | 615 | 2026-10 | RTX 4090 and a lot of RAM | 552B DeepSeek on one gaming PC |
+| [Xolotl](https://github.com/Indras-Mirror/Xolotl/tree/2f11e87798ee6c697dcbc712bec9244293508481) | 615 | 2026-10 | NVIDIA RTX and a lot of RAM | 552B DeepSeek on one gaming PC |
 | [Seppia](https://github.com/sfumato-ai/seppia/tree/80587d00cd27459cfc9cb71cd83437133e5ad1a9) | 612 | 2026-12 | one 24 GB NVIDIA GPU | one binary, Qwen4 with 1M context |
 | [NInfer-all](https://github.com/iamwavecut/ninfer-all/tree/dd39eebaf803d62714d84756ccf99c12fc7c0ed6) | 525 | 2026-08 | NVIDIA, Pascal to Blackwell | NInfer's forks in one line |
 | [Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada/tree/99fb2ca00ee231ce0f0e64c590f03f45dc16429d) | 306 | 2026-11 | RTX 40 | Basalt for Ada cards |
@@ -79,7 +79,7 @@ Halocline, by T-Crypt, calls itself "the engine that hides nothing" ([README](ht
 
 ### Xolotl
 
-Xolotl, by Indras-Mirror, was built from Strata and adds its own engines for DeepSeek-V4.1, GLM-5.3-Flash and other models ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L7-L10)). Its headline is "DeepSeek-V4.1-Flash, all 552 billion parameters, on one gaming PC" ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L5)): an RTX 4090 with 110 GB of RAM ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L73)), used as a local coding agent. It is for people who have that much RAM and want the largest open models at home.
+Xolotl, by Indras-Mirror, was built from Strata and adds its own engines for DeepSeek-V4.1, GLM-5.3-Flash and other models ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L7-L10)). Its headline is "DeepSeek-V4.1-Flash, all 552 billion parameters, on one gaming PC" ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L5)): an RTX 4090 with 110 GB of RAM ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L73)), used as a local coding agent. Smaller cards work too: the README lists community runs on 12 GB cards, an RTX 3060 and an RTX 4070 ([README](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L102-L104)). It is for people who have that much RAM and want the largest open models at home.
 
 ## Other breakouts this year
 
@@ -116,7 +116,7 @@ This list is my reading of the sections above.
 3. An RTX 50 card: Basalt. An RTX 5090 or a DGX Spark: Basalt or NInfer.
 4. An RTX 40 card: Basalt-Ada or Adamant. On a 4090, Halocline shows what each shortcut costs.
 5. One 24 GB NVIDIA card: Seppia. An older or smaller NVIDIA card, from 8 GB: NInfer-all.
-6. An RTX 4090 and about 110 GB of RAM: Xolotl.
+6. An RTX card and a lot of RAM: Xolotl, measured on an RTX 4090 with 110 GB.
 7. No GPU, on Linux or WSL2: openset-llm.
 8. Many users on GPU servers: vLLM or SGLang. Everything else: llama.cpp.
 

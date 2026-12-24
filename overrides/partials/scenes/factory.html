@@ -1,0 +1,25 @@
+{# Opening picture of the software factory post (front matter `hero: factory`), drawn by javascripts/scene-factory.js. #}
+<figure class="scene scene--factory" data-scene="/javascripts/scene-factory.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 294" font-size="15" role="img" aria-label="A trigger starts an agent, and each run ends in a pull request. Pull requests that the agent cannot check pile up in front of you. Pull requests it has checked are merged."></svg>
+    <div class="scene__try">
+      <label>Trigger fires <b data-rate>when you ask</b><input type="range" min="0" max="2" step="1" value="0"></label>
+      <button type="button" aria-pressed="false">Agent checks its own work</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">What happens if you automate your agent?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">A low trust loop: you check</p><p>The agent writes slop code and you verify it. While you start every run yourself, you can keep up.</p></li>
+      <li><p class="scene__title">Add a trigger, get a heap</p><p>Runs now start by themselves and you read no faster. Tan's picture of it: “a thousand pull requests that are all crap”.</p></li>
+      <li><p class="scene__title">Fix the loop first</p><p>The agent writes good code and checks its own work. When it can merge its own pull request, the loop is ready.</p></li>
+      <li><p class="scene__title">Now add the trigger</p><p>The same trigger on a high trust loop. Work gets merged and nothing waits for you. That is the whole “factory”.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 4</output>
+  </div>
+  <figcaption>Set how often the trigger fires, and who checks. Every speed and count here is made up to show the direction. The loops are the three on Lauren Tan's slide.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>

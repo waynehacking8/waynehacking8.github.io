@@ -7,6 +7,7 @@ tags:
   - Agents
   - Architecture
   - Evals
+hero: factory
 ---
 # poteto on software factories: fix the loop before you automate it
 
