@@ -94,7 +94,7 @@ const tab = (page) => {
     } },
     { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
       await page.click(".scene [data-gate='1']", { label: "switch on the second gate" }); await settled();
-      const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("39 made up14 sound"), s.words);
+      const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("stops 53") && s.words.includes("14 of 104"), s.words);
     } },
     { post: "notes-federated-learning-dp", steps: 5, has: [["Settles on"], ["Settles beside"], ["Settles on"], ["Settles beside"], ["Settles beside"]], async own() {
       const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
@@ -130,7 +130,7 @@ const tab = (page) => {
       const a = await state(); await page.click(many, { label: "add requests" }); await settled();
       const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("Many requests"), [a.count, b.count]);
     } },
-    { post: "meta-rl", steps: 5, has: [["0 of 10", "Weightsfixed"], ["0 of 10", "9 of 10", "state: arm 2"], ["Belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "Reads a hint"]], async own() {
+    { post: "meta-rl", steps: 5, has: [["0 of 10", "Weightsfixed"], ["0 of 10", "9 of 10", "Agentarm 2"], ["Belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "Reads a hint"]], async own() {
       await next(); await page.evaluate(() => document.querySelector(".scene .toy").scrollIntoView({ block: "center" }));
       await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
       const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);
