@@ -24,8 +24,7 @@ export async function mount(root) {
   const size = root.querySelector("input"), out = root.querySelector("[data-size]");
   const [wide, graph] = root.querySelectorAll("[aria-pressed]");
   const [all, crossing, row] = root.querySelectorAll("dd");
-  const narrow = root.querySelector(".toy").clientWidth <= 600, P = narrow ? NARROW : WIDE;
-  if (narrow) root.querySelector(".toy").style.height = "212px";  // no empty floor: the numbers and the text need the room
+  const P = root.querySelector(".toy").clientWidth <= 600 ? NARROW : WIDE;
   const GPU0 = -P.gpu[0], GPU1 = P.gpu[0], [CPU, GRAPHAT] = P.who, ROW = P.row;
   const world = await stage(root.querySelector(".toy"), (w) => w > 600 ? { from: [0, 37], at: [0, 0.4, 0], wide: 10 } : { from: [0, 47], at: [0, 0.3, -0.35], wide: 8 }, { cast: ["/assets/toys/nccl.glb", "/assets/toys/train.glb", "/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
 
@@ -35,6 +34,8 @@ export async function mount(root) {
   const barriers = Z.map((z) => world.put("barrier", [BARRIER, 0, z], { scale: 0.65 }));
   const train = Z.map((z) => ({ loco: world.put("loco", [0, RAIL, z], { turn: Math.PI / 2, scale: SCALE, tap: "train" }), wagons: Array.from({ length: 8 }, () => world.put("wagon", [0, RAIL, z], { turn: Math.PI / 2, scale: SCALE, tap: "train" })) }));
   const you = world.actor("worker", [CPU, 0, P.back], { scale: 1.6, tap: "cpu" }), bot = world.actor("robot", [GRAPHAT, 0, P.back], { scale: 1.6, tap: "graph" });
+  world.label("GPU 0", [GPU0, 1.5, 0]); world.label("GPU 1", [GPU1, 1.5, 0]);
+  world.label("CPU", [CPU, 1.75, P.back - BACK]); world.label("CUDA Graph", [GRAPHAT, 1.75, P.back - BACK]);
   const lever = world.put("lever", [CPU, 0, P.back + 0.55], { turn: Math.PI / 2, scale: 1.45, tap: "cpu" }), auto = world.put("lever", [GRAPHAT, 0, P.back + 0.55], { turn: Math.PI / 2, scale: 1.45, tap: "graph" });
   const press = world.put("button-floor-round", [P.button[0], 0, P.button[1]], { scale: 1.55, tap: "link" });
   const lamps = world.many("lamp", TILES), bytesRow = world.many("byte", TILES), blanks = world.many("blank", TILES);
