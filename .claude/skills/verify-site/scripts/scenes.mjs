@@ -303,6 +303,8 @@ await Promise.all(tabs.map(async (t) => {
     await t.motion("");
     await moving(t, t.SCENES[i]);
   }
+  // A toy goes on drawing, and would slow the tabs that still have posts to check.
+  await t.page.goto("about:blank");
 }));
 const { page, SCENES, until, shot, open, drawn, next, state } = tabs[0];
 
