@@ -9,7 +9,7 @@ const NAMES = "ABCDEFGH";
 const STEPS = [[2, 4, "copy"], [2, 4, "cpu"], [5, 2, "copy"], [5, 4, "copy"]];  // KV slots, tokens in a row, what a miss does
 const PACE = { hit: .22, cpu: .6, copy: 1.4 }, LEAD = 2.6, TURN = .25;  // seconds a token takes on screen; before the first one; between two movers then
 const PITCH = 1.15, PAD = .172, LIFT = 1.05;  // from pad to pad, the top of a pad, how high someone is carried over the others
-const GZ = [-2.15, -1.05], HZ = [1.85, 2.9], POSTS = [GZ[0] - .72, GZ[1] + .62];  // the rows of GPU and host memory, the border posts
+const GZ = [-2.15, -1.05], HZ = [2.15, 3.2], POSTS = [GZ[0] - .72, GZ[1] + .62];  // the rows of GPU and host memory, the border posts
 const CAST = ["expert-a.glb", "expert-b.glb", "expert-c.glb", "expert-d.glb", "expert-e.glb", "expert-f.glb", "expert-g.glb", "expert-h.glb"];
 const MODEL = (e) => CAST[e].slice(0, -4);
 /* Both memories are four columns of two pads; slots and experts fill them column by column. Idle chats park beside them. */
@@ -42,9 +42,9 @@ function run(kv, row, way) {
 export async function mount(root) {
   const rowIn = root.querySelector("[data-in=row]"), roomIn = root.querySelector("[data-in=room]"), rowOut = root.querySelector("[data-row]"), roomOut = root.querySelector("[data-room]");
   const ways = [...root.querySelectorAll("[data-way]")], box = root.querySelector(".toy");
-  const world = await stage(box, (wide) => wide > 600 ? { from: [3, 52], at: [.2, 0, .35], wide: 12.8 } : { from: [2, 52], at: [.3, 0, .32], wide: 9.9 },
+  const world = await stage(box, (wide) => wide > 600 ? { from: [3, 52], at: [.2, 0, .3], wide: 15 } : { from: [2, 52], at: [.3, 0, .35], wide: 11.8 },
     { cast: CAST.map((f) => `/assets/toys/${f}`).concat("/assets/toys/experts.glb", "/assets/toys/idle-talk.glb"), reach: 7 });
-  let kv = 2, row = 4, way = "copy", now = run(kv, row, way), t = 0, held = null, border = null;
+  let kv = 2, row = 4, way = "copy", now = run(kv, row, way), t = 0, held = null, border = null, shown = 0;
   // A token waits beside the bus. An idle chat that loses its slot is parked in host memory.
   const desk = [colX(0) - 1.05, 0, 0];
   const slot = (i) => [colX(i >> 1), PAD, GZ[i & 1]], home = (e) => [colX(e >> 1), PAD, HZ[e & 1]], parked = (i) => [PARK, PAD, HZ[i & 1]];
@@ -75,11 +75,12 @@ export async function mount(root) {
 
   const event = () => { let left = t - LEAD, n = 0; if (left < 0) return { n: -1, k: 0 }; while (n < TOKENS && left >= now.events[n].long) left -= now.events[n++].long; return { n, k: n < TOKENS ? left / now.events[n].long : 1 }; };
   const full = () => LEAD + now.long + .6;
+  const holding = () => { const { n } = event(), ev = now.events[n]; return n < 0 ? now.events[0].before : ev ? (way === "copy" && !ev.hit ? ev.after : ev.before) : now.slots; };
 
   function move(dt) {
     t = Math.min(full(), t + dt);
     const { n, k } = event(), ev = n >= 0 ? now.events[n] : null;
-    const slots = n < 0 ? now.events[0].before : ev ? (way === "copy" && !ev.hit ? ev.after : ev.before) : now.slots;
+    const slots = holding();
     // Who leaves goes first; who comes waits until the pad is free.
     const miss = way === "copy" && ev && !ev.hit, long = miss ? PACE.copy * .45 : .8, wait = long;
     // A new run rearranges everyone, so then they go one after another, and each newcomer follows a leaver.
@@ -104,6 +105,8 @@ export async function mount(root) {
     const q = token.position, ease = 1 - Math.exp(-dt * (way === "cpu" ? 13 : 9)), far = Math.hypot(goal[0] - q.x, goal[2] - q.z);
     q.set(mix(q.x, goal[0], ease), mix(q.y, goal[1] + Math.min(1, far) * (high + .5), ease), mix(q.z, goal[2], ease));
     token.rotation.y += dt * 1.4;
+    shown = world.still.matches ? +(way === "cpu") : mix(shown, +(way === "cpu"), 1 - Math.exp(-dt * 10));
+    token.visible = shown > .02; token.scale.setScalar(.75 * shown);
     const busy = way === "cpu" && ev && !ev.hit ? experts[ev.e] : null;
     if (busy) cog.position.set(busy.at[0], busy.at[1] + 1.85, busy.at[2]);
     cog.userData.on = mix(cog.userData.on || 0, +!!busy, 1 - Math.exp(-dt * 10)); cog.rotation.y += dt * 4;
@@ -116,7 +119,7 @@ export async function mount(root) {
     for (const x of experts) { const i = slots.findIndex((s) => s.e === x.e), at = i >= 0 ? slot(i) : home(x.e); Object.assign(x, { from: at, to: at, at, k: 1, wait: 0, work: 0 }); }
     for (const c of chats) { const at = slots[c.i]?.idle ? slot(c.i) : parked(c.i); Object.assign(c, { from: at, to: at, at, k: 1, wait: 0 }); }
     taken.forEach((_, i) => { taken[i] = +(i >= SLOTS - kv); });
-    token.position.set(...desk); cog.userData.on = 0;
+    token.position.set(...desk); cog.userData.on = 0; shown = +(way === "cpu"); token.visible = !!shown; token.scale.setScalar(.75);
   }
 
   const tallyOut = root.querySelector("[data-tally]"), whatOut = root.querySelector("[data-what]");
@@ -151,21 +154,23 @@ export async function mount(root) {
     // A narrow stage has its row names on two lines.
     const name = (words) => box.clientWidth > 600 ? words : words.replace(/ (?=\S+$)/, "<br>");
     const mid = (z) => (z[0] + z[1]) / 2;
-    const left = colX(0) - (box.clientWidth > 600 ? 1.65 : 1.45);
+    const left = colX(0) - (box.clientWidth > 600 ? 1.85 : 1.45);
     world.say("gpu", name("GPU memory"), [left, .2, mid(GZ)]);
-    world.say("kv", name("KV in use"), [colX(3) + 1.3, .2, mid(GZ)]);
+    world.say("kv", name("KV in use"), [colX(3) + 1.55, .2, mid(GZ)]);
     world.say("slots", `${room} slots`, [border, 0, POSTS[1] + .36], "toy__hot toy__below");
     world.say("host", name("host memory"), [left, .2, mid(HZ)]);
-    world.say("idle", name("idle chats"), [PARK + 1.1, .2, mid(HZ)]);
+    // Each name stands only where its thing is: no chats are parked, and no activations cross, on the other path.
+    world.say("idle", chats.some((c) => !holding()[c.i]?.idle) ? name("idle chats") : "", [PARK + 1.35, .2, mid(HZ)]);
+    world.say("token", way === "cpu" ? "activations" : "", [desk[0], 0, desk[2] + .45], "toy__below");
     const idle = now.events.filter((v) => v.out?.idle).length, evicted = now.events.filter((v) => v.out && !v.out.idle).length;
     const ran = experts.map((e) => now.events.filter((v) => v.e === e.e && !v.hit).length).filter(Boolean);
-    put(whatOut, !done ? "Token" : way === "cpu" ? "CPU runs each" : "Evicted");
-    put(tallyOut, !done ? `${Math.max(0, n) + 1} of ${TOKENS}` : way === "cpu" ? ran.join(", ") : [idle && `${idle} chats`, `${evicted} experts`].filter(Boolean).join(", "));
+    put(whatOut, !done ? "Token" : way === "cpu" ? "CPU runs each" : idle ? "Chat + expert" : "Experts out");
+    put(tallyOut, !done ? `${Math.max(0, n) + 1} of ${TOKENS}` : way === "cpu" ? ran.join(", ") : idle ? `${idle} + ${evicted}` : String(evicted));
     const other = run(kv, row, way === "copy" ? "cpu" : "copy").cost, mine = done ? now.cost : n > 0 ? now.events[n - 1].cost : 0;
     const cost = way === "copy" ? { copy: mine, cpu: other } : { copy: other, cpu: mine };
     for (const [name, out] of Object.entries(costs)) {
       const tie = done && cost.copy === cost.cpu, less = done && cost[name] < cost[name === "copy" ? "cpu" : "copy"];
-      put(out, String(cost[name]));
+      put(out, `${cost[name]} <small>units</small>`);
       put(out.previousElementSibling, `${name === "cpu" ? "CPU" : "Copy"}${tie ? ", a tie" : less ? ", faster" : ""}`);
     }
   }

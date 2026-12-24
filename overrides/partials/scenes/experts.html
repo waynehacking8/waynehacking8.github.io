@@ -2,7 +2,7 @@
 <figure class="scene scene--toy" data-scene="/javascripts/scene-experts.js">
   <div class="scene__stage">
     <div class="toy" style="max-height: max(216px, calc((100vw - 759px) * 100))" role="img" aria-label="Experts are little people. Eight slots of GPU memory hold some of them and the KV cache. The rest wait in host memory. Tokens ask for experts. A missing one is carried over PCIe and takes the place of something else, or a small activation goes down and the CPU computes it there."></div>
-    <dl style="column-gap: .5rem; white-space: nowrap">
+    <dl style="white-space: nowrap">
       <div><dt>Copy</dt><dd data-cost="copy"></dd></div>
       <div><dt>CPU</dt><dd data-cost="cpu"></dd></div>
       <div><dt data-what>Evicted</dt><dd data-tally></dd></div>
@@ -28,5 +28,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Pull the arrows in GPU memory to give KV more or less room, or choose what a miss does. All sizes and times are schematic: a copy costs as much as three runs on the CPU, hits are free, the expert unused longest leaves first, and each token asks for one expert, though a real model uses a few in every layer. A suitcase is an idle conversation.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Pull the arrows in GPU memory to give KV more or less room, or choose what a miss does. All sizes and times are schematic: times are in made-up units, a copy takes three and a CPU run one, hits are free, the expert unused longest leaves first, and each token asks for one expert, though a real model uses a few in every layer. A suitcase is an idle conversation.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>
