@@ -35,8 +35,8 @@ WORK is a folder outside the repo:
 
 1. `three/`: a copy of `package.json` from `tools/figs/toys/`, then `npm install` there.
 2. `bake/v`: a Python environment with `bpy` and `pillow`.
-3. `kits/factory`, `kits/people` and `kits/train`: the GLB files of each kit with its `Textures` folder.
-3. `kits/factory` and `kits/people`: the GLB files of the two kits with their `Textures` folder.
+3. `kits/factory`, `kits/people`, `kits/train`, `kits/suburb` and `kits/streets`: the GLB files of each kit with its `Textures`
+   folder.
 4. `kits/furniture`: the Furniture Kit has no color strip, so put its GLB files in `kits/furniture-raw` and run
    `tools/figs/toys/furniture.py`, which says how, to write them here with one.
 

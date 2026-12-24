@@ -1,9 +1,8 @@
 {# Opening picture of the FDE prioritize chapter (front matter `hero: savings`), drawn by javascripts/scene-savings.js. #}
-<figure class="scene scene--toy" data-scene="/javascripts/scene-savings.js">
+<figure class="scene scene--savings" data-scene="/javascripts/scene-savings.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="Two stacks of coins, a year of today's cost and a year of the new system's, each built of audits, mistakes and labor. Five people hold the labor. Each one who moves to other work takes a fifth of the labor coins off the new system's stack."></div>
+    <svg viewBox="0 0 400 300" font-size="14.5" role="img" aria-label="A beam balance. One pan holds a year of today's cost of auditing receipts, the other a year of the new system's cost. The heavier pan hangs lower. The new system's pan loses weight only as labor is really recovered."></svg>
     <div class="scene__try">
-      <dl><div><dt>New system, a year</dt><dd>costs USD 81,333 more</dd></div></dl>
       <label>Labor really recovered <b data-share>0%</b><input type="range" min="0" max="100" step="0.1" value="0"></label>
       <button type="button" data-run aria-pressed="false">Add USD 40,000 running cost</button>
     </div>
@@ -11,8 +10,8 @@
   <div class="scene__text">
     <p class="scene__ask">Will the new system pay for itself?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Its mistakes cost more</p><p>The rust coins are wrong calls: USD 158,333 a year, against USD 80,000 for people today. If you still pay all the labor, it loses.</p></li>
-      <li><p class="scene__title">All the saving is labor</p><p>Processing falls from USD 200,000 to 3,000 a year. Move all of those people to other work and you save USD 118,667.</p></li>
+      <li class="is-on"><p class="scene__title">Its mistakes cost more</p><p>Its wrong calls cost USD 158,333 a year, against USD 80,000 for people today. If you still pay all the labor, it loses.</p></li>
+      <li><p class="scene__title">All the saving is labor</p><p>Processing falls from USD 200,000 to 3,000 a year. Recover all of that labor and you save USD 118,667.</p></li>
       <li><p class="scene__title">It breaks even at 40.7%</p><p>That share of the labor has to leave the books. Time that spreads to other work saves nothing.</p></li>
       <li><p class="scene__title">Running cost raises the bar</p><p>With USD 40,000 a year to run it, you have to recover 60.7% of the labor.</p></li>
     </ol>
@@ -22,5 +21,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 4</output>
   </div>
-  <figcaption>Tap a person to take that fifth of the labor off the books, slide the share, or add the running cost. Each coin is USD 20,000. The receipt audit is a hypothetical case: 1 million receipts a year in USD, with error rates from a prototype tried on 20 receipts. The running cost is the chapter's assumption.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Slide the share of labor you really recover, or add the running cost. The receipt audit is a hypothetical case: 1 million receipts a year in USD, with error rates from a prototype tried on 20 receipts. The running cost is the chapter's assumption.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
 </figure>
