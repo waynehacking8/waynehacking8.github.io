@@ -1,8 +1,9 @@
-// The drawings of Yushan sway by themselves, stand still for readers who ask for less motion, and
-// leave nothing behind after a page change. Run through drive.sh (it fills __BASE__ and __OUT__).
+// The drawings of Yushan sway by themselves, turn all the way round under a finger or the mouse, let the
+// page scroll, come back after the graphics memory is lost, and leave nothing behind after a page change. Run through drive.sh (it fills __BASE__ and __OUT__).
 // Prints one JSON line: { pass, checks: [{ name, ok, detail }] }.
 const BASE = "__BASE__";
 const OUT = "__OUT__";
+const { writeFileSync } = await import("node:fs");
 const page = task.page("p1");
 const checks = [];
 const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof detail === "string" ? detail : JSON.stringify(detail) });
@@ -23,17 +24,42 @@ const watch = (selector) => page.evaluate(async (selector) => {
   const canvas = document.querySelector(selector);
   if (!canvas) return { canvas: false };
   const small = new OffscreenCanvas(400, 216).getContext("2d", { willReadFrequently: true });
-  const gl = canvas.getContext("webgl"), draw = gl.drawArrays; let draws = 0, want = null;
-  gl.drawArrays = (...a) => { draws++; draw.apply(gl, a); want?.(); };  // the picture is readable only right after a draw
+  const gl = canvas.getContext("webgl2"), draw = Object.getPrototypeOf(gl).drawArrays; let draws = 0, want = null;
+  gl.drawArrays = (...a) => {  // the picture is readable only right after the last pass, the one onto the canvas
+    draw.apply(gl, a); if (!gl.getParameter(gl.FRAMEBUFFER_BINDING)) { draws++; want?.(); }
+  };
   const grab = () => new Promise((r) => { want = () => { want = null; small.drawImage(canvas, 0, 0, 400, 216); r(small.getImageData(0, 0, 400, 216).data); }; });
   const a = await grab(); draws = 0; const from = performance.now();
+  let given = 0, on = true; const count = () => { given++; if (on) requestAnimationFrame(count); }; requestAnimationFrame(count);
   await new Promise((r) => setTimeout(r, 1500));
-  const fps = Math.round(draws / (performance.now() - from) * 1000), b = await grab();
-  let moved = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 12) moved++;
+  const passed = (performance.now() - from) / 1000, fps = Math.round(draws / passed), offered = Math.round(given / passed), b = await grab();
+  on = false; let moved = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 12) moved++;
   const box = canvas.getBoundingClientRect(), img = canvas.parentElement.querySelector("picture img").getBoundingClientRect();
-  return { canvas: true, moved, fps, over: Math.abs(box.x - img.x) + Math.abs(box.y - img.y) + Math.abs(box.width - img.width) + Math.abs(box.height - img.height), wide: document.documentElement.scrollWidth - innerWidth };
+  return { canvas: true, moved, fps, offered, over: Math.abs(box.x - img.x) + Math.abs(box.y - img.y) + Math.abs(box.width - img.width) + Math.abs(box.height - img.height), wide: document.documentElement.scrollWidth - innerWidth };
 }, selector);
-const good = (s) => s.canvas && s.moved > 200 && s.fps >= 15 && s.over < 1 && s.wide <= 0;
+const at = (scene) => page.evaluate((scene) => {
+  const el = document.querySelector(scene); el.scrollIntoView({ block: "center", behavior: "instant" });
+  const box = el.getBoundingClientRect(); return { x: Math.round(box.x + box.width * .7), y: Math.round(box.y + box.height * .6) };
+}, scene);
+const mouse = (type, x, y) => page.cdp("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+const touch = (type, x, y) => page.cdp("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+// Keeps the last picture as 200 x 108 grey values: it is readable only in the frame it is drawn.
+const keep = () => page.evaluate(async () => {
+  for (let i = 0; i < 60 && !document.querySelector(".pb-peak > canvas"); i++) await new Promise((r) => setTimeout(r, 100));
+  const canvas = document.querySelector(".pb-peak > canvas"), gl = canvas.getContext("webgl2"), draw = Object.getPrototypeOf(gl).drawArrays;
+  const small = new OffscreenCanvas(200, 108).getContext("2d", { willReadFrequently: true });
+  window.kept = { draws: 0 };
+  gl.drawArrays = (...a) => {
+    draw.apply(gl, a); if (gl.getParameter(gl.FRAMEBUFFER_BINDING)) return;
+    small.drawImage(canvas, 0, 0, 200, 108); kept.draws++;
+    kept.grey = [...small.getImageData(0, 0, 200, 108).data].filter((_, i) => i % 4 === 0);
+    if (kept.want) { kept.want = false; kept.url = canvas.toDataURL("image/png"); }
+  };
+});
+const see = async () => { await wait(80); return page.evaluate(() => kept.grey); };
+const differ = (a, b) => a && b ? a.filter((v, i) => Math.abs(v - b[i]) > 25).length : -1;
+// The browser gives a window in the background as few as 10 frames a second; the drawing then takes them all.
+const good = (s) => s.canvas && s.moved > 200 && s.fps >= Math.min(15, s.offered * .8) && s.over < 1 && s.wide <= 0;
 
 for (const [w, h] of [[1470, 830], [390, 800]]) {
   await size(w, h);
@@ -54,15 +80,71 @@ await size(1470, 830);
 const clicks = [];
 for (const [path, scene] of [["/", ".pb-peak"], ["/", ".pb-night"], ["/blog/", ".pb-open"]]) {
   await open(path);
-  const at = await page.evaluate((scene) => {
-    const el = document.querySelector(scene); el.scrollIntoView({ block: "center", behavior: "instant" });
-    const box = el.getBoundingClientRect(); return { x: box.x + box.width * .7, y: box.y + box.height * .6 };
-  }, scene);
-  for (const type of ["mousePressed", "mouseReleased"]) await page.cdp("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
+  const { x, y } = await at(scene);
+  await wait(1500);
+  for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, x, y);
   await wait(300);
-  clicks.push(await page.evaluate(([scene, { x, y }]) => ({ scene, opened: !!document.querySelector("dialog[open]"), hit: document.elementsFromPoint(x, y).some((e) => e.matches("img, canvas")) }), [scene, at]));
+  clicks.push(await page.evaluate(([scene, x, y]) => ({
+    scene, opened: !!document.querySelector("dialog[open]"), hit: document.elementFromPoint(x, y)?.tagName,
+    covered: [...document.querySelectorAll("header a, .pb-peak a, .pb-night a, .pb-open a")].filter((a) => {
+      const b = a.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      return e && b.width && !a.contains(e);
+    }).length,
+  }), [scene, x, y]));
 }
-check("a click on a drawing does nothing", clicks.every((c) => !c.opened && !c.hit), clicks);
+check("a click on a drawing opens nothing, the links stay on top", clicks.every((c) => !c.opened && c.hit === "CANVAS" && !c.covered), clicks);
+
+// One whole turn with the mouse, a picture every 30 degrees; 0.22 degrees a pixel.
+const round = async () => {
+  await open("/"); await keep();
+  const { y } = await at(".pb-peak"), sides = []; let x = 700;
+  await mouse("mousePressed", x, y);
+  for (let i = 0; i <= 12; i++) {
+    await mouse("mouseMoved", x += i ? 68 : 1, y);
+    await page.evaluate(() => { kept.want = true; });
+    await mouse("mouseMoved", x += i ? i === 12 ? 72 : 68 : -1, y);
+    sides.push(await see());
+    writeFileSync(`${OUT}/turn-${i * 30}.png`, Buffer.from((await page.evaluate(() => kept.url)).split(",")[1], "base64"));
+    if (i % 3 === 0) { await mouse("mouseReleased", x, y); await mouse("mousePressed", x = 700, y); }
+  }
+  await mouse("mouseReleased", x, y);
+  return sides;
+};
+await motion("reduce");  // no sway, so the same angle gives the same picture
+const sides = await round();
+const ink = sides.map((s) => s ? s.filter((v) => v < 200).length : -1), steps = sides.slice(1).map((s, i) => differ(s, sides[i]));
+check("the mouse turns it all the way round", steps.every((n) => n > 1000) && ink.every((n) => n > 1500 && n < 14000), { steps, ink });
+check("a whole turn ends at the first picture", differ(sides[0], sides[12]) >= 0 && differ(sides[0], sides[12]) < 1000, differ(sides[0], sides[12]));
+
+await open("/"); await keep(); await wait(1200);
+const still = await page.evaluate(() => kept.draws);
+check("stands still with reduced motion until it is dragged", still === 0, `${still} frames in 1.2 s`);
+await motion("");
+
+await size(390, 800);
+await page.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+await open("/"); await keep();
+const { y } = await at(".pb-peak"), top = await page.evaluate(() => scrollY), before = await see();
+await touch("touchStart", 320, y);
+for (let i = 1; i <= 15; i++) { await touch("touchMove", 320 - i * 15, y + i); await wait(16); }
+const after = await see();
+await page.screenshot({ path: `${OUT}/390-dragged.png` });
+await touch("touchEnd"); await wait(800);
+check("a finger moving sideways turns it, the page stays", differ(before, after) > 1500 && await page.evaluate(() => scrollY) === top, { changed: differ(before, after) });
+await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+await touch("touchStart", 200, 600);
+for (let i = 1; i <= 15; i++) { await touch("touchMove", 200, 600 - i * 15); await wait(16); }
+await touch("touchEnd"); await wait(400);
+const scrolled = await page.evaluate(() => scrollY);
+check("a finger moving up scrolls the page", scrolled > 100, scrolled);
+await page.cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
+
+await open("/"); await wait(1500);
+await page.evaluate(() => { const c = document.querySelector(".pb-peak > canvas"); c.dataset.old = "1"; c.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(); });
+await wait(1500);
+const back = await watch(".pb-peak > canvas:not([data-old])");
+check("comes back after the graphics memory is lost", good(back), back);
+await size(1470, 830);
 
 await open("/");
 await watch(".pb-peak > canvas");
@@ -76,10 +158,4 @@ for (const path of ["/experiences/", "/blog/", "/"]) {
 }
 check("sways after each page change, without a reload", trail.every((s) => good(s) && s.soft && !s.twice), trail);
 
-await motion("reduce");
-await open("/");
-await wait(2000);
-const still = await page.evaluate(() => ({ canvas: document.querySelectorAll("canvas").length, img: document.querySelector(".pb-peak img").complete }));
-check("stands still with reduced motion", still.canvas === 0 && still.img, still);
-await motion("");
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));

@@ -245,9 +245,9 @@
 
   function initPeaks() {
     var drawings = document.querySelectorAll(":is(.pb-peak, .pb-night, .pb-open) > picture > img");
-    if (!drawings.length || matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)").matches) return;
-    var signal = leavePage.signal;
-    import("/javascripts/peaks.js?v=20261223.1").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal); })
+    if (!drawings.length || matchMedia("(forced-colors: active)").matches) return;
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches, signal = leavePage.signal;
+    import("/javascripts/peaks.js?v=20261224.1").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal, still); })
       .catch(function (error) { console.warn(error); });
   }
 

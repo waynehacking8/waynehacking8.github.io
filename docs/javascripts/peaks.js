@@ -1,126 +1,320 @@
-/* The pencil drawings of Yushan move: a small change of viewpoint shifts the near ridges more than
-   the far ones. yushan-SIDE.depth.webp says how near each point is (white is near),
-   yushan-SIDE.behind.webp what the edge of a ridge uncovers. While a drawing
-   is on screen the viewpoint walks slowly from side to side; the pointer and the scroll position
-   add to it. The <img> stays underneath, for readers without WebGL. */
-const WALK = 13000;              // ms from one side to the other and back
-const FRAME = 30;                // ms; the walk is slow, so about 30 frames a second look the same as 60
-const REACH = [0.026, 0.011];    // the shift of the nearest ridge at the end of the walk, as a part of the 2000 x 1080 render
-const ZOOM = 0.05;               // hides the edges of the drawing while it shifts
-// The part of the render each cut shows, by its height in pixels: x, y, width, height (tools/figs/yushan/export.py).
+/* The pencil drawings of Yushan turn: the real ground (yushan-terrain.webp and yushan-slope.webp, tools/figs/yushan/terrain.py) drawn
+   in WebGL the way tools/figs/yushan/render.py and draw.py made the pictures. It sways by itself and a
+   sideways drag turns it all the way round. The <img> stays underneath for readers without WebGL 2. */
+const SWAY = 7, PERIOD = 14000;  // degrees to each side; ms there and back
+const FRAME = 30;                // ms between frames while it only sways; a drag gets every frame
+const TURN = 130;                // degrees for a drag as wide as the window, 0.22 a pixel at least
+const KEY = 8;                   // degrees between two sets of pencil strokes
+// Where the viewer stands: compass degrees and height in metres. The file name of the drawing says the side.
+const SIDES = { west: [270, 3500], southwest: [225, 3500], northeast: [45, 3500], northwest: [315, 3500], north: [0, 3350] };
+// The part of the 2000 x 1080 frame each cut shows, by its height in pixels: x, y, width, height (tools/figs/yushan/export.py).
 const CUTS = { 1080: [0, 0, 1, 1], 900: [0, 150 / 1080, 1, 900 / 1080], 744: [0.35, 150 / 1080, 0.55, 930 / 1080] };
+const GRID = 721, PIECE = 60, PIECES = (GRID - 1) / PIECE, CELL = 16.8 / (GRID - 1);  // km
+const SUMMIT = 3927.3, LOWEST = 963.5, TALLER = 1.35;  // metres; the drawings stretch the height
 
-const VERTEX = `attribute vec2 p; varying vec2 uv;
-void main() { uv = vec2(p.x + 1., 1. - p.y) / 2.; gl_Position = vec4(p, 0., 1.); }`;
-// Walk from the nearest layer to the farthest; the first one that reaches this pixel hides the rest.
-const FRAGMENT = `precision highp float;
-uniform sampler2D drawing, depth, behind; uniform vec4 cut; uniform vec2 shift; uniform float zoom; varying vec2 uv;
-float near(vec2 at) { return texture2D(depth, cut.xy + at * cut.zw).r; }
+const HEAD = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+const float CELL = ${CELL}, HALF = ${(GRID - 1) / 2}.;
+`;
+const HEIGHT = `uniform sampler2D ground;
+float height(ivec2 p) {
+  vec2 c = texelFetch(ground, clamp(p, ivec2(0), ivec2(${GRID - 1})), 0).rg * 255.;
+  return ((c.r * 256. + c.g) * .5 + ${(LOWEST - SUMMIT).toFixed(2)}) * ${TALLER / 1000};
+}
+`;
+const FULL = `${HEAD}void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }`;
+
+// Once: how much sky each point sees.
+const SKY = `${HEAD}${HEIGHT}out vec4 o;
 void main() {
-  vec2 at = (uv - .5) / zoom + .5, step = shift / cut.zw; float layer = 1., gap = near(at - step * .6) - 1., last = gap;
-  for (int i = 1; i <= 28; i++) {
-    if (gap >= 0.) break;
-    last = gap; layer = 1. - float(i) / 28.; gap = near(at - step * (layer - .4)) - layer;
+  ivec2 p = ivec2(gl_FragCoord.xy); float h = height(p), sky = 0.;
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * .5236, top = 0.;
+    for (float r = 1.5; r < 50.; r *= 1.45) top = max(top, (height(p + ivec2(round(vec2(cos(a), sin(a)) * r))) - h) / (r * CELL));
+    sky += 1. / (1. + top * top);
   }
-  if (gap - last > .08) {  // the edge of a ridge, seen from the far side
-    vec2 before = at - step * (layer + 1. / 28. - .4), away = normalize(shift) * .004 / cut.zw;
-    at -= step * (min(near(before), near(before - away)) - .4);
-    gl_FragColor = vec4(texture2D(behind, cut.xy + at * cut.zw).rgb, 1.);
-    return;
+  o = vec4(sky / 12.);
+}`;
+// Once: pencil strokes (red) and paper grain (green) from white noise; both tile.
+const PENCIL = `${HEAD}uniform sampler2D noise; out vec4 o;
+void main() {
+  vec2 p = gl_FragCoord.xy, along = vec2(.6157, .788); float k = 0., kk = 0., g = 0., gg = 0.;
+  for (int i = -24; i <= 24; i++) for (int j = -2; j <= 2; j++) {
+    float w = exp(-float(i * i) / 162. - float(j * j) / 1.);
+    k += w * (texture(noise, (p + along * float(i) + vec2(along.y, -along.x) * float(j)) / 512.).r - .5); kk += w * w;
   }
-  if (gap > last) layer += clamp(gap / (gap - last), 0., 1.) / 28.;
-  gl_FragColor = vec4(texture2D(drawing, at - step * (layer - .4)).rgb, 1.);
+  for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+    float w = exp(-float(i * i + j * j) / 1.); g += w * (texelFetch(noise, ivec2(p + vec2(i, j)) & 511, 0).g - .5); gg += w * w;
+  }
+  o = vec4(k / sqrt(kk) * .7 + .5, g / sqrt(gg) * .7 + .5, 0., 1.);
+}`;
+// For each direction of the light: which ground lies in shadow.
+const SHADOW = `${HEAD}${HEIGHT}uniform vec2 sun; out vec4 o;
+void main() {
+  vec2 p = gl_FragCoord.xy / 512. * ${GRID}. - .5; float h = height(ivec2(round(p))), light = 1.;
+  for (float t = .05; t < 4.; t = t * 1.07 + .012) light = min(light, (h + t * .62 - height(ivec2(round(p + sun * t / CELL)))) / t / .035 + .5);
+  o = vec4(clamp(light, 0., 1.));
+}`;
+const GROUND = `${HEAD}${HEIGHT}uniform mat4 view, before, after; uniform vec3 eye; uniform ivec2 piece;
+out vec2 at; out vec3 a, b; out float away;
+void main() {
+  ivec2 p = piece + ivec2(gl_VertexID % ${PIECE + 1}, gl_VertexID / ${PIECE + 1}); vec2 q = (vec2(p) - HALF) * CELL;
+  vec4 w = vec4(q.x, -q.y, height(p), 1.); at = (vec2(p) + .5) / ${GRID}.;
+  gl_Position = view * w; a = (before * w).xyw; b = (after * w).xyw; away = distance(w.xyz, eye) / 24.;
+}`;
+// red: light, green: stroke, blue and alpha: distance. The strokes are drawn for a view every KEY degrees and stick to the
+// rock between two of them, so they neither swim over it nor stretch.
+const LIGHT = `${HEAD}uniform sampler2D slope, sky, shadow, pencil; uniform vec3 sun; uniform float mix_;
+in vec2 at; in vec3 a, b; in float away; out vec4 o;
+float stroke(vec3 p) { return texture(pencil, p.xy / p.z * vec2(1000., 540.) / 512.).r - .5; }
+void main() {
+  vec2 s = vec2(texture(slope, vec2(at.x, at.y / 2.)).r, texture(slope, vec2(at.x, at.y / 2. + .5)).r) * 5. - 2.5;
+  vec3 n = normalize(vec3(-s.x, s.y, 1.));  // the map runs south, the ground north
+  float l = .87 * max(0., dot(n, sun)) * texture(shadow, at).r + .3 * (.4 + .6 * texture(sky, at).r);
+  float k = (stroke(a) * (1. - mix_) + stroke(b) * mix_) / length(vec2(mix_, 1. - mix_)), d = min(away, .999) * 255.;
+  o = vec4(pow(min(l, 1.), 1. / 2.2), k + .5, floor(d) / 255., fract(d));
+}`;
+// draw.py: tone, creases, haze, outlines, and the paper that shows on the left and below.
+const DRAW = `${HEAD}uniform sampler2D scene, pencil; uniform vec4 cut; uniform vec2 size; uniform bool night, cloud; out vec4 o;
+float far(vec4 c) { return c.b + c.a / 255.; }
+vec4 look(vec2 uv) { return texelFetch(scene, ivec2(clamp(uv, vec2(0.), vec2(.9999)) * vec2(textureSize(scene, 0))), 0); }
+float sm(float v, float p, float q) { return smoothstep(p, q, v); }
+void main() {
+  vec2 uv = gl_FragCoord.xy / size, f = cut.xy + vec2(uv.x, 1. - uv.y) * cut.zw, px = 1. / vec2(2000., 1080.) / cut.zw;
+  vec4 c = vec4(0.); float solid = 0., deep = 0., low = 9., high = 0., line = 0.;
+  for (int i = 0; i < 4; i++) {
+    vec4 t = look(uv + (vec2(i & 1, i >> 1) - .5) * .5 / size); float d = far(t);
+    if (d < .99) { c += t; solid += 1.; deep += d; }
+  }
+  for (int i = -2; i <= 2; i++) {  // the outline of a ridge, a pixel and a half wide
+    for (int j = -2; j <= 2; j++) {
+      float d = far(look(uv + vec2(i, j) * .6 * px)); d = d > .99 ? 1.2 : d; low = min(low, d); high = max(high, d);
+    }
+  }
+  vec3 paper = night ? vec3(42., 30., 18.) : vec3(250., 241., 220.), lead = night ? vec3(226., 208., 172.) : vec3(48., 37., 27.);
+  float ink = 0.;
+  if (solid > 0.) {
+    c /= solid; deep /= solid; float blur = 0., n = 0.;
+    for (int i = 0; i < 20; i++) {
+      float r = sqrt((float(i) + .5) / 20.) * 11., w = exp(-r * r / 50.); vec4 t = look(uv + vec2(cos(float(i) * 2.4), sin(float(i) * 2.4)) * r * px);
+      if (far(t) < .99) { blur += t.r * w; n += w; }
+    }
+    float k = (c.g - .5) / .2, grain = (texture(pencil, f * vec2(2000., 1080.) / 512.).g - .5) / .2;
+    float tone = pow(clamp((1. - c.r) / .49, 0., 1.), 1.1), crease = clamp((blur / max(n, .001) - c.r) / .49, 0., 1.);
+    tone = clamp(tone * .88 + crease * .9, 0., 1.);
+    float haze = pow(clamp((deep - .14) / .52, 0., 1.), 1.2);
+    ink = (night ? pow(1. - tone, 1.7) * .8 : tone) * (1. + .11 * grain + .2 * k) + .03 * clamp(k, 0., 2.);
+    ink *= .86 * (1. - .82 * haze);
+    ink = clamp(max(ink, clamp((high - low - .008) / .04, 0., 1.) * .6 * (1. - .75 * haze)), 0., .92) * solid / 4.;
+  }
+  vec2 e = f + .02 * vec2(sin(f.y * 17. + 1.) + sin(f.x * 11. + f.y * 7.), sin(f.x * 19.) + sin(f.x * 8. - f.y * 13. + 2.));
+  ink *= sm(e.x - .25 * (e.y - .5), .37, .66) * (1. - sm(e.y, .70, .97)) * (1. - .7 * sm(e.x, .88, 1.03));
+  if (cloud) ink *= 1. - sm(f.y + .05 * sin(f.x * 9.) + .025 * sin(f.x * 23. + 1.), .36, .62);
+  o = vec4(mix(paper, lead, ink) / 255., 1.);
 }`;
 
-function painter(canvas, ...pictures) {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
+const rad = (degrees) => degrees * Math.PI / 180;
+const unit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// The camera of render.py: 7.5 km from the summit, 64 mm lens, the summit right of the middle. Column-major matrix and eye.
+function camera(azimuth, height, [x, y, w, h]) {
+  const a = rad(azimuth), eye = [7.5 * Math.sin(a), 7.5 * Math.cos(a), (height - SUMMIT) * TALLER / 1000];
+  const back = unit([eye[0], eye[1], eye[2] + 0.42 * TALLER]), right = unit([-back[1], back[0], 0]);
+  const up = [-back[2] * right[1], back[2] * right[0], back[0] * right[1] - back[1] * right[0]];
+  const lens = 2 * 64 / 36, near = 0.2, far = 20;
+  const row = (axis, k, mid) => [0, 1, 2].map((i) => axis[i] * k - back[i] * mid).concat(-dot(axis, eye) * k + dot(back, eye) * mid);
+  // the cut: frame coordinates 0 to 1, y down, into -1 to 1
+  const X = row(right, lens / w, (0.4 + 1 - 2 * x - w) / w), Y = row(up, lens / 0.54 / h, (2 * y + h - 1) / h);
+  const Z = [0, 1, 2].map((i) => -back[i] * (far + near) / (far - near)).concat(dot(back, eye) * (far + near) / (far - near) - 2 * far * near / (far - near));
+  const W = back.map((v) => -v).concat(dot(back, eye));
+  return { matrix: [0, 1, 2, 3].flatMap((i) => [X[i], Y[i], Z[i], W[i]]), eye, rows: [X, W] };
+}
+
+function painter(canvas, terrain, slopes, { height, cut, night, cloud }) {
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
   if (!gl) return null;
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "peaks.js: no shader");
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const corner = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(corner); gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+  const compile = (vertex, fragment) => {
+    const program = gl.createProgram();
+    const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].map(([type, source]) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
+      return shader;
+    });
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
+      throw new Error("peaks.js: " + (shaders.map((s) => gl.getShaderInfoLog(s)).join("") || gl.getProgramInfoLog(program)));
+    }
+    const places = {};
+    return { program, at: (name) => places[name] ??= gl.getUniformLocation(program, name) };
+  };
+  const texture = (w, h, filter, wrap, source, type = [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE]) => {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    if (source instanceof HTMLImageElement) gl.texImage2D(gl.TEXTURE_2D, 0, ...type, source);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, type[0], w, h, 0, type[1], type[2], source);
+    for (const [name, value] of [["MIN_FILTER", filter], ["MAG_FILTER", filter], ["WRAP_S", wrap], ["WRAP_T", wrap]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + name], value);
+    return t;
+  };
+  const target = (t, w, h, deep) => {
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    if (deep) {
+      const depth = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    }
+    return f;
+  };
+  const use = (pass, into, w, h, textures) => {
+    gl.useProgram(pass.program); gl.bindFramebuffer(gl.FRAMEBUFFER, into); gl.viewport(0, 0, w, h);
+    Object.entries(textures).forEach(([name, t], unit) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(pass.at(name), unit); });
+  };
+  const fill = () => gl.drawArrays(gl.TRIANGLES, 0, 3);
+
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-  pictures.forEach((source, unit) => {
-    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
-  });
-  const place = (name) => gl.getUniformLocation(program, name);
-  gl.uniform1i(place("depth"), 1); gl.uniform1i(place("behind"), 2);
-  gl.uniform4fv(place("cut"), CUTS[pictures[0].naturalHeight]);
-  const shift = place("shift"), zoom = place("zoom");
-  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.bindVertexArray(gl.createVertexArray());
+  const { CLAMP_TO_EDGE: edge, REPEAT: tile, NEAREST: sharp, LINEAR: soft } = gl;
+  const wide = Math.round(canvas.width * 1.5), tall = Math.round(canvas.height * 1.5);
+  const ground = texture(0, 0, sharp, edge, terrain), slope = texture(0, 0, soft, edge, slopes), grey = [gl.R8, gl.RED, gl.UNSIGNED_BYTE];
+  const sky = texture(GRID, GRID, soft, edge, null, grey);
+  const noise = texture(512, 512, soft, tile, Uint8Array.from({ length: 512 * 512 * 4 }, () => Math.random() * 256));
+  const pencil = texture(512, 512, soft, tile, null), shadow = texture(512, 512, soft, edge, null, grey);
+  const scene = texture(wide, tall, sharp, edge, null);
+  const dark = target(shadow), rock = target(scene, wide, tall, true);
+  use(compile(FULL, SKY), target(sky), GRID, GRID, { ground }); fill();
+  use(compile(FULL, PENCIL), target(pencil), 512, 512, { noise }); fill();
+  const shade = compile(FULL, SHADOW), light = compile(GROUND, LIGHT), draw = compile(FULL, DRAW);
+
+  const corners = [];
+  for (let y = 0; y < PIECE; y++) for (let x = 0; x < PIECE; x++) {
+    const i = y * (PIECE + 1) + x;
+    corners.push(i, i + PIECE + 1, i + 1, i + 1, i + PIECE + 1, i + PIECE + 2);
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(corners), gl.STATIC_DRAW);
+  // A piece of ground is in view unless all its corners lie behind the viewer or beyond one side.
+  const inView = ([X, W], x, y) => {
+    const ends = [[x, y], [x + PIECE, y], [x, y + PIECE], [x + PIECE, y + PIECE]].map(([i, j]) => [(i - GRID / 2) * CELL, (GRID / 2 - j) * CELL]);
+    const on = (row) => ends.map(([i, j]) => row[0] * i + row[1] * j + row[3]);
+    const sx = on(X), w = on(W).map((v) => v + 0.6);  // the slack covers the height, which this leaves out
+    return w.some((v) => v > 0.2) && w.some((v, i) => sx[i] < v) && w.some((v, i) => sx[i] > -v);
+  };
   return {
-    draw(x, y, scale) { gl.uniform2f(shift, x * REACH[0], y * REACH[1]); gl.uniform1f(zoom, scale); gl.drawArrays(gl.TRIANGLES, 0, 3); },
+    draw(azimuth) {
+      const toSun = rad(azimuth + 78), key = Math.floor(azimuth / KEY) * KEY, part = (azimuth - key) / KEY;
+      const now = camera(azimuth, height, cut), whole = CUTS[1080];
+      use(shade, dark, 512, 512, { ground }); gl.uniform2f(shade.at("sun"), Math.sin(toSun), -Math.cos(toSun)); fill();
+      use(light, rock, wide, tall, { ground, slope, sky, shadow, pencil });
+      gl.enable(gl.DEPTH_TEST); gl.clearColor(1, 0.5, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(light.at("view"), false, now.matrix);
+      gl.uniformMatrix4fv(light.at("before"), false, camera(key, height, whole).matrix);
+      gl.uniformMatrix4fv(light.at("after"), false, camera(key + KEY, height, whole).matrix);
+      gl.uniform3fv(light.at("eye"), now.eye); gl.uniform1f(light.at("mix_"), part * part * (3 - 2 * part));
+      gl.uniform3fv(light.at("sun"), unit([Math.sin(toSun), Math.cos(toSun), 0.62]));
+      for (let y = 0; y < PIECES; y++) for (let x = 0; x < PIECES; x++) {
+        if (!inView(now.rows, x * PIECE, y * PIECE)) continue;
+        gl.uniform2i(light.at("piece"), x * PIECE, y * PIECE);
+        gl.drawElements(gl.TRIANGLES, corners.length, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.disable(gl.DEPTH_TEST);
+      use(draw, null, canvas.width, canvas.height, { scene, pencil });
+      gl.uniform4fv(draw.at("cut"), cut); gl.uniform2f(draw.at("size"), canvas.width, canvas.height);
+      gl.uniform1i(draw.at("night"), night); gl.uniform1i(draw.at("cloud"), cloud); fill();
+    },
     end() { gl.getExtension("WEBGL_lose_context")?.loseContext(); },
   };
 }
 
-async function move(img, signal) {
-  await img.decode();
-  const maps = [[/(-day)?(\.phone)?\.webp/, ".depth.webp"], [/(\.phone)?\.webp/, ".behind.webp"]].map(([end, map]) => {
-    const picture = new Image();
-    picture.src = img.currentSrc.replace(end, map);
-    return picture;
+async function turn(img, still, signal, lost) {
+  const [, side, day] = img.currentSrc.match(/yushan-([a-z]+)(-day)?(?:\.phone)?\.webp/) || [], cut = CUTS[img.naturalHeight];
+  if (!SIDES[side] || !cut) return;
+  const maps = ["yushan-terrain.webp", "yushan-slope.webp"].map((name) => {
+    const map = new Image();
+    map.src = new URL(name, img.currentSrc).href;
+    return map;
   });
-  await Promise.all(maps.map((picture) => picture.decode()));
-  if (signal.aborted || !CUTS[img.naturalHeight]) return;
+  await Promise.all(maps.map((map) => map.decode()));
+  if (signal.aborted) return;
   const canvas = document.createElement("canvas");
   canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
   canvas.setAttribute("aria-hidden", "true");
-  const paint = painter(canvas, img, ...maps);
+  const [home, height] = SIDES[side];
+  const paint = painter(canvas, ...maps, { height, cut, night: side === "north" && !day, cloud: side === "northwest" });
   if (!paint) return;
 
-  const scene = img.closest("section, header"), pointer = [0, 0], view = [0, 0];
-  let time = 0, before = 0, frame = 0, seen = false;
-  // 0 while the drawing is where the page opens with it, or in the middle of the window further down
-  const scrolled = () => {
-    const box = scene.getBoundingClientRect(), top = box.top + scrollY;
-    return Math.max(-1, Math.min(1, (Math.min(top, (innerHeight - box.height) / 2) - box.top) / innerHeight * 1.6));
-  };
+  let azimuth = home, time = 0, before = 0, frame = 0, seen = false, speed = 0, held = null, drawn = null;
+  const sway = () => { const t = Math.min(time / 2500, 1); return still ? 0 : SWAY * t * t * (3 - 2 * t) * Math.sin(time / PERIOD * 2 * Math.PI); };
+  const wake = () => { if (seen && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
   function tick(now) {
-    frame = seen ? requestAnimationFrame(tick) : 0;
-    const passed = Math.min(now - (before || now - FRAME), 60);
-    if (passed < FRAME - 4) return;
+    frame = 0;
+    const passed = Math.min(now - (before || now - FRAME), 60), free = !held && Math.abs(speed) < 0.002;
+    if (free && !still && passed < FRAME - 4) { frame = requestAnimationFrame(tick); return; }
     before = now;
-    time += passed;  // stands still while the drawing is off screen
-    const t = Math.min(time / 3000, 1), ease = t * t * (3 - 2 * t), turn = time / WALK * 2 * Math.PI;
-    const goal = [pointer[0] * 0.4, pointer[1] * 0.6 - scrolled()];
-    goal.forEach((g, i) => { view[i] += (g - view[i]) * (1 - Math.exp(-passed / 160)); });
-    paint.draw(Math.sin(turn) * ease + view[0], Math.sin(turn * 2) * 0.25 * ease + view[1], 1 + ZOOM * ease);
-    if (!canvas.isConnected) img.closest("picture").after(canvas);
+    if (!held) {
+      azimuth += speed * passed; speed *= Math.exp(-passed / 350);
+      if (free) { speed = 0; time += passed; }  // stands still while the drawing is off screen
+    }
+    const at = azimuth + sway();
+    if (at !== drawn) paint.draw(drawn = at);
+    if (!canvas.isConnected) {
+      img.closest("picture").after(canvas);
+      if (!still) canvas.animate({ opacity: [0, 1] }, 500);
+    }
+    if (seen && !(still && free)) frame = requestAnimationFrame(tick);
   }
-  const watch = new IntersectionObserver((entries) => {
-    seen = entries.at(-1).isIntersecting;
-    if (seen && !frame) frame = requestAnimationFrame(tick);
+  const watch = new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; wake(); });
+  watch.observe(img);
+
+  const release = (e) => {
+    if (held?.id !== e.pointerId) return;
+    if (still || e.type === "pointercancel" || e.timeStamp - held.at > 80) speed = 0;
+    held = null; wake();
+  };
+  canvas.addEventListener("pointerdown", (e) => {
+    if (held || e.button) return;
+    azimuth += sway(); time = 0; speed = 0;
+    held = { id: e.pointerId, x: e.clientX, at: e.timeStamp };
+    canvas.setPointerCapture(e.pointerId);
+    wake();
   });
-  watch.observe(scene);
-  addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    pointer[0] = 1 - 2 * e.clientX / innerWidth; pointer[1] = 1 - 2 * e.clientY / innerHeight;
-  }, { signal, passive: true });
+  canvas.addEventListener("pointermove", (e) => {
+    if (held?.id !== e.pointerId) return;
+    if (!e.buttons) { release(e); return; }  // a context menu can swallow the pointerup
+    const by = (e.clientX - held.x) * Math.max(0.22, TURN / innerWidth), passed = Math.max(e.timeStamp - held.at, 1);
+    azimuth += by; speed = speed * 0.6 + by / passed * 0.4;
+    held.x = e.clientX; held.at = e.timeStamp;
+  });
+  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, release);
+
   const end = () => { watch.disconnect(); cancelAnimationFrame(frame); seen = false; canvas.remove(); };
-  canvas.addEventListener("webglcontextlost", end);
+  canvas.addEventListener("webglcontextlost", () => { end(); if (!signal.aborted) lost(); });
   signal.addEventListener("abort", () => { end(); paint.end(); });
 }
 
-export function mount(images, signal) {
+/* still: the reader asks for less motion, so the drawing moves only under the finger. */
+export function mount(images, signal, still) {
   images.forEach((img) => {
-    let run;
+    let run, tries = 0;
+    const stop = () => run?.abort();
     const start = () => {
-      run?.abort(); run = new AbortController();
-      move(img, AbortSignal.any([signal, run.signal])).catch((error) => console.warn(error));
+      stop(); run = new AbortController();
+      turn(img, still, run.signal, again).catch((error) => console.warn(error));
     };
-    img.addEventListener("load", start, { signal });  // also when the window crosses to the phone cut
-    if (img.complete && img.naturalWidth) start();
+    // Phones take the graphics memory away from a page in the background: draw again when the reader is back.
+    const again = () => {
+      if (++tries > 5) return;
+      if (!document.hidden) setTimeout(() => { if (!signal.aborted) start(); }, 500);
+      else document.addEventListener("visibilitychange", () => { if (!signal.aborted) start(); }, { once: true, signal });
+    };
+    const near = new IntersectionObserver((entries) => {  // the one further down waits until the reader comes near
+      if (!entries.at(-1).isIntersecting) return;
+      near.disconnect();
+      img.addEventListener("load", start, { signal });  // also when the window crosses to the phone cut
+      if (img.complete && img.naturalWidth) start();
+    }, { rootMargin: "60%" });
+    near.observe(img);
+    signal.addEventListener("abort", () => { near.disconnect(); stop(); });
   });
 }

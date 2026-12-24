@@ -29,6 +29,7 @@ A figure that a vault note embeds (`fig_*`) and each mermaid chart of a note get
 ```bash
 Y=REPO/tools/figs/yushan
 python $Y/dem.py && python $Y/erode.py
+python $Y/terrain.py                                                   # the ground that docs/javascripts/peaks.js turns
 python $Y/render.py southwest.png 225 7.5 3500 2000 16 1.35 64 -.2 0   # 225 is the side the viewer stands on, in degrees
 python $Y/draw.py southwest.png southwest-drawn.png                    # add "night" for the dark band (north)
 python $Y/export.py

@@ -1,13 +1,15 @@
-# Moving drawings of Yushan
+# Turning drawings of Yushan
 
 The pencil drawing at the top of Home, Experiences, Patches, Blog and 404, and the night one on Home,
-sway slowly from side to side; near ridges shift more than far ones. The pointer and the scroll
-position add to it. `docs/javascripts/peaks.js` draws it in WebGL over the `<img>`, from
-`yushan-SIDE.depth.webp` and `yushan-SIDE.behind.webp` (`tools/figs/yushan/export.py`).
+sway slowly from side to side, and a sideways drag (mouse or finger) turns them all the way round.
+`docs/javascripts/peaks.js` draws the real ground in WebGL 2 over the `<img>`, from
+`yushan-terrain.webp` and `yushan-slope.webp` (`tools/figs/yushan/terrain.py`).
 
 Run `drive.sh BASE scripts/peaks.mjs verification/runs/DATE-peaks`. `peaks.json` has `"pass": true`.
 
-- Look at the screenshots: a ridge edge has one clean outline, no teeth, no white specks.
-- A click on a drawing does nothing: it is scenery, so the enlarge box of article figures stays shut.
-- Reduced motion, forced colours or no WebGL: only the `<img>`.
+- Look at the screenshots, `turn-*.png` too: whole ridges, no smears, no holes, no white specks.
+- A click opens nothing, links and titles stay above the drawing, a finger moving up or down scrolls the page.
+- Reduced motion: no sway, the drag still turns it. Forced colours or no WebGL 2: only the `<img>`.
+- The check runs in Chromium. After a change here, open the site on a real iPhone as well, and once
+  more after the phone was locked: Safari takes the graphics memory away then.
 - Bump `?v=` of peaks.js in pb-filter.js, and of pb-filter.js in mkdocs.yml, with every change.
