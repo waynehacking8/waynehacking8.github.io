@@ -25,7 +25,7 @@ CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
 - `tools/figs/toys/casts` has one line for each GLB: its name, its color strip, its kit, and its parts with recolored faces and kept movements.
 - `strip.py` writes the site's colors as the strip the kits read, `cast.py` joins the parts of one line in Blender.
-- `src/stage.js` is the engine: camera, light, shadows, labels, and what is under the finger. It is built into `docs/javascripts/toys.js`.
+- `src/stage.js` is the engine: camera, light, shadows, and what is under the finger. It is built into `docs/javascripts/toys.js`.
 - `build.sh WORK [NAME ...]` runs all of it. Never edit `toys.js` or a GLB by hand.
 
 WORK is a folder outside the repo:
@@ -38,10 +38,15 @@ WORK is a folder outside the repo:
 
 1. Pick the parts in the kits and add a line to `casts`; build that name.
 2. Write `scene-NAME.js` on `stage()`, with the full path of every GLB in `cast`, so a search finds what uses it.
-3. Look at every step enlarged, at rest and in motion, at 1470 and 390 px: edges, shadows, joints, faces, labels.
+3. Look at every step enlarged, at rest and in motion, at 1470 and 390 px: edges, shadows, joints, faces.
 
 ## Gotchas
 
+- A label names a part in one to three words, `world.label(words, at)`. It stands still in clear space over the part, or under it,
+  and never follows it or changes: numbers go into the `dl` below the canvas, which never changes its height. All labels share
+  one style (`.toy__labels`, `--pb-label` in `extra.css`), the names on the climb too. The scenes check holds place, style and clear ground.
+- Words in and beside a picture take their font, size and color from `extra.css`: Marcellus for titles and big numbers, Mulish
+  for the rest. The scenes check fails on any other font.
 - `NAME-middle` tiles of a belt get no bevel where they meet, or a joint shows.
 - Faces look towards the reader: a block in a hand must not hide one.
 - A dragged part moves by as much as the finger does. Setting it to the finger makes it jump.
