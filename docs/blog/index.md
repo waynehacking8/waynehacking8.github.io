@@ -139,7 +139,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">The 0% RAG result failed the harder test</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">LLM</span><span class="pb-tag pb-tag-green">RAG</span></span>
-<span class="pb-post-excerpt">0% on the easy set, 48% on adversarial near-misses. Across nine gates, a grounded verifier caught errors the generative judges missed.</span>
+<span class="pb-post-excerpt">0% on the easy set, 50% on adversarial near-misses. Across nine gates, a grounded verifier caught errors the generative judges missed.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>

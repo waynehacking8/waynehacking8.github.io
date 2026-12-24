@@ -1,0 +1,27 @@
+{# Opening picture of the NCCL post (front matter `hero: nccl`), drawn by javascripts/scene-nccl.js. #}
+<figure class="scene scene--nccl" data-scene="/javascripts/scene-nccl.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 292" font-size="14.5" role="img" aria-label="Two GPUs joined by a link. A message waits at a gate until it is launched, then crosses. A bar below splits the time into launch and data."></svg>
+    <div class="scene__try">
+      <label>Message size <b data-size>8 KB</b><input type="range" min="10" max="30" step="1" value="13"></label>
+      <button type="button" aria-pressed="false">Link twice as fast</button>
+      <button type="button" aria-pressed="false">CUDA Graph launch</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Would a faster link speed up this GPU server?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">A small message spends its time at the gate</p><p>Tensor-parallel decode sends messages below 64 KB. The data crosses in a fraction of a microsecond. Launching the operation takes 23.</p></li>
+      <li><p class="scene__title">Double the link, and nothing changes</p><p>The bar stays where it was. An 80-layer model passes this gate 160 times for each token, which is 3.70 ms before any computing.</p></li>
+      <li><p class="scene__title">A cheaper launch does help</p><p>A CUDA Graph launches many operations in one call. The wait falls to 13.7 μs, and the 160 passes take 2.19 ms.</p></li>
+      <li><p class="scene__title">At 16 MB the data takes over</p><p>The launch is as long as before. The message is now long enough to need the link for twice that time.</p></li>
+      <li><p class="scene__title">At 1 GB the link is everything</p><p>Here twice the link halves the time. This is the case that a peak bandwidth number describes, and decode never gets there.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Move the size, or try the two upgrades. Times come from equation (1) below with the measured 366 GB/s and the measured launch floors. The doubled link is a what-if.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>

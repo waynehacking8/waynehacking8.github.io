@@ -3,6 +3,7 @@ description: "A textbook walk through why long agent sessions push the KV cache 
 date: "2026-12-15"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/agentic-kv/cover-vllm.png"
+hero: kv
 tags:
   - Serving
   - Architecture
@@ -10,11 +11,6 @@ tags:
 ---
 
 # Why agents put the KV cache on SSD, and what every layer must change
-
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agentic-kv/fig_stack.svg" alt="Seven layers of the serving stack, top down, each with its question, the link of the chain it moves, and the techniques it adds once agent KV lives on SSD: application and API (stable prefixes, priced retention, retention hints), routing (session affinity, shared KV pool), inference engine (asynchronous load, layer-wise load, state checkpoints, bounded replay), KV store (write buffer, log segments, touch, write admission), model (compressed KV, fixed-size state, short windows, FP8 KV cache), data path (direct I/O, GPUDirect, RDMA transfer, admission by length) and hardware (host DRAM, local NVMe, flash tier)" loading="eager" decoding="async">
-  <figcaption><strong>Figure 1.</strong> The serving stack, top down, and what each layer adds once agent KV has to live for minutes to days. The last line under each layer names the link of the chain it moves. The post builds up to this picture.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
-</figure>
 
 AI agents now run long sessions. Each turn resends the whole conversation, a median of 142K tokens in one recorded set of Claude Code sessions. Between turns the agent waits minutes or hours for tools, builds and people. More than 96% of those prompt tokens are a prefix the server has already computed. If the server still holds that prefix's KV cache when the next turn arrives, it skips most of the prefill. If it has dropped the KV, it computes the whole prompt again. The problem is where to keep the KV of many paused sessions for hours, cheaply, and still load it back fast.
 
@@ -42,6 +38,11 @@ Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip t
 | \(B\) | Bandwidth of the path that loads KV | GB/s |
 
 KB, GB and TB are powers of 1000. KiB and GiB are powers of 1024.
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/agentic-kv/fig_stack.svg" alt="Seven layers of the serving stack, top down, each with its question, the link of the chain it moves, and the techniques it adds once agent KV lives on SSD: application and API (stable prefixes, priced retention, retention hints), routing (session affinity, shared KV pool), inference engine (asynchronous load, layer-wise load, state checkpoints, bounded replay), KV store (write buffer, log segments, touch, write admission), model (compressed KV, fixed-size state, short windows, FP8 KV cache), data path (direct I/O, GPUDirect, RDMA transfer, admission by length) and hardware (host DRAM, local NVMe, flash tier)" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> The serving stack, top down, and what each layer adds once agent KV has to live for minutes to days. The last line under each layer names the link of the chain it moves. The post builds up to this picture.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
+</figure>
 
 ## Background: the KV cache in one page
 

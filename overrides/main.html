@@ -167,7 +167,8 @@
   <h1 class="pb-post-title">{{ page.title }}</h1>
   {% if page.meta.description %}<p class="pb-post-lead">{{ page.meta.description }}</p>{% endif %}
 </header>
-{% if page.meta.hero == "layers" %}{% include "partials/layers.html" %}{% endif %}
+{# The opening picture of the post: javascripts/scene.js says how one is made. #}
+{% if page.meta.hero %}{% include "partials/scenes/" ~ page.meta.hero ~ ".html" %}{% endif %}
 {% endif %}
 {# The contents, in a bar that stays at the top while reading and names the section on screen
    (pb-filter.js). Without the script it is a plain fold-out list. #}

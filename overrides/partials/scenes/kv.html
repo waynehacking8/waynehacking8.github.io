@@ -1,0 +1,23 @@
+{# Opening picture of the agentic KV post (front matter `hero: kv`), drawn by javascripts/scene-kv.js. #}
+<figure class="scene scene--kv" data-scene="/javascripts/scene-kv.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 310" font-size="14" role="img" aria-label="A conveyor belt as long as the pool can remember. Blocks ride on it and fall off its end. Four sessions wait beside it at the time they come back: after a tool call, a build, a meeting and the next morning."></svg>
+    <div class="scene__try">
+      <label>Pool size <b data-size>292 GB</b><input type="range" min="0" max="1000" step="1" value="221"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">An agent pauses. Will its memory wait?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Five minutes covers a tool call</p><p>New blocks push old ones off the end of the belt. A session that comes back later waits 7.7&nbsp;s for the prefix to be computed again. A hit takes 0.84&nbsp;s.</p></li>
+      <li><p class="scene__title">1.8 TB covers a build</p><p>That is 31 minutes, and already a little cheaper on NVMe. About 1% of the prompt tokens still come back too late.</p></li>
+      <li><p class="scene__title">A day covers the next morning</p><p>In DRAM you pay for every hour a block waits: $3.5 million. On NVMe you pay for the writes, and those are the same for any pool up to a day.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 3</output>
+  </div>
+  <figcaption>Pull the end of the belt. Kimi-K3 writing 3.5 TB of KV an hour, five years of cost at the list prices in worked example 7. Waiting times are for a 128K-token prefix on an idle engine. The four pauses are examples, and the time axis is logarithmic.<span class="pb-cap-src">Image source: drawn by me from numbers in AMD and Embedded LLM 2026.</span></figcaption>
+</figure>

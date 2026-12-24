@@ -269,11 +269,11 @@
     });
   }
 
-  function initLayers() {
-    var figure = document.querySelector("[data-layers]");
+  function initScene() {
+    var figure = document.querySelector("[data-scene]");
     if (!figure) return;
     figure.classList.add("is-live");
-    import(figure.dataset.layers).then(function (scene) { scene.mount(figure); }).catch(function (error) {
+    import(figure.dataset.scene).then(function (scene) { scene.mount(figure); }).catch(function (error) {
       console.warn(error);
       figure.classList.remove("is-live");
     });
@@ -350,7 +350,7 @@
     initRouter();
     initBar();
     initClimb();
-    initLayers();
+    initScene();
     initPeaks();
     renderMath(document.querySelector(".pb-main"));
     breakLongCode(document);

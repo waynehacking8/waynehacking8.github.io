@@ -6,7 +6,7 @@ description: Drive Wayne's personal site (wayne.is-a.dev, MkDocs Material with t
 # verify-site
 
 The site is static: `mkdocs build --strict` writes HTML, and pb-filter.js adds the behaviour (soft
-navigation, the contents bar of a post, the climb, the seven layers, the blog filter, phone tables). Verification builds the
+navigation, the contents bar of a post, the climb, the opening pictures of posts, the blog filter, phone tables). Verification builds the
 working tree, serves the build on a port this run owns, drives it in ego-browser, and keeps
 screenshots and JSON results. The feature map is in `features/README.md`.
 

@@ -1,30 +1,21 @@
 /* The opening picture of the poteto post: seven plates and human review stay on screen as a map, the plate
    of the current step opens and plays its own way to stop a mistake, once. SVG, no library.
-   The words are in overrides/partials/layers.html; pb-filter.js puts .is-live on the figure and calls mount(). */
+   The words are in overrides/partials/scenes/layers.html. */
+import { iso, mix, part, path, player, steps } from "/javascripts/scene.js";
+
 export function mount(root) {
-  const scene = root.querySelector("svg"), steps = [...root.querySelectorAll("li")];
-  const back = root.querySelector("[data-back]"), next = root.querySelector("[data-next]"), count = root.querySelector("output");
+  const scene = root.querySelector("svg"), play = player(root);
   const NAMES = ["Codebase shape", "Static analysis", "Testing", "Formal methods", "Runtime", "Feedback loop", "Agent judgment", "Human review"];
   const X = 273, W = 122, D = 50, THICK = 7, SHUT = 25, OPEN = 140, EVEN = 38, MOVE = 0.6;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const { at, flat, box } = iso(W, D);
 
-  // Drawing on a plate: x runs to the lower right, y to the lower left, both -1 to 1; z is up, in pixels.
-  const at = (x, y, z = 0) => [(x - y) * W / 2, (x + y) * D / 2 - z];
-  const path = (points, c, open) => `<path class="${c}" d="M${points.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}${open ? "" : "Z"}"/>`;
-  const box = (x, y, w, d, h, z = 0) => path([at(x, y, z + h), at(x + w, y, z + h), at(x + w, y + d, z + h), at(x, y + d, z + h)], "a")
-    + path([at(x, y + d, z + h), at(x + w, y + d, z + h), at(x + w, y + d, z), at(x, y + d, z)], "b")
-    + path([at(x + w, y, z + h), at(x + w, y + d, z + h), at(x + w, y + d, z), at(x + w, y, z)], "c");
+  // Drawing on a plate: x and y run from -1 to 1.
   const cube = (x, y, z = 0, s = 0.3) => box(x - s / 2, y - s / 2, s, s, 17, z);
   const bad = (what) => `<g class="bad">${what}</g>`;
   const ball = (x, y, z = 0, r = 8) => { const [a, b] = at(x, y, z + r - 1); return `<circle class="ball" cx="${a}" cy="${b}" r="${r}"/>`; };
-  const flat = (x, y, w, d, c) => path([at(x, y), at(x + w, y), at(x + w, y + d), at(x, y + d)], c);
   const say = (words, x, y, z, no) => { const [a, b] = at(x, y, z); return `<text class="say${no ? " no" : ""}" x="${a}" y="${b}">${words}</text>`; };
   const note = (x, y, z = 0, tall = 40) => path([at(x, y - .32, z), at(x, y + .32, z), at(x, y + .32, z + tall), at(x, y - .32, z + tall)], "a")
     + [.72, .5, .28].map((k) => path([at(x, y - .2, z + tall * k), at(x, y + .2, z + tall * k)], "wire", 1)).join("");
-  // How far a part of the scene is, from 0 to 1, between two moments in seconds.
-  const part = (t, from, to) => { const k = Math.min(1, Math.max(0, (t - from) / (to - from))); return k * k * (3 - 2 * k); };
-  const mix = (a, b, k) => a + (b - a) * k;
-
   // One scene for each step: how long it plays, and the picture at a moment.
   const SCENES = [
     [0, () => ""],
@@ -101,39 +92,24 @@ export function mount(root) {
     + path([at(-1, 1), at(1, 1), at(1, 1, -THICK), at(-1, 1, -THICK)], "side") + path([at(1, -1), at(1, 1), at(1, 1, -THICK), at(1, -1, -THICK)], "side") + "<g></g></g>";
   scene.innerHTML = NAMES.map((_, i) => plate(i)).reverse().join("") + "<g></g>" + NAMES.map((name, i) => `<text class="name" data-step="${i + 1}" x="2">${i < 7 ? i + 1 + "  " : ""}${name}</text>`).join("");
   const plates = [...scene.querySelectorAll(".layer")].reverse(), names = [...scene.querySelectorAll(".name")], air = scene.querySelector(":scope > g:not(.layer)");
-  const LAST = steps.length - 1, open = (step) => step === LAST ? 2 : step;
+  const LAST = SCENES.length - 1, open = (step) => step === LAST ? 2 : step;
   const goal = (step) => { let y = step ? 34 : 24; return NAMES.map((_, i) => y += !step ? EVEN : i + 1 === open(step) ? OPEN : SHUT); };
-  let now = 0, ys = goal(0), run = 0;
+  let ys = goal(0);
   const place = (all) => { ys = all; all.forEach((y, i) => { plates[i].setAttribute("transform", `translate(${X} ${y})`); names[i].setAttribute("y", y + 5); }); };
-  const show = (to) => {
-    now = Math.max(0, Math.min(LAST, to));
-    const mine = ++run, from = ys, end = goal(now), [long, picture] = SCENES[now], start = performance.now();
-    steps.forEach((li, i) => li.classList.toggle("is-on", i === now));
+  let now = 0;
+  const go = steps(root, (step) => {
+    now = step;
+    const from = ys, end = goal(now), [long, picture] = SCENES[now];
     names.forEach((name, i) => name.classList.toggle("is-on", i + 1 === open(now)));
     plates.forEach((g) => { g.lastChild.innerHTML = ""; }); air.innerHTML = "";
-    back.disabled = !now; next.textContent = now === LAST ? "Start again" : "Next"; count.value = `${now + 1} of ${steps.length}`;
     // The note of the last step flies in front of every plate, so its scene is drawn above them all.
     const target = now === LAST ? air : now ? plates[now - 1].lastChild : air;
-    const frame = (time) => {
-      if (mine !== run || !root.isConnected) return;
-      const t = still.matches ? 99 : Math.max(0, time - start) / 1000, k = part(t, 0, MOVE);
-      place(from.map((y, i) => mix(y, end[i], k)));
+    play(MOVE + long, (t) => {
+      place(from.map((y, i) => mix(y, end[i], part(t, 0, MOVE))));
       if (now === LAST) air.setAttribute("transform", `translate(${X} ${ys[1]})`);
-      if (t >= MOVE) target.innerHTML = picture(Math.min(t - MOVE, long));
-      if (t < MOVE + long) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  };
-  next.onclick = () => show(now === LAST ? 0 : now + 1);
-  back.onclick = () => show(now - 1);
-  scene.onclick = (e) => { const g = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-step]"); if (g) show(now === LAST && g.dataset.step === "2" ? LAST : +g.dataset.step); };
-  // Only while the reader is in the figure: the keys belong to the page otherwise.
-  root.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") show(now + 1); else if (e.key === "ArrowLeft") show(now - 1); });
-  let x0 = null;
-  root.addEventListener("touchstart", (e) => { x0 = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-  root.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1];
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) show(now + (dx < 0 ? 1 : -1));
-  }, { passive: true });
-  show(0);
+      if (t >= MOVE) target.innerHTML = picture(t - MOVE);
+    });
+  });
+  scene.onclick = (e) => { const g = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-step]"); if (g) go(now === LAST && g.dataset.step === "2" ? LAST : +g.dataset.step); };
+  go(0);
 }

@@ -1,9 +1,10 @@
 ---
 description: "Why a 0% RAG hallucination result failed on adversarial near-misses and results from nine gates."
 date: "2026-05-31"
-updated: "2026-07-21"
+updated: "2026-12-24"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/rag-architecture.svg"
+hero: rag
 tags:
   - RAG
   - Evaluation
@@ -13,23 +14,23 @@ tags:
 
 # The 0% RAG result failed the harder test
 
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/rag-architecture.svg" alt="Microsoft single-tenant RAG reference architecture" loading="eager" decoding="async">
-  <figcaption><strong>Figure 1.</strong> Single-tenant RAG (retrieval-augmented generation) architecture. The orchestrator joins the application, the databases and vector stores that hold the corpus, and the foundation models that write the answer. The post tests the guard around that generation step.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>
-</figure>
-
 My first evaluation made a tidy claim: a guarded prompt cut hallucination from **4/10 to 0/10** on unanswerable questions. The run was real, reproducible, and almost useless as a headline. Ten questions were too few, and “out of corpus” was the easy failure mode: the model had no relevant passage tempting it toward a plausible answer ([NIM Agent Blueprint](https://github.com/waynehacking8/nim-agent-blueprint)).
 
-The scaled rerun used 100 answerable and 100 adversarially unanswerable questions from SQuAD 2.0, a reading-comprehension set that includes unanswerable questions. Each near-miss question retrieves an on-topic passage that does *not* contain the answer. Here the guarded generator hallucinated on **48/100** questions. Without the guard it failed on **78/100** ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)). The 0% result did not generalize. That reversal is the useful result.
+The scaled rerun used 100 answerable and 100 adversarially unanswerable questions from SQuAD 2.0, a reading-comprehension set that includes unanswerable questions. Each near-miss question retrieves an on-topic passage that does *not* contain the answer. Here the guarded generator hallucinated on **50/100** questions. Without the guard it failed on **86/100** ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)). The 0% result did not generalize. That reversal is the useful result.
 
 This post covers why the headline failed, how to define the failure before reporting a rate, and which gates (answer checks) catch the errors that remain.
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/rag-architecture.svg" alt="Microsoft single-tenant RAG reference architecture" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> Single-tenant RAG (retrieval-augmented generation) architecture. The orchestrator joins the application, the databases and vector stores that hold the corpus, and the foundation models that write the answer. The post tests the guard around that generation step.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>
+</figure>
 
 ## The two evaluations were testing different problems
 
 | Evaluation| Unanswerable set| Guarded| Unguarded| What it measures|
 | --- | ---: | ---: | ---: | --- |
 | Initial harness| 10 out-of-corpus questions| 0/10 | 4/10 | Can the model abstain when evidence is plainly absent?|
-| Scaled rerun| 100 adversarial near-misses| 48/100 | 78/100 | Can it resist a relevant-looking passage that lacks the answer?|
+| Scaled rerun| 100 adversarial near-misses| 50/100 | 86/100 | Can it resist a relevant-looking passage that lacks the answer?|
 
 The first result still describes those ten examples. It just cannot support “this guardrail solves hallucination.” The harder set changes both the point estimate and the mechanism. The context is no longer empty or irrelevant, so “answer only from context” can steer the model toward a wrong span instead of toward abstention.
 
@@ -77,7 +78,7 @@ The measured gate with the best coverage is the union of two different failure d
 
 So the production contract is explicit:
 
-1. **Generate with an abstention instruction**, because it still cuts the hard-set failure rate by 30 points.
+1. **Generate with an abstention instruction**, because it still cuts the hard-set failure rate by 36 points.
 2. **Verify against evidence**, in addition to any generative judge.
 3. **Log the rejected and escaped cases** with retrieved spans so the next evaluation set is built from real failures.
 4. **Report precision and recall** beside the residual hallucination rate. An aggressive gate can look safe by blocking correct answers.

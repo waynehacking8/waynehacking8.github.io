@@ -1,0 +1,26 @@
+# The opening pictures of the posts
+
+A post with `hero: NAME` opens with one picture that shows its own idea with its own mechanism.
+`overrides/partials/scenes/NAME.html` holds the words, `docs/javascripts/scene-NAME.js` the drawing, and
+`docs/javascripts/scene.js` what they share: steps, clock, isometric shapes, dragging. (`hero: climb` is its own feature.)
+
+## Sub-features
+
+- `scenes-steps` are Back and Next, a swipe, and the arrow keys while the focus is in the picture.
+- `scenes-try` are the reader's own controls: a slider, switches, parts to drag. The text follows what they set.
+- `scenes-plain` shows the end picture at once with less motion, and a list of the texts without JavaScript.
+
+## Driving it with ego-browser
+
+Run `check.sh scenes`. `scenes.json` has `"pass": true`.
+Look at the captures too: the script checks states, boxes and numbers, not looks. A swipe is not driven.
+
+## Gotchas
+
+- Each picture plays its own mechanism. The same motion in every step or post is what Wayne rejected.
+- A new picture needs a row in `SCENES` of the script, with the numbers its post states.
+- With less motion only the end of a step is drawn, so the end picture has to say something by itself.
+- `.scene__text` has a fixed smallest height, so the buttons stay under the thumb from step to step.
+  A longer text in the partial may need more of it at phone width; the check on the buttons says so.
+- The poteto post is made by `tools/refresh_vault_posts.sh`: `--hero layers` sets the front matter, and
+  `--drop-block` takes out the note's own Figure 1, which its picture replaces.

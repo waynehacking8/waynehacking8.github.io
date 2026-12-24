@@ -4,6 +4,7 @@ date: "2026-05-31"
 updated: "2026-12-15"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/nccl-cube.webp"
+hero: nccl
 tags:
   - NCCL
   - Distributed
@@ -13,16 +14,16 @@ tags:
 
 # Where tensor-parallel inference hits the NVLink wall
 
-<figure class="pb-article-hero">
-  <img src="/assets/blog/nccl-cube.webp" alt="NVIDIA NCCL communication stack visualization" loading="eager" decoding="async">
-  <figcaption>NCCL communication stack<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://developer.nvidia.com/blog/enabling-fast-inference-and-resilient-training-with-nccl-2-27/">Source: NVIDIA Developer</a></span></figcaption>
-</figure>
-
 The large-message number is **366 GB/s**. It is also the wrong number for tensor-parallel decode (layers split across GPUs, one token generated at a time).
 
 I measured NCCL (NVIDIA's multi-GPU communication library) on an 8× H100 80 GB SXM5 NVSwitch (the switch chip joining the GPUs) host. The main sweep used a four-GPU slice, and the scaling runs used 2, 4 and 6 GPUs. All-reduce (a collective where every GPU gets the combined data) reaches 77% of the measured 478 GB/s per-GPU unidirectional NVLink (NVIDIA's GPU-to-GPU link) budget. Decode lives below 64 KB. There the same collective sits on a roughly **23 μs launch/protocol floor**[^repo]. Multiply that floor by two collectives and 80 layers, and bandwidth is no longer the bottleneck.
 
 The post shows the measurements and a two-term latency model that explains the gap. It then covers what moved the floor (CUDA Graphs, which launch many GPU operations in one CPU call) and what did not (symmetric memory). It ends with a checklist and exercises for an inference design review.
+
+<figure class="pb-article-hero">
+  <img src="/assets/blog/nccl-cube.webp" alt="NVIDIA NCCL communication stack visualization" loading="lazy" decoding="async">
+  <figcaption>NCCL communication stack<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://developer.nvidia.com/blog/enabling-fast-inference-and-resilient-training-with-nccl-2-27/">Source: NVIDIA Developer</a></span></figcaption>
+</figure>
 
 ## Peak bus bandwidth against the NVLink budget
 

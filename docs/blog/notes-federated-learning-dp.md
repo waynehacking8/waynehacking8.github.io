@@ -4,6 +4,7 @@ date: "2026-05-31"
 updated: "2026-07-21"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/federated-dp.webp"
+hero: fedavg
 tags:
   - Privacy
   - Federated Learning
@@ -12,14 +13,14 @@ tags:
 
 # FedAvg Under Non-IID Data: What DP-SGD and Secure Aggregation Protect
 
-<figure class="pb-article-hero">
-  <img src="/assets/blog/federated-dp.webp" alt="Google Research figure on federated learning with differential privacy" loading="eager" decoding="async">
-  <figcaption><strong>Figure 1.</strong> Federated learning with formal differential-privacy guarantees. Noise perturbs every model update, so the trained model drifts from the unnoised path (black). In Google’s example the DP-FTRL model (blue) ends closer to unnoised training than the DP-SGD model (orange).<span class="pb-cap-src">Source: <a href="https://research.google/blog/federated-learning-with-formal-differential-privacy-guarantees/">Google Research</a>.</span></figcaption>
-</figure>
-
 Federated learning keeps raw examples on each client, yet two problems remain. Non-IID client data (each client's data follows a different distribution) pulls the local updates apart, and the updates themselves can still leak information. The [**federated-learning-lab**](https://github.com/waynehacking8/federated-learning-lab) implements FedAvg, FedProx, SCAFFOLD, DP-SGD, and secure aggregation from scratch. Its tests and experiments show where Non-IID data causes client drift and where extra communication rounds matter more than a different optimizer. They also show which privacy threat each defense covers.
 
 The repository includes 33/33 passing tests and cross-checks the implementations against the cited literature.
+
+<figure class="pb-article-hero">
+  <img src="/assets/blog/federated-dp.webp" alt="Google Research figure on federated learning with differential privacy" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> Federated learning with formal differential-privacy guarantees. Noise perturbs every model update, so the trained model drifts from the unnoised path (black). In Google’s example the DP-FTRL model (blue) ends closer to unnoised training than the DP-SGD model (orange).<span class="pb-cap-src">Source: <a href="https://research.google/blog/federated-learning-with-formal-differential-privacy-guarantees/">Google Research</a>.</span></figcaption>
+</figure>
 
 ## The FedAvg training loop
 

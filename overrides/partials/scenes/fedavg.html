@@ -1,0 +1,25 @@
+{# Opening picture of the federated learning post (front matter `hero: fedavg`), drawn by javascripts/scene-fedavg.js. #}
+<figure class="scene scene--fedavg" data-scene="/javascripts/scene-fedavg.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 312" font-size="14" role="img" aria-label="Four clients on a map. Each pulls the shared model toward its own place, and the server moves it to the average of the four pulls. A cross marks the point that would be best for all four together."></svg>
+    <div class="scene__try">
+      <label>Local steps in a round <b data-size>30</b><input type="range" min="1" max="50" step="1" value="30"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">What does averaging do to different data?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Similar data, one direction</p><p>Each round, four clients train on their own data and send back only their update. The server takes the average. Here they all pull the same way.</p></li>
+      <li><p class="scene__title">Different data pulls the average aside</p><p>Each client runs toward its own best point. The average of those points is a poor place for all four together. This is client drift.</p></li>
+      <li><p class="scene__title">Fewer local steps, less drift</p><p>With one step a round nobody runs far, and the model heads for the right place. It needs many more rounds, and each one costs a trip over the network.</p></li>
+      <li><p class="scene__title">Clip and add noise to protect the data</p><p>An update can give away what is behind it. Its length is cut to a limit and noise is added, so the path trembles.</p></li>
+      <li><p class="scene__title">Masks hide each update from the server</p><p>Every arrow the server sees is scrambled. The masks cancel in the sum, so the average is exactly the one of step 2.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Pull the clients apart, or change the local steps. A small simulation with four quadratic losses runs in the page; it shows the mechanism and none of my MNIST results. Step 4 clips whole updates. DP-SGD does the same to every single example.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>
