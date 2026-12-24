@@ -125,10 +125,10 @@ const tab = (page) => {
       await page.evaluate(() => document.querySelector(".scene [data-arm='1']").focus()); await page.keyboard.press("Enter"); await settled();
       check("meta: the keyboard chooses an arm and stays on it", (await state()).words.includes("9 of 10") && await page.evaluate(() => document.activeElement.dataset.arm === "1"), "arm 2");
     } },
-    { post: "inference-engine-lessons", steps: 4, has: [["2 chats, 2 experts", "less time"], ["×4", "less time"], ["12 experts", "less time"], ["6 experts", "less time"]], async own() {
+    { post: "inference-engine-lessons", steps: 4, has: [["2 chats, 2 experts", "faster"], ["8, 8, 4, 4", "faster"], ["12 experts", "faster"], ["6 experts", "faster"]], async own() {
       const set = async (n, value) => { await page.evaluate(([n, v]) => { const i = document.querySelectorAll(".scene input")[n]; i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [n, value]); await settled(); };
-      await set(0, 3); let s = await state(); check("experts: with room for all four, three tokens a run still favor copying", s.words.includes("less time") && !s.words.includes("a tie") && s.on[0] === 0, s.words);
-      await pull("kv", -205, 0); s = await state(); check("experts: pulling the post gives KV the experts' room", s.words.includes("8 experts") && s.words.includes("a tie") && s.on[0] === 2, s.words);
+      await set(0, 3); let s = await state(); check("experts: with room for all four, three tokens a run still favor copying", s.words.includes("faster") && !s.words.includes("a tie") && s.on[0] === 0, s.words);
+      await pull("kv", -105, 0); s = await state(); check("experts: pulling the post gives KV the experts' room", s.words.includes("8 experts") && s.words.includes("a tie") && s.on[0] === 2, s.words);
       await page.evaluate(() => document.querySelector(".scene [data-in=room]").focus()); await page.keyboard.press("ArrowRight"); await until(() => document.querySelector(".scene [data-in=room]").value === "4"); await settled();
       check("experts: an arrow key gives the experts a slot back and stays on the slider", await page.evaluate(() => document.activeElement.dataset.in === "room" && document.activeElement.value === "4"), "4 slots");
     } },
