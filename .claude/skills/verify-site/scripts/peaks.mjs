@@ -110,15 +110,15 @@ const round = async () => {
   await mouse("mouseReleased", x, y);
   return sides;
 };
-await motion("reduce");  // no sway, so the same angle gives the same picture
+await motion("reduce");  // no glide after the drag, so a full turn ends where it began
 const sides = await round();
 const ink = sides.map((s) => s ? s.filter((v) => v < 200).length : -1), steps = sides.slice(1).map((s, i) => differ(s, sides[i]));
 check("the mouse turns it all the way round", steps.every((n) => n > 1000) && ink.every((n) => n > 1500 && n < 14000), { steps, ink });
 check("a whole turn ends at the first picture", differ(sides[0], sides[12]) >= 0 && differ(sides[0], sides[12]) < 1000, differ(sides[0], sides[12]));
 
-await open("/"); await keep(); await wait(1200);
-const still = await page.evaluate(() => kept.draws);
-check("stands still with reduced motion until it is dragged", still === 0, `${still} frames in 1.2 s`);
+await size(390, 800); await open("/"); await wait(2500);
+const calm = await watch(".pb-peak > canvas");
+check("sways by itself on a phone that asks for reduced motion", good(calm), calm);
 await motion("");
 
 await size(390, 800);

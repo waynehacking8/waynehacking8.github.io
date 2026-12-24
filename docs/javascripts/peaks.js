@@ -1,7 +1,7 @@
 /* The pencil drawings of Yushan turn: the real ground (yushan-terrain.webp and yushan-slope.webp, tools/figs/yushan/terrain.py) drawn
    in WebGL the way tools/figs/yushan/render.py and draw.py made the pictures. It sways by itself and a
    sideways drag turns it all the way round. The <img> stays underneath for readers without WebGL 2. */
-const SWAY = 7, PERIOD = 14000;  // degrees to each side; ms there and back
+const SWAY = 7, PERIOD = 14000, CALM = 20000;  // degrees to each side; ms there and back, and with reduced motion
 const FRAME = 16;                // ms between frames; a 120 Hz screen gets every second one
 const SIZES = [1, 0.75, 0.5];    // how fine it is drawn; a device that cannot keep up gets the next one
 const TURN = 130;                // degrees for a drag as wide as the window, 0.22 a pixel at least
@@ -256,7 +256,7 @@ function pacer(pose, paint) {
 }
 
 /* pose outlives one canvas: the angle, the time of the sway and the size. shown() runs when the first frame is in the page. */
-async function turn(img, still, signal, pose, shown, lost) {
+async function turn(img, calm, signal, pose, shown, lost) {
   const [, side, day] = img.currentSrc.match(/yushan-([a-z]+)(-day)?(?:\.phone)?\.webp/) || [], cut = CUTS[img.naturalHeight];
   if (!SIDES[side] || !cut) return;
   const [terrain, slopes] = await ground(img.currentSrc);
@@ -271,7 +271,7 @@ async function turn(img, still, signal, pose, shown, lost) {
   const pace = pacer(pose, paint);
 
   let before = 0, frame = 0, seen = false, speed = 0, held = null, drawn = null, drew = false;
-  const sway = () => { const t = Math.min(pose.time / 2500, 1); return still ? 0 : SWAY * t * t * (3 - 2 * t) * Math.sin(pose.time / PERIOD * 2 * Math.PI); };
+  const sway = () => { const t = Math.min(pose.time / 2500, 1); return SWAY * t * t * (3 - 2 * t) * Math.sin(pose.time / (calm ? CALM : PERIOD) * 2 * Math.PI); };
   const wake = () => { if (seen && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
   function tick(now) {
     frame = requestAnimationFrame(tick);
@@ -288,16 +288,16 @@ async function turn(img, still, signal, pose, shown, lost) {
     if (drew) paint.draw(drawn = at);
     if (!canvas.isConnected) {
       img.closest("picture").after(canvas);
-      if (!shown() && !still) canvas.animate({ opacity: [0, 1] }, 500);
+      if (!shown() && !calm) canvas.animate({ opacity: [0, 1] }, 500);
     }
-    if (!seen || still && free) { cancelAnimationFrame(frame); frame = 0; }
+    if (!seen) { cancelAnimationFrame(frame); frame = 0; }
   }
   const watch = new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; wake(); });
   watch.observe(img);
 
   const release = (e) => {
     if (held?.id !== e.pointerId) return;
-    if (still || e.type === "pointercancel" || e.timeStamp - held.at > 80) speed = 0;
+    if (calm || e.type === "pointercancel" || e.timeStamp - held.at > 80) speed = 0;
     held = null; wake();
   };
   canvas.addEventListener("pointerdown", (e) => {
@@ -323,8 +323,8 @@ async function turn(img, still, signal, pose, shown, lost) {
 
 /* A page that was in the background may have lost its graphics memory or its frames, and Safari does not always say so.
    So on the way back every drawing is made anew at the same angle, and the old canvas goes when the new one shows.
-   still: the reader asks for less motion, so the drawing moves only under the finger. */
-export function mount(images, signal, still) {
+   calm: the reader asks for less motion, so it sways slower, does not fade in and stops with the finger. */
+export function mount(images, signal, calm) {
   images.forEach((img) => {
     const runs = new Set(), pose = { time: 0, size: 0, pace: 0 };
     let losses = 0;
@@ -334,7 +334,7 @@ export function mount(images, signal, still) {
       const lost = () => { runs.delete(run); if (!document.hidden && ++losses < 5) setTimeout(start, 500); };
       if (signal.aborted) return;
       runs.add(run);
-      turn(img, still, run.signal, pose, shown, lost).catch((error) => { runs.delete(run); console.warn(error); });
+      turn(img, calm, run.signal, pose, shown, lost).catch((error) => { runs.delete(run); console.warn(error); });
     };
     const back = () => { if (!document.hidden) { losses = 0; start(); } };
     const near = new IntersectionObserver((entries) => {  // the one further down waits until the reader comes near
