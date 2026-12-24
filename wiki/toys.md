@@ -21,6 +21,7 @@ site's colors, and Three.js lights and draws them. A scene places the parts and 
 | City Kit Suburban | <https://kenney.nl/assets/city-kit-suburban> | CC0 |
 | City Kit Roads | <https://kenney.nl/assets/city-kit-roads> | CC0 |
 | Furniture Kit | <https://kenney.nl/assets/furniture-kit> | CC0 |
+| Minigolf Kit | <https://kenney.nl/assets/minigolf-kit> | CC0 |
 
 CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
@@ -56,5 +57,6 @@ WORK is a folder outside the repo:
 - `NAME-middle` tiles of a belt get no bevel where they meet, or a joint shows.
 - Faces look towards the reader: a block in a hand must not hide one.
 - A dragged part moves by as much as the finger does. Setting it to the finger makes it jump.
+- One animated character to a GLB: two in one file clash over the names of their bones, and their movements break.
 - A device that cannot keep up gets fewer pixels, then a coarser contact shadow; the scene itself never changes.
 - Run one Blender render at a time on this Mac.

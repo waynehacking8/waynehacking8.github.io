@@ -42,7 +42,7 @@ export async function mount(root) {
     return [
       shadow ? [1, "98% sure"] : [0, "30% sure"],
       failed ? [0, "failed"] : most <= LIMIT ? [1, `under ${(100 * most).toFixed(1)}%`] : [0, n ? `up to ${(100 * most).toFixed(1)}%` : "not run"],
-      access ? [1, "checked"] : [0, "unchecked"],
+      access ? [1, "checked"] : [0, "not yet"],
       signed === 1 ? [1, "signed"] : [0, signed ? "void" : "missing"],
     ];
   };

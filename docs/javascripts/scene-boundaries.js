@@ -33,7 +33,7 @@ const SLOTS = [-1.1, -0.45, 0.2].map((x) => [MID + x, 0, 1.7]), PAD = 0.06;
 const FOLDED = [-0.25, 1.2, 1.1], WORK = [0.35, 1.0, 0.8], HELD = [-0.4, 0.9, 1.7], OUT = [0.85, 0.75, 0.55];
 
 // A label place on one screen line across the stage, against the camera's small turn of 6 degrees.
-const level = (x) => [x, 1.9, -0.3 - x * Math.tan(6 * Math.PI / 180)];
+const level = (x) => [x, 2.05, -0.3 - x * Math.tan(6 * Math.PI / 180)];
 
 const ease = (from, to, dt, rate = 5) => Math.abs(to - from) < 0.002 ? to : mix(from, to, 1 - Math.exp(-dt * rate));
 const turn = (from, to, dt, rate = 8) => from + ease(0, Math.atan2(Math.sin(to - from), Math.cos(to - from)), dt, rate);
