@@ -31,7 +31,7 @@ const tab = (page) => {
         const b = n.getBoundingClientRect(), css = getComputedStyle(n), low = n.querySelector("small"), under = low && getComputedStyle(low), w = Math.round(b.width * k), h = Math.round(b.height * k), px = new Uint8Array(4 * w * h);
         gl.readPixels(Math.round((b.left - c.left) * k), Math.round((c.bottom - b.bottom) * k), w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
         let on = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] + px[i + 1] + px[i + 2] < 560) on++;
-        return { words: n.textContent, style: [css.fontFamily, css.fontSize, css.fontWeight].join(), small: under ? [under.fontFamily, under.fontSize, under.fontWeight].join() : "", covers: +(on / w / h).toFixed(2) };
+        return { words: n.textContent, name: n.firstChild?.textContent ?? "", style: [css.fontFamily, css.fontSize, css.fontWeight].join(), small: under ? [under.fontFamily, under.fontSize, under.fontWeight].join() : "", covers: +(on / w / h).toFixed(2) };
       });
     };
     const over = [];
@@ -269,7 +269,7 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
       const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key]).filter(Boolean)).size;
       check(`${at}: the labels share one style`, by("style") === 1 && by("small") <= 1, all.map((l) => [l.words, l.style, l.small]));
       // MiniCheck and the engines are names of their own.
-      const capital = all.filter((l) => /^[A-Z][a-z]/.test(l.words) && !l.words.startsWith("MiniCheck") && post !== "inference-engines-talked-about");
+      const capital = all.filter((l) => /^[A-Z][a-z]/.test(l.name) && !l.words.startsWith("MiniCheck") && post !== "inference-engines-talked-about");
       check(`${at}: the labels are written in lower case`, !capital.length, capital.map((l) => l.words));
       check(`${at}: no label lies on a model`, all.every((l) => l.covers < 0.05), all.filter((l) => l.covers >= 0.05).map((l) => [l.words, l.covers]));
     }
