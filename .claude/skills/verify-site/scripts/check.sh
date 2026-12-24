@@ -25,7 +25,7 @@ if [ -z "$BASE" ]; then
   BASE="http://127.0.0.1:$PORT"
 fi
 
-RUN="$REPO/verification/runs/$(date +%F-%H%M%S)"
+RUN="$REPO/verification/runs/$(date +%F-%H%M%S)-$RANDOM"  # two runs may start in the same second
 failed=0
 for f in "$@"; do
   if [ "$f" = outside ]; then python3 "$HERE/outside.py" "${BUILD:-$BASE}" || failed=1; continue; fi
