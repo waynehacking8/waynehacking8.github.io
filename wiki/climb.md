@@ -13,7 +13,9 @@ checks:
 `/blog/forward-deployed-engineering/` (front matter `hero: climb`) opens with a drawn mountain that
 fills the first screen. Scrolling walks the route past six flags, one per chapter, and ends on the
 whole map. `overrides/partials/climb.html` holds the content, `docs/javascripts/climb.js` the scene,
-`tools/figs/climb/bake.mjs` makes the height map, the shading and the route.
+`tools/figs/climb/bake.mjs` makes the height map, the shading and the route. The hiker is "Adventurer" by Quaternius
+(CC0, <https://poly.pizza/m/5EGWBMpuXq>): `walker.py` renders his poses in Blender and `walker_sheet.py` joins them into
+`docs/assets/climb/walker.webp`. The head of each script has its command.
 
 ## Sub-features
 

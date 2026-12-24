@@ -15,12 +15,12 @@ const tab = (page) => {
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
   const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
-  const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1);
+  const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1 || document.querySelector(".scene.is-live .toy span"));
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
   const state = () => page.evaluate(() => {
-    const root = document.querySelector(".scene"), svg = root.querySelector("svg"), box = svg.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
-    const words = [...svg.querySelectorAll("text")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
+    const root = document.querySelector(".scene"), svg = root.querySelector("svg, .toy"), box = svg.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
+    const words = [...svg.querySelectorAll("text, span"), ...root.querySelectorAll(".scene--toy dd")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
     const over = [];
     words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
@@ -33,7 +33,12 @@ const tab = (page) => {
   // Pulls a part of the picture by so many pixels, the way a hand does.
   const pull = async (part, dx, dy) => {
     const [x, y] = await page.evaluate((part) => {
-      document.querySelector(".scene svg").scrollIntoView({ block: "center" });
+      const root = document.querySelector(".scene");
+      root.querySelector("svg, .toy").scrollIntoView({ block: "center" });
+      if (root.toy) {
+        const { world } = root.toy, { x, y, z } = world.scene.children.find((o) => o.userData.tap === part && !o.isInstancedMesh).position, at = world.spot([x, y + 0.3, z]), c = world.canvas.getBoundingClientRect();
+        return [c.x + at[0] * c.width, c.y + at[1] * c.height];
+      }
       const b = document.querySelector(`.scene [data-drag="${part}"] circle:not(.reach)`).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2];
     }, part);
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up(); await settled();
@@ -51,11 +56,12 @@ const tab = (page) => {
       check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
       await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
     } },
-    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["for 5 min", "$12,000", "about $59,000"], ["for 31 min", "$76,000"], ["for a day", "$3.5 million"]], async own() {
+    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["kept 5 minutes", "$12,000", "about $59,000"], ["kept 31 minutes", "$76,000"], ["kept a day", "$3.5 million"]], async own() {
       const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
       const seen = [await late()]; await next(); seen.push(await late()); await next(); seen.push(await late());
       check("kv: 3, 2 and 0 sessions come back too late", String(seen) === "3,2,0", seen);
-      await pull("end", -90, -45); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("for a day") && await late() > 0, s.words);
+      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("kept a day") && await late() > 0, s.words);
+      await pull("end", 0, 0); check("kv: taking hold of the belt alone changes nothing", (await state()).words === s.words, (await state()).words);
     } },
     { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
       await page.click(".scene .sieve[data-gate='1'] .reach", { label: "switch on the second gate" }); await settled();
@@ -122,10 +128,10 @@ const tab = (page) => {
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }
     } },
-    { post: "poteto-software-factory", steps: 4, has: [["you ask", "writes only", "you keep up"], ["auto", "writes only", "the heap keeps growing"], ["you ask", "writes and checks", "nothing waits for you"], ["auto", "writes and checks", "nothing waits for you"]], async own() {
-      const own = ".scene__try button";
-      await slide(2); let s = await state(); check("factory: the trigger alone grows the heap", s.on[0] === 1 && s.words.includes("the heap keeps growing"), s.words);
-      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && s.words.includes("nothing waits for you"), s.words);
+    { post: "poteto-software-factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
+      const own = ".scene__try button", merged = (s) => +s.words.match(/merged (\d+)/)[1];
+      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /\d\d waiting for you/.test(s.words), s.words);
+      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
     } },
     { post: "pentest-intro", steps: 5, has: [["may be exposed?", "nothing proven yet", "not in scope"], ["gets in", "proven: it can be read"], ["403", "403, not yet retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
       const [door, owner] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
@@ -237,7 +243,7 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
   await open(post);
   await drawn();
   await page.evaluate(() => {
-    window.__frames = new Set(); const svg = document.querySelector(".scene svg");
+    window.__frames = new Set(); const svg = document.querySelector(".scene :is(svg, .toy)");
     new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
     document.querySelector(".scene [data-next]").click();
   });

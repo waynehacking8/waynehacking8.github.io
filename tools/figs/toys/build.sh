@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the toy scenes' engine and parts: build.sh WORK [scene ...]. WORK holds the downloads and the tools, outside
-# the repo; README.md says what goes into it. Without a scene only docs/javascripts/toys.js is built.
+# the repo; wiki/toys.md says what goes into it. Without a scene only docs/javascripts/toys.js is built.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); site=$(cd "$here/../../.." && pwd); work=$(cd "$1" && pwd); shift
 tools="$work/three/node_modules"; py="$work/bake/v/bin/python"; out="$site/docs/assets/toys"

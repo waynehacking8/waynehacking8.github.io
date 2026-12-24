@@ -7,8 +7,8 @@ not published (`exclude_docs` in mkdocs.yml).
 
 1. The opening pictures of the posts are too crude for Wayne. All 25 scenes and the hiker of the climb are made again as toys
    with professional models (Kenney kits, CC0), Blender and Three.js. The mountain stays. Branch `plates`, on this Mac
-   only: the stage, the software factory and the new hiker stand; the KV cache is next and is broken there until then. He sees each one before it goes up.
-2. With the new pictures, `SCENES` in the scenes check and `wiki/scenes.md` are written again, and the kits are credited.
+   only: the stage, the new hiker, the software factory and the KV cache are done, 23 are left (`wiki/toys.md` says how).
+   He sees each one before it goes up.
 
 ## Traps
 

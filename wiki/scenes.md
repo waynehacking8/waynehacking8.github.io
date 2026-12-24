@@ -12,7 +12,8 @@ checks:
 
 A post with `hero: NAME` opens with one picture that shows its own idea with its own mechanism.
 `overrides/partials/scenes/NAME.html` holds the words, `docs/javascripts/scene-NAME.js` the drawing, and
-`docs/javascripts/scene.js` what they share: steps, clock, isometric shapes, dragging. (`hero: climb` is its own feature.)
+`docs/javascripts/scene.js` what they share: steps, clock, isometric shapes, dragging. The 3D ones stand on the stage of
+[toys](toys.md). (`hero: climb` is its own feature.)
 
 ## Sub-features
 

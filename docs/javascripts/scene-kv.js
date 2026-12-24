@@ -10,7 +10,7 @@ const STEPS = [5, 1.8 / RATE * 60, DAY];
 const SHORT = 0.36, LEFT = -3.9, RIGHT = 4.1;  // the time axis: its first minute and its ends on the stage
 const TOP = 0.4, SIZE = 0.72, SPEED = 0.8, GAP = 0.86, BACK = -1.3, FALL = 1.3;
 
-const span = (m) => m < 59.5 ? `${m < 2 ? m.toFixed(1) : Math.round(m)} minutes` : m < 1439 ? `${(m / 60).toFixed(m < 600 ? 1 : 0)} hours` : "a day";
+const span = (m) => m < 1.5 ? "a minute" : m < 59.5 ? `${Math.round(m)} minutes` : m < 1439 ? `${(m / 60).toFixed(m < 600 ? 1 : 0)} hours` : "a day";
 const money = (d) => d >= 1e6 ? `$${(d / 1e6).toFixed(1)} million` : `$${(Math.round(d / 1000) * 1000).toLocaleString("en")}`;
 const pool = (m) => { const tb = RATE * m / 60; return tb < 1 ? `${Math.round(tb * 1000)} GB` : `${tb < 10 ? tb.toFixed(1) : Math.round(tb)} TB`; };
 const where = (m) => LEFT + (RIGHT - LEFT) * Math.log(m / SHORT) / Math.log(DAY / SHORT), when = (x) => SHORT * (DAY / SHORT) ** ((x - LEFT) / (RIGHT - LEFT));
@@ -18,12 +18,12 @@ const where = (m) => LEFT + (RIGHT - LEFT) * Math.log(m / SHORT) / Math.log(DAY 
 export async function mount(root) {
   const size = root.querySelector("input"), out = root.querySelector("[data-size]"), dram = root.querySelector("[data-dram]"), nvme = root.querySelector("[data-nvme]");
   const texts = [...root.querySelectorAll("li")], written = texts.map((li) => li.innerHTML);
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [12, 33], at: [0.1, 1.0, -0.1], wide: 11.2 } : { from: [24, 38], at: [0.05, 1.15, -0.1], wide: 11 }, { cast: ["kv", "robot"].map((n) => `/assets/toys/${n}.glb`), reach: 7.5 });
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [12, 33], at: [0.1, 1.0, -0.1], wide: 11.2 } : { from: [24, 38], at: [0.05, 1.15, -0.1], wide: 11 }, { cast: ["/assets/toys/kv.glb", "/assets/toys/robot.glb"], reach: 7.5 });
   world.put("machine-window", [LEFT - 0.45, 0, 0]);
   const belt = world.many("belt", 20, "end"), tail = world.put("belt-end", [0, 0, 0], { tap: "end" }), boxes = world.many("box", 24), taken = world.many("box-checked", PAUSES.length);
   const pull = [-1, 1].map((s) => world.put("arrow", [0, 0, 0], { turn: s < 0 ? 0 : Math.PI, scale: 0.62, tap: "end" }));
   const sessions = PAUSES.map(([m]) => ({ m, x: where(m), robot: world.actor("robot", [where(m), 0, BACK], { scale: 1.5 }), has: 0, sad: 0 }));
-  let keep = STEPS[0], end = 0, ride = 20, spill = [], held = false;  // spill: the blocks that fell off the end, with their age in seconds
+  let keep = STEPS[0], end = 0, ride = 20, spill = [], held = null;  // spill: the blocks that fell off the end, with their age in seconds; held: from the finger to the end of the belt
 
   const goal = () => where(keep) + 0.12;
   function move(dt) {
@@ -39,7 +39,7 @@ export async function mount(root) {
 
   function show() {
     belt.begin(); for (let x = end - 0.5; x > LEFT - 0.5; x -= 0.5) belt.add([x, 0, 0]); belt.end();
-    tail.position.x = end; pull.forEach((o, i) => { o.position.set(end + (i ? 0.3 : -0.3), 0, 0.98); o.scale.setScalar(held ? 0.7 : 0.62); });
+    tail.position.x = end; pull.forEach((o, i) => { o.position.set(end + (i ? 0.3 : -0.3), 0, 0.98); o.scale.setScalar(held !== null ? 0.7 : 0.62); });
     boxes.begin(); taken.begin();
     for (let i = Math.floor(ride / GAP); ; i--) { const x = LEFT + ride - i * GAP; if (x > end) break; boxes.add([x, TOP, 0], 0, SIZE); }
     for (const s of spill) {
@@ -77,9 +77,9 @@ export async function mount(root) {
   size.oninput = () => set(DAY ** (size.value / 1000));
 
   const { canvas } = world, over = (e) => world.under(e) === "end";
-  canvas.addEventListener("pointerdown", (e) => { if (over(e)) { held = true; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); } });
-  canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = held ? "grabbing" : over(e) ? "grab" : ""; if (held) { const p = world.world(e, { y: 0.2 }); if (p) set(when(p[0])); } });
-  for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { held = false; world.wake(); });
+  canvas.addEventListener("pointerdown", (e) => { if (over(e)) { held = goal() - world.world(e, { y: TOP })[0]; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); } });
+  canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = held !== null ? "grabbing" : over(e) ? "grab" : ""; if (held !== null) { const p = world.world(e, { y: TOP }); if (p) set(when(p[0] + held - 0.12)); } });
+  for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { held = null; world.wake(); });
   canvas.addEventListener("touchstart", (e) => { if (over(e.touches[0])) { e.preventDefault(); e.stopPropagation(); } }, { passive: false });
 
   go(0); end = goal(); for (const s of sessions) s.has = +(s.m <= keep);
