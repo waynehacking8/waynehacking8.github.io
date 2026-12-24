@@ -67,6 +67,13 @@ const SCENES = [
     await page.click(".scene [data-lead='2']", { label: "pick two layers early" }); await settled(); s = await state(); check("mflashkv: two layers early hides one layer of it", s.words.includes("GPU waits 288 µs") && s.on[0] === 4, s.words);
     await pull("read", -200, 0); s = await state(); check("mflashkv: pulling the read shorter ends the wait", s.words.includes("GPU never waits") && s.on[0] === 2, s.words);
   } },
+  { post: "inkling-975b-architecture", steps: 5, has: [["Seen through a global layer", "work: 100%"], ["Seen after 4 local layers", "work: 10%"], ["Out of sight", "work: 10%"], ["Seen through a global layer", "work: 25%"], ["work: 17.5%"]], async own() {
+    await next(); await next();
+    await page.click(".scene [data-layer='2']", { label: "make one layer global" }); await settled();
+    let s = await state(); check("inkling: one global layer brings the fact back", s.words.includes("Seen through a global layer") && s.words.includes("work: 25%"), s.words);
+    await page.click(".scene [data-layer='2']", { label: "make it local again" }); await settled();
+    await pull("fact", 150, 0); s = await state(); check("inkling: pulling the fact closer brings it into reach", /Seen after [1-6] local layers/.test(s.words), s.words);
+  } },
 ];
 
 // Less motion shows the end picture of each step at once, so every step can be read without waiting.
