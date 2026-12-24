@@ -2,7 +2,8 @@
    in WebGL the way tools/figs/yushan/render.py and draw.py made the pictures. It sways by itself and a
    sideways drag turns it all the way round. The <img> stays underneath for readers without WebGL 2. */
 const SWAY = 7, PERIOD = 14000;  // degrees to each side; ms there and back
-const FRAME = 30;                // ms between frames while it only sways; a drag gets every frame
+const FRAME = 16;                // ms between frames; a 120 Hz screen gets every second one
+const SIZES = [1, 0.75, 0.5];    // how fine it is drawn; a device that cannot keep up gets the next one
 const TURN = 130;                // degrees for a drag as wide as the window, 0.22 a pixel at least
 const KEY = 8;                   // degrees between two sets of pencil strokes
 // Where the viewer stands: compass degrees and height in metres. The file name of the drawing says the side.
@@ -156,15 +157,10 @@ function painter(canvas, terrain, slopes, { height, cut, night, cloud }) {
     for (const [name, value] of [["MIN_FILTER", filter], ["MAG_FILTER", filter], ["WRAP_S", wrap], ["WRAP_T", wrap]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + name], value);
     return t;
   };
-  const target = (t, w, h, deep) => {
+  const target = (t) => {
     const f = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
-    if (deep) {
-      const depth = gl.createRenderbuffer();
-      gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
-    }
     return f;
   };
   const use = (pass, into, w, h, textures) => {
@@ -176,13 +172,12 @@ function painter(canvas, terrain, slopes, { height, cut, night, cloud }) {
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   gl.bindVertexArray(gl.createVertexArray());
   const { CLAMP_TO_EDGE: edge, REPEAT: tile, NEAREST: sharp, LINEAR: soft } = gl;
-  const wide = Math.round(canvas.width * 1.5), tall = Math.round(canvas.height * 1.5);
   const ground = texture(0, 0, sharp, edge, terrain), slope = texture(0, 0, soft, edge, slopes), grey = [gl.R8, gl.RED, gl.UNSIGNED_BYTE];
   const sky = texture(GRID, GRID, soft, edge, null, grey);
   const noise = texture(512, 512, soft, tile, Uint8Array.from({ length: 512 * 512 * 4 }, () => Math.random() * 256));
   const pencil = texture(512, 512, soft, tile, null), shadow = texture(512, 512, soft, edge, null, grey);
-  const scene = texture(wide, tall, sharp, edge, null);
-  const dark = target(shadow), rock = target(scene, wide, tall, true);
+  const dark = target(shadow), full = [canvas.width, canvas.height];
+  let scene, rock, depth, wide, tall;
   use(compile(FULL, SKY), target(sky), GRID, GRID, { ground }); fill();
   use(compile(FULL, PENCIL), target(pencil), 512, 512, { noise }); fill();
   const shade = compile(FULL, SHADOW), light = compile(GROUND, LIGHT), draw = compile(FULL, DRAW);
@@ -202,6 +197,14 @@ function painter(canvas, terrain, slopes, { height, cut, night, cloud }) {
     return w.some((v) => v > 0.2) && w.some((v, i) => sx[i] < v) && w.some((v, i) => sx[i] > -v);
   };
   return {
+    size(scale) {
+      gl.deleteTexture(scene); gl.deleteFramebuffer(rock); gl.deleteRenderbuffer(depth);
+      [canvas.width, canvas.height] = full.map((n) => Math.round(n * scale));
+      wide = Math.round(canvas.width * 1.5); tall = Math.round(canvas.height * 1.5);
+      scene = texture(wide, tall, sharp, edge, null); rock = target(scene); depth = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, wide, tall);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    },
     draw(azimuth) {
       const toSun = rad(azimuth + 78), key = Math.floor(azimuth / KEY) * KEY, part = (azimuth - key) / KEY;
       const now = camera(azimuth, height, cut), whole = CUTS[1080];
@@ -227,42 +230,67 @@ function painter(canvas, terrain, slopes, { height, cut, night, cloud }) {
   };
 }
 
-async function turn(img, still, signal, lost) {
+let maps;
+const ground = (base) => maps ??= Promise.all(["yushan-terrain.webp", "yushan-slope.webp"].map(async (name) => {
+  const map = new Image();
+  map.src = new URL(name, base).href;
+  await map.decode();
+  return map;
+})).catch((error) => { maps = null; throw error; });
+
+// Frames that come late make the drawing smaller, step by step. When even the smallest is no faster, the browser sets
+// the pace: back to the old size, and only frames clearly later than that count (a phone that gets hot).
+// Returns true when the size changed, which empties the canvas.
+function pacer(pose, paint) {
+  let times = [], from = null;
+  paint.size(SIZES[pose.size]);
+  return (passed) => {
+    if (times.push(passed) < 40) return false;
+    const usual = times.sort((a, b) => a - b)[20], late = usual > Math.max(20, pose.pace * 1.3); times = [];
+    if (late && pose.size < SIZES.length - 1) { from ??= { size: pose.size, usual }; pose.size++; }
+    else if (late && from && usual > from.usual * 0.85) { pose.size = from.size; pose.pace = from.usual; from = null; }
+    else { from = null; return false; }
+    paint.size(SIZES[pose.size]);
+    return true;
+  };
+}
+
+/* pose outlives one canvas: the angle, the time of the sway and the size. shown() runs when the first frame is in the page. */
+async function turn(img, still, signal, pose, shown, lost) {
   const [, side, day] = img.currentSrc.match(/yushan-([a-z]+)(-day)?(?:\.phone)?\.webp/) || [], cut = CUTS[img.naturalHeight];
   if (!SIDES[side] || !cut) return;
-  const maps = ["yushan-terrain.webp", "yushan-slope.webp"].map((name) => {
-    const map = new Image();
-    map.src = new URL(name, img.currentSrc).href;
-    return map;
-  });
-  await Promise.all(maps.map((map) => map.decode()));
+  const [terrain, slopes] = await ground(img.currentSrc);
   if (signal.aborted) return;
   const canvas = document.createElement("canvas");
   canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
   canvas.setAttribute("aria-hidden", "true");
   const [home, height] = SIDES[side];
-  const paint = painter(canvas, ...maps, { height, cut, night: side === "north" && !day, cloud: side === "northwest" });
+  const paint = painter(canvas, terrain, slopes, { height, cut, night: side === "north" && !day, cloud: side === "northwest" });
   if (!paint) return;
+  pose.azimuth ??= home;
+  const pace = pacer(pose, paint);
 
-  let azimuth = home, time = 0, before = 0, frame = 0, seen = false, speed = 0, held = null, drawn = null;
-  const sway = () => { const t = Math.min(time / 2500, 1); return still ? 0 : SWAY * t * t * (3 - 2 * t) * Math.sin(time / PERIOD * 2 * Math.PI); };
+  let before = 0, frame = 0, seen = false, speed = 0, held = null, drawn = null, drew = false;
+  const sway = () => { const t = Math.min(pose.time / 2500, 1); return still ? 0 : SWAY * t * t * (3 - 2 * t) * Math.sin(pose.time / PERIOD * 2 * Math.PI); };
   const wake = () => { if (seen && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
   function tick(now) {
-    frame = 0;
+    frame = requestAnimationFrame(tick);
     const passed = Math.min(now - (before || now - FRAME), 60), free = !held && Math.abs(speed) < 0.002;
-    if (free && !still && passed < FRAME - 4) { frame = requestAnimationFrame(tick); return; }
+    if (passed < FRAME - 6) return;
+    if (before && drew && pace(now - before)) drawn = null;
     before = now;
     if (!held) {
-      azimuth += speed * passed; speed *= Math.exp(-passed / 350);
-      if (free) { speed = 0; time += passed; }  // stands still while the drawing is off screen
+      pose.azimuth += speed * passed; speed *= Math.exp(-passed / 350);
+      if (free) { speed = 0; pose.time += passed; }  // stands still while the drawing is off screen
     }
-    const at = azimuth + sway();
-    if (at !== drawn) paint.draw(drawn = at);
+    const at = pose.azimuth + sway();
+    drew = at !== drawn;
+    if (drew) paint.draw(drawn = at);
     if (!canvas.isConnected) {
       img.closest("picture").after(canvas);
-      if (!still) canvas.animate({ opacity: [0, 1] }, 500);
+      if (!shown() && !still) canvas.animate({ opacity: [0, 1] }, 500);
     }
-    if (seen && !(still && free)) frame = requestAnimationFrame(tick);
+    if (!seen || still && free) { cancelAnimationFrame(frame); frame = 0; }
   }
   const watch = new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; wake(); });
   watch.observe(img);
@@ -274,7 +302,7 @@ async function turn(img, still, signal, lost) {
   };
   canvas.addEventListener("pointerdown", (e) => {
     if (held || e.button) return;
-    azimuth += sway(); time = 0; speed = 0;
+    pose.azimuth += sway(); pose.time = 0; speed = 0;
     held = { id: e.pointerId, x: e.clientX, at: e.timeStamp };
     canvas.setPointerCapture(e.pointerId);
     wake();
@@ -283,7 +311,7 @@ async function turn(img, still, signal, lost) {
     if (held?.id !== e.pointerId) return;
     if (!e.buttons) { release(e); return; }  // a context menu can swallow the pointerup
     const by = (e.clientX - held.x) * Math.max(0.22, TURN / innerWidth), passed = Math.max(e.timeStamp - held.at, 1);
-    azimuth += by; speed = speed * 0.6 + by / passed * 0.4;
+    pose.azimuth += by; speed = speed * 0.6 + by / passed * 0.4;
     held.x = e.clientX; held.at = e.timeStamp;
   });
   for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, release);
@@ -293,28 +321,31 @@ async function turn(img, still, signal, lost) {
   signal.addEventListener("abort", () => { end(); paint.end(); });
 }
 
-/* still: the reader asks for less motion, so the drawing moves only under the finger. */
+/* A page that was in the background may have lost its graphics memory or its frames, and Safari does not always say so.
+   So on the way back every drawing is made anew at the same angle, and the old canvas goes when the new one shows.
+   still: the reader asks for less motion, so the drawing moves only under the finger. */
 export function mount(images, signal, still) {
   images.forEach((img) => {
-    let run, tries = 0;
-    const stop = () => run?.abort();
+    const runs = new Set(), pose = { time: 0, size: 0, pace: 0 };
+    let losses = 0;
     const start = () => {
-      stop(); run = new AbortController();
-      turn(img, still, run.signal, again).catch((error) => console.warn(error));
+      const run = new AbortController(), older = [...runs];
+      const shown = () => older.filter((old) => runs.delete(old) && !old.abort()).length;
+      const lost = () => { runs.delete(run); if (!document.hidden && ++losses < 5) setTimeout(start, 500); };
+      if (signal.aborted) return;
+      runs.add(run);
+      turn(img, still, run.signal, pose, shown, lost).catch((error) => { runs.delete(run); console.warn(error); });
     };
-    // Phones take the graphics memory away from a page in the background: draw again when the reader is back.
-    const again = () => {
-      if (++tries > 5) return;
-      if (!document.hidden) setTimeout(() => { if (!signal.aborted) start(); }, 500);
-      else document.addEventListener("visibilitychange", () => { if (!signal.aborted) start(); }, { once: true, signal });
-    };
+    const back = () => { if (!document.hidden) { losses = 0; start(); } };
     const near = new IntersectionObserver((entries) => {  // the one further down waits until the reader comes near
       if (!entries.at(-1).isIntersecting) return;
       near.disconnect();
       img.addEventListener("load", start, { signal });  // also when the window crosses to the phone cut
+      document.addEventListener("visibilitychange", back, { signal });
+      window.addEventListener("pageshow", (e) => { if (e.persisted) back(); }, { signal });
       if (img.complete && img.naturalWidth) start();
     }, { rootMargin: "60%" });
     near.observe(img);
-    signal.addEventListener("abort", () => { near.disconnect(); stop(); });
+    signal.addEventListener("abort", () => { near.disconnect(); runs.forEach((run) => run.abort()); });
   });
 }

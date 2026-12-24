@@ -59,7 +59,7 @@ const keep = () => page.evaluate(async () => {
 const see = async () => { await wait(80); return page.evaluate(() => kept.grey); };
 const differ = (a, b) => a && b ? a.filter((v, i) => Math.abs(v - b[i]) > 25).length : -1;
 // The browser gives a window in the background as few as 10 frames a second; the drawing then takes them all.
-const good = (s) => s.canvas && s.moved > 200 && s.fps >= Math.min(15, s.offered * .8) && s.over < 1 && s.wide <= 0;
+const good = (s) => s.canvas && s.moved > 200 && s.fps >= Math.min(50, s.offered * .8) && s.over < 1 && s.wide <= 0;
 
 for (const [w, h] of [[1470, 830], [390, 800]]) {
   await size(w, h);
@@ -144,6 +144,57 @@ await page.evaluate(() => { const c = document.querySelector(".pb-peak > canvas"
 await wait(1500);
 const back = await watch(".pb-peak > canvas:not([data-old])");
 check("comes back after the graphics memory is lost", good(back), back);
+// Back and forth between tabs, with a finger left on the drawing, and with the graphics memory taken away each time.
+await open("/"); await keep();
+const tabs = await page.evaluate(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), all = () => document.querySelectorAll(".pb-peak > canvas");
+  const hide = (hidden) => { Object.defineProperty(document, "hidden", { value: hidden, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); };
+  let most = 0, bare = 0;
+  for (let i = 0; i < 12; i++) {
+    const canvas = all()[0];
+    canvas?.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, clientX: 100 }));
+    hide(true); await wait(50);
+    if (i % 2) canvas?.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext();
+    await wait(50); hide(false); await wait(700);
+    most = Math.max(most, all().length); if (!all().length) bare++;
+  }
+  return { most, bare };
+});
+const again = await watch(".pb-peak > canvas");
+check("moves after twelve changes of the browser tab", good(again) && tabs.most === 1 && !tabs.bare, { ...tabs, ...again });
+
+// How the size follows the device, on a clock of our own: a window in the background gives busy frames no true time.
+// Each stage is [frames, ms a full-size frame takes, ms the screen waits at least].
+for (const [name, stages, wanted] of [
+  ["a slow phone gets a smaller picture", [[300, 45, 16.7]], (w) => w < 880],
+  ["a phone held at 30 frames a second keeps the full picture", [[300, 5, 33.4]], (w) => w === 880],
+  ["a phone that slows down later gets a smaller picture", [[300, 5, 33.4], [300, 90, 33.4]], (w) => w < 880],
+  ["a fast phone keeps the full picture", [[300, 8, 16.7]], (w) => w === 880],
+]) {
+  await open("/");
+  const got = await page.evaluate(async (stages) => {
+    const real = window.requestAnimationFrame, find = () => document.querySelector(".pb-peak > canvas");
+    for (let i = 0; i < 100 && !find(); i++) await new Promise((r) => setTimeout(r, 50));
+    const canvas = find();
+    const small = Object.assign(document.createElement("canvas"), { width: 60, height: 60 }).getContext("2d");
+    let queue = [], now = performance.now() + 100, bare = 0;
+    window.requestAnimationFrame = (f) => queue.push(f);
+    await new Promise((r) => real(() => real(r)));
+    for (const [frames, full, least] of stages) for (let n = 0; n < frames; n++) {
+      const cost = full * (canvas.width / 880) ** 2;
+      now += Math.max(least, Math.ceil(cost / 16.7) * 16.7);
+      const calls = queue; queue = []; calls.forEach((f) => f(now));
+      if (n % 20 < 2) {
+        small.drawImage(canvas, 0, 0, 60, 60);
+        if (new Set(small.getImageData(0, 0, 60, 60).data).size < 40) bare++;
+      }
+      if (n % 20 === 0) await new Promise((r) => setTimeout(r));
+    }
+    window.requestAnimationFrame = real; queue.forEach((f) => real(f));
+    return { width: canvas.width, bare };
+  }, stages);
+  check(name, wanted(got.width) && !got.bare, got);
+}
 await size(1470, 830);
 
 await open("/");
