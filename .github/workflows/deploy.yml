@@ -86,10 +86,12 @@ jobs:
           - { browser: chromium, features: readers }
           - { browser: chromium, features: scenes }
           - { browser: chromium, features: climb }
+          - { browser: chromium, features: film }
           - { browser: chromium, features: outside article-toc blog-filter english-only figures readability }
           - { browser: webkit, features: readers }
           - { browser: webkit, features: scenes }
           - { browser: webkit, features: climb }
+          - { browser: webkit, features: film }
           - { browser: webkit, features: article-toc blog-filter english-only figures }
     env:
       BROWSER: ${{ matrix.browser }}

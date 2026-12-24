@@ -83,9 +83,10 @@ class Wiki(unittest.TestCase):
         posts = [p for p in (ROOT / "docs/blog").rglob("*.md") if p != ROOT / "docs/blog/index.md"]
         heroes = {p.relative_to(ROOT / "docs/blog").with_suffix("").as_posix(): front(p).get("hero") for p in posts}
         self.assertEqual([p for p, hero in heroes.items() if not hero], [], "these posts have no hero in the front matter")
-        script = (ROOT / SKILL / "scripts/scenes.mjs").read_text(encoding="utf-8")
-        checked = set(re.findall(r'\{ post: "([^"]+)"', script))
-        self.assertEqual({p for p, hero in heroes.items() if hero != "climb"}, checked, "SCENES in scenes.mjs and the posts differ")
+        films = {Path(f).stem for f in self.files if fits(f, "docs/assets/films/*.html")}
+        for script, own in (("scenes", {p for p, hero in heroes.items() if hero not in films | {"climb"}}), ("film", {p for p, hero in heroes.items() if hero in films})):
+            checked = set(re.findall(r'\{ post: "([^"]+)"', (ROOT / SKILL / f"scripts/{script}.mjs").read_text(encoding="utf-8")))
+            self.assertEqual(own, checked, f"the list of posts in {script}.mjs and the posts differ")
         partials = {Path(f).stem for f in self.files if fits(f, "overrides/partials/scenes/*.html")}
         self.assertEqual(partials, set(heroes.values()) - {"climb"}, "the pictures in overrides/partials/scenes/ and the heroes of the posts differ")
 

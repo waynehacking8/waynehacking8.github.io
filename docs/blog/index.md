@@ -17,6 +17,15 @@ peak_from: northeast
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="vllm-b12x-fc2-input-scale/" data-tags="Serving,CUDA">
+<span class="pb-post-image"><img src="/assets/blog/vllm-b12x/cover-vllm.png" alt="The vLLM logo" width="2400" height="1260" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">How a Warmup Check Broke NVFP4 Inference in vLLM</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-green">CUDA</span></span>
+<span class="pb-post-excerpt">A startup check for one kernel library wrote 351 over the 1.0 that another kernel divides by. An animation and worked numbers follow the scale from the checkpoint to a block of zeros, and to the fix.</span>
+<span class="pb-post-date">2026-12-24</span>
+</span>
+</a>
 <a class="pb-post-card" href="agentic-kv-cache-on-ssd/" data-tags="Serving,Architecture">
 <span class="pb-post-image"><img src="/assets/blog/agentic-kv/cover-vllm.png" alt="vLLM's chart: KV hit rate and throughput with GPU memory only, a DRAM pool and an NVMe pool" width="2400" height="1260" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
 <span class="pb-post-body">

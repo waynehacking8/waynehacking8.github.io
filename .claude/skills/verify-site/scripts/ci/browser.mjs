@@ -34,6 +34,7 @@ export const taskSpace = async () => {
     const page = await context.newPage();
     if (phone) return Object.assign(page, { cdp: forWebkit(page) });
     const session = await context.newCDPSession(page);
+    await session.send("Page.enable");  // without it addScriptToEvaluateOnNewDocument does nothing
     // ego-browser keeps the page's own click(selector, { label }); Playwright ignores the label.
     return Object.assign(page, { cdp: (name, given) => session.send(name, given) });
   };
