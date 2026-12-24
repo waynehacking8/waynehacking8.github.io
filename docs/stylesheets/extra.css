@@ -893,7 +893,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
    stays while the page scrolls past it, and the scroll walks the route. */
 .climb { position: relative; width: 100vw; margin: 0 0 0 calc(50% - 50vw); }
 .climb__stage { margin-inline: var(--frame); }
-.climb :is(canvas, .climb__marks, .climb__controls) { display: none; }
+.climb :is(.climb__canvas, .climb__marks, .climb__controls) { display: none; }
 .climb__head { padding: 2rem 0 1rem; }
 .md-typeset .climb__head p { max-width: 24rem; margin: 1.1rem 0 0; color: var(--pb-muted); font-size: 1.05rem; line-height: 1.5; }
 .climb__still { display: block; width: 100%; height: auto; }
