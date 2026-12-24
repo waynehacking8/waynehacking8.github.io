@@ -1,0 +1,25 @@
+{# Opening picture of FDE chapter 3 (front matter `hero: sample`), drawn by javascripts/scene-sample.js. #}
+<figure class="scene scene--sample" data-scene="/javascripts/scene-sample.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 300" font-size="15" role="img" aria-label="A chart of the share of receipts missed against the share wrongly flagged. A small corner is where the new system is cheaper. A cloud of dots shows what the two rates could be, and it shrinks as more receipts are checked."></svg>
+    <div class="scene__try">
+      <label>Receipts checked <b data-n>20</b><input type="range" min="0" max="11" step="1" value="0"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Is a good score on 20 receipts enough?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">The first 20 receipts look good</p><p>None that needed an audit was missed. Read as exact rates, the new system costs $261,333 a year against $380,000 today.</p></li>
+      <li><p class="scene__title">The truth could be far worse</p><p>Each dot is a pair of error rates that could give such a score. With <span data-count></span> receipts, the chance that the new system is cheaper is only <span data-sure></span>.</p></li>
+      <li><p class="scene__title">More receipts pull the cloud in</p><p>The rates seen stay about the same. With <span data-count></span> receipts, the chance that it is cheaper is <span data-sure></span>.</p></li>
+      <li><p class="scene__title">Most of the cloud now saves money</p><p>With <span data-count></span> receipts it is <span data-sure></span>. A release that asks for 95% still has to wait.</p></li>
+      <li><p class="scene__title">Now there is a case for release</p><p>With <span data-count></span> receipts it is <span data-sure></span>, past a 95% threshold. The score barely moved. The sample grew.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Slide to check more receipts. The audit case is hypothetical. Costs, rates and the two starting assumptions (priors) are those of section 6.2: the dots use the uniform prior and the second percentage the Jeffreys prior, with today's 2% and 3% error rates taken as known.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>

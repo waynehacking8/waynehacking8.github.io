@@ -2,6 +2,7 @@
 description: "How a forward deployed engineer turns one engagement into team assets and product features, and teaches others to run a deployment: records, playbooks, a break-even model, work with product teams, and mentoring."
 date: "2026-12-23"
 language: "en"
+hero: roads
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
