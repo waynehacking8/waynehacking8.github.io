@@ -124,13 +124,13 @@ const tab = (page) => {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
       await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
     } },
-    { post: "notes-trtllm-triton-serving", steps: 4, has: [["Few requests", "launch"], ["Few requests", "374", "300"], ["Many requests", "waiting"], ["13,802", "22,783", "at 128 requests"]], async own() {
+    { post: "notes-trtllm-triton-serving", steps: 4, has: [["few requests", "launch"], ["few requests", "374", "300"], ["many requests", "waiting"], ["13,802", "22,783", "at 128 requests"]], async own() {
       const [many, graph] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
       await page.click(graph, { label: "launch with a CUDA Graph" }); await settled();
       const a = await state(); await page.click(many, { label: "add requests" }); await settled();
-      const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("Many requests"), [a.count, b.count]);
+      const b = await state(); check("trtllm: the switches choose the step", a.on[0] === 1 && b.on[0] === 3 && b.words.includes("many requests"), [a.count, b.count]);
     } },
-    { post: "meta-rl", steps: 5, has: [["0 of 10", "Weightsfixed"], ["0 of 10", "9 of 10", "Agentarm 2"], ["Belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "Uses hint"]], async own() {
+    { post: "meta-rl", steps: 5, has: [["0 of 10", "weightsfixed"], ["0 of 10", "9 of 10", "agentarm 2"], ["belief", "arm 2: 100%"], ["9 of 10", "3 gradient steps"], ["10 of 10", "uses hint"]], async own() {
       await next(); await page.evaluate(() => document.querySelector(".scene .toy").scrollIntoView({ block: "center" }));
       await page.click(".scene [data-arm='0']", { label: "make the first arm pay" }); await settled();
       const s = await state(); check("meta: with arm 1 paying both rows get 10", (s.words.match(/10 of 10/g) || []).length === 2, s.words);
@@ -159,8 +159,8 @@ const tab = (page) => {
       }
     } },
     { post: "poteto-software-factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
-      const own = ".scene__try button", merged = (s) => +s.words.match(/merged (\d+)/)[1];
-      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /\d\d waiting for you/.test(s.words), s.words);
+      const own = ".scene__try button", merged = (s) => +s.words.match(/merged(\d+)/)[1];
+      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /waiting for you\d\d/.test(s.words), s.words);
       await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
     } },
     { post: "pentest-intro", steps: 5, has: [["exposed?", "not proven", "not in scope"], ["gets in", "proven"], ["403", "not retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
@@ -268,6 +268,9 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
     if (seen[0].labels) {
       const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key]).filter(Boolean)).size;
       check(`${at}: the labels share one style`, by("style") === 1 && by("small") <= 1, all.map((l) => [l.words, l.style, l.small]));
+      // MiniCheck and the engines are names of their own.
+      const capital = all.filter((l) => /^[A-Z][a-z]/.test(l.words) && !l.words.startsWith("MiniCheck") && post !== "inference-engines-talked-about");
+      check(`${at}: the labels are written in lower case`, !capital.length, capital.map((l) => l.words));
       check(`${at}: no label lies on a model`, all.every((l) => l.covers < 0.05), all.filter((l) => l.covers >= 0.05).map((l) => [l.words, l.covers]));
     }
     check(`${at}: every word is in the site's fonts`, seen.every((s) => !s.own.length), seen.flatMap((s) => s.own));
@@ -286,8 +289,9 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
     // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
     const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
     performance.now = () => from + (now() - from) / 10;
-    // A toy moves on its canvas, so its pictures are told apart by where its parts stand.
-    const toy = document.querySelector(".scene").toy, parts = () => toy.world.scene.children.map((o) => [...o.position, ...o.rotation, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
+    // A toy moves on its canvas, so its pictures are told apart by where its parts and their joints stand. Figures also
+    // breathe while nothing happens: of them only the place counts.
+    const toy = document.querySelector(".scene").toy, pose = (o) => [...o.position, ...o.rotation, ...o.scale, o.visible, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count), ...(o.act ? [] : o.children.map(pose))].join(), parts = () => toy.world.scene.children.map(pose).join();
     window.requestAnimationFrame = (draw) => frame(() => { draw(performance.now()); window.__frames.add(parts()); });
     document.querySelector(".scene [data-next]").click();
   });

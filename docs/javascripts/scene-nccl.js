@@ -135,7 +135,7 @@ export async function mount(root) {
     // Each launcher's measured floor stands under its name.
     world.say("gpu0", "GPU 0", [GPU0, narrow ? 1.4 : 1.7, -0.9]); world.say("gpu1", "GPU 1", [GPU1, narrow ? 1.4 : 1.7, -0.9]);
     world.say("cpu", `CPU<br><small>${time(EAGER)}</small>`, [CPU - 1.05, 0.65, P.back]);
-    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.4 : 1.25), 0.65, P.back]);
+    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.5 : 1.35), 0.65, P.back]);
   }
 
   /* The end of a transfer as a still: the train on the link and every block of the time filled. */

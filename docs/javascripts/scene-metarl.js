@@ -125,13 +125,13 @@ export async function mount(root) {
 
   function name(lay, places) {
     const knows = now.hold > .5;
-    ARM.forEach((x, a) => world.say(`arm${a}`, `Arm ${a + 1}<br><small>pays ${+(pays === a)}</small>`, [x, TOP, BACK]));
-    world.say("agent", `Agent<br><small>${step === 1 || step === 4 ? `arm ${knows ? pays + 1 : "?"}` : "10 pulls"}</small>`, [(ARM[0] + ARM[1]) / 2, TOP, BACK]);
-    world.say("weights", `Weights<br><small>${step === 3 ? "3 gradient steps" : "fixed"}</small>`, [WEIGHTS, TOP, BACK]);
+    ARM.forEach((x, a) => world.say(`arm${a}`, `arm ${a + 1}<br><small>pays ${+(pays === a)}</small>`, [x, TOP, BACK]));
+    world.say("agent", `agent<br><small>${step === 1 || step === 4 ? `arm ${knows ? pays + 1 : "?"}` : "10 pulls"}</small>`, [(ARM[0] + ARM[1]) / 2, TOP, BACK]);
+    world.say("weights", `weights<br><small>${step === 3 ? "3 gradient steps" : "fixed"}</small>`, [WEIGHTS, TOP, BACK]);
     const two = Math.round((now.lean + 1) * 50), share = two >= 50 ? `arm 2: ${two}%` : `arm 1: ${100 - two}%`;
-    world.say("policy", `${step === 2 ? "Belief" : "Policy"}<br><small>${two === 50 ? "50 : 50" : share}</small>`, [WEIGHTS, 0, lay.z[0] + .3]);
-    world.say("hint", now.hint > .9 ? "Hint" : "", [beside(), 1.25, -1.1], "toy__hot");
-    const titles = ["Fixed rule", step === 4 ? "Uses hint" : "Adapts"];
+    world.say("policy", `${step === 2 ? "belief" : "policy"}<br><small>${two === 50 ? "50 : 50" : share}</small>`, [WEIGHTS, 0, lay.z[0] + .3]);
+    world.say("hint", now.hint > .9 ? "hint" : "", [beside(), 1.25, -1.1], "toy__hot");
+    const titles = ["fixed rule", step === 4 ? "uses hint" : "adapts"];
     rows.forEach((row, r) => {
       let shown = 0, got = 0;
       row.forEach((o) => { if (o.y > SUNK / 2) { shown++; got += o.hit; } });

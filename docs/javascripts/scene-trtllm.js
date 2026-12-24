@@ -88,7 +88,7 @@ export async function mount(root) {
     const [on, heavy] = now, waits = busy <= 0, speed = SPEED[heavy];
     world.say("launch", `launch<br><small>${on ? 1 : OPS} a step</small>`, [HINGE[0], 0, 1.35], "toy__below");
     world.say("gpu", `GPU<br><small>${waits ? "waits" : "works"}</small>`, [GPU, 0, 1.35], waits ? "toy__below toy__late" : "toy__below");
-    world.say("load", `${heavy ? "Many" : "Few"} requests${heavy ? "<br><small>more waiting</small>" : ""}`, [DEPOT, 0, 1.6], "toy__below");
+    world.say("load", `${heavy ? "many" : "few"} requests${heavy ? "<br><small>more waiting</small>" : ""}`, [DEPOT, 0, 1.6], "toy__below");
     put(out.ours, on ? speed[0].toLocaleString("en") : "no data");
     put(out.theirs, on ? speed[1].toLocaleString("en") : "no data");
     put(out.at, on ? `tokens a second at ${heavy ? "128 requests" : "1 request"}` : "measured with a CUDA Graph only");

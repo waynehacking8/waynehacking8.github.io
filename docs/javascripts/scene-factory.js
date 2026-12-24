@@ -79,8 +79,8 @@ export async function mount(root) {
     world.say("gate", g > 0.9 ? "checks itself" : "", [GATE + 0.75, 1.5, -0.7]);
     world.say("you", "you", [YOU, 1.62, -1.12]);
     const top = HEAP.slice(0, s.heap).reduce((h, q) => Math.max(h, q.at[1]), 0);
-    world.say("heap", s.heap > 1 ? `${s.heap} waiting for you` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
-    world.say("merged", `merged ${s.merged}`, [END, 1.56, -0.3]);
+    world.say("heap", s.heap > 1 ? `waiting for you<br><small>${s.heap}</small>` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
+    world.say("merged", `merged<br><small>${s.merged}</small>`, [END, 1.56, -0.3]);
   }
   const words = () => { rate.value = often; out.textContent = RATE[often][0]; rate.setAttribute("aria-valuetext", RATE[often][0]); own.setAttribute("aria-pressed", !!checks); world.wake(); };
   const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };

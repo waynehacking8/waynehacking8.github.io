@@ -76,21 +76,21 @@ export async function mount(root) {
   function name() {
     const today = AUDITS + TODAY + LABOR, now = BEFORE - gain(), below = "toy__below", gone = moved();
     const narrow = world.canvas.clientWidth < 700;  // a narrow canvas has no room between the stacks for the long name
-    world.say("today", `Today<br><small>${usd(today)}</small>`, [AT.before, 0, AT.front], below);
-    world.say("new", `${narrow ? "New" : "New system"}<br><small>${usd(now)}</small>`, [AT.after, 0, AT.front], below);
+    world.say("today", `today<br><small>${usd(today)}</small>`, [AT.before, 0, AT.front], below);
+    world.say("new", `${narrow ? "new" : "new system"}<br><small>${usd(now)}</small>`, [AT.after, 0, AT.front], below);
     // On a phone other work is the row behind, so its name stands above it.
-    world.say("here", gone < PEOPLE ? `Still paid<br><small>${usd(LABOR * (1 - share))}</small>` : "", [seat(2), 0, AT.front], below);
+    world.say("here", gone < PEOPLE ? `still paid<br><small>${usd(LABOR * (1 - share))}</small>` : "", [seat(2), 0, AT.front], below);
     // Other work is the row behind, so its name stands above it.
-    world.say("away", "Other work", [seat(2), 1.45, AT.away]);
+    world.say("away", "other work", [seat(2), 1.45, AT.away]);
     // The names of the colors, flush against today's stack, which never changes. The camera looks down, so a height
     // changes where an x lands on the screen: each name is moved until all of them end at one place.
     const px = (x, y) => world.spot([x, y, 0])[0] * world.canvas.clientWidth, end = px(AT.legend, 0.65);
-    for (const [key, words, y] of [["audit", "Audits", 0.1], ["miss", "Mistakes", 0.65], ["labor", "Labor", 1.45]]) {
+    for (const [key, words, y] of [["audit", "audits", 0.1], ["miss", "mistakes", 0.65], ["labor", "labor", 1.45]]) {
       const half = widths.get(words) || 0, hot = key === "miss" ? "toy__hot" : "", unit = px(AT.legend + 1, y) - px(AT.legend, y);
       world.say(key, words, [AT.legend + (unit ? (end - half - px(AT.legend, y)) / unit : 0), y, 0], hot);
       if (!half) { const n = [...root.querySelectorAll(".toy__notes span")].find((e) => e.textContent === words); if (n?.offsetWidth) widths.set(words, n.offsetWidth / 2); }
     }
-    world.say("run", run ? `Running<br><small>${usd(RUN)}</small>` : "", [AT.after, tall + 0.32, 0]);
+    world.say("run", run ? `running<br><small>${usd(RUN)}</small>` : "", [AT.after, tall + 0.32, 0]);
   }
   const widths = new Map();  // half the width of each color name, in pixels
 

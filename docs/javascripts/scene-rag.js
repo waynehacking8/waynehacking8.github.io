@@ -7,7 +7,7 @@ import { stage } from "/javascripts/toys.js";
 
 const ROWS = "AhA_JAB5A9ABgAgAfDAJxgBB9owABoQAIoAABBAKAIJ9FAl2BBRxlBAzAAAAgA_BtBJAERIBxAB3xvtAgkAAAAvR3IFABnABIAAkAhE_AB-_3BBoAIm3_AIbAAB32BBA43AJAAlNJAJlkAAA_g1E7lgAAA3gkA_A_ItJ2pRB4BgAA_AB9IBJkBxBABm3AAh5FAAAAg4_";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-const GATES = ["Same family", "Other family", "MiniCheck", "Same, thinking", "Other, thinking"];
+const GATES = ["same family", "other family", "MiniCheck", "same, thinking", "other, thinking"];
 const STEPS = [[], [0], [0, 1], [0, 1, 2], [0, 1, 2, 3, 4]];
 const JUDGES = ["judge", "judge-other", "judge", "judge", "judge-other"], SIZE = [1.85, 1.85, 1, 1.85, 1.85];
 const X = [-3.4, -1.7, 0, 1.7, 3.4], BACK = -1.7, PILE = -.5, BOX = .32, PITCH = .21;
@@ -77,7 +77,7 @@ export async function mount(root) {
       world.say(`gate${g}`, `${GATES[g].replace(" ", "<br>").replace("MiniCheck", "Mini<br>Check")}<br><small>${on.has(g) ? `stops ${sums[g][0] + sums[g][1]}` : "off"}</small>`, [X[g], 1.75, BACK]);
     });
     reader.act("idle", 1); reader.act("emote-yes", 0); reader.act("emote-no", 0);
-    world.say("reader", `Reader gets<br><small>${sums[5][0]} made up<br>${sums[5][1]} sound</small>`, [3, 0, 2.2]);
+    world.say("reader", `reader gets<br><small>${sums[5][0]} made up<br>${sums[5][1]} sound</small>`, [3, 0, 2.2]);
     through.textContent = `${sums[5][0]} of 96`; stopped.textContent = `${104 - sums[5][1]} of 104`;
   }
 

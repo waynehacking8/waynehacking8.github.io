@@ -8,7 +8,7 @@ const LIMIT = 0.01;
 const bound = (n) => 1 - 0.05 ** (1 / n);  // the one-sided 95% upper bound of section 3.3
 // tests (an index of TESTS), shadow run done, access checked, signed (0 missing, 1 signed, 2 void), a failure
 const STEPS = [[3, 0, 0, 0, 0], [5, 0, 0, 0, 0], [5, 1, 1, 1, 0], [0, 0, 1, 2, 0], [5, 1, 1, 1, 1]];
-const NAMES = ["Cheaper", "Errors", "Access", "Owners"];
+const NAMES = ["cheaper", "errors", "access", "owners"];
 // A desktop sets the gates close and looks along the path, so that it runs across the canvas from corner to corner. A
 // phone sets them wider apart, for the names under them.
 const WIDE = { first: -2.6, gap: 2, start: -4.1, end: 4.4 }, NARROW = { first: -3, gap: 2.4, start: -4.6, end: 5.3 };
@@ -62,7 +62,7 @@ export async function mount(root) {
       for (const door of [g.goDoor, g.stopDoor]) door.rotation.set(0, g.up * OPEN - Math.PI / 2, 0);
       world.say(`line${i}`, `${NAMES[i]}<br><small>${now[i][1]}</small>`, under(X(i)), passed ? "toy__below" : "toy__late toy__below");
     });
-    world.say("release", `Release<br><small>model ${"AB"[model]}</small>`, under(START), "toy__below");
+    world.say("release", `release<br><small>model ${"AB"[model]}</small>`, under(START), "toy__below");
     release.position.x = at;
     const v = verdict(), stands = 1 - walking;
     release.act("walk", walking); release.act("emote-yes", v === "GO" ? stands : 0); release.act("emote-no", v === "NO-GO" ? stands : 0); release.act("idle", v === "HOLD" ? stands : 0);

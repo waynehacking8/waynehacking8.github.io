@@ -141,7 +141,7 @@ export async function mount(root) {
     world.say("cheap", `cheaper<br><small>${open ? sure(s) : "fenced in"}</small>`, [(p.x0 + a[0]) / 2 + (wide ? 0 : 0.2), 0, p.z0 + RIM + 0.08], "toy__below");
     world.say("missed", "more missed<br><small>40%</small>", [p.x0 + p.w - (wide ? 0.5 : 0.3), 0, p.z0 + RIM + 0.08], "toy__below");
     world.say("flagged", "more wrong flags<br><small>40%</small>", [p.x0 + (wide ? 1.2 : 1), 0, p.z0 - p.d - RIM - 0.1]);
-    world.say("seen", `seen<br><small>0% and ${Math.round(100 * s.wrong / s.rest)}%</small>`, wide ? [p.x0 - RIM - 0.6, 1.35, home[1]] : [p.x0 - RIM - 0.66, 0, home[1]]);
+    world.say("seen", `seen<br><small>0% and ${Math.round(100 * s.wrong / s.rest)}%</small>`, wide ? [p.x0 - RIM - 0.7, 1.35, home[1]] : [p.x0 - RIM - 0.74, 0, home[1]]);
     const columns = p.stacks.slice(0, Math.max(1, Math.ceil(sheets / p.high - 0.001))).map((q) => q[0]), middle = (Math.min(...columns) + Math.max(...columns)) / 2;
     world.say("receipts", `receipts<br><small>${s.n} checked</small>`, [middle, 0, wide ? p.z0 + RIM + 0.08 : p.stacks[0][1] + 0.4], "toy__below");
   }
