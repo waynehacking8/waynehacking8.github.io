@@ -1,4 +1,4 @@
-// Pictures of the posts and of the Patches page: every step has one text and its own picture, fits one screen, and says the post's numbers.
+// Opening pictures of the posts: every step has one text and its own picture, fits one screen, and says the post's numbers.
 // Run through drive.sh (it fills __BASE__ and __OUT__).
 // Prints one JSON line: { pass, checks: [{ name, ok, detail }] }.
 const BASE = "__BASE__";
@@ -14,7 +14,7 @@ const tab = (page) => {
   const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: value ? [{ name: "prefers-reduced-motion", value }] : [] });
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
-  const open = (post) => page.goto(`${BASE}/${post === "patches" ? "" : "blog/"}${post}/?nc=${Date.now()}`, { timeout: 30000 });
+  const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
   const drawn = () => until(() => document.querySelector(".scene.is-live svg")?.childElementCount > 1);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => document.querySelector(".scene [data-next]").click()); await settled(); };
@@ -201,14 +201,6 @@ const tab = (page) => {
       await set("count", 12); let s = await state(); check("roads: 12 customers that all fit save 24 days", s.words.includes("saves 24") && s.on[0] === 1, s.words);
       await set("count", 4); s = await state(); check("roads: 4 customers lose 32 days", s.words.includes("loses 32") && s.on[0] === 0, s.words);
       await set("fit", 60); await set("count", 8); s = await state(); check("roads: 8 customers at 60% fit lose 26.4 days", s.words.includes("loses 26.4") && s.on[0] === 2, s.words);
-    } },
-    // The one picture on a page of the site itself: /patches/.
-    { post: "patches", steps: 5, has: [["all have GPU 0's data", "all have the root's data"], ["about 9 ms", "128,000", "0.003 ms", "16 token ids"], ["11.3 s compiling", "7.4 s compiling"], ["8 calls in 25 s", "stops at once"], ["one waits forever", "7 of 7 out"]], async own() {
-      await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView({ block: "center" }));
-      await page.click(".scene [data-root='0'] .reach", { label: "make GPU 0 the root" }); await settled();
-      const s = await state(); check("patches: with root 0 the old code was right too", (s.words.match(/all have the root's data/g) || []).length === 2, s.words);
-      await page.evaluate(() => document.querySelector(".scene [data-root='3']").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))); await settled();
-      const k = await state(); check("patches: Enter makes GPU 3 the root", k.words.includes("GPU 3, root") && k.words.includes("all have GPU 0's data"), k.words);
     } },
   ];
 
