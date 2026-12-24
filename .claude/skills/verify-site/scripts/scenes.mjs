@@ -172,21 +172,21 @@ const tab = (page) => {
       const bare = [await at(40), await at(41)];
       check("savings: pays from 40.7% of the labor, 60.7% with running cost", String([bare, run]) === "false,true,false,true", [bare, run]);
     } },
-    { post: "fde/0-foundations", steps: 4, has: [["95.0% arrive"], ["35.8% arrive", "64 fell"], ["81.8% arrive"], ["77.4% arrive", "15 by code"]], async own() {
+    { post: "fde/0-foundations", steps: 4, has: [["95.0%"], ["35.8%", "64 of 100"], ["81.8%"], ["77.4%", "15 of 20"]], async own() {
       const set = async (i, value) => { await page.evaluate(([i, value]) => { const input = document.querySelectorAll(".scene input")[i]; input.value = value; input.dispatchEvent(new Event("input", { bubbles: true })); }, [i, value]); await settled(); return (await state()).words; };
       const table = [];
-      for (const [p, n] of [[95, 5], [95, 10], [95, 20], [99, 10], [99, 20]]) { await set(1, p); table.push((await set(0, n)).match(/([\d.]+)% arrive/)?.[1]); }
+      for (const [p, n] of [[95, 5], [95, 10], [95, 20], [99, 10], [99, 20]]) { await set(1, p); table.push((await set(0, n)).match(/([\d.]+)%/)?.[1]); }
       check("errors: the sliders give the table of 3.3", String(table) === "77.4,59.9,35.8,90.4,81.8", table);
       await page.click(".scene [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
-      check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0% arrive") && s.includes("5 by code"), s);
+      check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0%") && s.includes("5 of 20"), s);
     } },
-    { post: "fde/2-discover-design", steps: 4, has: [["People handle 100 of 100", "by a person"], ["People handle 13 of 100", "miss 8.5%"], ["People handle 43 of 100", "miss 4.2%"], ["People handle 73 of 100", "No miss rate"]], async own() {
+    { post: "fde/2-discover-design", steps: 4, has: [["100 of 100", "3%"], ["13 of 100", "8.5%"], ["43 of 100", "4.2%"], ["73 of 100", "none pays"]], async own() {
       const said = async () => (await state()).words;
       const table = [];
-      for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/miss ([\d.]+)%|No miss rate/); table.push(m?.[1] ?? m?.[0]); }
-      check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,No miss rate", table);
+      for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/([\d.]+)%|none pays/); table.push(m?.[1] ?? m?.[0]); }
+      check("routing: the slider gives the table of 8.2", String(table) === "8.5,7.0,4.2,none pays", table);
       await page.click(".scene [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
-      check("routing: one check by a person still means every receipt", s.includes("People handle 100 of 100"), s);
+      check("routing: one check by a person still means every receipt", s.includes("100 of 100"), s);
     } },
     { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["result not written", "files changed", "? kernel state", "? child registry", "? file side effects"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
       await page.click(".scene [data-run]:nth-child(2)", { label: "pick Hermes" }); await next(); await settled();
@@ -208,7 +208,7 @@ const tab = (page) => {
       await slide(5); s = await state(); check("sample: 120 receipts are 84% to 91%", s.words.includes("84% to 91%") && s.on[0] === 3, s.words);
       await slide(2); s = await state(); check("sample: 60 receipts are 63% to 78%", s.words.includes("63% to 78%") && s.on[0] === 2, s.words);
     } },
-    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO | every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
+    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO, every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
       await slide(1); let s = await state(); check("lock: 8 clean tests leave up to 31.2%", s.words.includes("up to 31.2%"), s.words);
       await slide(2); s = await state(); check("lock: 59 clean tests leave up to 5.0%", s.words.includes("up to 5.0%"), s.words);
       await slide(8); s = await state(); check("lock: 2,995 clean tests reach 0.1%", s.words.includes("under 0.1%") && s.on[0] === 1, s.words);
