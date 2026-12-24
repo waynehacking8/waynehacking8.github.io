@@ -1,4 +1,4 @@
-"""tools/english_only.py: posts lose their Chinese and keep their English, figures and tables.
+"""tools/posts/english_only.py: posts lose their Chinese and keep their English, figures and tables.
 
 Wayne, 2026-12-15: 「把中譯都拿掉」. The fixtures are shapes from the seven bilingual posts: 中譯
 boxes (one holding a table of links), heading subtitles, a figure with a Chinese caption, a
@@ -9,7 +9,7 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "posts"))
 import english_only as eo  # noqa: E402
 
 

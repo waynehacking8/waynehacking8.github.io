@@ -1,4 +1,4 @@
-"""Blog copy rules as a CI check: every post must pass tools/post_copy.py.
+"""Blog copy rules as a CI check: every post must pass tools/posts/post_copy.py.
 
 Each rule was broken in a real past commit (Chinese halves and dashes before 403dc51 and fdb1afd,
 an sm_120 mention found on 2026-12-08), so the fixtures below mirror those mistakes.
@@ -9,14 +9,14 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "posts"))
 import post_copy  # noqa: E402
 
 
 class PostCopyRules(unittest.TestCase):
     def test_every_post_passes(self):
         bad = []
-        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/*.md"))):
+        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/**/*.md"), recursive=True)):
             with open(p, encoding="utf-8") as fh:
                 bad += [f"{os.path.basename(p)}:{n}: {rule}: {hit!r}" for n, rule, hit in post_copy.findings(fh.read(), post_copy.skip_for(p))]
         self.assertEqual(bad, [], "\n".join(bad))

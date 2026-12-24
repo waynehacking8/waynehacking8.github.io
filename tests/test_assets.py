@@ -1,5 +1,5 @@
-"""Every file under docs/assets is used: some tracked text file names it. An asset nothing names
-is stale and gets deleted (Wayne, 2026-12-15: 「過時的就該刪掉」). fig_x.phone.svg is used when
+"""Every file under docs/assets is used: some tracked text file names it, and a page about the repo in wiki/
+does not count. An asset nothing names is stale: delete it. fig_x.phone.svg is used when
 fig_x.svg is: hooks/figures.py puts both into the page. A page names its mountain
 drawing by side (`peak: north-day`), and overrides/partials/peak.html makes the two file names of it.
 
@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXT = (".md", ".html", ".css", ".js", ".mjs", ".yml", ".yaml", ".txt", ".py", ".sh", ".tex", ".json", ".xml", ".toml")
@@ -20,11 +21,19 @@ EXTERNAL = {
 
 
 class Assets(unittest.TestCase):
+    def test_every_script_and_stylesheet_is_loaded(self):
+        def files(*patterns):
+            return {f.name: f.read_text(encoding="utf-8") for p in patterns for f in Path(ROOT).glob(p) if f.is_file()}
+        ours = files("docs/javascripts/*", "docs/stylesheets/*")
+        pages = files("mkdocs.yml", "overrides/**/*") | ours
+        stale = [f for f in ours if not any(f in text for name, text in pages.items() if name != f)]
+        self.assertEqual(stale, [], "no page loads these")
+
     def test_every_asset_is_named_somewhere(self):
         files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
         corpus = []
         for f in files:
-            if f.endswith(TEXT) and f != "docs/HISTORY.md" and os.path.isfile(os.path.join(ROOT, f)):
+            if f.endswith(TEXT) and not f.startswith("wiki/") and os.path.isfile(os.path.join(ROOT, f)):
                 with open(os.path.join(ROOT, f), encoding="utf-8", errors="ignore") as fh:
                     corpus.append(fh.read())
         corpus = "\n".join(corpus)

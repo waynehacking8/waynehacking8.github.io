@@ -14,7 +14,7 @@ RULE = re.compile(r"\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$")  # the line of 
 
 
 def posts():
-    for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/*.md"))):
+    for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/**/*.md"), recursive=True)):
         with open(p, encoding="utf-8") as fh:
             yield os.path.basename(p), fh.read()
 

@@ -1,4 +1,4 @@
-"""tools/post_to_vault.py: units, 中譯 callouts, figures, boxes and the references split.
+"""tools/posts/post_to_vault.py: units, 中譯 callouts, figures, boxes and the references split.
 
 The list case comes from the agentic KV vault note (2026-12-15): a Chinese line right after a list
 in a callout was glued onto the last list item.
@@ -8,7 +8,7 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "posts"))
 import post_to_vault as ptv  # noqa: E402
 
 POST = """---

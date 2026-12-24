@@ -1,14 +1,12 @@
 name: Deploy site
 
-# Builds the CV and the MkDocs site, then publishes the build as a Pages
-# artifact (the GitHub-recommended flow for non-Jekyll sites). Nothing is
-# pushed back to the repo, so no job holds contents: write.
+# Builds the CV and the site, checks the build in real browsers and publishes it from main.
+# Nothing is pushed back to the repo, so no job holds contents: write.
 on:
   push:
     branches: [main]
-  # The Patches page, About, llms.txt, JSON-LD and the CV read PR state from
-  # the PR wall at build time (hooks/patches.py), so a scheduled rebuild keeps
-  # them current.
+  pull_request:
+  # The upstream counts are read at build time (hooks/patches.py), so a build every hour keeps them fresh.
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -17,18 +15,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      cv-sha256: ${{ steps.stamp.outputs.cv-sha256 }}
+      run: ${{ steps.stamp.outputs.run }}
+      live: ${{ steps.stamp.outputs.live }}
     steps:
-      # Actions are pinned to commit SHAs (a tag can be moved to other code);
-      # Dependabot proposes the updates.
+      # Actions are pinned to commits, because a tag can be moved to other code. Dependabot proposes the updates.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -38,28 +36,23 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
-      # Upstream counts for the CV come from the same feed as the site.
       - run: python hooks/patches.py cv/stats.tex
-      # The CV is built from cv/cv.tex on every deploy, so the published PDF
-      # cannot fall behind the source.
       - name: Build the CV
         uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
         with:
           root_file: cv.tex
           working_directory: cv
           latexmk_use_xelatex: true
-          # Pinned by digest: the action's default is the moving :latest tag,
-          # which the SHA pin above does not cover. Bump deliberately.
+          # The default image is a tag that moves, which the pin above does not cover.
           docker_image: ghcr.io/xu-cheng/texlive-alpine@sha256:c06416ebbc69c8e90e07d1f1a6f7a3f9b334e773daa3543ce879ea533317c3a7
-      # A CV that runs onto a second page is not published.
-      - run: grep 'Output written on cv.* (1 page' cv/cv.log
+      - name: The CV is one page
+        run: grep 'Output written on cv.* (1 page' cv/cv.log
       - run: cp cv/cv.pdf docs/cv.pdf
       - run: mkdocs build --strict --site-dir site
         env:
           NO_MKDOCS_2_WARNING: "1"
-      # Internal links and anchors only: external sites going down must not
-      # block a deploy. Absolute links to the site's own domain (canonicals,
-      # sitemap, llms.txt) are remapped onto the build so they are checked too.
+      # Internal links and anchors only: another site going down must not block a deploy.
+      # Links to our own domain are checked on the build too.
       - name: Check links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -70,20 +63,66 @@ jobs:
             --remap 'https://wayne\.is-a\.dev/(.*) file://${{ github.workspace }}/site/$1'
             site
           fail: true
-      # XeLaTeX stamps the build time into the PDF, so its hash is unique per
-      # build; the deploy job checks the live site serves it.
       - id: stamp
+        name: Name this build, and see whether its commit is live already
         run: |
-          sum=$(sha256sum site/cv.pdf | cut -d' ' -f1)
-          echo "cv-sha256=$sum" >> "$GITHUB_OUTPUT"
+          echo "run=$(jq -r .run site/build.json)" >> "$GITHUB_OUTPUT"
+          live=$(curl -fsS -m 20 "https://wayne.is-a.dev/build.json?run=$GITHUB_RUN_ID" | jq -r .commit || true)
+          [ "$live" = "$GITHUB_SHA" ] && echo "live=yes" >> "$GITHUB_OUTPUT" || echo "live=no" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
 
-  deploy:
+  # A commit that is live has passed these already; the hourly build of it only changes the counts.
+  check:
     needs: build
+    if: needs.build.outputs.live != 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, features: readers }
+          - { browser: chromium, features: scenes }
+          - { browser: chromium, features: climb }
+          - { browser: chromium, features: outside article-toc blog-filter english-only figures readability }
+          - { browser: webkit, features: readers }
+          - { browser: webkit, features: scenes }
+          - { browser: webkit, features: climb }
+          - { browser: webkit, features: article-toc blog-filter english-only figures }
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Get the build that will be published
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+      - run: mkdir site && tar -xf artifact.tar -C site
+      - name: Install the browser
+        working-directory: .claude/skills/verify-site/scripts/ci
+        run: npm ci && npx playwright install --with-deps "$BROWSER"
+      - run: .claude/skills/verify-site/scripts/check.sh site ${{ matrix.features }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: seen-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: verification
+          retention-days: 7
+
+  deploy:
+    needs: [build, check]
+    # A check that was skipped counts as passed, see above; one that failed does not.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.check.result) }}
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -92,19 +131,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      # deploy-pages tracks a deployment by commit SHA, and the hourly runs
-      # redeploy the same commit, so "success" can belong to an older deploy
-      # while Pages keeps serving an old build (actions/deploy-pages#383; the PR
-      # wall sat 8 hours stale on 2026-11-10). Fail loudly instead.
-      - name: Check the live site serves this build
+      # deploy-pages finds a deployment by its commit, so "success" can belong to an older deploy of the
+      # same commit while Pages keeps the old build (actions/deploy-pages#383).
+      - name: The live site is this build
         env:
-          URL: ${{ steps.deployment.outputs.page_url }}cv.pdf
-          WANT: ${{ needs.build.outputs.cv-sha256 }}
+          WANT: ${{ needs.build.outputs.run }}
         run: |
           for i in $(seq 18); do
-            got=$(curl -fsS "$URL?run=$GITHUB_RUN_ID-$i" | sha256sum | cut -d' ' -f1)
+            got=$(curl -fsS "https://wayne.is-a.dev/build.json?run=$GITHUB_RUN_ID-$i" | jq -r .run || true)
             [ "$got" = "$WANT" ] && exit 0
             sleep 10
           done
-          echo "::error::Pages does not serve this build's cv.pdf ($WANT). Push any commit so the next deploy has a new SHA (docs/HANDOFF.md)."
+          echo "::error::The live site shows build $got, this is $WANT. Push any commit, so that the next deploy has a new one (wiki/upkeep.md)."
           exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .claude/skills/verify-site/scripts/check.sh live outside

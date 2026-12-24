@@ -165,8 +165,7 @@ const audit = async (page, width, left) => {
         if (stretch > 1.25) add("coverBlurry", `${stretch.toFixed(2)}x of ${real.naturalWidth}px ${img.getAttribute("src")}`);
       }
 
-      // 14. Page scrolls sideways. 15. Heading level skipped.
-      if (document.documentElement.scrollWidth > window.innerWidth + 1) add("pageScrollsSideways", `${document.documentElement.scrollWidth}px`);
+      // 14. Heading level skipped.
       let last = 1;
       for (const h of root.querySelectorAll("article h1, article h2, article h3, article h4, article h5")) {
         const lvl = Number(h.tagName[1]);

@@ -1,5 +1,5 @@
 """Figure captions (Lil'Log style, Wayne 2026-12-14) and the private-quote check in
-tools/vault_to_post.py. Run: python -m unittest discover -s tests
+tools/posts/vault_to_post.py. Run: python -m unittest discover -s tests
 """
 import os
 import sys
@@ -8,7 +8,7 @@ import unittest
 import markdown
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "posts"))
 import vault_to_post as v  # noqa: E402
 
 

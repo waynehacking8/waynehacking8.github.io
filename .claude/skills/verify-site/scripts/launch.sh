@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the site with `mkdocs build --strict` and serve the build on 127.0.0.1:PORT, for verification.
-# Usage: launch.sh [PORT]        (default 8790)
+# Usage: launch.sh [PORT] [FOLDER]   (default 8790; FOLDER is a build that is there already, and is served as it is)
 # Prints the run directory (TMPDIR/verify-site/PORT) when the server answers. Stop it with cleanup.sh PORT.
 set -euo pipefail
 PORT="${1:-8790}"
@@ -14,14 +14,17 @@ if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
   exit 1
 fi
 export PATH="$REPO/.venv/bin:$PATH"
-if ! command -v mkdocs >/dev/null 2>&1; then
+SITE="${2:+$(cd "$2" && pwd)}"
+if [ -z "$SITE" ] && ! command -v mkdocs >/dev/null 2>&1; then
   echo "no mkdocs: make $REPO/.venv with Python 3.12 and install requirements.txt in it" >&2
   exit 1
 fi
 
 mkdir -p "$RUN"
 rm -rf "${RUN:?}/site"
-if ! (cd "$REPO" && NO_MKDOCS_2_WARNING=1 mkdocs build --strict -d "$RUN/site") >"$RUN/build.log" 2>&1; then
+if [ -n "$SITE" ]; then
+  ln -s "$SITE" "$RUN/site"
+elif ! (cd "$REPO" && NO_MKDOCS_2_WARNING=1 mkdocs build --strict -d "$RUN/site") >"$RUN/build.log" 2>&1; then
   echo "build failed, see $RUN/build.log" >&2
   exit 1
 fi

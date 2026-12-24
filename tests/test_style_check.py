@@ -1,4 +1,4 @@
-"""tools/style_check.py: each rule fires on the mistake it names and stays quiet on what it exempts.
+"""tools/posts/style_check.py: each rule fires on the mistake it names and stays quiet on what it exempts.
 
 The fixtures come from drafts of the agentic KV post (2026-12-15): an entity's semicolon (Q&amp;A)
 counted as prose, and a sentence starting with "vLLM's" was not split from the one before it.
@@ -9,7 +9,7 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "posts"))
 import style_check  # noqa: E402
 
 
@@ -57,7 +57,7 @@ class Errors(unittest.TestCase):
 class Posts(unittest.TestCase):
     def test_every_post_has_no_errors(self):
         bad = []
-        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/*.md"))):
+        for p in sorted(glob.glob(os.path.join(ROOT, "docs/blog/**/*.md"), recursive=True)):
             with open(p, encoding="utf-8") as fh:
                 errors, _ = style_check.check(fh.read())
             bad += [f"{os.path.basename(p)}:{n}: {rule}: {hit}" for n, rule, hit in errors]

@@ -416,7 +416,7 @@ Solving for $\theta$ gives
 
 $$\hat\theta=\frac{\hat p+q_0-1}{q_0+q_1-1}$$
 
-This is the Rogan–Gladen estimator from epidemiology (1978).
+This is the Rogan-Gladen estimator from epidemiology (1978).
 The denominator is the discriminating power of the judge.
 As $q_0+q_1$ approaches 1, the estimate loses all meaning.
 This chapter takes correct as the positive class.
@@ -870,7 +870,7 @@ My design is (my design):
 
 1. An SME confirms the true answer for every receipt that either side marks for audit.
 2. Receipts that both sides let through are spot-checked at random with a fixed probability $r$.
-3. In the estimate, each item of the second group gets weight $1/r$ to stand for its whole stratum (the Horvitz–Thompson estimator).
+3. In the estimate, each item of the second group gets weight $1/r$ to stand for its whole stratum (the Horvitz-Thompson estimator).
 
 Part three of the second Lab 3 script compares ways of computing the rates on 1,000,000 simulated receipts.
 The simulation assumes that 10% of the receipts that should be audited are hard cases.

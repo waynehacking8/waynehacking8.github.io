@@ -1,0 +1,8 @@
+{
+  "name": "verify-site-ci",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

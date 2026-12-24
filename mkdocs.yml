@@ -7,7 +7,6 @@ site_description: >-
 # Maintainer notes live next to the pages but are never published.
 exclude_docs: |
   HANDOFF.md
-  HISTORY.md
 
 nav:
   - About: index.md
@@ -48,11 +47,6 @@ theme:
   language: en
   custom_dir: overrides
   font: false
-  # root-absolute for the same reason the sidebar hrefs are: soft navigation
-  # pushes a new path without re-rendering <head>, so a relative favicon gets
-  # re-resolved under whichever nested page is currently open and 404s
-  # the north face of Yushan, cut by tools/figs/yushan/icon.py
-  favicon: /assets/favicon-yushan.png
   icon:
     logo: material/account-circle
   features:
@@ -121,7 +115,9 @@ plugins:
   - search
 
 hooks:
+  - hooks/build.py
   - hooks/figures.py
+  - hooks/icons.py
   - hooks/latest.py
   - hooks/patches.py
   - hooks/sitemap.py
