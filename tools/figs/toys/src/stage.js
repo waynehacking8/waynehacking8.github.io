@@ -113,8 +113,8 @@ export async function stage(root, view, { cast, reach = 7 }) {
     run = 0;
     if (!root.isConnected) return;
     const gap = before ? (now - before) / 1000 : 0; before = now;
-    slow = gap > 0.03 && gap < 0.2 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 45) { slow = 0; if (sharp > 1.25) sharp -= 0.375; else ao.enabled && (ao.configuration.halfRes = true); }
+    slow = gap > 0.2 && gap < 3 ? slow + 9 : gap > 0.03 && gap < 3 ? slow + 1 : Math.max(0, slow - 1);  // a single long gap is a load or a pause
+    if (slow > 45) { slow = 0; if (sharp > 1.25) sharp -= 0.375; else if (!ao.configuration.halfRes) ao.configuration.halfRes = true; else if (gap > 0.2 && sharp > 0.6) sharp -= 0.25; }
     fit(); step(still.matches ? 0 : Math.min(gap, 0.05)); draw();
     if (seen && !still.matches) run = requestAnimationFrame(tick); else before = 0;
   };

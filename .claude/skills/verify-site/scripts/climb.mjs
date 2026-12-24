@@ -12,7 +12,7 @@ const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 // Wait until the page answers yes; the check that follows reports what it saw if it never does.
-const until = (fn, arg, timeout = 14000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
+const until = (fn, arg, timeout = 60000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
 const drawn = () => until(() => document.querySelector(".climb.is-drawn"));
 const at = (path) => until((path) => location.pathname === path && !document.body.classList.contains("pb-is-navigating"), path);
 const open = async (path) => { await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 }); };

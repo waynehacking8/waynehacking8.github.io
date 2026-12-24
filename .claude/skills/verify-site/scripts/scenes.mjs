@@ -247,11 +247,13 @@ const moving = async ({ page, until, open, drawn }, { post }) => {
   await drawn();
   await page.evaluate(() => {
     window.__frames = new Set(); const svg = document.querySelector(".scene :is(svg, .toy)");
-    new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
+    if (svg.localName === "svg") new MutationObserver(() => window.__frames.add(svg.innerHTML)).observe(svg, { childList: true, subtree: true, attributes: true, characterData: true });
     // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
     const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
     performance.now = () => from + (now() - from) / 10;
-    window.requestAnimationFrame = (draw) => frame(() => draw(performance.now()));
+    // A toy moves on its canvas, so its pictures are told apart by where its parts stand.
+    const toy = document.querySelector(".scene").toy, parts = () => toy.world.scene.children.map((o) => [...o.position, ...o.rotation, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
+    window.requestAnimationFrame = (draw) => frame(() => { draw(performance.now()); if (toy) window.__frames.add(parts()); });
     document.querySelector(".scene [data-next]").click();
   });
   // A jump is one or two pictures at any speed.
