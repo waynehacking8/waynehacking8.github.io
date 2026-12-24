@@ -61,7 +61,7 @@ export async function mount(root) {
   const lose = root.querySelector("[data-lose]"), controls = [...root.querySelectorAll("[data-control]")], skip = root.querySelector("[data-skip]");
   const [frameCell, checkCell] = [...root.querySelectorAll("dd")];
   let step = 0, set = { ...PRESET[0] }, T = 0, run = story(set, false), held = null, clock = 0;
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 46], at: [-0.1, 0.5, 0.4], wide: 9 } : { from: [4, 50], at: [-0.05, 0.65, 0.4], wide: 8.3 }, { cast: ["/assets/toys/frame.glb", "/assets/toys/courier.glb"], reach: 6 });
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 46], at: [-0.1, 0.72, 0.4], wide: 9 } : { from: [4, 50], at: [-0.05, 0.85, 0.4], wide: 8.3 }, { cast: ["/assets/toys/frame.glb", "/assets/toys/courier.glb"], reach: 6 });
 
   for (const z of [BACK, FRONT]) {
     for (let x = -1.5; x < 1.6; x += 0.5) world.put("belt", [x, 0, z]);
@@ -113,7 +113,7 @@ export async function mount(root) {
     }
     for (const pool of Object.values(pools)) pool.end();
 
-    const over = step === 4, passes = rows === 1 && !over, verdict = over ? "fails: over budget" : passes ? "passes: 1 row" : `fails: ${rows} rows`;
+    const over = step === 4, passes = rows === 1 && !over, verdict = over ? "fails: budget" : passes ? "passes: 1 row" : `fails: ${rows} rows`;
     agent.act("walk", s.walk); agent.act("emote-no", +(done && !passes)); agent.act("idle", s.walk || done && !passes ? 0 : 1);
     note.visible = s.note > 0.01; note.scale.setScalar(1.1 * s.note);
     const refusing = boxes.some((b) => b.refused && T >= b.from - 0.3);
@@ -127,11 +127,14 @@ export async function mount(root) {
     skip.disabled = set.control !== 1;
 
     const rule = set.control !== 1 ? "" : set.skips ? "skips the rule" : "prompt rule";
-    world.say("agent", `agent<br><small>${rule || "&nbsp;"}</small>`, [HOME[0], 1.9, 0], set.control === 1 && set.skips ? "toy__late" : "");
-    world.say("tool", "booking tool", [MACHINE[0], 1.9, BACK]);
+    // The three names along the top stand on one line of the screen, whatever their depth.
+    const line = world.spot([MACHINE[0], 1.75, BACK])[1];
+    const level = (x, z) => { const low = world.spot([x, 1, z])[1], high = world.spot([x, 2, z])[1]; return [x, 1 + (line - low) / (high - low), z]; };
+    world.say("agent", `agent<br><small>${rule || "&nbsp;"}</small>`, level(HOME[0], 0), set.control === 1 && set.skips ? "toy__late" : "");
+    world.say("tool", "booking tool<br><small>&nbsp;</small>", [MACHINE[0], 1.75, BACK]);
     const count = `${rows} ${rows === 1 ? "row" : "rows"}`;
-    world.say("database", `database<br><small>${over && rows ? `${count}, over budget` : set.control === 2 ? `${count}, key K` : count}</small>`, [2.85, root.clientWidth > 600 ? 1.72 : 1.43, BACK], rows > 1 || over && rows ? "toy__late" : "");
-    world.say("key", `key check<br><small>${set.control === 2 ? "on" : "off"}</small>`, [3.0, 0, -0.1], "toy__below");
+    world.say("database", `database<br><small>${over && rows ? `${count}, over budget` : set.control === 2 ? `${count}, key K` : count}</small>`, level(2.85, BACK), rows > 1 || over && rows ? "toy__late" : "");
+    world.say("key", `key check<br><small>${set.control === 2 ? "on" : "off"}</small>`, root.clientWidth > 600 ? [3.0, 0, -0.1] : [3.2, 0, -0.3], "toy__below");
     const fell = boxes.find((b) => b.falls);
     const lost = fell && T >= fell.from + fell.takes;
     world.say("reply", lost ? "reply lost" : "reply", [0.7, 0, FALLEN[2] + 0.1], lost ? "toy__hot toy__below" : "toy__below");

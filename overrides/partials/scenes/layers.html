@@ -1,22 +1,31 @@
 {# Opening picture of the poteto post (front matter `hero: layers`). Without a script it is a figure that
-   lists its steps; javascripts/scene-layers.js draws the stack and shows one step at a time. #}
-<figure class="scene scene--layers" data-scene="/javascripts/scene-layers.js">
-  <div class="scene__stage"><svg viewBox="0 0 400 424" font-size="14.5" role="img" aria-label="Seven stacked plates, one for each layer, and human review below them. The plate of the current step opens and shows how that layer stops a mistake."></svg></div>
+   lists its steps; javascripts/scene-layers.js builds the line and shows one step at a time. #}
+<style>.scene--layers .toy { aspect-ratio: auto; height: min(60svh, 30rem); }
+@media (max-width: 759px) { .scene--layers .toy { height: min(80vw, 39svh); } .scene--layers dl { column-gap: 1.2rem; } }</style>
+<figure class="scene scene--toy scene--layers" data-scene="/javascripts/scene-layers.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="A workshop line with a robot agent at its start and a reviewer at its end. A rust box is the mistake. One machine stands for each layer that can stop it: an arch, a scanner, a test machine, an arm, a piston, a gate, and last a written note that only asks."></div>
+    <dl><div><dt>Layer</dt><dd>all seven</dd></div><div><dt>Caught</dt><dd>a mistake</dd></div></dl>
+  </div>
   <div class="scene__text">
     <p class="scene__ask">Where should a rule for a coding agent live?</p>
     <ol aria-live="polite">
       <li class="is-on"><p class="scene__title">Seven ways to stop a mistake</p><p>An agent hands in a change with a mistake inside. Each layer has its own way to stop it. The higher the layer, the less anyone has to remember.</p></li>
-      <li><p class="scene__title">1. There is no place for it</p><p>The shape of the code leaves no room for the mistake. Dune, the framework of poteto's team, bans <code>useEffect</code> in product code, and that class of bug is gone.</p></li>
-      <li><p class="scene__title">2. A lint reads every line</p><p>In poteto's own game, code that runs on every frame sits in <code>.hot.ts</code> files, and a lint bans allocating memory there. A good lint also says what to use instead.</p></li>
+      <li><p class="scene__title">1. There is no place for it</p><p>The shape of the code leaves no room for the mistake. Dune, the framework of poteto's team, bans useEffect in product code, and that class of bug is gone.</p></li>
+      <li><p class="scene__title">2. A lint reads every line</p><p>In poteto's own game, code that runs on every frame sits in .hot.ts files, and a lint bans allocating memory there. A good lint also says what to use instead.</p></li>
       <li><p class="scene__title">3. A test looks at what comes out</p><p>The code compiles and looks right, and the answer is wrong. A test checks what a user can observe, not how the inside is built.</p></li>
       <li><p class="scene__title">4. A model checker walks every path</p><p>Two retries overlap, or a lock runs out in the middle of a write. Tests rarely get there. Here every order is tried.</p></li>
       <li><p class="scene__title">5. It breaks off halfway and runs again</p><p>The second run ends in the same state as if nothing had happened. Bad input never gets this far: it is refused at the boundary.</p></li>
       <li><p class="scene__title">6. An old mistake comes round again</p><p>The checks run on every change, with the same command on your machine and in CI. The gate that caught it once catches it again.</p></li>
       <li><p class="scene__title">7. A note asks nicely</p><p>That is a rules file or a skill. When the agent skips it, nothing fails. The mistake walks past.</p></li>
       <li><p class="scene__title">A person catches it, again and again</p><p>Careful review is paid in salary. And nothing stops the same mistake in the next change.</p></li>
-      <li><p class="scene__title">Seen twice? The note moves up</p><p><code>/correct</code> turns it into a check in the highest layer that can hold it. Now it fails by itself, and nobody has to remember it.</p></li>
+      <li><p class="scene__title">Seen twice? The note moves up</p><p>/correct turns it into a check in the highest layer that can hold it. Now it fails by itself, and nobody has to remember it.</p></li>
     </ol>
   </div>
-  <div class="scene__steps" role="group" aria-label="Steps"><button type="button" data-back>Back</button><button type="button" data-next>Next</button><output></output></div>
-  <figcaption><strong>Figure 1.</strong> Seven layers and human review. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. The seven layers come from her talk (<a href="https://x.com/poteto/status/2130046873268334977">post 12</a>, below). The small scenes are my own illustrations.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 10</output>
+  </div>
+  <figcaption><strong>Figure 1.</strong> Seven layers and human review. Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. Tap a machine to send the mistake into it, or drag the note onto a machine to make it a check. The seven layers come from her talk (<a href="https://x.com/poteto/status/2130046873268334977">post 12</a>, below). The small scenes are my own illustrations.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

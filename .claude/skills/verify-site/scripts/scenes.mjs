@@ -65,9 +65,17 @@ const tab = (page) => {
 
   // What each step has to say, and what the reader's own hand does. `has` is one list of words for each step.
   const SCENES = [
-    { post: "poteto-seven-layers", steps: 10, async own() {
-      await page.evaluate(() => document.querySelector(".scene svg").scrollIntoView()); await page.click(".scene .name[data-step='4']", { label: "open the fourth layer" }); await settled();
-      const s = await state(); check("poteto: a click on a layer opens it", s.count === "5 of 10" && s.on[0] === 4, s.count);
+    { post: "poteto-seven-layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
+      await pull("4", 0, 0); let s = await state(); check("poteto: a tap on a machine sends the mistake into it", s.on[0] === 4, s.count);
+      const [x, y] = await page.evaluate(() => {
+        const { world } = document.querySelector(".scene").toy, c = world.canvas.getBoundingClientRect(), at = world.spot([0.55, 0, -0.45]);
+        return [c.x + at[0] * c.width, c.y + at[1] * c.height];
+      });
+      const from = await page.evaluate(() => {
+        const { world } = document.querySelector(".scene").toy, c = world.canvas.getBoundingClientRect(), at = world.spot([-1.05, 0.3, 1.9]);
+        return [c.x + at[0] * c.width, c.y + at[1] * c.height];
+      });
+      await pull("7", x - from[0], y - from[1]); s = await state(); check("poteto: the note dropped on a machine becomes its check", s.on[0] === 9 && s.words.includes("3 of 7"), s.count);
     } },
     { post: "nccl-nvlink-bandwidth", steps: 5, has: [["launch 23.1 μs", "One all-reduce: 23.1 μs"], ["One all-reduce: 23.1 μs", "nothing saved"], ["One all-reduce: 13.7 μs", "was 23.1 μs"], ["launch 23.1 μs", "data 45.8 μs"], ["data 1.47 ms", "was 2.96 ms"]], async own() {
       const said = await page.evaluate(() => document.querySelector(".scene ol").textContent);
@@ -195,7 +203,7 @@ const tab = (page) => {
       await pull("break", 260, 0); s = await state(); check("boundaries: the cone dragged along the loop moves the break", !s.words.includes("unchanged") && s.on[0] === 1, s.words);
       await page.click(".scene [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
     } },
-    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["skips the rule", "fails: 2 rows"], ["key K", "passes: 1 row"], ["fails: over budget"]], async own() {
+    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["skips the rule", "fails: 2 rows"], ["key K", "passes: 1 row"], ["fails: budget"]], async own() {
       await next(); await next(); await page.click(".scene [data-skip]", { label: "let the model follow the rule" }); await settled();
       let s = await state(); check("frame: a followed rule leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 2, s.words);
       await page.click(".scene [data-control]:nth-child(3)", { label: "put the key in code" }); await settled();
