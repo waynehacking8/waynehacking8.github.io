@@ -108,6 +108,14 @@ const tab = (page) => {
       s = await state(); check("boundaries: a break at the model call leaves the files alone", s.words.includes("files unchanged") && s.on[0] === 1, s.words);
       await page.click(".scene [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
     } },
+    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["is skipped", "fails: 2 rows"], ["keeps key K", "passes: 1 row"], ["fails: over budget"]], async own() {
+      await next(); await next(); await page.click(".scene [data-skip]", { label: "let the model follow the rule" }); await settled();
+      let s = await state(); check("frame: a followed rule leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 2, s.words);
+      await page.click(".scene [data-control]:nth-child(3)", { label: "put the key in code" }); await settled();
+      s = await state(); check("frame: the key leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 3, s.words);
+      await page.click(".scene [data-control]:nth-child(3)", { label: "take the key out" }); await settled();
+      s = await state(); check("frame: with no control the retry books twice", s.words.includes("fails: 2 rows") && s.on[0] === 1, s.words);
+    } },
   ];
 
   return { page, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
