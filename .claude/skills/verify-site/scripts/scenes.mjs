@@ -74,11 +74,11 @@ const tab = (page) => {
       check("nccl: 160 launches a token", said.includes(`${(160 * 23.1 / 1000).toFixed(2)} ms`) && said.includes(`${(160 * 13.7 / 1000).toFixed(2)} ms`), "3.70 and 2.19 ms");
       await slide(24); const s = await state(); check("nccl: the size moves the text", s.on[0] === 3, s.count);
     } },
-    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["$12,000", "about $59,000"], ["$76,000"], ["$3.5 million"]], async own() {
+    { post: "agentic-kv-cache-on-ssd", steps: 3, has: [["kept 5 minutes", "$12,000", "about $59,000"], ["kept 31 minutes", "$76,000"], ["kept a day", "$3.5 million"]], async own() {
       const late = async () => ((await state()).words.match(/7\.7 s/g) || []).length;
       const seen = [await late()]; await next(); seen.push(await late()); await next(); seen.push(await late());
       check("kv: 3, 2 and 0 sessions come back too late", String(seen) === "3,2,0", seen);
-      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("$3.5 million") && await late() > 0, s.words);
+      await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("kept a day") && await late() > 0, s.words);
       await pull("end", 0, 0); check("kv: taking hold of the belt alone changes nothing", (await state()).words === s.words, (await state()).words);
     } },
     { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
@@ -146,10 +146,10 @@ const tab = (page) => {
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }
     } },
-    { post: "poteto-software-factory", steps: 4, has: [["Waiting", "Merged"], ["Waiting", "Merged"], ["Waiting", "Merged"], ["Waiting", "Merged"]], async own() {
-      const own = ".scene__try button", merged = (s) => +s.words.match(/Merged(\d+)/)[1], waits = (s) => +s.words.match(/Waiting for you(\d+)/)[1];
-      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && waits(s) > 9, s.words);
-      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && waits(s) < 2 && merged(s) > alone, s.words);
+    { post: "poteto-software-factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
+      const own = ".scene__try button", merged = (s) => +s.words.match(/merged (\d+)/)[1];
+      await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /\d\d waiting for you/.test(s.words), s.words);
+      await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
     } },
     { post: "pentest-intro", steps: 5, has: [["may be exposed?", "nothing proven yet", "not in scope"], ["gets in", "proven: it can be read"], ["403", "403, not yet retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
       const [door, owner] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
