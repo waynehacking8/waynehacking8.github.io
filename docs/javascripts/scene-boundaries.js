@@ -15,20 +15,25 @@ const RUNTIMES = [
 const MID = -0.8, CZ = 0.15, RX = 1.4, RZ = 0.8;
 const at = (deg, y = 0, out = 1) => [MID + out * RX * Math.cos(deg * Math.PI / 180), y, CZ + out * RZ * Math.sin(deg * Math.PI / 180)];
 // The gate stands inside the loop, so that the carrier passes behind it and never hides it.
+// Where the carrier rests on its round, in degrees.
+const RESTS = [0, 90, 180, 240];
 // The four handoffs: where the cone stands, where the carrier stops short of it, and what has happened by then.
 const STOPS = [
-  { cone: 207, stop: 180, name: "model call", files: "unchanged", record: "no result" },
-  { cone: 8, stop: 325, name: "tool", files: "half done?", record: "no result" },
-  { cone: 42, stop: 8, name: "result", files: "changed", record: "not written" },
+  { cone: 180, out: 1.55, stop: 135, name: "model call", files: "unchanged", record: "no result" },
+  { cone: 20, out: 1.2, stop: 320, name: "tool", files: "half done?", record: "no result" },
+  { cone: 50, out: 1.3, stop: 345, name: "result", files: "changed", record: "not written" },
   { cone: 166, out: 1.7, stop: 116, name: "next context", files: "changed", record: "written" },
 ];
-const PARK = [-2.95, 0, 0.95], ARM = [1.6, 0, 0], GATE = [MID, 0, 0.02];
+const PARK = [-2.95, 0, 0.95], ARM = [1.84, 0, 0], GATE = [MID - 0.1, 0, 0.02];
 // Where the files, the network pipe and the credentials stand, the three things a tool can reach.
-const REACH = [[2.95, 0, -1], [3.2, 0, 0.1], [2.95, 0, 1.15]];
+const REACH = [[2.95, 0, -1.2], [3.55, 0, -0.1], [3.05, 0, 1.1]];
 // The three places of the saved state: earlier turns fill two, this turn's record the third.
 const SLOTS = [-1.1, -0.45, 0.2].map((x) => [MID + x, 0, 1.7]), PAD = 0.06;
 // Shoulder, elbow and wrist of the arm, folded over its own foot, at work beside it, and stretched out.
 const FOLDED = [-0.25, 1.2, 1.1], WORK = [0.35, 1.0, 0.8], HELD = [-0.4, 0.9, 1.7], OUT = [0.85, 0.75, 0.55];
+
+// A label place on one screen line across the stage, against the camera's small turn of 6 degrees.
+const level = (x) => [x, 1.9, -0.3 - x * Math.tan(6 * Math.PI / 180)];
 
 const ease = (from, to, dt, rate = 5) => Math.abs(to - from) < 0.002 ? to : mix(from, to, 1 - Math.exp(-dt * rate));
 const turn = (from, to, dt, rate = 8) => from + ease(0, Math.atan2(Math.sin(to - from), Math.cos(to - from)), dt, rate);
@@ -55,13 +60,14 @@ export async function mount(root) {
   const courier = world.actor("courier", at(180), { scale: 1.9 }), box = world.put("box-checked", [0, 0, 0], { scale: 0.75 });
 
   const s = { deg: 180, face: 0, walk: 0, carry: 1, lever: 0, fence: 0, saved: 0, yaw: -1.9, pose: [...FOLDED], cone: [...PARK] };
-  const target = () => step === 1 ? STOPS[stop].stop : step >= 2 ? boxed ? 305 : 325 : null;
+  const target = () => step === 1 ? STOPS[stop].stop : step >= 2 ? 325 : null;
 
   function advance(dt, snap) {
     clock += dt;
     const k = snap ? 1e3 : dt, goal = target(), before = s.deg;
-    // Forward only, the way the task runs. On the first step it goes round, resting a moment at each station.
-    if (goal === null) { if (snap) s.deg = 180; else s.deg = (s.deg + dt * 62 * (0.25 + 0.75 * Math.min(1, Math.abs(((s.deg + 45) % 90) - 45) / 22))) % 360; }
+    // Forward only, the way the task runs. On the first step it goes round, resting a moment at each station,
+    // at the gate a little short of it so that the lever is in view.
+    if (goal === null) { if (snap) s.deg = 180; else s.deg = (s.deg + dt * 62 * (0.25 + 0.75 * Math.min(1, Math.min(...RESTS.map((r) => Math.abs(((s.deg - r + 540) % 360) - 180))) / 22))) % 360; }
     else {
       // To the break it walks forward, as the task runs; to the tool after an approval, the short way.
       const left = step === 1 ? (goal - s.deg + 360) % 360 : (goal - s.deg + 540) % 360 - 180, far = Math.abs(left), by = snap ? far : Math.min(far, dt * 140 * Math.min(1, 0.2 + far / 40));
@@ -72,7 +78,7 @@ export async function mount(root) {
     const way = Math.sign(((s.deg - before + 540) % 360) - 180) || 1;
     s.face = turn(s.face, s.walk > 0.5 ? Math.max(-0.9, Math.min(0.9, Math.atan2(-RX * Math.sin(a) * way, RZ * Math.cos(a) * way))) : 0.1, k);
     s.carry = ease(s.carry, +(step < 2), k, 6);
-    s.lever = ease(s.lever, +(step >= 2 || goal === null && s.deg > 255 && s.deg < 345), k);
+    s.lever = ease(s.lever, +(step >= 2 || goal === null && s.deg > 225 && s.deg < 345), k);
     s.fence = ease(s.fence, +boxed, k, 4);
     s.saved = ease(s.saved, +(step === 1 ? STOPS[stop].record === "written" && s.walk < 0.5 : step === 0 && s.deg > 95 && s.deg < 300), k, 6);
     // The arm: at work when the task is there, and after the approval it goes to whatever it can touch.
@@ -109,11 +115,12 @@ export async function mount(root) {
     picks.forEach((b, i) => b.setAttribute("aria-pressed", i === run));
     wall.setAttribute("aria-pressed", boxed);
     // Each part under the name the runtime gives it. Only the label of the cone, which the reader drags, moves.
-    world.say("loop", `loop<br><small>${now.loop}</small>`, [-2.85, 1.6, -0.2]);
-    world.say("gate", `gate<br><small>${now.gate}</small>`, [GATE[0], 1.68, -0.65]);
-    world.say("tool", `tool<br><small>${boxed ? now.boxed : now.runs}</small>`, [ARM[0], 1.95, ARM[2]], reach && !boxed ? "toy__late" : "");
+    world.say("loop", `loop<br><small>${now.loop}</small>`, level(-2.85));
+    world.say("gate", `gate<br><small>${now.gate}</small>`, level(GATE[0]));
+    world.say("tool", `tool<br><small>${boxed ? now.boxed : now.runs}</small>`, level(ARM[0]), reach && !boxed ? "toy__late" : "");
     world.say("store", `saved state<br><small>${now.kept[0]}</small>`, [SLOTS[0][0] + 0.3, 0, 2.05], "toy__below");
-    world.say("break", halted ? `break<br><small>${STOPS[stop].name}</small>` : "break", [s.cone[0], 0, s.cone[2] + 0.45], "toy__hot toy__below");
+    world.say("break", halted && !held ? `break<br><small>${STOPS[stop].name}</small>` : "break", [s.cone[0], 0, s.cone[2] + 0.45], "toy__hot toy__below");
+    world.say("reach", "files<br><small>credentials</small>", [3.05, 0, 1.6], "toy__below");
 
     // Under the canvas, what belongs to the whole run, and the names that change inside the step texts.
     const rows = halted ? [["Files", STOPS[stop].files], ["Record", STOPS[stop].record]]
@@ -136,8 +143,7 @@ export async function mount(root) {
   const drop = (e) => {
     const p = world.world(e, { y: 0 }); if (!p) return;
     s.cone = [Math.max(-3.2, Math.min(2, p[0])), 0.15, Math.max(-1.3, Math.min(1.6, p[2]))];
-    const deg = (Math.atan2((p[2] - CZ) / RZ, (p[0] - MID) / RX) * 180 / Math.PI + 360) % 360;
-    const far = STOPS.map(({ cone: c }) => Math.abs(((deg - c + 540) % 360) - 180));
+    const far = STOPS.map(({ cone: c, out }) => { const [x, , z] = at(c, 0, out); return Math.hypot(p[0] - x, p[2] - z); });
     halt(far.indexOf(Math.min(...far)));
   };
   canvas.addEventListener("pointerdown", (e) => { if (over(e)) { held = true; canvas.setPointerCapture(e.pointerId); e.preventDefault(); world.wake(); } });
