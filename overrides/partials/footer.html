@@ -18,16 +18,16 @@
       <div>
         <h2>Work</h2>
         <ul>
-          <li><a href="/cv.pdf">CV</a></li>
-          <li><a href="https://prs.wayne.is-a.dev">PR wall</a></li>
-          <li><a href="https://prs.wayne.is-a.dev/feed.xml">PR feed</a></li>
+          <li><a href="/cv.pdf" target="_blank" rel="noopener">CV</a></li>
+          <li><a href="https://prs.wayne.is-a.dev" target="_blank" rel="noopener">PR wall</a></li>
+          <li><a href="https://prs.wayne.is-a.dev/feed.xml" target="_blank" rel="noopener">PR feed</a></li>
         </ul>
       </div>
       <div>
         <h2>Contact</h2>
         <ul>
           {% for link in config.extra.social %}
-          <li><a href="{{ link.link }}">{{ link.name }}</a></li>
+          <li><a href="{{ link.link }}" target="_blank" rel="noopener">{{ link.name }}</a></li>
           {% endfor %}
         </ul>
       </div>

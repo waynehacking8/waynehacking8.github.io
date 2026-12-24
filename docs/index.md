@@ -10,7 +10,7 @@ hide:
 <picture><source media="(max-width: 40em)" srcset="assets/home/yushan-west.phone.webp" /><img src="assets/home/yushan-west.webp" alt="Pencil drawing of Yushan, the highest mountain of Taiwan, seen from the west" width="2000" height="1080" decoding="async" fetchpriority="high" /></picture>
 <div>
 <p class="pb-peak__name">Wayne Chiu</p>
-<p class="pb-peak__links"><a href="cv.pdf">CV</a> <a href="https://github.com/waynehacking8">GitHub</a> <a href="https://www.linkedin.com/in/wei-cheng-chiu/">LinkedIn</a> <a href="https://x.com/itswaynechiu">X</a> <a href="mailto:waynehacking8@gmail.com">Email</a></p>
+<p class="pb-peak__links"><a href="cv.pdf" target="_blank" rel="noopener">CV</a> <a href="https://github.com/waynehacking8" target="_blank" rel="noopener">GitHub</a> <a href="https://www.linkedin.com/in/wei-cheng-chiu/" target="_blank" rel="noopener">LinkedIn</a> <a href="https://x.com/itswaynechiu" target="_blank" rel="noopener">X</a> <a href="mailto:waynehacking8@gmail.com" target="_blank" rel="noopener">Email</a></p>
 </div>
 </section>
 
@@ -24,7 +24,7 @@ hide:
 <picture><source media="(max-width: 40em)" srcset="assets/home/yushan-north.phone.webp" /><img src="assets/home/yushan-north.webp" alt="The same mountain at night, seen from the north" width="2000" height="1080" loading="lazy" decoding="async" /></picture>
 <div>
 <h2 id="upstream">Upstream patches</h2>
-<p class="pb-more"><a href="patches/">Patches</a> <a href="https://prs.wayne.is-a.dev">PR wall</a></p>
+<p class="pb-more"><a href="patches/">Patches</a> <a href="https://prs.wayne.is-a.dev" target="_blank" rel="noopener">PR wall</a></p>
 </div>
 </section>
 
