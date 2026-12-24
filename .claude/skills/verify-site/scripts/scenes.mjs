@@ -166,14 +166,13 @@ const tab = (page) => {
       await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /\d\d waiting for you/.test(s.words), s.words);
       await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
     } },
-    { post: "pentest-intro", steps: 5, has: [["may be exposed?", "nothing proven yet", "not in scope"], ["gets in", "proven: it can be read"], ["403", "403, not yet retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
-      const [door, owner] = [".scene__try button:nth-child(1)", ".scene__try button:nth-child(2)"];
-      await page.click(door, { label: "block one request" }); await settled();
-      await page.click(".scene [data-door='1']", { label: "try another method" }); await settled();
-      let s = await state(); check("pentest: a neighbor gets past a narrow fix", s.on[0] === 3 && s.words.includes("partially fixed"), s.words);
-      await page.click(owner, { label: "check the owner" }); await settled(); s = await state(); check("pentest: two requests are no retest", s.words.includes("403, not yet retested"), s.words);
-      for (const i of [0, 2, 3, 4, 5]) await page.evaluate((i) => document.querySelector(`.scene [data-door='${i}']`).dispatchEvent(new MouseEvent("click", { bubbles: true })), i);
-      await settled(); s = await state(); check("pentest: all doors replayed, it is fixed", s.words.includes("| fixed") && s.words.includes("reads it"), s.words);
+    { post: "pentest-intro", steps: 5, has: [["exposed?", "not proven", "not in scope"], ["gets in", "proven"], ["403", "not retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
+      await settled();  // the camera has another view at each width
+      await pull("block", 0, 0); let s = await state(); check("pentest: a tap on the loose bars blocks the one request", s.on[0] === 2 && s.words.includes("403"), s.words);
+      await pull("d1", 0, 0); s = await state(); check("pentest: a neighbor gets past a narrow fix", s.on[0] === 3 && s.words.includes("partially fixed"), s.words);
+      await page.click(".scene [data-fix] >> nth=1", { label: "check the owner" }); await settled(); s = await state(); check("pentest: two requests are no retest", s.words.includes("not retested"), s.words);
+      for (const tag of ["d0", "d2", "d3", "d4", "a"]) await pull(tag, 0, 0);
+      s = await state(); check("pentest: every way in replayed, it is fixed", s.words.includes("Findingfixed") && s.words.includes("reads it"), s.words);
     } },
     { post: "fde/1-prioritize", steps: 4, has: [["Costs USD 81,333 more", "461,333"], ["Saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
       const said = async () => (await state()).words;

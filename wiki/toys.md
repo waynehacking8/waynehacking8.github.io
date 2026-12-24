@@ -23,6 +23,7 @@ site's colors, and Three.js lights and draws them. A scene places the parts and 
 | City Kit Roads | <https://kenney.nl/assets/city-kit-roads> | CC0 |
 | Furniture Kit | <https://kenney.nl/assets/furniture-kit> | CC0 |
 | Minigolf Kit | <https://kenney.nl/assets/minigolf-kit> | CC0 |
+| Castle Kit | <https://kenney.nl/assets/castle-kit> | CC0 |
 
 CC0 asks for no credit. The caption of each picture names Kenney all the same.
 
@@ -39,6 +40,8 @@ WORK is a folder outside the repo:
 2. `bake/v`: a Python environment with `bpy` and `pillow`.
 3. `kits/factory`, `kits/people`, `kits/train`, `kits/suburb`, `kits/cars` and `kits/streets`: the GLB files of each kit with its `Textures`
    folder.
+3. `kits/factory`, `kits/people`, `kits/train`, `kits/suburb`, `kits/streets`, `kits/minigolf` and `kits/castle`: the GLB files
+   of each kit with its `Textures` folder.
 4. `kits/furniture`: the Furniture Kit has no color strip, so put its GLB files in `kits/furniture-raw` and run
    `tools/figs/toys/furniture.py`, which says how, to write them here with one.
 
