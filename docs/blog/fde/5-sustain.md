@@ -2,6 +2,7 @@
 description: "Stage five of an FDE engagement: roll the agent out, reduce human review on evidence, define rollback triggers, hand over ownership, monitor, handle incidents, upgrade models and retire. Includes sample-size formulas and a runnable lab."
 date: "2026-12-23"
 language: "en"
+hero: sampling
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
