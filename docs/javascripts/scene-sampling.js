@@ -26,7 +26,7 @@ export async function mount(root) {
   const [outP, outC, readOut, outOut] = ["[data-p]", "[data-c]", "[data-read]", "[data-out]"].map((q) => root.querySelector(q));
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 30], at: [-0.1, 0.75, 0.1], wide: 10.6 } : { from: [10, 36], at: [0, 0.8, 0.1], wide: 8.8 },
     { cast: ["/assets/toys/kv.glb", "/assets/toys/sampling.glb", "/assets/toys/sampling-flag.glb", "/assets/toys/sample-slips.glb", "/assets/toys/worker.glb"], reach: 8 });
-  const layout = () => world.canvas.clientWidth > 600 ? { left: -3.8, right: 3.4, station: -0.5, pile: [2.2, 1.6] } : { left: -2.7, right: 2.5, station: -0.5, pile: [1.1, 1.55] };
+  const layout = () => world.canvas.clientWidth > 600 ? { left: -3.8, right: 3.4, station: -0.5, pile: [2.2, 1.35] } : { left: -2.7, right: 2.5, station: -0.5, pile: [1.1, 1.3] };
   const source = world.put("source", [0, 0, 0], { tap: "system" }), exit = world.put("source"), hopper = world.put("bin"), limitFlag = world.put("flag");
   const belt = world.many("belt", 20), slips = world.many("slip", 40), read = world.many("slip-alt", 40), wrong = world.many("slip-wrong", 130), ink = world.many("ink", 130);
   const person = world.actor("worker", [0, 0, 0], { scale: 1.95, tap: "reviewer" });
@@ -95,7 +95,7 @@ export async function mount(root) {
     name("caught", "caught", l.station + 1.6, -1.25);
     name("exit", "gets out", l.right + 0.45, 0);
     limitFlag.position.set(l.pile[0] - 0.48, 0, l.pile[1]); limitFlag.scale.setScalar(FLAG);
-    world.say("pile", `wrong, gets out<br><small>${Math.round(pile)} of 1,000, limit ${Math.round(limit)}</small>`, [l.pile[0] + Math.floor((Math.ceil(pile - 0.01) - 1) / COLUMN) * 0.3, 0, l.pile[1] + 0.4], over ? "toy__late toy__below" : "toy__below");
+    world.say("pile", `wrong, gets out<br><small>${Math.round(pile)} of 1,000, limit ${Math.round(limit)}</small>`, [l.pile[0] + 0.3, 0, l.pile[1] + 0.65], over ? "toy__late toy__below" : "toy__below");
   }
 
   const words = () => {
