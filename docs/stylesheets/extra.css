@@ -170,7 +170,7 @@
    their own quiet reading surface and remain scrollable on narrow screens. */
 .md-typeset .arithmatex { max-width: 100%; }
 /* Flex keeps the formula on the line of the text; an inline-block that scrolls would sit on its lower edge. */
-.md-typeset span.arithmatex { display: inline-flex; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; }
+.md-typeset span.arithmatex { display: inline-flex; margin-bottom: -.3em; padding-bottom: .3em; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; }
 /* MathJax's hidden copy for screen readers is a little wider than the formula and would make every one scroll. */
 .md-typeset mjx-assistive-mml { max-width: 100%; }
 .md-typeset div.arithmatex {
