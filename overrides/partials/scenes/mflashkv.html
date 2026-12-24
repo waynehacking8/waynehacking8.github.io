@@ -1,8 +1,9 @@
 {# Opening picture of the MFlashKV post (front matter `hero: mflashkv`), drawn by javascripts/scene-mflashkv.js. #}
-<figure class="scene scene--mflashkv" data-scene="/javascripts/scene-mflashkv.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-mflashkv.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 260" font-size="14" role="img" aria-label="A timeline of three model layers. A side lane picks the KV blocks, an SSD lane reads them, and the GPU waits wherever the read is not over when attention of the third layer should start."></svg>
+    <div class="toy" role="img" aria-label="A GPU walks through three layers. On the footpath in front, a courier brings KV blocks along a footpath from an SSD pool to the third layer, at the same speed, so the path's length is the time the read takes. The layer where the pick is made is named under that layer's name."></div>
     <div class="scene__try">
+      <dl><div><dt>GPU waits</dt> <dd data-waits>600 µs</dd></div> <div><dt data-span>One layer</dt> <dd>812 µs</dd></div></dl>
       <label>The read takes <b data-size>600 µs</b><input type="range" min="50" max="1100" step="10" value="600"></label>
       <button type="button" data-lead="0" aria-pressed="true">Pick at ℓ</button>
       <button type="button" data-lead="1" aria-pressed="false">At ℓ−1</button>
@@ -17,7 +18,7 @@
       <li><p class="scene__title">One layer early is a guess</p><p>Janus guesses at layer ℓ−1, then picks again at ℓ and fetches what it missed: 12.4% of the true picks in the median layer.</p></li>
       <li><p class="scene__title">Two layers early, trained for it</p><p>MFlashKV picks from layer ℓ−2 and keeps that pick. The read hides behind layer ℓ−1, about 812&nbsp;µs of work that runs anyway.</p></li>
       <li><p class="scene__title">The GPU has to walk away</p><p>A thread that polls until its read lands holds the GPU all along. MFlashKV sends in one kernel and collects in another, just before attention.</p></li>
-      <li><p class="scene__title">Hidden until it outgrows a layer</p><p>16 remote reads in a row take 802.1&nbsp;µs, nearly a layer. 64 in one batch take 137.0&nbsp;µs. Whatever passes the layer is waiting again.</p></li>
+      <li><p class="scene__title">Hidden until it outgrows a layer</p><p>16 remote reads in a row take 802.1&nbsp;µs, 64 in one batch 137.0&nbsp;µs. Past one layer the GPU waits again.</p></li>
     </ol>
   </div>
   <div class="scene__steps">
@@ -25,5 +26,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 5</output>
   </div>
-  <figcaption>Pull the end of the read, or choose when the pick is made. A layer takes 812&nbsp;µs, and the read time is yours to set. The widths of the pick, of the second pass and of the fix reads are schematic.<span class="pb-cap-src">Image source: drawn by me after Figures 2 and 8 of the MFlashKV paper.</span></figcaption>
+  <figcaption>Drag the SSD pool to set the read time, tap a layer to pick there, tap the GPU to make it poll. A layer takes 812&nbsp;µs. The pick, the second pick and the fix reads are drawn at schematic lengths.<span class="pb-cap-src">Image source: drawn by me after Figures 2 and 8 of the MFlashKV paper, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

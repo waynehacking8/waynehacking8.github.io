@@ -100,10 +100,10 @@ const tab = (page) => {
       const goal = () => page.evaluate(() => document.querySelector(".scene .goal").getAttribute("d")), before = await goal();
       await pull("3", 60, 60); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
     } },
-    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess ℓ", "Waits for a second pick and fix reads"], ["GPU never waits", "window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
+    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess ℓ", "fix reads", "GPU waits for the fix"], ["GPU waits never", "Window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
       await slide(1100); let s = await state(); check("mflashkv: a long read shows as waiting", s.words.includes("GPU waits 1100 µs"), s.words);
       await page.click(".scene [data-lead='2']", { label: "pick two layers early" }); await settled(); s = await state(); check("mflashkv: two layers early hides one layer of it", s.words.includes("GPU waits 288 µs") && s.on[0] === 4, s.words);
-      await pull("read", -200, 0); s = await state(); check("mflashkv: pulling the read shorter ends the wait", s.words.includes("GPU never waits") && s.on[0] === 2, s.words);
+      await pull("read", 260, 0); s = await state(); check("mflashkv: dragging the shelf nearer ends the wait", s.words.includes("GPU waits never") && s.on[0] === 2, s.words);
     } },
     { post: "inkling-975b-architecture", steps: 5, has: [["Seen, global", "100%"], ["Seen in 4 hops", "10%"], ["Out of sight", "10%"], ["Seen, global", "25%"], ["17.5%"]], async own() {
       const tap = async (i) => { const at = await page.evaluate((i) => { const root = document.querySelector(".scene"); root.querySelector(".toy").scrollIntoView({ block: "center" }); const { world } = root.toy, o = world.scene.children.find((o) => o.userData.tap === `layer${i}`), a = world.spot([o.position.x, 0.2, o.position.z]), c = world.canvas.getBoundingClientRect(); return [c.x + a[0] * c.width, c.y + a[1] * c.height]; }, i); await page.mouse.click(...at); await settled(); };
@@ -113,7 +113,7 @@ const tab = (page) => {
       await tap(2);
       await pull("fact", 150, 0); s = await state(); check("inkling: pulling the fact closer brings it into reach", /Seen in [1-6] hops/.test(s.words), s.words);
     } },
-    { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
+    { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
     { post: "kimi-k3-architecture", steps: 4, has: [["1,000,000", "reads 999,999"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {
