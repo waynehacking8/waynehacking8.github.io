@@ -3,6 +3,7 @@ description: "From naive GEMM to shared-memory tiling and WMMA and comparisons a
 date: "2026-05-31"
 updated: "2026-07-21"
 language: "en"
+hero: gemm
 image: "https://wayne.is-a.dev/assets/blog/wmma-tile.webp"
 tags:
   - CUDA
@@ -12,12 +13,12 @@ tags:
 
 # From Naive GEMM to WMMA: Where Each CUDA Kernel Stalls
 
+A GEMM (general matrix multiply) kernel can be correct and still run far below the GPU's peak, and the limit changes with each optimization step. GEMM sits underneath the linear layers and attention projections in an LLM, so the limit matters. This post follows one GEMM through three implementations: one output element per thread, shared-memory tiling, and WMMA at the level of a warp (32 threads executing together). It names where each version stalls and says how to compare each with cuBLAS (NVIDIA's GPU matrix library) on the same GPU.
+
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="eager" decoding="async">
+  <img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="lazy" decoding="async">
   <figcaption><strong>Figure 1.</strong> WMMA warp-level tile structure. One warp's tile splits into several A, B and accumulator fragments (the 4×2 grid on the right), and each matrix-multiply-accumulate works on one set of fragments.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">NVIDIA Developer</a>.</span></figcaption>
 </figure>
-
-A GEMM (general matrix multiply) kernel can be correct and still run far below the GPU's peak, and the limit changes with each optimization step. GEMM sits underneath the linear layers and attention projections in an LLM, so the limit matters. This post follows one GEMM through three implementations: one output element per thread, shared-memory tiling, and WMMA at the level of a warp (32 threads executing together). It names where each version stalls and says how to compare each with cuBLAS (NVIDIA's GPU matrix library) on the same GPU.
 
 ## GEMM in a transformer forward pass
 

@@ -3,6 +3,7 @@ description: "A walkthrough of the Kimi K3 2.8T architecture: KDA hybrid linear 
 date: "2026-07-20"
 updated: "2026-12-15"
 language: "en"
+hero: kimi
 image: "https://wayne.is-a.dev/assets/blog/kimi-k3-cover.webp"
 tags:
   - Architecture
@@ -11,11 +12,6 @@ tags:
 ---
 
 # Kimi K3 2.8T: KDA, AttnRes and a 16-of-896 MoE
-
-<figure class="pb-article-hero">
-  <img src="/assets/blog/kimi-k3-cover.webp" alt="Official Moonshot AI key visual for Kimi K3" loading="eager" decoding="async">
-  <figcaption>Official platform key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://www.kimi.com/blog/kimi-k3">Source: Moonshot AI</a></span></figcaption>
-</figure>
 
 Full attention gets expensive as sequences grow, and signals pass poorly through very deep networks. Moonshot AI has released the **Kimi K3** API: 2.8T total parameters, native vision and 1M-token context, aimed at long-horizon coding, knowledge work and reasoning. It hands the problem of very long sequences to **Kimi Delta Attention (KDA)** and the problem of very deep networks to **Attention Residuals (AttnRes)**.[^k3-overview]
 
@@ -26,6 +22,11 @@ This post covers what the lab has published about the architecture: KDA, AttnRes
 
 !!! note "Update (2026-12-15)"
     The Kimi K3 Quickstart now says "The full model weights have been released." It also still says "More details on architecture, training, and evaluation will be published with the Kimi K3 technical report." The sections below keep their 2026-07-20 status. The launch post adds that K3 applies quantization-aware training (training for low precision) from the SFT (supervised fine-tuning) stage onward, using MXFP4 weights with MXFP8 activations (low-bit floats, one scale per block).[^k3-overview] [^k3-quickstart]
+
+<figure class="pb-article-hero">
+  <img src="/assets/blog/kimi-k3-cover.webp" alt="Official Moonshot AI key visual for Kimi K3" loading="lazy" decoding="async">
+  <figcaption>Official platform key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://www.kimi.com/blog/kimi-k3">Source: Moonshot AI</a></span></figcaption>
+</figure>
 
 ## Architecture at a glance
 

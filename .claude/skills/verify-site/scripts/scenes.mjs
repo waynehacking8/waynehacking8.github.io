@@ -65,6 +65,14 @@ const SCENES = [
   { post: "pp-intro", steps: 4, has: [["4 loads", "128 bytes moved, 128 used"], ["5 loads", "160 bytes moved, 128 used"], ["8 loads", "256 bytes moved, 128 used"], ["32 loads", "1,024 bytes moved, 128 used"]], async own() {
     await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
   } },
+  { post: "kimi-k3-architecture", steps: 4, has: [["Token 1,000,000 reads 999,999 others"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {
+    await next(); await pull("0", -400, 0); let s = await state(); check("kimi: pulling a channel back keeps the word in it", s.words.includes("still in 1 of 4") && s.on[0] === 3, s.words);
+    await slide(3); s = await state(); check("kimi: reading less stops before the marked word", s.words.includes("not read yet"), s.words);
+  } },
+  { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
+    await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
+    await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
+  } },
 ];
 
 // Less motion shows the end picture of each step at once, so every step can be read without waiting.

@@ -1,0 +1,23 @@
+{# Opening picture of the CUDA GEMM post (front matter `hero: gemm`), drawn by javascripts/scene-gemm.js. #}
+<figure class="scene scene--gemm" data-scene="/javascripts/scene-gemm.js">
+  <div class="scene__stage">
+    <svg viewBox="0 0 400 298" font-size="14.5" role="img" aria-label="Three matrices: A on the left of C and B above it. A block of threads fills one tile of C, and every value of A and B darkens each time it is fetched from memory."></svg>
+    <div class="scene__try">
+      <label>Tile side <b data-size>1 × 1</b><input type="range" min="0" max="4" step="1" value="0"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Why is a correct matrix multiply so slow?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Every thread fetches for itself</p><p>One thread computes one element of C. It reads a whole row of A and column of B from DRAM, and its neighbour reads that row again.</p></li>
+      <li><p class="scene__title">Share a tile, reuse it</p><p>A block of threads loads a tile of A and B into shared memory on the chip. They all use it, so far fewer trips go to DRAM.</p></li>
+      <li><p class="scene__title">A Tensor Core takes 16 at a time</p><p>With WMMA, a warp of 32 threads loads fragments of A and B. One instruction does 16×16×16 multiply-adds on them.</p></li>
+    </ol>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 3</output>
+  </div>
+  <figcaption>Drag the corner of the tile, or use the slider. A toy with 32 × 32 matrices that counts loads as the kernel asks for them, without hardware caches. It shows memory traffic only, no speed.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+</figure>
