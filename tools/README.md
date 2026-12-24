@@ -58,8 +58,6 @@ python -m fontTools.subset full.ttf --text='邱偉誠' --flavor=woff2 \
 python -c "import base64;print(base64.b64encode(open('name-cjk.woff2','rb').read()).decode())"
 ```
 
-Then bump `extra_css`'s `?v=` in `mkdocs.yml`.
-
 ## Two things worth knowing before swapping the face
 
 **Simplified fonts are a trap, in two different ways.** Ma Shan Zheng, Zhi Mang

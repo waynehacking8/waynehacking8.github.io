@@ -246,8 +246,8 @@
   function initPeaks() {
     var drawings = document.querySelectorAll(":is(.pb-peak, .pb-night, .pb-open) > picture > img");
     if (!drawings.length || matchMedia("(forced-colors: active)").matches) return;
-    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches, signal = leavePage.signal;
-    import("/javascripts/peaks.js?v=20261224.4").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal, calm); })
+    var signal = leavePage.signal;
+    import("/javascripts/peaks.js").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal); })
       .catch(function (error) { console.warn(error); });
   }
 

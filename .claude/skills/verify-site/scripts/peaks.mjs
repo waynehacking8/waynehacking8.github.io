@@ -1,5 +1,5 @@
-// The drawings of Yushan sway by themselves, turn all the way round under a finger or the mouse, let the
-// page scroll, come back after the graphics memory is lost, and leave nothing behind after a page change. Run through drive.sh (it fills __BASE__ and __OUT__).
+// The drawings of Yushan turn by themselves at the standard speed, stop for the button and for readers who want less motion,
+// turn under a finger or the mouse, let the page scroll, come back after the graphics memory is lost, and leave nothing behind after a page change. Run through drive.sh (it fills __BASE__ and __OUT__).
 // Prints one JSON line: { pass, checks: [{ name, ok, detail }] }.
 const BASE = "__BASE__";
 const OUT = "__OUT__";
@@ -37,6 +37,18 @@ const watch = (selector) => page.evaluate(async (selector) => {
   const box = canvas.getBoundingClientRect(), img = canvas.parentElement.querySelector("picture img").getBoundingClientRect();
   return { canvas: true, moved, fps, offered, over: Math.abs(box.x - img.x) + Math.abs(box.y - img.y) + Math.abs(box.width - img.width) + Math.abs(box.height - img.height), wide: document.documentElement.scrollWidth - innerWidth };
 }, selector);
+// What the script says about itself, twice, ms apart: its states() is the same module the page runs.
+const states = (ms = 1500) => page.evaluate(async (ms) => {
+  const find = () => performance.getEntriesByType("resource").find((e) => /javascripts\/peaks\.js/.test(e.name))?.name;
+  for (let i = 0; i < 80 && !(find() && document.querySelector(":is(.pb-peak, .pb-open) > canvas")); i++) await new Promise((r) => setTimeout(r, 100));
+  const { states } = await import(find()), a = states()[0], from = performance.now();
+  await new Promise((r) => setTimeout(r, ms));
+  const b = states()[0];
+  return { state: b?.state, turned: +(b?.angle - a?.angle).toFixed(2), perSecond: +((b?.angle - a?.angle) / (performance.now() - from) * 1000).toFixed(2), drawn: b?.draws - a?.draws, restored: b?.restored,
+    canvases: document.querySelectorAll(":is(.pb-peak, .pb-open) > canvas").length, shown: !!document.querySelector(":is(.pb-peak, .pb-open) > canvas:not([hidden])"),
+    button: document.querySelector(".pb-turn")?.getAttribute("aria-label") };
+}, ms);
+const press = () => page.evaluate(() => document.querySelector(".pb-turn").click());
 const at = (scene) => page.evaluate((scene) => {
   const el = document.querySelector(scene); el.scrollIntoView({ block: "center", behavior: "instant" });
   const box = el.getBoundingClientRect(); return { x: Math.round(box.x + box.width * .7), y: Math.round(box.y + box.height * .6) };
@@ -66,15 +78,50 @@ for (const [w, h] of [[1470, 830], [390, 800]]) {
   for (const path of ["/", "/experiences/", "/patches/", "/blog/", "/404.html"]) {
     await open(path);
     const s = await watch(":is(.pb-peak, .pb-open) > canvas");
-    check(`${w}px ${path} sways by itself`, good(s), s);
+    check(`${w}px ${path} turns by itself`, good(s), s);
     await page.screenshot({ path: `${OUT}/${w}${path.replace(/\W/g, "-")}.png` });
   }
   await open("/");
   await page.evaluate(() => document.querySelector(".pb-night").scrollIntoView({ block: "center" }));
   const night = await watch(".pb-night > canvas");
-  check(`${w}px night drawing sways`, good(night), night);
+  check(`${w}px night drawing turns`, good(night), night);
   await page.screenshot({ path: `${OUT}/${w}-night.png` });
 }
+
+// The standard of a turntable: model-viewer turns 180/32 = 5.6 degrees a second and waits 3 s after a drag.
+await size(390, 800); await open("/");
+let s = await states(3000);
+check("turns at the standard speed", s.state === "turning" && s.perSecond > 4.8 && s.perSecond < 6.2, s);
+const spot = await page.evaluate(() => {
+  const b = document.querySelector(".pb-peak > .pb-turn"), box = b.getBoundingClientRect(); b.scrollIntoView({ block: "center" });
+  const now = b.getBoundingClientRect(), links = [...document.querySelectorAll(".pb-peak a, .pb-night a")].map((a) => a.getBoundingClientRect());
+  return { width: box.width, height: box.height, all: document.querySelectorAll(".pb-turn").length, x: now.x + now.width / 2, y: now.y + now.height / 2,
+    onTop: document.elementFromPoint(now.x + now.width / 2, now.y + now.height / 2) === b, over: links.some((l) => l.right > now.left && l.left < now.right && l.bottom > now.top && l.top < now.bottom), wide: document.documentElement.scrollWidth - innerWidth };
+});
+check("the button is 44 px wide and high and covers nothing", spot.width >= 44 && spot.height >= 44 && spot.onTop && !spot.over && spot.wide <= 0, spot);
+for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, spot.x, spot.y);
+await wait(1500); s = await states();
+check("the button stops it, and no frame is drawn", s.state === "paused" && !s.turned && !s.drawn && /^Turn/.test(s.button), s);
+await press(); await wait(500); s = await states();
+check("the button starts it again", s.state === "turning" && s.turned > 3 && /^Pause/.test(s.button), s);
+
+// The system setting, before and while the page is open, and a reader who presses play all the same.
+await motion("reduce");
+await open("/"); s = await states();
+check("stands still for readers who ask for less motion", s.state === "paused" && !s.turned && !s.drawn && s.shown && /^Turn/.test(s.button), s);
+await press(); await wait(500); s = await states();
+check("the button moves it for them too", s.state === "turning" && s.turned > 3, s);
+await open("/"); await states(300); await motion(""); await wait(500); s = await states();
+check("starts when the setting goes off, without a reload", s.state === "turning" && s.turned > 3, s);
+await open("/"); await states(300); await motion("reduce"); await wait(1500); s = await states();
+check("stops when the setting goes on, without a reload", s.state === "paused" && !s.turned, s);
+await motion("");
+
+await open("/");
+const hold = await at(".pb-peak"); await states(300);
+await mouse("mousePressed", hold.x, hold.y); await mouse("mouseMoved", hold.x - 40, hold.y); await wait(200); await mouse("mouseReleased", hold.x - 40, hold.y);
+await wait(700); const rest = await states(1200); await wait(3500); s = await states();
+check("rests 3 s after a drag, then goes on", rest.state === "resting" && !rest.turned && s.state === "turning" && s.turned > 3, { rest, then: s });
 
 await size(1470, 830);
 const clicks = [];
@@ -116,9 +163,6 @@ const ink = sides.map((s) => s ? s.filter((v) => v < 200).length : -1), steps = 
 check("the mouse turns it all the way round", steps.every((n) => n > 1000) && ink.every((n) => n > 1500 && n < 14000), { steps, ink });
 check("a whole turn ends at the first picture", differ(sides[0], sides[12]) >= 0 && differ(sides[0], sides[12]) < 1000, differ(sides[0], sides[12]));
 
-await size(390, 800); await open("/"); await wait(2500);
-const calm = await watch(".pb-peak > canvas");
-check("sways by itself on a phone that asks for reduced motion", good(calm), calm);
 await motion("");
 
 await size(390, 800);
@@ -139,29 +183,39 @@ const scrolled = await page.evaluate(() => scrollY);
 check("a finger moving up scrolls the page", scrolled > 100, scrolled);
 await page.cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
 
-await open("/"); await wait(1500);
-await page.evaluate(() => { const c = document.querySelector(".pb-peak > canvas"); c.dataset.old = "1"; c.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext(); });
-await wait(1500);
+// The graphics memory goes: the browser may give it back (same canvas) or never (a new one after 3 s). The <img> shows meanwhile.
+const lose = (back) => page.evaluate((back) => {
+  const c = document.querySelector(".pb-peak > canvas"), gl = c.getContext("webgl2"), x = gl.getExtension("WEBGL_lose_context");
+  c.dataset.old = "1"; x.loseContext(); if (back) setTimeout(() => x.restoreContext(), 600);
+}, back);
+await open("/"); await states(300); await lose(true); await wait(300);
+const gone = await states(100); await wait(1500);
+const kept = await watch(".pb-peak > canvas[data-old]"), given = await states();
+check("goes on in the same canvas when the graphics memory comes back", gone.state === "lost" && !gone.shown && good(kept) && given.restored === 1, { gone, kept, given });
+await lose(false); await wait(5000);
 const back = await watch(".pb-peak > canvas:not([data-old])");
-check("comes back after the graphics memory is lost", good(back), back);
-// Back and forth between tabs, with a finger left on the drawing, and with the graphics memory taken away each time.
-await open("/"); await keep();
+check("gets a new canvas when it does not come back", good(back) && (await states(100)).canvases === 1, back);
+// Back and forth between tabs, with a finger left on the drawing, and with the graphics memory taken away on every second one.
+await open("/"); await states(300);
 const tabs = await page.evaluate(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), all = () => document.querySelectorAll(".pb-peak > canvas");
   const hide = (hidden) => { Object.defineProperty(document, "hidden", { value: hidden, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); };
   let most = 0, bare = 0;
   for (let i = 0; i < 12; i++) {
-    const canvas = all()[0];
+    const canvas = all()[0], x = canvas?.getContext("webgl2").getExtension("WEBGL_lose_context");
     canvas?.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, clientX: 100 }));
     hide(true); await wait(50);
-    if (i % 2) canvas?.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext();
-    await wait(50); hide(false); await wait(700);
-    most = Math.max(most, all().length); if (!all().length) bare++;
+    if (i % 2) x?.loseContext();
+    await wait(50); hide(false); await wait(50);
+    if (i % 2) x?.restoreContext();
+    await wait(600);
+    most = Math.max(most, all().length); if (!all().length || all()[0].hidden) bare++;
   }
   return { most, bare };
 });
-const again = await watch(".pb-peak > canvas");
-check("moves after twelve changes of the browser tab", good(again) && tabs.most === 1 && !tabs.bare, { ...tabs, ...again });
+await wait(3500);
+const again = await watch(".pb-peak > canvas"); s = await states();
+check("turns after twelve changes of the browser tab", good(again) && tabs.most === 1 && !tabs.bare && s.state === "turning", { ...tabs, ...again, ...s });
 
 // How the size follows the device, on a clock of our own: a window in the background gives busy frames no true time.
 // Each stage is [frames, ms a full-size frame takes, ms the screen waits at least].
@@ -207,6 +261,6 @@ for (const path of ["/experiences/", "/blog/", "/"]) {
   const s = await watch(":is(.pb-peak, .pb-open) > canvas");
   trail.push({ path, ...s, ...await page.evaluate(() => ({ soft: document.documentElement.dataset.kept === "1", twice: !!document.querySelector("canvas ~ canvas") })) });
 }
-check("sways after each page change, without a reload", trail.every((s) => good(s) && s.soft && !s.twice), trail);
+check("turns after each page change, without a reload", trail.every((s) => good(s) && s.soft && !s.twice), trail);
 
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));

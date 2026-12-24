@@ -67,17 +67,13 @@ theme:
       primary: custom
       accent: custom
 
-# bump ?v= on every extra.css change — GitHub Pages caches assets for
-# 10 minutes and browsers honor it, so an unversioned URL shows stale CSS
+# hooks/versions.py puts ?v=<hash of the file> on every script and stylesheet of the site: browsers keep them for 10 minutes
 extra_css:
   - https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:ital,wght@0,400;0,600;0,700;1,400&display=swap
-  - stylesheets/extra.css?v=20261224.1
+  - stylesheets/extra.css
 
-# same 10-minute GitHub Pages cache applies to JS — bump this ?v= on every
-# pb-filter.js change, exactly as for extra.css above. Without it a shipped
-# behaviour fix silently keeps running the old script in visitors' browsers.
 extra_javascript:
-  - javascripts/pb-filter.js?v=20261224.4
+  - javascripts/pb-filter.js
 
 extra:
   analytics:
@@ -129,5 +125,6 @@ hooks:
   - hooks/latest.py
   - hooks/patches.py
   - hooks/sitemap.py
+  - hooks/versions.py
 
 copyright: "&copy; 2025 to 2026 Wayne Chiu"

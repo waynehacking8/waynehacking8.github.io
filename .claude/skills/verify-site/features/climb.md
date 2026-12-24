@@ -25,4 +25,4 @@ Look at `climb-less-motion.png` and `climb-no-script.png`, and at captures of th
 - A line that is off keeps its last inline opacity; only `.is-on` says whether it shows.
 - After a change to the scene, capture the whole map again for `docs/assets/climb/still.webp`
   (window 1200x876) and `still.phone.webp` (390x700, rows 62 to 402), at 2x or 3x, with the page parts and browser extensions hidden, and match its paper to the page (#faf1dc).
-- Bump `?v=` of climb.js in the partial with every change to it.
+- `hooks/versions.py` gives climb.js its `?v=`; none is written by hand.

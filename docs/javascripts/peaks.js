@@ -1,7 +1,12 @@
 /* The pencil drawings of Yushan turn: the real ground (yushan-terrain.webp and yushan-slope.webp, tools/figs/yushan/terrain.py) drawn
-   in WebGL the way tools/figs/yushan/render.py and draw.py made the pictures. It sways by itself and a
-   sideways drag turns it all the way round. The <img> stays underneath for readers without WebGL 2. */
-const SWAY = 7, PERIOD = 14000, CALM = 20000;  // degrees to each side; ms there and back, and with reduced motion
+   in WebGL the way tools/figs/yushan/render.py and draw.py made the pictures. It turns by itself like a turntable and a
+   sideways drag turns it too. The <img> stays underneath for readers without WebGL 2 and while the graphics memory is gone.
+   Every number of the motion is in this block; the standard behind each one and its check are in
+   .claude/skills/verify-site/features/peaks.md. */
+const TURNTABLE = 180 / 32 / 1000;  // degrees a ms, one turn in 64 s
+const REST = 3000;               // ms it waits after a drag before it goes on
+const EASE = 350;                // ms in which a change of speed is two thirds done
+const RESCUE = 3000, RESCUES = 3;  // ms for the browser to give the graphics memory back, then a new canvas, so many times
 const FRAME = 16;                // ms between frames; a 120 Hz screen gets every second one
 const SIZES = [1, 0.75, 0.5];    // how fine it is drawn; a device that cannot keep up gets the next one
 const TURN = 130;                // degrees for a drag as wide as the window, 0.22 a pixel at least
@@ -255,118 +260,148 @@ function pacer(pose, paint) {
   };
 }
 
-// ?peaks in the address prints the state of the loop over the drawing: a phone has no console to look at.
-function readout(canvas, state) {
-  const box = document.createElement("pre"), from = performance.now(); let frames = 0, errors = "";
-  box.style.cssText = "position:absolute;left:0;bottom:0;margin:0;padding:6px;font:12px/1.4 monospace;color:#000;background:#fffd;z-index:9;pointer-events:none;white-space:pre-wrap";
-  const note = (e) => { errors = String(e.message || e.reason).slice(0, 120); };
-  addEventListener("error", note); addEventListener("unhandledrejection", note);
-  const count = () => { frames++; requestAnimationFrame(count); }; requestAnimationFrame(count);
-  let last = 0;
-  const timer = setInterval(() => {
-    if (!canvas.isConnected && box.isConnected) { clearInterval(timer); box.remove(); return; }
-    if (canvas.isConnected && !box.isConnected) canvas.after(box);
-    const gl = canvas.getContext("webgl2");
-    box.textContent = Object.entries({ script: import.meta.url.split("=")[1], after: Math.round((performance.now() - from) / 1000) + " s", screen: frames - last + " frames/s", ...state(),
-      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, hidden: document.hidden, lost: gl.isContextLost(), gl: gl.getError(), errors }).map(([k, v]) => `${k}: ${v}`).join("\n");
-    last = frames;
-  }, 1000);
+// It moves unless the reader asked the system for less motion. The button beats that, for all drawings, until a reload.
+const reduce = matchMedia("(prefers-reduced-motion: reduce)"), motion = new EventTarget();
+let chosen = null;
+const playing = () => chosen ?? !reduce.matches;
+const changed = () => motion.dispatchEvent(new Event("change"));
+reduce.addEventListener("change", changed);
+
+function button(scene, signal) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "pb-turn";
+  const label = () => { b.dataset.state = playing() ? "playing" : "paused"; b.setAttribute("aria-label", playing() ? "Pause the turning mountain" : "Turn the mountain"); };
+  b.addEventListener("click", () => { chosen = !playing(); changed(); });
+  motion.addEventListener("change", label, { signal });
+  label(); scene.append(b);
 }
 
-/* pose outlives one canvas: the angle, the time of the sway and the size. shown() runs when the first frame is in the page. */
-async function turn(img, calm, signal, pose, shown, lost) {
+// What every drawing on the page is doing, for the checks and for ?peaks.
+const live = new Set();
+export const states = () => [...live].map((state) => state());
+
+// ?peaks in the address prints the states over the drawing: a phone has no console to look at.
+function readout(scene, signal) {
+  const box = document.createElement("pre"); let frames = 0, error = "";
+  box.style.cssText = "position:absolute;left:0;bottom:0;margin:0;padding:6px;font:12px/1.4 monospace;color:#000;background:#fffd;z-index:9;pointer-events:none;white-space:pre-wrap";
+  for (const type of ["error", "unhandledrejection"]) addEventListener(type, (e) => { error = String(e.message || e.reason).slice(0, 120); }, { signal });
+  const count = () => { frames++; if (!signal.aborted) requestAnimationFrame(count); }; count();
+  const timer = setInterval(() => {
+    const page = { script: import.meta.url.split("=")[1], screen: frames + " frames/s", reduce: reduce.matches, chosen, error };
+    box.textContent = [page, ...states()].map((part) => Object.entries(part).map(([k, v]) => `${k}: ${v}`).join("\n")).join("\n\n");
+    frames = 0;
+  }, 1000);
+  signal.addEventListener("abort", () => clearInterval(timer));
+  scene.append(box);
+}
+
+/* pose outlives one canvas: angle, speed, ms since the last touch, size. shown() runs at every first frame of a canvas,
+   again() asks for a new canvas when the browser does not give the graphics memory back. */
+async function turn(img, signal, pose, shown, again) {
   const [, side, day] = img.currentSrc.match(/yushan-([a-z]+)(-day)?(?:\.phone)?\.webp/) || [], cut = CUTS[img.naturalHeight];
   if (!SIDES[side] || !cut) return;
   const [terrain, slopes] = await ground(img.currentSrc);
   if (signal.aborted) return;
-  const canvas = document.createElement("canvas");
-  canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+  const canvas = document.createElement("canvas"), [home, height] = SIDES[side];
   canvas.setAttribute("aria-hidden", "true");
-  const [home, height] = SIDES[side];
-  const paint = painter(canvas, terrain, slopes, { height, cut, night: side === "north" && !day, cloud: side === "northwest" });
-  if (!paint) return;
   pose.azimuth ??= home;
-  const pace = pacer(pose, paint);
+  let paint, pace, before = 0, frame = 0, seen = false, held = null, drawn = null, drew = false, lost = false, timer = 0, draws = 0, restored = 0;
+  const build = () => {
+    canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+    paint = painter(canvas, terrain, slopes, { height, cut, night: side === "north" && !day, cloud: side === "northwest" });
+    if (paint) pace = pacer(pose, paint);
+    drawn = null;
+    return paint;
+  };
+  if (!build()) return;
 
-  let before = 0, frame = 0, seen = false, speed = 0, held = null, drawn = null, drew = false;
-  const sway = () => { const t = Math.min(pose.time / 2500, 1); return SWAY * t * t * (3 - 2 * t) * Math.sin(pose.time / (calm ? CALM : PERIOD) * 2 * Math.PI); };
-  const wake = () => { if (seen && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
-  let ticks = 0, draws = 0;
-  if (new URLSearchParams(location.search).has("peaks")) readout(canvas, () => ({ ticks, draws, time: Math.round(pose.time), angle: (pose.azimuth + sway()).toFixed(2), speed, held: !!held, seen, size: canvas.width }));
+  const wake = () => { if (seen && !lost && !frame) { before = 0; frame = requestAnimationFrame(tick); } };
+  const sleep = () => { cancelAnimationFrame(frame); frame = 0; };
   function tick(now) {
-    ticks++;
     frame = requestAnimationFrame(tick);
-    const passed = Math.min(now - (before || now - FRAME), 60), free = !held && Math.abs(speed) < 0.002;
+    const passed = Math.min(now - (before || now - FRAME), 100);
     if (passed < FRAME - 6) return;
     if (before && drew && pace(now - before)) drawn = null;
     before = now;
     if (!held) {
-      pose.azimuth += speed * passed; speed *= Math.exp(-passed / 350);
-      if (free) { speed = 0; pose.time += passed; }  // stands still while the drawing is off screen
+      pose.rested += passed;
+      const goal = playing() && pose.rested > REST ? TURNTABLE : 0;
+      pose.speed = goal + (pose.speed - goal) * Math.exp(-passed / EASE);
+      if (!goal && Math.abs(pose.speed) < 0.0005) pose.speed = 0;
+      pose.azimuth += pose.speed * passed;
     }
-    const at = pose.azimuth + sway();
-    drew = at !== drawn;
-    if (drew) { paint.draw(drawn = at); draws++; }
-    if (!canvas.isConnected) {
-      img.closest("picture").after(canvas);
-      if (!shown() && !calm) canvas.animate({ opacity: [0, 1] }, 500);
-    }
-    if (!seen) { cancelAnimationFrame(frame); frame = 0; }
+    drew = pose.azimuth !== drawn;
+    if (drew) { paint.draw(drawn = pose.azimuth); draws++; }
+    if (!canvas.isConnected) { img.closest("picture").after(canvas); shown(canvas); }
+    canvas.hidden = false;
+    if (!seen || !held && !pose.speed && !playing()) sleep();
   }
   const watch = new IntersectionObserver((entries) => { seen = entries.at(-1).isIntersecting; wake(); });
   watch.observe(img);
 
+  const on = (target, types, f) => types.split(" ").forEach((type) => target.addEventListener(type, f, { signal }));
   const release = (e) => {
-    if (held?.id !== e.pointerId) return;
-    if (calm || e.type === "pointercancel" || e.timeStamp - held.at > 80) speed = 0;
+    if (!held || held.id !== e.pointerId) return;
+    if (reduce.matches || e.type === "pointercancel" || e.timeStamp - held.at > 80) pose.speed = 0;
     held = null; wake();
   };
-  canvas.addEventListener("pointerdown", (e) => {
+  on(canvas, "pointerdown", (e) => {
     if (held || e.button) return;
-    pose.azimuth += sway(); pose.time = 0; speed = 0;
+    pose.speed = pose.rested = 0;
     held = { id: e.pointerId, x: e.clientX, at: e.timeStamp };
     canvas.setPointerCapture(e.pointerId);
     wake();
   });
-  canvas.addEventListener("pointermove", (e) => {
-    if (held?.id !== e.pointerId) return;
+  on(canvas, "pointermove", (e) => {
+    if (!held || held.id !== e.pointerId) return;
     if (!e.buttons) { release(e); return; }  // a context menu can swallow the pointerup
     const by = (e.clientX - held.x) * Math.max(0.22, TURN / innerWidth), passed = Math.max(e.timeStamp - held.at, 1);
-    pose.azimuth += by; speed = speed * 0.6 + by / passed * 0.4;
+    pose.azimuth += by; pose.speed = pose.speed * 0.6 + by / passed * 0.4;
     held.x = e.clientX; held.at = e.timeStamp;
   });
-  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, release);
+  on(canvas, "pointerup pointercancel lostpointercapture", release);
+  on(motion, "change", () => { if (playing()) pose.rested = REST; wake(); });
 
-  const end = () => { watch.disconnect(); cancelAnimationFrame(frame); seen = false; canvas.remove(); };
-  canvas.addEventListener("webglcontextlost", () => { end(); if (!signal.aborted) lost(); });
-  signal.addEventListener("abort", () => { end(); paint.end(); });
+  // Without preventDefault the browser never gives the graphics memory back. The <img> shows until it does.
+  const rescue = () => { clearTimeout(timer); if (lost && !document.hidden) timer = setTimeout(again, RESCUE); };
+  on(canvas, "webglcontextlost", (e) => { e.preventDefault(); lost = true; canvas.hidden = true; held = null; sleep(); rescue(); });
+  on(canvas, "webglcontextrestored", () => { clearTimeout(timer); lost = false; restored++; build(); wake(); });
+  // Back in the tab: a finger that left meanwhile is gone, and the picture is drawn once more, moving or not.
+  const back = () => { held = null; drawn = null; rescue(); if (!document.hidden) wake(); };
+  on(document, "visibilitychange", back); on(window, "pageshow", back);
+
+  const state = () => ({
+    state: lost ? "lost" : held ? "held" : !seen ? "away" : !playing() ? "paused" : pose.rested > REST ? "turning" : "resting",
+    side, angle: +pose.azimuth.toFixed(2), speed: +(pose.speed * 1000).toFixed(2), draws, restored, width: canvas.width,
+  });
+  live.add(state);
+  signal.addEventListener("abort", () => { live.delete(state); clearTimeout(timer); watch.disconnect(); sleep(); canvas.remove(); paint?.end(); });
 }
 
-/* A page that was in the background may have lost its graphics memory or its frames, and Safari does not always say so.
-   So on the way back every drawing is made anew at the same angle, and the old canvas goes when the new one shows.
-   calm: the reader asks for less motion, so it sways slower, does not fade in and stops with the finger. */
-export function mount(images, signal, calm) {
+export function mount(images, signal) {
+  if (images.length && new URLSearchParams(location.search).has("peaks")) readout(images[0].closest("picture").parentElement, signal);
   images.forEach((img) => {
-    const runs = new Set(), pose = { time: 0, size: 0, pace: 0 };
-    let losses = 0;
+    const pose = { speed: 0, rested: REST, size: 0, pace: 0 };
+    let run, source, rescues = 0, first = true;
     const start = () => {
-      const run = new AbortController(), older = [...runs];
-      const shown = () => older.filter((old) => runs.delete(old) && !old.abort()).length;
-      const lost = () => { runs.delete(run); if (!document.hidden && ++losses < 5) setTimeout(start, 500); };
+      run?.abort();
       if (signal.aborted) return;
-      runs.add(run);
-      turn(img, calm, run.signal, pose, shown, lost).catch((error) => { runs.delete(run); console.warn(error); });
+      run = new AbortController(); source = img.currentSrc;
+      turn(img, run.signal, pose, shown, () => { if (rescues++ < RESCUES) start(); }).catch((error) => console.warn(error));
     };
-    const back = () => { if (!document.hidden) { losses = 0; start(); } };
+    const shown = (canvas) => {
+      if (!first) return;
+      first = false; button(canvas.parentElement, signal);
+      if (!reduce.matches) canvas.animate({ opacity: [0, 1] }, 500);
+    };
     const near = new IntersectionObserver((entries) => {  // the one further down waits until the reader comes near
       if (!entries.at(-1).isIntersecting) return;
       near.disconnect();
-      img.addEventListener("load", start, { signal });  // also when the window crosses to the phone cut
-      document.addEventListener("visibilitychange", back, { signal });
-      window.addEventListener("pageshow", (e) => { if (e.persisted) back(); }, { signal });
+      img.addEventListener("load", () => { if (img.currentSrc !== source) start(); }, { signal });  // the window crossed to the phone cut
+      document.addEventListener("visibilitychange", () => { rescues = 0; }, { signal });
       if (img.complete && img.naturalWidth) start();
     }, { rootMargin: "60%" });
     near.observe(img);
-    signal.addEventListener("abort", () => { near.disconnect(); runs.forEach((run) => run.abort()); });
+    signal.addEventListener("abort", () => { near.disconnect(); run?.abort(); });
   });
 }
