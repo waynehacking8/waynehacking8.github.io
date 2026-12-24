@@ -206,7 +206,7 @@ const tab = (page) => {
       await slide(5); s = await state(); check("sample: 120 receipts are 84% to 91%", s.words.includes("84% to 91%") && s.on[0] === 3, s.words);
       await slide(2); s = await state(); check("sample: 60 receipts are 63% to 78%", s.words.includes("63% to 78%") && s.on[0] === 2, s.words);
     } },
-    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO | every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
+    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO, every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
       await slide(1); let s = await state(); check("lock: 8 clean tests leave up to 31.2%", s.words.includes("up to 31.2%"), s.words);
       await slide(2); s = await state(); check("lock: 59 clean tests leave up to 5.0%", s.words.includes("up to 5.0%"), s.words);
       await slide(8); s = await state(); check("lock: 2,995 clean tests reach 0.1%", s.words.includes("under 0.1%") && s.on[0] === 1, s.words);

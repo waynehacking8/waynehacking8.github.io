@@ -1,68 +1,106 @@
-/* The opening picture of the prioritize chapter: a beam balance, a year of today's cost against a year of the new
-   system's. The reader sets how much of today's labor is really recovered, and adds a running cost.
+/* The opening picture of the prioritize chapter: a year of today's cost and a year of the new system's, each a stack
+   of coins. The labor coins of the new system leave only as the people who hold that labor move to other work.
    Constants and the cost formula are those of section 6 of the chapter. */
-import { mix, part, path, player, steps, text } from "/javascripts/scene.js";
+import { mix, part, steps } from "/javascripts/scene.js";
+import { stage } from "/javascripts/toys.js";
 
-const N = 1e6, AUDITS = 100000, FP = 1.9e6, FN = 1.4e6, LABOR = .2 * N, MODEL = .003 * N, RUN = 40000;
-const TODAY = FP * .02 + FN * .03, NEW = FP / 12;  // yearly cost of the mistakes
+const N = 1e6, AUDITS = 100000, FP = 1.9e6, FN = 1.4e6, LABOR = 0.2 * N, MODEL = 0.003 * N, RUN = 40000;
+const TODAY = FP * 0.02 + FN * 0.03, NEW = FP / 12;  // yearly cost of the mistakes
 const BEFORE = AUDITS + TODAY + LABOR;
 const EVEN = (AUDITS + NEW + MODEL + LABOR - BEFORE) / LABOR, EVEN_RUN = EVEN + RUN / LABOR;  // share of labor to recover
 const STEPS = [[0, false], [1, false], [EVEN, false], [EVEN_RUN, true]];
-const PIVOT = [200, 54], ARM = 112, DROP = 196, WIDE = 92, SCALE = .32 / 1000, TILT = 10 * Math.PI / 180, SWING = 2.2;
+const COIN = 20000, SIZE = 2.4, HIGH = 0.05 * SIZE, PEOPLE = 5;
+const BEFORE_AT = -2.3, AFTER_AT = -0.7;  // the two stacks
 const usd = (n) => Math.round(n).toLocaleString("en");
-const rect = (x, y, w, h, c) => `<rect class="${c}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}"/>`;
+// Where a person holds labor, and where the same person stands after moving to other work.
+const HERE = (i) => [0.65 + i * 0.55, 0, i % 2 ? -0.35 : 0.35], AWAY = (i) => [2.05 + i * 0.55, 0, i % 2 ? -1.55 : -0.95];
 
-export function mount(root) {
-  const svg = root.querySelector("svg"), slider = root.querySelector("input"), out = root.querySelector("[data-share]"),
-    running = root.querySelector("button[data-run]"), play = player(root);
-  let share = 0, run = false;
-  let shown = { share: 0, run: 0, angle: 0 };  // what is on screen, where the next swing starts
-
-  // One pan with its blocks from the bottom up; a block is [cost, class, word].
-  const pan = ([x, y], blocks, name) => {
-    const floor = y + DROP;
-    let s = path([[x - WIDE / 2, floor], [x, y], [x + WIDE / 2, floor]], "wire", 1), at = floor, total = 0;
-    blocks.forEach(([cost, c, word]) => {
-      const h = cost * SCALE;
-      if (h < .5) return;
-      at -= h; if (c !== "a gone") total += cost;
-      s += rect(x - WIDE / 2 + 4, at, WIDE - 8, h, c);
-      // A word that does not fit in its block stands beside it.
-      if (word) s += h >= 15 ? text(x, at + h / 2 + 5, word, "say") : h >= 8 ? text(x + WIDE / 2 + 2, at + h / 2 + 5, word) : "";
-    });
-    return s + path([[x - WIDE / 2 - 4, floor], [x + WIDE / 2 + 4, floor]], "goal", 1)
-      + text(x, floor + 18, name, "say") + text(x, floor + 37, usd(total), "say big");
+export async function mount(root) {
+  const slider = root.querySelector("input"), out = root.querySelector("[data-share]"), running = root.querySelector("button[data-run]"), said = root.querySelector("dd");
+  // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
+  const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(62vw, 31svh)" : ""; };
+  phone.addEventListener("change", low); low();
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [6, 22], at: [0.45, 1.15, -0.1], wide: 10 } : { from: [4, 26], at: [0.45, 1.2, -0.1], wide: 8.8 },
+    { cast: ["/assets/toys/savings.glb", "/assets/toys/routing-people.glb"], reach: 7 });
+  // Coins are taken from a pile of each color and put back before the stacks are built again.
+  const coins = Object.fromEntries(["audit", "miss", "labor", "model", "run"].map((k) => [k, { all: [], used: 0 }]));
+  const coin = (kind, at, scale) => {
+    const c = coins[kind], o = c.all[c.used] || (c.all[c.used] = world.put(`coin-${kind}`, at));
+    c.used++; o.visible = true; o.position.set(...at); o.scale.setScalar(scale);
   };
+  const people = Array.from({ length: PEOPLE }, (_, i) => ({ i, k: 0, who: world.actor(i % 2 ? "clerk-travel" : "clerk-rules", HERE(i), { scale: 1.25, tap: `p${i}` }) }));
 
-  const draw = (quick) => {
-    const to = { share, run: run ? 1 : 0 };
-    const gain = BEFORE - (AUDITS + NEW + MODEL + LABOR * (1 - share) + RUN * to.run);
-    to.angle = Math.abs(gain) < 500 ? 0 : -TILT * Math.max(-1, Math.min(1, gain / 100000));
-    const from = { ...shown }, long = quick ? .01 : SWING;
+  let share = 0, run = false, shown = 0, extra = 0, order = [0, 1, 2, 3, 4];  // order: who moves first
+  const moved = () => Math.round(share * PEOPLE);
+  const gain = () => BEFORE - (AUDITS + NEW + MODEL + LABOR * (1 - share) + RUN * run);
+
+  /* One stack from the table up; the last coin of a part is as large as its share. */
+  function stack(x, blocks) {
+    let y = 0;
+    for (const [kind, cost] of blocks) for (let left = cost / COIN; left > 0.01; left--) {
+      const size = Math.min(1, left);
+      coin(kind, [x, y, 0], SIZE * (size < 1 ? 0.35 + 0.65 * size : 1)); y += HIGH * (size < 1 ? 0.35 + 0.65 * size : 1);
+    }
+  }
+  function show() {
+    for (const c of Object.values(coins)) c.used = 0;
+    stack(BEFORE_AT, [["audit", AUDITS], ["miss", TODAY], ["labor", LABOR]]);
+    stack(AFTER_AT, [["audit", AUDITS], ["miss", NEW], ["model", MODEL], ["run", RUN * extra], ["labor", LABOR * (1 - shown)]]);
+    for (const c of Object.values(coins)) c.all.forEach((o, i) => { o.visible = i < c.used; });
+    for (const p of people) {
+      const a = HERE(p.i), b = AWAY(p.i), k = part(p.k, 0, 1), going = p.k > 0 && p.k < 1;
+      p.who.position.set(mix(a[0], b[0], k), 0, mix(a[2], b[2], k));
+      // Turns the way it walks, and to the reader again when it stands.
+      const way = Math.atan2(b[0] - a[0], b[2] - a[2]) + (order.indexOf(p.i) < moved() ? 0 : Math.PI);
+      p.who.rotation.y = going ? way * Math.min(1, 6 * Math.min(p.k, 1 - p.k)) : 0;
+      p.who.act("walk", going ? 1 : 0); p.who.act("interact-right", going || p.k ? 0 : 1); p.who.act("idle", !going && p.k ? 1 : 0);
+    }
+    name();
+  }
+  function name() {
+    const today = AUDITS + TODAY + LABOR, now = BEFORE - gain(), below = "toy__below", gone = moved();
+    world.say("today", `Today<br><small>${usd(today)}</small>`, [BEFORE_AT, 0, 0.6], below);
+    world.say("new", `New system<br><small>${usd(now)}</small>`, [AFTER_AT, 0, 0.6], below);
+    // The names of the colors, beside today's stack, which never changes.
+    for (const [key, words, y] of [["audit", "Audits", 0.2], ["miss", "Mistakes", 0.8], ["labor", "Labor", 1.55]]) world.say(key, words, [BEFORE_AT - 1, y, 0], key === "miss" ? "toy__hot" : "");
+    world.say("run", run ? `Running<br><small>${usd(RUN)}</small>` : "", [AFTER_AT + 0.85, 1.55, 0]);
+    world.say("here", gone < PEOPLE ? `Still paid<br><small>${usd(LABOR * (1 - share))}</small>` : "", [1.75, 0, 0.9], below);
+    world.say("away", gone ? "Other work" : "", [3.6, 1.45, -1.3]);
+  }
+
+  function words() {
     slider.value = (share * 100).toFixed(1); out.textContent = `${(share * 100).toFixed(share === 0 || share === 1 ? 0 : 1)}%`;
-    slider.setAttribute("aria-valuetext", out.textContent);
-    running.setAttribute("aria-pressed", run);
-    play(long, (t) => {
-      const end = t >= long, k = end ? 1 : part(t, 0, .7);
-      // The beam overshoots and settles, as a balance does.
-      const angle = end ? to.angle : to.angle + (from.angle - to.angle) * Math.exp(-2.6 * t) * Math.cos(7.5 * t);
-      const now = shown = { share: mix(from.share, to.share, k), run: mix(from.run, to.run, k), angle };
-      const dx = ARM * Math.cos(angle), dy = ARM * Math.sin(angle);
-      const left = [PIVOT[0] - dx, PIVOT[1] - dy], right = [PIVOT[0] + dx, PIVOT[1] + dy];
-      let s = path([[200, PIVOT[1]], [200, 288]], "wire", 1) + path([[172, 292], [228, 292]], "goal", 1);
-      s += pan(left, [[AUDITS, "a", "audits"], [TODAY, "launch", "mistakes"], [LABOR, "data", "labor"]], "Today");
-      s += pan(right, [[AUDITS, "a", "audits"], [NEW, "launch", "mistakes"], [MODEL, "data"], [LABOR * (1 - now.share), "data", "labor"],
-        [RUN * now.run, "c", "running"], [LABOR * now.share, "a gone", "saved"]], "New system");
-      s += path([left, right], "goal", 1) + `<circle class="dot" cx="200" cy="${PIVOT[1]}" r="6"/>`
-        + [left, right].map(([x, y]) => `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`).join("");
-      const word = Math.abs(gain) < 500 ? "Level: costs the same as today" : gain > 0 ? `New system saves USD ${usd(gain)} a year` : `New system costs USD ${usd(-gain)} more a year`;
-      svg.innerHTML = s + text(200, 16, word, gain < -500 ? "say no" : "say");
-    });
-  };
-  const go = steps(root, (step) => { [share, run] = STEPS[step]; draw(); });
+    slider.setAttribute("aria-valuetext", out.textContent); running.setAttribute("aria-pressed", run);
+    const g = gain();
+    said.textContent = Math.abs(g) < 500 ? (run ? "Level, running cost in" : "Level with today") : g > 0 ? `saves USD ${usd(g)}` : `costs USD ${usd(-g)} more`;
+    if (world.still.matches) settle();
+    world.wake();
+  }
+  const target = (p) => +(order.indexOf(p.i) < moved());
+  const settle = () => { shown = share; extra = +run; for (const p of people) p.k = target(p); };
+  const go = steps(root, (step) => { [share, run] = STEPS[step]; words(); });
   // The text follows what the reader has set: the running cost, then how far the labor gets.
-  const follow = () => go(run ? 3 : share >= .999 ? 1 : share >= EVEN - .001 ? 2 : 0, true);
-  slider.oninput = () => { share = +slider.value / 100; follow(); draw(true); };
-  running.onclick = () => { run = !run; follow(); draw(); };
-  go(0);
+  const follow = () => go(run ? 3 : share >= 0.999 ? 1 : share >= EVEN - 0.001 ? 2 : 0, true);
+  slider.oninput = () => { share = +slider.value / 100; follow(); words(); };
+  running.onclick = () => { run = !run; follow(); words(); };
+
+  const { canvas } = world, who = (e) => { const t = world.under(e); return t ? +t.slice(1) : -1; };
+  canvas.addEventListener("pointermove", (e) => { canvas.style.cursor = who(e) >= 0 ? "pointer" : ""; });
+  canvas.addEventListener("click", (e) => {
+    const i = who(e); if (i < 0) return;
+    // The one tapped is the next to move, or the one to come back.
+    const gone = moved(), back = order.indexOf(i) < gone, to = back ? gone - 1 : gone;
+    order = order.filter((v) => v !== i); order.splice(to, 0, i);
+    share = (back ? gone - 1 : gone + 1) / PEOPLE; follow(); words();
+  });
+
+  go(0); settle();
+  function move(dt) {
+    const near = (a, b) => Math.abs(b - a) < 0.002 ? b : mix(a, b, 1 - Math.exp(-dt * 4));
+    shown = near(shown, share); extra = near(extra, +run);
+    for (const p of people) p.k += Math.sign(target(p) - p.k) * Math.min(Math.abs(target(p) - p.k), dt / 1.4);
+  }
+  const frame = (dt) => { if (dt) move(dt); for (const p of people) p.who.live(dt); show(); };
+  world.play(frame);
+  root.toy = { world, state: () => ({ share, run, shown }), frame: (seconds = 1 / 60) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); frame(1 / 60); world.draw(); } };
 }

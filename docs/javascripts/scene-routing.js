@@ -25,9 +25,6 @@ const CHECKS = [
 
 export async function mount(root) {
   const slider = root.querySelector("input"), out = root.querySelector("[data-unsure]"), buttons = [...root.querySelectorAll("button[data-check]")];
-  const [people_, unread, allowed] = root.querySelectorAll("dd"), whose = allowed.previousElementSibling;
-  // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
-  if (matchMedia("(max-width: 759px)").matches) root.querySelector(".toy").style.height = "min(62vw, 31svh)";
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [7, 36], at: [0, 0.85, 0.3], wide: 9 } : { from: [4, 46], at: [0, 0.9, 0.3], wide: 8.9 },
     { cast: ["/assets/toys/routing.glb", "/assets/toys/routing-desk.glb", "/assets/toys/routing-people.glb", "/assets/toys/robot.glb"], reach: 7 });
   world.put("desk", DESK); world.put("cabinet", CABINET);
@@ -101,15 +98,21 @@ export async function mount(root) {
       o.visible = a > 0.02; o.scale.setScalar(1.25 * (a < 0.2 ? 2.6 * a : 0.4 + 0.6 * a));  // the last coin is as large as its share
     });
     lever.joint("handle").rotation.z = mix(0.6, -0.6, unsure / MOST);
+    name();
+  }
+
+  function name() {
+    const room = limit(unsure / 100), share = !both() ? `${TODAY}%` : room > 0 ? `may be ${(100 * room).toFixed(1)}%` : "none pays";
+    world.say("desk", `Accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 2.05, -1.1]);
+    world.say("done", handled() < N ? `Approved<br><small>${N - handled()} unread</small>` : "", [CABINET[0], 1.35, CABINET[2] - 0.3]);
+    CHECKS.forEach((c, i) => world.say(c.key, `${i ? "Travel" : "Rules"}<br><small>${handed[i] ? (i ? "model" : "code") : "person"}</small>`, [c.at[0], 1.55, c.at[2]]));
+    world.say("coins", `Missed audits<br><small>${share}</small>`, [-0.4 + (COINS - 1) * 0.18, 0, 1.8], "toy__hot toy__below");
+    world.say("lever", `Unsure<br><small>${unsure}%</small>`, [3.5, 0, 1.8], "toy__below");
   }
 
   const words = () => {
     slider.value = unsure; out.textContent = `${unsure}%`; slider.setAttribute("aria-valuetext", out.textContent);
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", handed[i]));
-    people_.textContent = `${handled()} of ${N}`; unread.textContent = N - handled();
-    const room = limit(unsure / 100);
-    whose.textContent = both() ? "May miss" : "Missed";
-    allowed.textContent = !both() ? `${TODAY}%` : room > 0 ? `${(100 * room).toFixed(1)}%` : "none pays";
     if (world.still.matches) settle(); else sort();
     world.wake();
   };

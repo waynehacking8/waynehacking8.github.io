@@ -5,32 +5,32 @@ import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
 const N = 100, SHEETS = 20, MOST = 20, HIGH = 0.06, BASE = 0.08, EACH = 0.16;  // EACH: seconds from a step to the next
+const LEFT = -3.5, SPAN = 6.2;  // where the first stack stands and how far the last one is
 const STEPS = [[1, 95, 0], [20, 95, 0], [20, 99, 0], [20, 95, 15]];  // steps, sure per step in %, steps handed to code
 // Code steps are spread evenly along the row.
 const byCode = (i, n, c) => Math.floor((i + 1) * c / n) > Math.floor(i * c / n);
 
 export async function mount(root) {
   const [count, sure] = root.querySelectorAll("input"), nOut = root.querySelector("[data-n]"), pOut = root.querySelector("[data-p]"),
-    hand = root.querySelector("button[data-hand]"), back = root.querySelector("button[data-back-step]"),
-    [arrive, fell, coded] = root.querySelectorAll("dd");
+    hand = root.querySelector("button[data-hand]"), back = root.querySelector("button[data-back-step]");
   // On a phone the models fill only the middle of the usual canvas, and the controls under it need the room.
-  if (matchMedia("(max-width: 759px)").matches) root.querySelector(".toy").style.height = "min(62vw, 31svh)";
+  const phone = matchMedia("(max-width: 759px)"), low = () => { root.querySelector(".toy").style.height = phone.matches ? "min(62vw, 31svh)" : ""; };
+  phone.addEventListener("change", low); low();
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [9, 25], at: [0, 0.6, 0.2], wide: 9.2 } : { from: [6, 34], at: [0, 0.6, 0.2], wide: 8.9 },
     { cast: ["/assets/toys/errors.glb", "/assets/toys/routing.glb", "/assets/toys/routing-people.glb"], reach: 6 });
   const bases = Array.from({ length: MOST }, (_, i) => ({
     model: world.put("base-model", [0, 0, 0], { tap: `s${i}` }), code: world.put("base-code", [0, 0, 0], { tap: `s${i}` }),
   }));
   const sheets = world.many("sheet", SHEETS * (MOST + 1)), lost = world.many("sheet-lost", SHEETS), screens = world.many("code", MOST);
-  const person = world.actor("accountant", [0, 0, 0], { turn: -0.5, scale: 1.5 });
+  const person = world.actor("accountant", [LEFT + SPAN + 0.95, 0, 0], { turn: -0.5, scale: 1.5 });
 
   let n = 1, p = 95, code = new Set(), clock = 100;
   const kept = () => (p / 100) ** (n - code.size);
   // What is left after each step, in sheets; the first is what was set out.
   const left = () => { let k = 0; return [SHEETS, ...Array.from({ length: n }, (_, i) => Math.round(SHEETS * (p / 100) ** (code.has(i) ? k : ++k)))]; };
-  // The row gets longer with the steps, and keeps to the middle.
-  const pitch = () => Math.min(0.9, 6.8 / (n + 1));
-  let wide = pitch(), long = n;
-  const x = (k) => (k - long / 2) * wide - 0.45;
+  // The row keeps its two ends; more steps stand closer together.
+  let long = n;
+  const x = (k) => LEFT + k * SPAN / long;
 
   function show() {
     const h = left();
@@ -50,7 +50,19 @@ export async function mount(root) {
       b.model.visible = i < n && !code.has(i); b.code.visible = i < n && code.has(i);
       for (const o of [b.model, b.code]) o.position.x = x(i + 1);
     });
-    person.position.x = x(long) + 0.95;
+    name();
+  }
+
+  /* Names over the two ends, and over one base of each kind: the model's in the first half of the row, code's in the second. */
+  function name() {
+    world.say("start", `Set out<br><small>${N}</small>`, [LEFT, 1.75, 0]);
+    world.say("end", `Arrive<br><small>${(100 * kept()).toFixed(1)}%</small>`, [LEFT + SPAN, 1.75, 0]);
+    world.say("lost", kept() < 1 ? `Dropped<br><small>${N - Math.round(N * kept())} of ${N}</small>` : "", [LEFT + SPAN / 2, 0, 1.3], "toy__hot toy__below");
+    const h = left();
+    for (const [key, words, is, share] of [["model", "Model", false, 0.25], ["code", `Code<br><small>${code.size} of ${n}</small>`, true, 0.7]]) {
+      const all = [...Array(n - 1).keys()].filter((i) => code.has(i) === is), i = all.sort((a, b) => Math.abs(a - share * n) - Math.abs(b - share * n))[0];
+      world.say(key, i === undefined ? "" : words, i === undefined ? [0, 0, 0] : [x(i + 1), BASE + h[i + 1] * HIGH + 0.45, 0]);
+    }
   }
 
   function words() {
@@ -58,8 +70,7 @@ export async function mount(root) {
     count.value = nOut.textContent = n; pOut.textContent = `${p}%`; sure.value = p;
     count.setAttribute("aria-valuetext", names); sure.setAttribute("aria-valuetext", `${p}% per model step`);
     hand.disabled = code.size >= n; back.disabled = !code.size;
-    arrive.textContent = `${(100 * kept()).toFixed(1)}%`; fell.textContent = `${N - Math.round(N * kept())} of ${N}`; coded.textContent = `${code.size} of ${n}`;
-    if (world.still.matches) { clock = 100; wide = pitch(); long = n; }
+    if (world.still.matches) { clock = 100; long = n; }
     world.wake();
   }
   const go = steps(root, (step) => {
@@ -85,7 +96,7 @@ export async function mount(root) {
   canvas.addEventListener("click", (e) => { const i = stepAt(e); if (i < 0 || i >= n) return; code.has(i) ? code.delete(i) : code.add(i); set(i); });
 
   go(0); clock = 100;
-  const run = (dt) => { clock += dt; const k = 1 - Math.exp(-dt * 6); wide = mix(wide, pitch(), k); long = mix(long, n, k); };
+  const run = (dt) => { clock += dt; const k = 1 - Math.exp(-dt * 6); long = mix(long, n, k); };
   const frame = (dt) => { if (dt) run(dt); person.act("idle", 1); person.live(dt); show(); };
   world.play(frame);
   root.toy = { world, state: () => ({ n, p, code: [...code], clock }), frame: (seconds = 1 / 60) => { for (let t = 0; t < seconds; t += 1 / 60) run(1 / 60); frame(1 / 60); world.draw(); } };

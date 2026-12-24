@@ -6,3 +6,5 @@ routing factory kits/factory code=screen-panel-small lever=lever-single coin=but
 routing-people people kits/people clerk-rules=character-female-b@idle,walk,interact-right clerk-travel=character-male-d@idle,walk,interact-right accountant=character-female-d@idle,interact-right
 routing-desk factory kits/furniture desk=top-desk cabinet=top-sideTableDrawers slip=top-rugRectangle slip-ok=top-rugRectangle:9.2>15.3 slip-audit=top-rugRectangle:9.2>9.3 slip-unsure=top-rugRectangle:9.2>13.3 ink=top-rugDoormat:9.2>3.2
 errors factory kits/furniture sheet=top-rugSquare sheet-lost=top-rugSquare:9.2>9.3 base-model=top-rugRounded:9.2>13.3 base-code=top-rugRounded:9.2>15.3
+savings factory kits/factory coin-audit=button-floor-round-small:1.3>9.2,5.3>9.2,13.3>9.2 coin-miss=button-floor-round-small:1.3>9.3,5.3>9.3,13.3>9.3 coin-labor=button-floor-round-small:1.3>13.3,5.3>12.3 coin-model=button-floor-round-small:1.3>3.2,5.3>3.2,13.3>3.2 coin-run=button-floor-round-small:1.3>15.3,5.3>15.3,13.3>15.3
+lock factory kits/factory structure-frame=structure-doorway-wide:1.3>9.2,4.3>12.3,5.3>3.2 door-shut=door-wide-closed:13.3>12.3,5.3>3.2 door-bad=door-wide-closed:13.3>9.3,5.3>9.3
