@@ -14,7 +14,7 @@
       <li class="is-on"><p class="scene__title">Copy the expert to the GPU</p><p>The model is too big for the GPU. A copy takes a slot: an idle conversation goes first, then an expert.</p></li>
       <li><p class="scene__title">Or send the work to the CPU</p><p>Only activations cross the bus, and nothing is evicted. The CPU is slower and pays at every token.</p></li>
       <li><p class="scene__title">KV takes the experts' room</p><p>KV in use stays. Four experts share three slots, so each is evicted before its next turn. CPU wins.</p></li>
-      <li><p class="scene__title">Longer runs favour copying</p><p>Each copy serves four tokens, so copying wins. It depends on your machine and model: measure.</p></li>
+      <li><p class="scene__title">Longer runs favor copying</p><p>Each copy serves four tokens, so copying wins. It depends on your machine and model: measure.</p></li>
     </ol>
   </div>
   <div class="scene__steps">
