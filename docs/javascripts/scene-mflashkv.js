@@ -7,12 +7,12 @@ const LAYER = 812;  // µs, one decode layer
 const ASIDE = 1.0;  // radians a walking figure turns from the reader, so that the face stays in sight
 const PICK = 0.36;  // schematic: a pick, and the fix reads after a guess
 const STEPS = [[0, false, 600], [1, false, 600], [2, false, 600], [2, true, 600], [2, false, 1100]];
-const SPAN = 2.1, FINISH = 2;  // one layer of time, and where both lanes end: attention of layer ℓ
+const SPAN = 2.1, FINISH = 2;  // one layer of time, and where both lanes end: attention of layer 20
 const LAYERS = [-1.5, -0.5, 0.5].map((k) => FINISH + k * SPAN * 1.16);  // the GPU stops short of the last layer
 const SHELF = 1.0, ENDS = [-3.5, 3.0];  // the SSD shelf stands this far left of where the courier starts; ENDS: the GPU's path
 const BEHIND = -1.5, WALK = 0, ROAD = 1.25, FIRST = 0, PACE = 0.62;  // the three rows, the first moment shown, and layers a second
 
-/* When each thing happens, in layers: 0 is attention of layer ℓ−2, 2 is where attention of layer ℓ should start. */
+/* When each thing happens, in layers: 0 is attention of layer 18, 2 is where attention of layer 20 should start. */
 function plan(lead, poll, r) {
   const start = lead === 2 ? 1 : lead === 1 ? 1 + PICK : 2 + PICK, land = start + r;
   if (lead === 2 && poll) return { start, land, stop: 1, go: land, wait: r, rest: 1 + r * 0.75 };
@@ -81,9 +81,9 @@ export async function mount(root) {
     gpu.rotation.y = waiting ? 0 : ASIDE * (t < p.rest ? 1 : 0.7);
     gpu.act("walk", paced ? 0.5 : 0); gpu.act("holding-both", hand * (paced ? 0.5 : 1)); gpu.act("emote-no", waiting && !poll ? 1 - hand : 0); gpu.act("idle", (1 - hand) * (waiting && !poll ? 0 : paced ? 0.5 : 1));
 
-    // The second pick of a guess is named at layer ℓ while it is made and after. An empty line keeps the names level.
-    const picked = (i) => i === 2 && lead === 1 && t >= 2 ? "second pick" : 2 - i !== lead ? "&nbsp;" : lead === 1 ? "guess ℓ" : "pick ℓ";
-    ["layer ℓ−2", "layer ℓ−1", "layer ℓ"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.24, BEHIND]));
+    // The second pick of a guess is named at layer 20 while it is made and after. An empty line keeps the names level.
+    const picked = (i) => i === 2 && lead === 1 && t >= 2 ? "second pick" : 2 - i !== lead ? "&nbsp;" : lead === 1 ? "guess 20" : "pick 20";
+    ["layer 18", "layer 19", "layer 20"].forEach((name, i) => world.say(`layer${i}`, `${name}<br><small>${picked(i)}</small>`, [LAYERS[i], 1.24, BEHIND]));
     world.say("pool", `SSD pool<br><small>${Math.round(shown)} µs away</small>`, [poolX, 0, ROAD + 0.42], "toy__below");
     // Both names stand on one line below the path; the second keeps clear of the first.
     world.say("fix", second.visible ? "fix reads<br><small>missed blocks</small>" : "", [Math.max(sx, poolX + 1.85), 0, ROAD + 0.42], "toy__below");

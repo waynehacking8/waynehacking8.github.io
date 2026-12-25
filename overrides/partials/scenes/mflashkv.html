@@ -5,18 +5,18 @@
     <div class="scene__try">
       <dl><div><dt>GPU waits</dt> <dd data-waits>600 µs</dd></div> <div><dt data-span>One layer</dt> <dd>812 µs</dd></div></dl>
       <label>The read takes <b data-size>600 µs</b><input type="range" min="50" max="1100" step="10" value="600"></label>
-      <button type="button" data-lead="0" aria-pressed="true">Pick at ℓ</button>
-      <button type="button" data-lead="1" aria-pressed="false">At ℓ−1</button>
-      <button type="button" data-lead="2" aria-pressed="false">At ℓ−2</button>
+      <button type="button" data-lead="0" aria-pressed="true">Pick at 20</button>
+      <button type="button" data-lead="1" aria-pressed="false">At 19</button>
+      <button type="button" data-lead="2" aria-pressed="false">At 18</button>
       <button type="button" data-poll aria-pressed="false">Polling</button>
     </div>
   </div>
   <div class="scene__text">
     <p class="scene__ask">When must the SSD read start?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Pick late and the GPU waits</p><p>Layer ℓ picks its KV blocks, then reads them from a remote SSD pool. Attention cannot start until the last one lands.</p></li>
-      <li><p class="scene__title">One layer early is a guess</p><p>Janus guesses at layer ℓ−1, then picks again at ℓ and fetches what it missed: 12.4% of the true picks in the median layer.</p></li>
-      <li><p class="scene__title">Two layers early, trained for it</p><p>MFlashKV picks from layer ℓ−2 and keeps that pick. The read hides behind layer ℓ−1, about 812&nbsp;µs of work that runs anyway.</p></li>
+      <li class="is-on"><p class="scene__title">Pick late and the GPU waits</p><p>Layer 20 picks its KV blocks, then reads them from a remote SSD pool. Attention cannot start until the last one lands.</p></li>
+      <li><p class="scene__title">One layer early is a guess</p><p>Janus guesses at layer 19, then picks again at layer 20 and fetches what it missed: 12.4% of the true picks in the median layer.</p></li>
+      <li><p class="scene__title">Two layers early, trained for it</p><p>MFlashKV picks from layer 18 and keeps that pick. The read hides behind layer 19, about 812&nbsp;µs of work that runs anyway.</p></li>
       <li><p class="scene__title">The GPU has to walk away</p><p>A thread that polls until its read lands holds the GPU all along. MFlashKV sends in one kernel and collects in another, just before attention.</p></li>
       <li><p class="scene__title">Hidden until it outgrows a layer</p><p>16 remote reads in a row take 802.1&nbsp;µs, 64 in one batch 137.0&nbsp;µs. Past one layer the GPU waits again.</p></li>
     </ol>

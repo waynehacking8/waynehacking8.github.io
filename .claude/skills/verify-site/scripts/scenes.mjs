@@ -128,7 +128,7 @@ const tab = (page) => {
       const goal = async () => String(await page.evaluate(() => document.querySelector(".is-checked").toy.state().best)), before = await goal();
       await pull("c", 60, -30); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
     } },
-    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess ℓ", "fix reads", "GPU waits for the fix"], ["GPU waits never", "Window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
+    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess 20", "fix reads", "GPU waits for the fix"], ["GPU waits never", "Window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
       await slide(1100); let s = await state(); check("mflashkv: a long read shows as waiting", s.words.includes("GPU waits 1100 µs"), s.words);
       await page.click(".is-checked [data-lead='2']", { label: "pick two layers early" }); await settled(); s = await state(); check("mflashkv: two layers early hides one layer of it", s.words.includes("GPU waits 288 µs") && s.on[0] === 4, s.words);
       await pull("read", 260, 0); s = await state(); check("mflashkv: dragging the shelf nearer ends the wait", s.words.includes("GPU waits never") && s.on[0] === 2, s.words);

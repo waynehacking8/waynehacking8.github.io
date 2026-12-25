@@ -7,8 +7,8 @@ from paperfig import INK, NAME, NOTE, PAPER, RUST, save
 
 ATTN, MOE, INDEX, READ = 104, 150, 92, 170
 TONES = {"compute": "sand", "select": "clay", "read": "ink"}
-LAYERS = [("Attn ℓ−2", ATTN, "compute"), ("MoE ℓ−2", MOE, "compute"), ("Attn ℓ−1", ATTN, "compute"), ("MoE ℓ−1", MOE, "compute")]
-LAST = ("Attn ℓ", ATTN, "compute")
+LAYERS = [("Attn 18", ATTN, "compute"), ("MoE 18", MOE, "compute"), ("Attn 19", ATTN, "compute"), ("MoE 19", MOE, "compute")]
+LAST = ("Attn 20", ATTN, "compute")
 
 
 def stream(f, blocks, across, start, scale, w, x=0):
@@ -38,8 +38,8 @@ KEY = [("sand", "model compute"), ("clay", "select"), ("ink", "SSD read"), ("ris
 def window(f):
     f.title("Hide the SSD read behind two layers")
     f.key(KEY[:3])
-    alone = LAYERS + [("Index ℓ", INDEX, "select"), ("SSD read", READ, "read"), LAST]
-    beside = [("", ATTN, "gap"), ("Index ℓ", MOE - 20, "select"), ("SSD read", 20 + ATTN + MOE, "read")]
+    alone = LAYERS + [("Index 20", INDEX, "select"), ("SSD read", READ, "read"), LAST]
+    beside = [("", ATTN, "gap"), ("Index 20", MOE - 20, "select"), ("SSD read", 20 + ATTN + MOE, "read")]
     if f.phone:
         top, scale, w = 128, 0.44, 72
         f.text(0, 104, "No lookahead", NOTE + 1, INK, True)
@@ -49,10 +49,9 @@ def window(f):
         stream(f, beside, 160 + w + 3, top, scale, w)
         a, b = top + ATTN * scale, top + (2 * ATTN + 2 * MOE) * scale - 2
         f.line((312, a), (322, a), (322, b), (312, b), r=4, arrow=False)
-        f.text(328, (a + b) / 2 + 5, "Aℓ", color=INK)
         f.line((160 + w / 2, top + saved * scale + 4), (160 + w / 2, top + end * scale), dash=True, color=RUST, arrow=False)
         f.text(160 + w / 2 + 12, top + (saved + end) / 2 * scale + 5, "time saved", color=RUST)
-        f.text(0, top + end * scale + 34, ["Time runs down, one decode step. Window Aℓ is", "MoE ℓ−2 plus layer ℓ−1."], italic=True)
+        f.text(0, top + end * scale + 34, ["Time runs down, the numbers are layers. The bracket", "is the window: MoE of layer 18 plus layer 19."], italic=True)
         return
     x0, scale, w = 150, 0.87, 40
     f.head(0, 122, "No lookahead")
@@ -63,30 +62,30 @@ def window(f):
     stream(f, beside, 284, x0, scale, w)
     a, b = x0 + ATTN * scale, x0 + (2 * ATTN + 2 * MOE) * scale - 2
     f.line((a, 214), (a, 202), (b, 202), (b, 214), r=4, arrow=False)
-    f.text((a + b) / 2, 192, "window Aℓ = MoE ℓ−2 + layer ℓ−1", color=INK, anchor="middle")
+    f.text((a + b) / 2, 192, "window: MoE of layer 18 plus layer 19", color=INK, anchor="middle")
     f.line((x0 + end * scale, 240), (x0 + saved * scale + 6, 240), s="time saved", dash=True, color=RUST, arrow=False)
     f.line((x0, 334), (x0 + end * scale, 334), t=1)
-    f.text(x0, 356, "time in one decode step", italic=True)
+    f.text(x0, 356, "time in one decode step, the numbers are layers", italic=True)
 
 
 def timings(f):
     f.title("Where the wait goes in each design")
     f.key(KEY)
-    index = ("Idx ℓ", INDEX, "select")
+    index = ("Idx 20", INDEX, "select")
     designs = [
         (["Select,", "then read"], "Select, then read", LAYERS + [index, ("waits" if f.phone else "GPU waits", READ, "wait"), LAST],
          [("", 2 * ATTN + 2 * MOE + INDEX, "gap"), ("read", READ, "read")]),
         (["Guess, then", "fix (Janus)"], "Guess, then fix (Janus)", LAYERS[:2] + [("guess", 70, "select")] + LAYERS[2:] + [index, ("waits", 110, "wait"), LAST],
          [("", ATTN + MOE + 70, "gap"), ("prefetch", ATTN + MOE, "read"), ("", INDEX, "gap"), ("fix", 110, "read")]),
         (["Select early", "(MFlashKV)"], "Select two layers early (MFlashKV)", LAYERS + [LAST],
-         [("", ATTN, "gap"), ("Idx ℓ", MOE - 20, "select"), ("read", 20 + ATTN + MOE, "read")])]
+         [("", ATTN, "gap"), ("Idx 20", MOE - 20, "select"), ("read", 20 + ATTN + MOE, "read")])]
     if f.phone:
         for i, (short, _, main, side) in enumerate(designs):
             x = i * 121
             f.text(x, 104, short, 14, INK, True)
             stream(f, main, x, 140, 0.44, 54)
             stream(f, side, x + 55, 140, 0.44, 53)
-        f.text(0, 140 + 954 * 0.44 + 32, ["Time runs down. Left lane: the main stream.", "Right lane: the side stream and I/O."], italic=True)
+        f.text(0, 140 + 954 * 0.44 + 32, ["Time runs down, the numbers are layers. Left lane:", "the main stream. Right lane: the side stream and I/O."], italic=True)
         return
     y, x0, scale = 96, 128, 0.83
     for _, name, main, side in designs:
@@ -97,7 +96,7 @@ def timings(f):
         stream(f, side, y + 68, x0, scale, 32)
         y += 130
     f.line((x0, y - 22), (x0 + 954 * scale, y - 22), t=1)
-    f.text(x0, y, "time", italic=True)
+    f.text(x0, y, "time, the numbers are layers", italic=True)
 
 
 def tiers(f):
