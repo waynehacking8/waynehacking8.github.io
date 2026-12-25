@@ -1,7 +1,7 @@
 {# Picture inside the post on learning CUDA (the line `scene: banks` in its text), drawn by javascripts/scene-banks.js. #}
 <figure class="scene scene--try" data-scene="/javascripts/scene-banks.js">
   <p class="scene__ask">Why does one read of shared memory take eight turns?</p>
-  <p class="try__goal"><b>Try it.</b> Load the matrix in one turn. Then do it without any extra memory.</p>
+  <p class="try__goal"><b>Try it.</b> Load the matrix in one turn. Then do it without any extra memory. Each repair switches the other one off.</p>
   <div class="scene__stage">
     <div class="scene__try">
       <label>Empty bytes after each row <b>0</b><input type="range" name="pad" min="0" max="64" step="16" value="0"></label>
@@ -16,5 +16,5 @@
     <div class="banks__turns" role="img" aria-label="The turns that the read takes, with the rows delivered in each."></div>
   </div>
   <div class="try__say" aria-live="polite"><p class="scene__title">Rows that meet in the same banks</p><p>With rows of 128 bytes, the same column of all eight rows lies in the same four banks, and the read takes 8 turns. With 16 empty bytes after each row it takes 1 turn, and 12.5% more memory. Swizzled rows take 1 turn and no extra memory.</p></div>
-  <figcaption>Each box is a piece of 16 bytes, eight BF16 values. It covers four banks, and its number is its column. The warp reads one 8 by 8 matrix, one piece from each of eight rows. A real load can take four such matrices at once.</figcaption>
+  <figcaption>Each box is a piece of 16 bytes, eight BF16 values. It covers four banks, and its number is its column. The warp reads one 8 by 8 matrix, one piece from each of eight rows. A load of four such matrices needs at least four turns.</figcaption>
 </figure>

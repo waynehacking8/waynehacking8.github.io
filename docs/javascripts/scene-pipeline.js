@@ -17,7 +17,7 @@ export function run(load, compute, buffers) {
 
 export async function mount(root) {
   const rows = root.querySelectorAll(".pipeline__time"), loadIn = root.querySelector("[name=load]"), computeIn = root.querySelector("[name=compute]");
-  const bar = (kind, [from, to], words) => from >= SEEN ? "" : `<i class="is-${kind}" style="left:${100 * from / SEEN}%;width:${100 * (Math.min(to, SEEN) - from) / SEEN}%">${to <= SEEN ? words : ""}</i>`;
+  const bar = (kind, [from, to], words) => from >= SEEN ? "" : `<i class="is-${kind}" style="left:${100 * from / SEEN}%;width:${100 * (Math.min(to, SEEN) - from) / SEEN}%">${to <= SEEN && to - from > String(words).length ? words : ""}</i>`;
   trial(root, { load: 4, compute: 4, buffers: 1 }, ({ load, compute, buffers }) => {
     const { loads, computes } = run(load, compute, buffers), each = buffers === 1 ? load + compute : Math.max(load, compute), busy = Math.round(100 * compute / each);
     rows[0].innerHTML = loads.map((l, k) => bar("load", l, k + 1)).join("");

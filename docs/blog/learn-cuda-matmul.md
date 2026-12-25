@@ -13,9 +13,9 @@ tags:
 
 # Learn CUDA: Why a Correct Kernel Runs at 8% of the Library
 
-A large part of the work in an LLM is matrix multiplication. The direct way to write it for a GPU is a few lines long, gives the right answer, and is very slow. In [learn-cuda](https://github.com/gau-nernst/learn-cuda), a public notebook of kernels by the developer gau-nernst, that first version reaches [8.49% of the speed of cuBLAS](https://github.com/gau-nernst/learn-cuda/blob/afcb20b1bd89065c31a1575c276aba686fc4dfce/02_matmul_simt/README.md), NVIDIA's own library. The last version reaches 92.44% on the same card.
+A large part of the work in an LLM is matrix multiplication. The direct way to write it for a GPU is a few lines long, gives the right answer, and is very slow. In [learn-cuda](https://github.com/gau-nernst/learn-cuda), a public notebook of kernels by the developer gau-nernst, that first version reaches [8.49% of the speed of cuBLAS](https://github.com/gau-nernst/learn-cuda/blob/afcb20b1bd89065c31a1575c276aba686fc4dfce/02_matmul_simt/README.md), NVIDIA's own library. The last version of that series reaches 92.44% on the same card, an RTX 4070 Ti SUPER.
 
-The answer is the same in both, and what changes is how the numbers travel. This post explains the four ideas behind most of that gap. Each one has a picture you can change yourself. The [CUDA guide on this site](pp-intro.md) covers the basics if threads and blocks are new to you.
+The answer is the same in both, and what changes is how the numbers travel. In that series, most of the gain came from working in tiles. A second series in the notebook uses Tensor Cores, the units that multiply small matrices. There the layout of shared memory brought the most on one of two cards. This post explains four ideas from this work, and each one has a picture you can change yourself. The [CUDA guide on this site](pp-intro.md) covers the basics if threads and blocks are new to you.
 
 ## The whole path
 
@@ -51,7 +51,7 @@ A **tile** is a small square of the matrix. When a block computes a whole tile o
 
 For real matrices the difference is large. With 4,096 by 4,096 values of two bytes, computing one value at a time asks for about 275 GB. Tiles of 128 by 128 ask for about 2.1 GB.
 
-The measurements hold a surprise, though. In learn-cuda, tiles in shared memory alone moved the kernel only from 8.49% to 9.91%. The large jump came later, from 12.22% to 53.48%. In that step each thread also computed a small tile of its own and kept its inputs in registers. The same idea has to be applied at every level of memory, because threads can wait for shared memory as well.
+The measurements hold a surprise, though. In learn-cuda, tiles in shared memory alone moved the kernel only from 8.49% to 9.91%. Giving each thread several results to compute brought it to 12.22%. The large jump, to 53.48%, came when each thread computed a small tile of its own and kept the inputs in registers. Shared memory is close, but reading it takes time too. So the idea is applied twice: a block saves trips to global memory, and a thread saves trips to shared memory.
 
 ## Read values that lie together
 
@@ -65,11 +65,13 @@ A C++ matrix is usually stored row by row. Threads that read along a row therefo
 
 Now the tile is in shared memory, and a new kind of waiting appears. Shared memory is divided into [32 banks](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#shared-memory-and-memory-banks), and each bank delivers four bytes per clock cycle. The first four bytes lie in bank 0, the next four in bank 1, and after bank 31 it starts again at bank 0. When threads ask one bank for different values, the hardware splits the read into several, one after another. This is a **bank conflict**.
 
-Tensor Cores, the units that multiply small matrices, make this easy to run into. The instruction that feeds them, [`ldmatrix`](https://docs.nvidia.com/cuda/parallel-thread-execution/), loads a matrix of 8 by 8 values from eight rows of a tile. The kernels in learn-cuda keep 64 values of two bytes in each row. That is 128 bytes, exactly one line across the 32 banks.
+Tensor Cores make this easy to run into. The instruction that feeds them, [`ldmatrix`](https://docs.nvidia.com/cuda/parallel-thread-execution/), loads a matrix of 8 by 8 values from eight rows of a tile. The kernels in learn-cuda keep 64 values of two bytes in each row. That is 128 bytes, exactly one line across the 32 banks.
 
 <!-- scene: banks -->
 
-There are two repairs. **Padding** leaves some bytes empty after each row, so the next row starts in other banks. A **swizzle** is a fixed rule that stores the pieces of each row in another order. It costs no memory, but every write and every read has to follow the rule. The one in the picture takes the column number and the row number and combines their bits with XOR:
+There are two repairs. **Padding** leaves some bytes empty after each row, so the next row starts in other banks.
+
+A **swizzle** is a fixed rule that stores the pieces of each row in another order. It costs no memory. The notebook prefers it for that reason, because padding takes [space that would otherwise serve as cache](https://github.com/gau-nernst/learn-cuda/blob/afcb20b1bd89065c31a1575c276aba686fc4dfce/02_matmul_sm80/README.md). The price is that every write and every read has to follow the rule. The one in the picture takes the column number and the row number and combines their bits with XOR:
 
 ```cpp
 // column and row count pieces of 16 bytes and rows of the tile
@@ -88,7 +90,7 @@ This is called **pipelining**, or double buffering. On NVIDIA GPUs it needs a co
 
 ## What each change brought
 
-learn-cuda measured one change after another for matrices of 4,096 by 4,096 values in BF16, a format of two bytes. The [table there](https://github.com/gau-nernst/learn-cuda/blob/afcb20b1bd89065c31a1575c276aba686fc4dfce/02_matmul_sm80/README.md) lists two GPUs, and the numbers are trillions of operations per second:
+The second series in learn-cuda starts where the first one ended: it already works in tiles, and it uses Tensor Cores. It was measured for matrices of 4,096 by 4,096 values in BF16, a format of two bytes. The [table there](https://github.com/gau-nernst/learn-cuda/blob/afcb20b1bd89065c31a1575c276aba686fc4dfce/02_matmul_sm80/README.md) lists two GPUs, and the numbers are trillions of operations per second:
 
 | Kernel | A100 | RTX 5090 |
 | --- | --- | --- |
@@ -96,46 +98,60 @@ learn-cuda measured one change after another for matrices of 4,096 by 4,096 valu
 | Copies with `cp.async` | 64.94 | 152.91 |
 | Padding | 166.78 | 160.47 |
 | Swizzle in place of padding | 190.94 | 177.42 |
-| Two buffers, better swizzle code | 220.77 | 177.66 |
+| Two buffers and three smaller changes | 220.77 | 177.66 |
 | cuBLAS | 244.40 | 177.05 |
 
 Three things are worth reading out of it:
 
-1. **On the A100, the banks mattered most.** Padding alone made the kernel 2.6 times as fast. Armbruster also found that removing the conflicts [about doubled the speed](https://alexarmbr.github.io/2024/08/10/How-To-Write-A-Fast-Matrix-Multiplication-From-Scratch-With-Tensor-Cores.html), on a T4.
-2. **On the 5090, the same change brought 5%.** The notebook does not explain the difference. My guess is that the Tensor Cores of this card finish later, so the slow reads are partly hidden behind them. I have not tested it.
-3. **Two buffers helped the A100 and did nothing for the 5090.** That kernel was already as fast as cuBLAS there. It probably had little waiting left to remove.
+1. **On the A100, the banks mattered most.** Padding alone made the kernel 2.6 times as fast. Armbruster also found that removing the conflicts [about doubled the speed](https://alexarmbr.github.io/2024/08/10/How-To-Write-A-Fast-Matrix-Multiplication-From-Scratch-With-Tensor-Cores.html), on an older card, the T4.
+2. **On the 5090, the same change brought 5%.** The notebook does not explain the difference. My guess is that reading shared memory was not the slowest step on this card. I have not tested it.
+3. **The last step does not show what two buffers bring.** That kernel also loads B in larger pieces and computes addresses in a cheaper way. Its swizzle code is better too. On the A100 the whole package gave 16%. On the 5090 it gave nothing, but the kernel before it was already as fast as cuBLAS.
 
-The table leaves out one version between the last two kernels. It should have been a small improvement, and on the A100 it was slower, at 160.42. The author lists that as an open question.
+The table leaves out one version before the last. It had the larger loads and the cheaper addresses, but still one buffer. On the A100 it was slower than the swizzle version, at 160.42, and the author lists that as an open question.
 
 ## Find out which wait you have
 
-The lesson I take from the two columns is to measure first. The same repair is worth 2.6 times on one GPU and 5% on another. [Nsight Compute](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html), NVIDIA's profiler for kernels, shows what the warps wait for. In the four pictures, each wait looks like this:
+The same repair is worth 2.6 times on one GPU and 5% on another, so measure before you repair. [Nsight Compute](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html), NVIDIA's profiler for kernels, has a number for each of the four waits. This command prints the memory tables and saves the details for its window:
 
-- **Many fetches of the same data.** The kernel moves far more bytes than the matrices hold. Larger tiles help, first in shared memory and then in registers.
-- **Data that nobody uses.** The bytes moved are more than the bytes asked for. Look for reads that walk down a column.
-- **Conflicts in shared memory.** The profiler counts more passes over shared memory than the ideal number. Treat this with care, because on some chips [the counters missed the conflicts of `ldmatrix`](https://forums.developer.nvidia.com/t/278716). A padded version that runs faster is the better proof.
-- **Gaps between compute steps.** Try a second buffer, and check that the load is not the slower half.
+```bash
+ncu --section MemoryWorkloadAnalysis_Tables \
+    --section SourceCounters \
+    -o profile ./your_program
+```
+
+| Wait | Where to look | What it tells you |
+| --- | --- | --- |
+| The same value is fetched again | L1/TEX table, bytes of global loads | Compare with the size of A and B |
+| A fetch brings unused data | L1/TEX table, `Sectors/Req` | 4 is ideal for 32 threads that read four bytes each, and 32 is the worst |
+| Threads want the same bank | Source page, `L1 Wavefronts Shared Excessive` | The turns that a better layout would save |
+| Compute waits for a load | Source page, warp stall reasons | `Long Scoreboard` means waiting for global memory |
+
+The words differ from the ones in the pictures. A sector is a segment of 32 bytes, so `Sectors/Req` is the first number of the segments picture. A wavefront is a turn. The last row comes last for a reason: the first two waits also show up as `Long Scoreboard`, so repair them before you add a buffer.
+
+For `ldmatrix`, use the source page and not the shared memory table. On an RTX 2080 Ti that table showed no conflicts for a load that had 28. An NVIDIA engineer explained that [the counters of that chip miss this instruction](https://forums.developer.nvidia.com/t/278716).
 
 ## Exercises
 
-The first three can be answered with the pictures.
+The first three can be answered with the pictures, and the last one with a line of arithmetic.
 
-1. Padding of 16 bytes gives one turn. How many turns does padding of 32 bytes give, and why is more padding worse here?
+1. Padding of 16 bytes gives one turn. How many turns does padding of 32 bytes give, and why is it worse than 16?
 2. A warp reads every third value. How many segments does it fetch, and does the place of the first value change that?
 3. A load takes 6 and a compute step takes 3. How busy is compute with one buffer, and with two?
-4. Take the tiled kernel from the [CUDA guide](pp-intro.md#matrix-multiplication), let each thread compute a tile of 4 by 4 values in registers, and measure both versions.
+4. Two matrices of 4,096 by 4,096 values in BF16 are multiplied in tiles of 32 by 32. How many bytes does the kernel ask for? How often is each value fetched?
 
-??? note "Answers to 1, 2 and 3"
+??? note "Answers"
 
-    1. Two turns. A row is now 160 bytes, so each row starts 8 banks after the one before it. After four rows the start is back at the first bank, and rows 0 and 4 meet.
+    1. Two turns. A row is now 160 bytes, so each row starts 8 banks after the one before it. After four rows the start is back at the first bank, and rows 0 and 4 meet. With 48 bytes it is one turn again.
     2. Twelve, when the first value is at place 0. The last value lies 93 places later, so some later starts reach a thirteenth segment.
     3. With one buffer, 3 of every 9, or 33%. With two buffers, 3 of every 6, or 50%, because the load is still the slower half.
+    4. About 8.6 GB. One value at a time asks for 275 GB, and tiles of 32 divide that by 32. The two matrices hold 67 MB, so each value is fetched 128 times, once for each of the 4,096 / 32 tiles that need it.
 
-To go on, read [how a Tensor Core kernel is written](notes-cuda-tensor-core-gemm.md) on this site, then the kernels of [learn-cuda](https://github.com/gau-nernst/learn-cuda/tree/main/02_matmul_sm80) in their order. The [bank conflict visualizer](https://gau-nernst.github.io/bank-conflict/) by the same author lets you try your own swizzle rule on other tile sizes.
+To go on, read [how a Tensor Core kernel is written](notes-cuda-tensor-core-gemm.md) on this site, then the kernels of [learn-cuda](https://github.com/gau-nernst/learn-cuda/tree/main/02_matmul_sm80) in their order. With a GPU at hand, profile each of them with the command above and find the number that changed. The [bank conflict visualizer](https://gau-nernst.github.io/bank-conflict/) by the same author lets you try your own swizzle rule on other tile sizes.
 
 ## Sources
 
 - [learn-cuda](https://github.com/gau-nernst/learn-cuda) by gau-nernst, read at the commit of 3 October 2026. All measurements in this post are from there, except the one by Armbruster.
+- [Nsight Compute Profiling Guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html), NVIDIA: the tables, sectors, wavefronts and stall reasons.
 - [CUDA C++ Best Practices Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html), NVIDIA: segments, banks and conflicts.
 - [Parallel Thread Execution ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/), NVIDIA: `ldmatrix` and `cp.async`.
 - [How To Write A Fast Matrix Multiplication From Scratch With Tensor Cores](https://alexarmbr.github.io/2024/08/10/How-To-Write-A-Fast-Matrix-Multiplication-From-Scratch-With-Tensor-Cores.html), Alex Armbruster, 2024.

@@ -899,6 +899,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .segments i { height: 1rem; }
 .segments .is-on { border-color: var(--pb-muted); background: var(--unused); }
 .segments i.is-on, .try__key .is-asked { background: var(--pb-ink); }
+.segments i.is-on { box-shadow: 0 0 0 0.03rem var(--pb-ink); }  /* closes the hairlines that fractions of a pixel leave between neighbors */
 .try__key :is(.is-fetched, .is-wait) { background: var(--unused); }
 
 .md-typeset .banks__head { margin: 0.9rem 0 0.35rem; font-size: 0.85rem; font-weight: 600; }

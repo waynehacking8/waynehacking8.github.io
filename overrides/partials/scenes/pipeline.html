@@ -15,5 +15,5 @@
     </div>
   </div>
   <div class="try__say" aria-live="polite"><p class="scene__title">Load the next piece early</p><p>With one buffer, a load of 4 and a compute step of 4 take 8 for each piece. With two buffers they overlap and take 4. When the load takes longer than compute, compute still waits.</p></div>
-  <figcaption>The numbers in the bars count the pieces. The times have no unit and are the same for every piece. Loads run one after another here, while a real GPU can have several under way. The three results describe the steady state after the first load.</figcaption>
+  <figcaption>The numbers in the longer bars count the pieces. The times have no unit and are the same for every piece. Loads run one after another here, while a real GPU can have several under way. The three results describe the steady state after the first load.</figcaption>
 </figure>
