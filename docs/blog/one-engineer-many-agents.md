@@ -39,7 +39,7 @@ Take an invented engineer whose agents work 30 minutes alone. Each change takes 
 
 Set your own numbers in the picture below.
 
-<!-- scene: attention -->
+<!-- scene: lanes -->
 
 Four more agents add nothing except waiting. At eight, an agent spends half of its 80-minute cycle in the queue.
 

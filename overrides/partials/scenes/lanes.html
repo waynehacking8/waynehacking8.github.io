@@ -1,0 +1,24 @@
+{# Time line inside the post on one engineer with many agents (the line `scene: lanes` in its text), drawn by javascripts/scene-lanes.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-lanes.js">
+  <div class="scene__stage">
+    <p class="lanes__key"><i class="is-alone"></i>works alone <i class="is-with"></i>with you <i class="is-waits"></i>waiting</p>
+    <div class="lanes" role="img" aria-label="Two hours as a time line, with one row for you and one for each agent. An agent works alone, then waits until you are free, then has your time. With four agents your row is full. With eight, your row is just as full and every agent's row is half waiting."></div>
+    <div class="scene__try">
+      <label>Agents <b>1</b><input type="range" min="1" max="8" step="1" value="1"></label>
+      <label>Your time <b>10 min</b><input type="range" min="2" max="12" step="1" value="10"></label>
+      <button type="button" data-uneven aria-pressed="false">Irregular times</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Why do more agents stop helping?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">One agent: you are mostly idle</p><p>It works alone for 30 minutes on a change to the code, then needs 10 of yours. The rest of your row is empty.</p></li>
+      <li><p class="scene__title">Four agents: your row is full</p><p>Each one becomes ready just as you finish with the one before. Nobody waits.</p></li>
+      <li><p class="scene__title">Eight agents: your row is still full</p><p>It has no room for more, so the four extra agents add only waiting. You finish as many changes as with four.</p></li>
+      <li><p class="scene__title">Four minutes each: the waiting goes</p><p>The same eight agents, but each change takes 4 of your minutes. They all fit into your row again.</p></li>
+      <li><p class="scene__title">Real times vary</p><p>With the same averages, several agents now finish together and wait. At other moments none is ready, and you are idle.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Changes an hour</dt><dd></dd></div><div><dt>Wait for each</dt><dd></dd></div><div><dt>You idle</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Every agent works 30 minutes alone for each change. The minutes are an example. The numbers are long-run averages, and the rows show two hours of one run.</figcaption>
+</figure>
