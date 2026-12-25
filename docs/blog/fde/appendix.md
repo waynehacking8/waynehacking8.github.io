@@ -177,7 +177,7 @@ Take $B=40$, $M=10$, $Y=2$, $C=8$ and $g=1$ (assumption). Then $N^{*}=8.57$, so 
 
 At decision time $N$ is unknown. Suppose there are 20 possible customers within the evaluation period. Each needs the feature with probability $d$, the demand share. The feature covers that customer's case with probability $h$, the fit share. The number of users then follows $\mathrm{Binomial}(20, dh)$.
 
-| Demand share $d$ | Fit share $h$ | Expected users | Probability of passing break-even | Expected net engineer-days saved |
+| Demand share | Fit share | Expected users | Probability of passing break-even | Expected net engineer-days saved |
 | --- | --- | --- | --- | --- |
 | 20% | 100% | 4.0 | 1.0% | −32.0 |
 | 20% | 60% | 2.4 | 0.0% | −43.2 |

@@ -300,7 +300,7 @@ $$
 1.9 \times 10^6 f_p + 1.4 \times 10^6 f_n < 277{,}000
 $$
 
-| \(f_n\) | Upper limit of \(f_p\) |
+| Missed audits | Highest rate of wrong referrals that still pays off |
 |---|---|
 | 0% | 14.58% |
 | 3% (same as manual) | 12.37% |

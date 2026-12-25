@@ -76,7 +76,7 @@ The check runs only when DeepGEMM is usable. The library itself comes with the v
 
 Take a block of 16 inputs of fc2 whose largest value is 1.56, first with the scale 1.0 and then with 351.09. I calculated these numbers from the source code of the kernel. They were not read from a GPU.
 
-| Step | \(g\) = 1.0 | \(g\) = 351.09 |
+| Step | Scale 1.0 | Scale 351.09 |
 |---|---|---|
 | Block scale before rounding, \(1.56 / (6 \times g)\) | 0.26 | 0.00074 |
 | Block scale in E4M3 | 0.25 | 0 |
