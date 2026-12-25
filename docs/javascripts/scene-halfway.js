@@ -100,7 +100,7 @@ export async function mount(root) {
     say("ask", on(3.4, RUN + 0.9) ? "its request" : "", [MODEL, 0, LANE + 0.6], "toy__below");
     say("gate", on(RUN + 1.3, AGAIN) ? two("a gate", on(RUN + 3.2, HALT) || t > HALT + 2.5 ? "allowed" : "may it?") : "", [GATE, 2.9, LANE - 0.75]);
     say("tool", on(RUN + 1.3, AGAIN) ? "a tool" : "", [ARM, 2.2, BACK - 0.5]);
-    say("record", on(RUN + 1.6, AGAIN) ? "the record" : "", [-1.35 + (scene === 1 ? LINE / 2 * ramp(t, when(7.4), 0.4) : 0), 0, 3.2], "toy__below");
+    say("record", on(RUN + 1.6, AGAIN) ? "the record" : "", [-1.35 + (scene === 1 ? LINE / 2 * ramp(t, RUN + OUT + 7.4, 0.4) : 0), 0, 3.2], "toy__below");
     say("gap", on(HALT + 5.2, AGAIN) ? two("it stops here", "not written down") : "", [LINE - 1.27, 0, 2.4], "toy__late toy__below");
     say("way0", on(AGAIN + 1, WALL) ? "trust the record" : "", [-SIDE, 2.15, -1.8]); say("way1", on(AGAIN + 5, WALL) ? "look at the file" : "", [SIDE, 2.15, -1.8]);
     say("end0", on(AGAIN + 3.4, WALL) ? two("added twice", "the test fails") : "", [-SIDE, 0, 0.95], "toy__late toy__below");

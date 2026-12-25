@@ -40,7 +40,11 @@ const tab = (page) => {
   });
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await flicker(); await mark(scene); };
   const drawn = () => until(() => { const root = document.querySelector(".is-checked.is-live"); return root?.toy || root?.querySelector(".lanes__row"); });
-  const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => document.fonts.ready).then(() => {}));  // a weight that is used for the first time loads only when it is drawn
+  const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => {
+    // A weight that is used for the first time loads only when it is drawn, so each one in the picture is asked for.
+    const used = new Set([...document.querySelectorAll(".is-checked, .is-checked *")].map((e) => { const c = getComputedStyle(e); return `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; }));
+    return Promise.all([...used].map((font) => document.fonts.load(font)));
+  }).then(() => document.fonts.ready).then(() => {}));
   const next = async () => { await page.evaluate(() => { const all = [...document.querySelectorAll(".is-checked li")]; all[(all.findIndex((li) => li.classList.contains("is-on")) + 1) % all.length].querySelector("button").click(); }); await settled(); };
   const state = () => page.evaluate(() => {
     const root = document.querySelector(".is-checked"), stage = root.querySelector(".toy, .lanes"), box = stage.getBoundingClientRect(), side = root.querySelector(".scene__text").getBoundingClientRect(), rows = [...root.querySelectorAll("li")], read = rows.filter((li) => { const p = li.querySelector("p:last-child"); return p.getClientRects().length && getComputedStyle(p).visibility !== "hidden"; });

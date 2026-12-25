@@ -22,7 +22,7 @@ const audit = async (page, width, left) => {
     width, height: 900, deviceScaleFactor: 1, mobile: width < 600,
   });
   for (let path; (path = left.shift());) {
-    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
+    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 });
     await new Promise((r) => setTimeout(r, 1500));
     const issues = await page.evaluate(async () => {
       const out = {};

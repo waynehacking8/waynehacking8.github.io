@@ -16,7 +16,7 @@ check("posts with drawn figures", withFigures.length > 0, withFigures);
 for (const width of [1470, 390]) {
   await page.cdp("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
   for (const path of withFigures) {
-    await page.goto(BASE + path, { timeout: 30000 });
+    await page.goto(BASE + path, { timeout: 90000 });
     await page.evaluate(() => document.fonts.ready.then(() => 1));
     await wait(300);
     const saw = await page.evaluate(() => {

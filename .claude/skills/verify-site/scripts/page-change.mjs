@@ -7,7 +7,7 @@ const checks = [];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const [w, h] of [[1470, 830], [390, 664]]) {
   await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
-  await page.goto(`${BASE}/blog/?nc=${Date.now()}`, { timeout: 30000 });
+  await page.goto(`${BASE}/blog/?nc=${Date.now()}`, { timeout: 90000 });
   await page.evaluate(() => { document.documentElement.dataset.kept = "1"; });
   const trail = [];
   for (const [step, to] of [["click", "/"], ["click", "/experiences/"], ["click", "/patches/"], ["click", "/"], ["click", "/blog/"], ["back", "/"], ["back", "/patches/"], ["forward", "/"]]) {

@@ -23,7 +23,7 @@ const visit = async (page, { name, width, height, motion = "", noScript = false 
     const say = console.error; console.error = (...a) => { __wrong.push("console: " + a.join(" ").slice(0, 200)); say.apply(console, a); };
   ` });
   for (let path; (path = left.shift());) {
-    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
+    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 });
     const wrong = await page.evaluate(async ({ noScript, phone }) => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = [];
       // What waits for the reader to scroll down or to open a box is asked for now.

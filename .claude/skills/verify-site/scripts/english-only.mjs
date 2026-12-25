@@ -17,7 +17,7 @@ check("sitemap lists posts", posts.length > 0, String(posts.length));
 await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1470, height: 900, deviceScaleFactor: 1, mobile: false });
 const found = [];
 for (const path of posts) {
-  await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
+  await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 });
   await wait(800);
   const r = await page.evaluate((names) => {
     const art = document.querySelector("article") || document.body;

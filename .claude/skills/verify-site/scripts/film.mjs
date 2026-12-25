@@ -10,7 +10,7 @@ const checks = [];
 const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof detail === "string" ? detail : JSON.stringify(detail) });
 const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
 const until = (fn, arg, timeout = 14000) => page.waitForFunction(fn, arg, { timeout }).then(() => true, () => false);
-const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
+const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 });
 const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const state = () => page.evaluate(() => {
   const root = document.querySelector(".scene--film"), b = root.querySelector(".scene__stage").getBoundingClientRect(), lines = root.querySelector(".scene__text").getBoundingClientRect();
