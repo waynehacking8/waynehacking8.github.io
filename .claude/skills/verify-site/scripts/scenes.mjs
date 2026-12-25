@@ -45,7 +45,7 @@ const tab = (page) => {
     words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
-    return { on: [...root.querySelectorAll("li")].flatMap((li, i) => li.getBoundingClientRect().height > 0 ? [i] : []), count: root.querySelector("output").value,
+    return { on: [...root.querySelectorAll("li")].flatMap((li, i) => getComputedStyle(li).visibility !== "hidden" ? [i] : []), count: root.querySelector("output").value,
       picture: parts(), own, labels: labels(), words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
       out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
       drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
@@ -66,10 +66,10 @@ const tab = (page) => {
   // What each step has to say, and what the reader's own hand does. `has` is one list of words for each step.
   const SCENES = [
     { post: "one-engineer-many-agents", scene: "irregular", steps: 4, has: [["Changes an hour6", "waits0 min", "idle0%"], ["4.76", "10.4 min", "21%"], ["2.82", "2.5 min", "53%"], ["5.95", "40.7 min", "1%"]], async own() {
-      await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
+      await page.click(".is-checked [data-uneven='1']", { label: "irregular times" }); await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
       const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min"), s.words);
     } },
-    { post: "one-engineer-many-agents", steps: 5, has: [["1.5", "serve4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
+    { post: "one-engineer-many-agents", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
     } },
     { post: "poteto-seven-layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
@@ -334,7 +334,7 @@ await Promise.all(tabs.map(async (t) => {
 }));
 const { page, mark, SCENES, until, shot, open, drawn, settled, next, state } = tabs[0];
 
-const post = SCENES[4].post;
+const post = "notes-federated-learning-dp";
 await open(post);
 await drawn();
 // Back to top shows after a scroll up, and it would lie on the picture.
