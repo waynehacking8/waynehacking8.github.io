@@ -280,7 +280,8 @@ const tab = (page) => {
       await set("wrong", 5); s = await state(); check("sampling: 8% wrong reads 87.8% and lets 0.98% out", s.words.includes("87.8%") && s.words.includes("0.98%"), s.words);
       await set("wrong", 3); await set("catch", 70); s = await state(); check("sampling: at 4% and 7 in 10, 3.12% get out", s.words.includes("3.12%") && s.on[0] === 3, s.words);
     } },
-    { post: "fde/appendix", steps: 4, has: [["24 days", "63 days", "loses 39", "customer 9"], ["saves 3"], ["loses 9.6", "customer 15"], ["saves 3"]], async own() {
+    { post: "fde/appendix", steps: 7, story: [["the team", "8 days"], ["24 days", "for 3 customers"], ["24 days", "63 days"], ["9 customers", "72 days", "69 days"], ["15 customers", "120 days", "117 days", "6 do not fit"], ["6 would fit", "4 would not"], ["after 9", "10 to 20", "Decagon"]] },
+    { post: "fde/appendix", scene: "roads", steps: 4, has: [["24 days", "63 days", "loses 39", "customer 9"], ["saves 3"], ["loses 9.6", "customer 15"], ["saves 3"]], async own() {
       const set = async (name, value) => { await page.evaluate(([name, v]) => { const i = document.querySelector(`.is-checked [data-${name}]`); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [name, value]); await settled(); };
       await set("count", 12); let s = await state(); check("roads: 12 customers that all fit save 24 days", s.words.includes("saves 24") && s.on[0] === 1, s.words);
       await set("count", 4); s = await state(); check("roads: 4 customers lose 32 days", s.words.includes("loses 32") && s.on[0] === 0, s.words);

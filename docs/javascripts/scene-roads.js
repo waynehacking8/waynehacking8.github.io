@@ -1,4 +1,4 @@
-/* The opening picture of the FDE appendix: customers live in a small town. The ones a product feature fits stand on the
+/* The picture in section 4.2 of the FDE appendix: customers live in a small town. The ones a product feature fits stand on the
    paved road, every other one at the end of a gravel track of its own, and two walls of blocks, one block four
    engineer days, compare doing all by hand with building the feature (section 4.2). */
 import { mix, part, steps } from "/javascripts/scene.js";

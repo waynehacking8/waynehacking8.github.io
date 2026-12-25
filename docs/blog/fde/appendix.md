@@ -3,7 +3,7 @@ description: "How a forward deployed engineer turns one engagement into team ass
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: roads
+hero: paved
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -144,6 +144,10 @@ Bob McGrew, an early Palantir executive, says he led its product and engineering
 ### 4.2 Break-even
 
 A feature pays off once the days it saves across customers exceed the days to build and keep it. Suppose building it takes 40 engineer days and upkeep takes 10 days a year for two years (assumption). A custom version costs 8 days per customer, and switching the feature on costs 1. Each customer then saves 7 days against a total of 60, so the ninth customer pays it off. That ninth customer is the break-even customer count.
+
+The picture below runs these numbers. Change how many customers come and how many the feature fits.
+
+<!-- scene: roads -->
 
 At decision time you do not know how many customers will come. Say 20 might ask within those two years. The demand share is how many of them need the feature, and the fit share is how many of those it actually serves. If customers decide independently, the number of users follows a binomial distribution, and the table comes from it.
 

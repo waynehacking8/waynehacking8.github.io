@@ -103,7 +103,7 @@ export async function mount(root) {
     say("hidden", on(BLIND + 6, RULE) ? two("2 mistakes", "nobody knows") : "", [1.4, 0, -2], "toy__late");
     say("all", on(RULE + 3, FOUND) ? two("50 in a row", "all read, all right") : "", [colX(2), 0, under], low);
     say("one", on(RULE + 5.4, FOUND) ? two("then 1 in 10", "picked at random") : "", [colX(12), 0, under], low);
-    say("found", on(FOUND + 5, PAIR) ? two("1 mistake", "found in a sample") : "", [colX(FOUNDAT) - 0.3, 0, -2.05], "toy__late");
+    say("found", on(FOUND + 4.4, PAIR) ? two("1 mistake", "found in a sample") : "", [colX(FOUNDAT) - 0.3, 0, -2.05], "toy__late");
     say("back", on(FOUND + 5.6, PAIR) ? two("50 again", "all read") : "", [colX(FOUNDAT + 3), 0, under], low);
     say("less", on(FOUND + 7.8, PAIR) ? two("1 in 10", "as before") : "", [colX(16), 0, under], low);
     say("good", on(PAIR + 0.9, SHARP) ? two("a good system", "2 wrong in 100") : "", [-APART, 0, -2.2]); say("poor", on(PAIR + 0.9, SHARP) ? two("a bad system", "14 wrong in 100") : "", [APART, 0, -2.2]);
