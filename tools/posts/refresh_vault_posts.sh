@@ -55,12 +55,14 @@ python3 tools/posts/vault_to_post.py "$NOTE" agent-harness-design-frame \
   --drop-section "Your own evidence" \
   --drop-block "threads-q2-q3.png" \
   --hero frame
+# The site names the course wiki's pages without linking to them (post_copy.py).
+perl -pi -e 's{\[([^\]]+)\]\(https://github\.com/bohr109/[^)]*\)}{$1}g' docs/blog/agent-harness-design-frame.md
 
 SF=raw/articles/poteto-software-factory_2026-12-14
 NOTE=$(python3 "$FIND" "poteto軟體工廠_先修迴圈再自動化.md")
 python3 tools/posts/vault_to_post.py "$NOTE" poteto-software-factory \
   --vault "$VAULT" --date 2026-12-14 --updated 2026-12-25 \
-  --description "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
+  --description "My notes on Lauren Tan's (poteto) take on software factories, from her stream of 9 December 2026 and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
   --image "/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" \
   --tag Agents --tag Architecture --tag Evals \
   --hero factory \

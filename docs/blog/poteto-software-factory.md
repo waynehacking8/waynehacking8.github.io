@@ -1,6 +1,7 @@
 ---
-description: "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next."
+description: "My notes on Lauren Tan's (poteto) take on software factories, from her stream of 9 December 2026 and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next."
 date: "2026-12-14"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png"
 tags:
@@ -11,22 +12,28 @@ hero: factory
 ---
 # poteto on software factories: fix the loop before you automate it
 
-Vendors sell "software factories": systems that turn signals into shipped code with agents. Lauren Tan, who posts as poteto on X, says the name hides something simpler: an automated trigger on top of an agent loop. The trigger helps only when the loop underneath already writes good code and checks its own work. This post follows her 2026-12-11 stream with Matt Palmer and her X posts. It covers what a factory is, why prose and human review cost the most, when a factory is worth building, and where engineers move next.
+Vendors sell "software factories", systems that use agents to turn signals such as bug reports into shipped code. A factory runs whatever agent loop sits inside it, so a loop that writes bad code keeps writing it, now with nobody starting each job. Lauren Tan, who posts as poteto on X, argues that the name hides something simpler, an automated trigger on top of an agent loop. The trigger helps only when the loop underneath already writes good code and checks its own work, so that loop comes first.
 
-**Sources:** [her stream with Matt Palmer, 2026-12-11](https://www.youtube.com/watch?v=7_kbBlaCQ9k) (also [on X](https://x.com/mattyp/status/2131403649116979420)) | [her X posts, 2026-12-09 to 2026-12-14](https://x.com/poteto) | [her posts on "software factory", 2026-11-06 to 2026-12-08](https://x.com/poteto)
+The whole system is a line. A signal arrives, a trigger starts an agent, the agent builds a change, checks validate it, and the change ships. A factory is that line running without a person starting each job. Her argument is about the middle of the line, the loop that builds and checks, and the [seven layers note](../poteto-seven-layers/) covers its checks in detail.
 
-Her team builds the Grok Bot app and its client framework, Dune, and she wrote pstack, the plugin covered in [poteto's method: pstack and agent-facing text](../poteto-seven-layers/). Matt Palmer hosted the stream. It has no captions, so every stream quote here comes from my Whisper transcript. I kept only words that two Whisper models heard the same way, dropped fillers and repeated words, and corrected misheard names in [square brackets]. Who is speaking is told apart by voice pitch. Each quote links to the place in the video where it starts, so you can listen.
+Other companies run the same line and differ mainly in who judges a change. She wants the checks in code that you own. StrongDM's factory, by contrast, [has no human review](https://factory.strongdm.ai/) and tests the code with scenarios, often kept outside the codebase. Stripe's agents, called [Minions](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents), often start from a Slack message, and humans review every pull request. OpenAI's [Symphony](https://openai.com/index/open-source-codex-orchestration-symphony/) starts agents from an issue tracker, and people review the results.
+
+This post follows her stream with Matt Palmer, live on 9 December 2026 (US time), and her X posts. It answers what a factory is, why prose and human review cost the most, when one is worth building and where engineers go next.
+
+**Sources:** [her stream with Matt Palmer, live 2026-12-09, posted 2026-12-11](https://www.youtube.com/watch?v=7_kbBlaCQ9k) (also [on X](https://x.com/mattyp/status/2131403649116979420)) | [her X posts, 2026-12-09 to 2026-12-14](https://x.com/poteto) | [her posts on "software factory", 2026-11-06 to 2026-12-08](https://x.com/poteto)
+
+Her team builds the Grok Bot app and its client framework, Dune, and she wrote pstack, the plugin covered in [poteto's method: pstack and agent-facing text](../poteto-seven-layers/). Matt Palmer hosted the stream. It has only automatic captions. Every stream quote here comes from my Whisper transcript. I kept only words that two Whisper models heard the same way, dropped fillers and repeated words, and corrected misheard names in [square brackets]. Who is speaking is told apart by voice pitch. Each quote links to the place in the video where it starts, so you can listen.
 
 ## The argument in six points
 
 1. "Software factory" is a vague name for an automation: a trigger that starts an agent loop. She is not against the idea. She objects to the name.
-2. Don't automate a bad loop. In a low trust loop the agent writes slop and a human checks it. After the pyramid the agent writes good code and checks its own work. Add the trigger only then.
+2. Don't automate a bad loop. In a low trust loop the agent writes slop and a human checks it. It becomes high trust after you build her pyramid of checks, so that the agent writes good code and checks its work. Add the trigger only then.
 3. The bottom of her pyramid costs the most. Prose is paid in tokens on every conversation and in evals on every new model. Human review is paid in salary.
 4. Her team has agents fuzz the real build before each release. Property-based tests cover what clicking around cannot.
 5. Wanting a factory before a product is the "buyhard" trap. Build the product, get feedback, and automate the loop you already run by hand.
 6. Anyone with taste can now build a product, so an engineer's impact moves to frameworks, libraries and languages that make good software the default.
 
-The main text runs from here to Exercises and takes about 10 minutes. The appendix keeps the X debate from November and December that led up to the stream. The stream's chapters on DevEx, Ira Glass and the Q&A barely touch factories. This post takes one quote from Ira Glass (64:23), two short ones from the Q&A (88:34, 88:41) and nothing from DevEx.
+The main text runs from here to Exercises and takes about 10 minutes. The appendix keeps the X debate from November and December that led up to the stream. The stream's chapters on DevEx, Ira Glass and the Q&A barely touch factories. This post takes one quote of hers from the Ira Glass chapter (64:23), two short ones from the Q&A (88:34, 88:41) and nothing from DevEx.
 
 ## A factory is a trigger in a loop
 
@@ -42,7 +49,7 @@ She opened by softening her earlier post: she did call it a weasel word, and "in
 The slide has three loops:
 
 1. **Low trust.** The agent writes slop code and a human verifies it. The slide labels it "most people get stuck here" ([22:06](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1326s)). Automate this loop and "all you've done is you've created a new problem for yourself, but you now have to review like a thousand pull requests that are all crap" ([23:03](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1383s)).
-2. **High trust.** After the pyramid (next section), the agent writes good code and verifies its own work, "whether it's formally or at runtime" ([26:02](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1562s)).
+2. **High trust.** First build her pyramid of checks (next section). Then the agent writes good code and verifies its own work, "whether it's formally or at runtime" ([26:02](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1562s)).
 3. **"Factory."** The same loop with an automated trigger on top. "you don't want to just automate a loop that produces slop" ([26:19](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1579s)). Her analogy is a T-shirt factory: you fix the shirts "before you even think about throughput, you think about quality" ([26:43](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1603s)).
 
 She gives a test for when a loop is good enough to automate. "If you are in a position where you can actually like one shot things" ([29:28](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1768s)), every project is low touch and the agent can merge its own pull request, "then that's a signal to you, right, that okay, my loop is actually really high quality" ([29:45](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1785s)), and "only at that point should you start to bring in like these triggers" ([29:54](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1794s)).
@@ -60,7 +67,7 @@ My reading, in the terms of [poteto's method](../poteto-seven-layers/): the high
   <figcaption><strong>Figure 2.</strong> The slide "the poteto pyramid" from the stream (39:47). Under the title "how do i trust my agents more?", the slices from top to bottom are codebase, static analysis, verification, prose and human review. An arrow on the left marks cost, which grows toward the bottom. She drew the red arrow during the stream.<span class="pb-cap-src">Image source: <a href="https://www.youtube.com/watch?v=7_kbBlaCQ9k&amp;t=2387s">her stream, 39:47</a>.</span></figcaption>
 </figure>
 
-The slices are the ones from her November thread (Figure 5 in the [appendix](#appendix-the-debate-on-x-november-and-december)). What is new is the title, "how do i trust my agents more?", a cost arrow down the left side, and "(formal, runtime)" under verification where the November slide had "(formal, empirical)". She said an older version "was missing one slice, which was verification" ([25:54](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1554s)). She spent most of the next eight minutes on why the bottom two slices are expensive, which "nobody tells you" ([40:00](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2400s)):
+The slices are the ones from her November thread (Figure 5 in the [appendix](#appendix-the-debate-on-x-november-and-december)). What is new is the title, "how do i trust my agents more?", a cost arrow down the left side, and "(formal, runtime)" under verification where the November slide had "(formal, empirical)". She said an older version "was missing one slice, which was verification" ([25:54](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1554s)). From 39:47 she spent about eight minutes on why the bottom two slices are expensive, which "nobody tells you" ([40:00](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2400s)):
 
 1. **Prose costs tokens on every conversation.** The harness is the program around the model that runs its loop and tools. `AGENTS.md` is a file of project instructions for coding agents. A skill description is the short text that tells the agent when to use a skill. The harness injects both into each new conversation, so "you start your conversation and you're like, why am I already at like 10% context window use?" ([40:57](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2457s)), "and not just for you, but everyone working in your code base is just wasting tokens" ([41:15](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2475s)).
 2. **Prose costs evals on every model.** To know whether a skill helps, you run evals, for example an LLM as a judge with a rubric. Then "every time a new model comes out you should actually do the evals again" ([44:47](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2687s)).
@@ -82,6 +89,8 @@ A deterministic check also binds everyone: "even if another co-worker were to ..
 
 **Source:** stream, 32:24 to 39:25
 
+This is the pyramid's verification slice at release time.
+
 Her team's release check is an agent fuzzer: "before we do a client release for [Grok Bot]" ([33:13](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=1993s)), the bot spawns a project, "which is an orchestrator of agents". The project boots the production build on its own virtual machine and clicks through the new features looking for crashes, "and only when it passes those fuzz tests do we actually roll the build out" ([33:45](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2025s)).
 
 An agent uses the app like a person, so it cannot try every edge case. Property-based tests cover that gap: they assert that any input gives a sensible output and run thousands or millions of inputs ([36:01](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2161s)). For UIs she points to [Bombadil](https://github.com/antithesishq/bombadil) from Antithesis, a test runner (not an agent) that clicks, types and tries every keyboard shortcut at random ([37:07](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2227s)). Matt Palmer's line on it: "given enough tokens, all bugs are shallow" ([38:10](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2290s)), his twist on the open source saying that with enough eyes on the code all bugs are shallow. They looked up its source on stream: Eric S. Raymond ([38:53](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2333s)).
@@ -89,6 +98,8 @@ An agent uses the app like a person, so it cannot try every edge case. Property-
 ## Buyhards: a factory before a product
 
 **Source:** stream, 64:20 to 80:00
+
+This part is about when to add the trigger.
 
 Her picture of the trap is the friend who takes up tennis and shows up with a five thousand dollar racket ([66:28](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=3988s)): they "geek out on the equipment", "they geek out on the factory" ([66:45](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=4005s)), and "the people who want factories are the same" ([67:03](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=4023s)). Someone in the chat named the type: buyhards ([68:20](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=4100s)). Her order of work, as I put it together (steps 1 to 3 come from 74:56 to 79:41, and step 4 comes from earlier in the stream):
 
@@ -106,7 +117,7 @@ Her picture of the trap is the friend who takes up tennis and shows up with a fi
   <figcaption><strong>Figure 3.</strong> The picture from her <a href="https://x.com/poteto/status/2130810986537885779">2026-12-10 post</a>. From the top: language designer, library maintainer and framework author. Each box uses the work of the box above it (the arrows read "uses stuff from"). At the bottom, product engineer and consumer with taste sit in dashed boxes with the note "anyone can build, so these are merging". The note on the right reads "software engineers need to move up here to have more leverage/impact".<span class="pb-cap-src">Image source: <a href="https://x.com/poteto/status/2130810986537885779">her post</a>.</span></figcaption>
 </figure>
 
-Why this is in a post about factories (my reading): the checks in a high trust loop live in frameworks, libraries and languages. She says engineers are moving there.
+This part is about who builds the codebase layer of the pyramid (my reading). The checks in a high trust loop live in frameworks, libraries and languages. She says engineers are moving there.
 
 She tied the stream back to this picture. It came to her while she watched the streamer xQc build a Roblox game with agents ([3:34](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=214s)). He could make a decent game because Roblox's own language, libraries and engine handle the hard parts. So for an engineer, "the amount of impact you can have really moves towards sort of this framework, library, and language layers where essentially you are now building a platform for other people" ([5:41](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=341s)).
 
@@ -188,7 +199,7 @@ Cited as:
 
 ## References
 
-1. Tan, Lauren and Matt Palmer. ["Software factories, the future of engineering, and mindset with Lauren Tan"](https://www.youtube.com/watch?v=7_kbBlaCQ9k). Live stream hosted by Matt Palmer, 11 Dec 2026. Also posted [on X](https://x.com/mattyp/status/2131403649116979420).
+1. Tan, Lauren and Matt Palmer. ["Software factories, the future of engineering, and mindset with Lauren Tan"](https://www.youtube.com/watch?v=7_kbBlaCQ9k). Live stream hosted by Matt Palmer, 9 Dec 2026 (US time), posted 11 Dec 2026. Also posted [on X](https://x.com/mattyp/status/2131403649116979420).
 2. Tan, Lauren (poteto). Posts on X: [2026-10-10](https://x.com/poteto/status/2108697834581340358), [2026-11-06](https://x.com/poteto/status/2118613050462728659), [2026-11-07](https://x.com/poteto/status/2118904450106654888), [2026-12-06](https://x.com/poteto/status/2129382835240710394), [2026-12-07](https://x.com/poteto/status/2129695258489590050), [2026-12-07](https://x.com/poteto/status/2129698467220197418), [2026-12-08](https://x.com/poteto/status/2130046873268334977), [2026-12-08](https://x.com/poteto/status/2130072941622677553), [2026-12-08](https://x.com/poteto/status/2130176937515450725), [2026-12-10](https://x.com/poteto/status/2130810986537885779) and [2026-12-13](https://x.com/poteto/status/2131814953074192871).
 3. Tan, Lauren. ["All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g). Talk at AI Engineer.
 4. Graham, Paul. ["Do Things that Don't Scale"](https://paulgraham.com/ds.html). July 2013.
