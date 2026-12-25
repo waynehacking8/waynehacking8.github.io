@@ -111,7 +111,7 @@ To make a result reproducible, state the GPU, matrix shape, precision, warm-up, 
 
 Tensor Core code does not carry over freely between GPU generations, because the instructions change. Hopper (compute capability 9.0, NVIDIA's version number for what a GPU can do) added the `wgmma` instructions, which work across a group of four warps. Datacenter Blackwell (`sm_100`) then added a new family, `tcgen05`, whose `tcgen05.mma` is [listed for the `sm_100` and `sm_110` families](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#tcgen05-instructions).
 
-The [RTX PRO and GeForce Blackwell cards](https://developer.nvidia.com/cuda/gpus) are `sm_120` and do not get `tcgen05`. There the `mma` instruction gains block-scaled FP8 and FP4 forms instead, so code for one path does not run on the other.
+The [RTX PRO and GeForce Blackwell cards](https://developer.nvidia.com/cuda/gpus) are a separate compile target and do not get `tcgen05`. There the `mma` instruction gains block-scaled FP8 and FP4 forms instead, so code for one path does not run on the other.
 
 ## Exercises
 
