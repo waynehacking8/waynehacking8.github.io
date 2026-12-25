@@ -29,13 +29,13 @@ export async function mount(root) {
 
   function draw(t, step) {
     const small = root.clientWidth <= 700, views = VIEWS[small ? "tall" : "wide"], beside = W / 2 + (small ? 1.05 : 0.55), starts = [ASK, FIND, PICK, LOAD, READ, WRITE, OTHERS];
-    const [up, x, y, z, wide] = track(t, views.flatMap((v, i) => (i ? [[starts[i] - 0.1, views[i - 1]], [starts[i] + 1.2, v]] : [[0, v]])));
+    const [up, x, y, z, wide] = track(t, views.flatMap((v, i) => { const from = starts[i] + (i === 2 ? 1.4 : -0.1); return i ? [[from, views[i - 1]], [from + 1.3, v]] : [[0, v]]; }));
     world.look({ from: [0, up], at: [x, y, z], wide });
 
     const gone = track(t, [[OTHERS, 1], [OTHERS + 0.6, 0]]), moved = WRITE + 0.5;
     LINES.forEach((_, i) => {
       // The chat comes in line by line, goes to the free server, and on to the one that writes.
-      const from = 0.5 + i * 0.55, go = PICK + 1.5 + i * 0.12, on = moved + i * 0.1;
+      const from = i * 0.55 - 0.5, go = PICK + 1.5 + i * 0.12, on = moved + i * 0.1;
       const rise = track(t, [[from, 0], [from + 0.5, 1]]), k = track(t, [[go, 0], [go + 1.3, 1]]), over = track(t, [[on, 0], [on + 1.1, 1]]);
       const at = t < on ? arc(track(t, [[go, chat(i)], [go + 1.3, tray(1, i)]]), k, 1.4) : arc(track(t, [[on, tray(1, i)], [on + 1.1, tray(2, i)]]), over, 1.1);
       place(lines[i], [at[0], at[1] + (1 - rise) * 0.8, at[2]], rise * gone);
@@ -48,10 +48,10 @@ export async function mount(root) {
         place(kept[i], shelf(home[i]), t > fly ? 0.3 : 0);  // the store keeps its own copy
         const lie = track(t, [[fly, shelf(home[i])], [down, [tray(1, i)[0], 0.07, tray(1, i)[2]]]]);
         place(notes[i], t < down ? arc([lie[0], lie[1] + hop, lie[2]], k, 1.5) : [top[0], top[1] + 0.07, top[2]], track(t, [[fly, 0.3], [down, 1]]) * gone);
-        world.say(`mark${i}`, t > found && t < PICK + 0.6 ? "found" : "", [beside, 0, chat(i)[2] + 0.25]);
+        world.say(`mark${i}`, t > found && t < PICK + 0.2 ? "found" : "", [beside, 0, chat(i)[2] + 0.25]);
       }
     });
-    world.say("mark3", t > FIND + 3.4 && t < PICK + 0.6 ? "new" : "", [beside, 0, chat(3)[2] + 0.25], "toy__late");
+    world.say("mark3", t > FIND + 3.4 && t < PICK + 0.2 ? "new" : "", [beside, 0, chat(3)[2] + 0.25], "toy__late");
 
     // The answer is written, and what was new goes to the store.
     const wrote = track(t, [[WRITE + 1.8, 0], [WRITE + 3.4, 1]]);
@@ -67,11 +67,11 @@ export async function mount(root) {
     UNITS.forEach((u, i) => place(spare[i], [u, 0.86, -1], pop(mine + i * 0.12)));
     place(spare[3], [-7.6, 0.8, -1], pop(pool)); shared.visible = t > OTHERS; shared.scale.setScalar(1.1 * Math.max(0.01, track(t, [[OTHERS, 0], [OTHERS + 0.6, 1]])));
     const last = step === 6;
-    world.say("store", last ? (t > own ? "DeepSeek 3FS<br><small>servers of its own</small>" : "") : t > FIND + 0.8 ? "storage servers" : "", [0, 0.9, -5.6], last ? "toy__late" : "");
+    world.say("store", last ? (t > own ? "DeepSeek 3FS<br><small>servers of its own</small>" : "") : t > FIND + 1.2 && (t < READ || t > WRITE + 1.2) ? "storage servers" : "", [0, 0.9, -5.6], last ? "toy__late" : "");
     world.say("pool", last && t > pool ? "NVIDIA CMX<br><small>a shared box</small>" : "", [-7.6, 0, 0.1], "toy__below");
     world.say("mine", last && t > mine ? "Mooncake<br><small>in the GPU servers themselves</small>" : "", [0, 0, 0.1], "toy__below");
-    const words = t > PICK + 0.8 && t < LOAD + 0.9 ? ["busy", "free", ""] : step === 5 && t > WRITE + 1 ? ["", "", "writes the answer"] : ["", "", ""];
-    words.forEach((w, i) => world.say(`unit${i}`, w, [UNITS[i], 1, -1.8], i ? "toy__late" : ""));
+    const words = t > PICK + 0.8 && t < LOAD + 0.9 ? ["busy", "free", ""] : step === 5 && t > WRITE + 1 ? ["", "", "writes the answer"] : t > FIND + 1.2 && t < PICK + 0.6 ? ["", "GPU servers", ""] : ["", "", ""];
+    words.forEach((w, i) => world.say(`unit${i}`, w, [UNITS[i], 1, -1.8], i && w !== "GPU servers" ? "toy__late" : ""));
   }
   story(root, world, SECONDS, draw);
 }
