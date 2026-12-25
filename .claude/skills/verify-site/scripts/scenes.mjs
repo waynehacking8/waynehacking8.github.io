@@ -34,11 +34,11 @@ const tab = (page) => {
     };
     const f = document.querySelector(scene ? `[data-scene*="/scene-${scene}.js"]` : ".scene"); f.classList.add("is-checked"); if (scene) f.scrollIntoView(); }, scene ?? null);
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await mark(scene); };
-  const drawn = () => until(() => document.querySelector(".is-checked.is-live")?.toy);
+  const drawn = () => until(() => { const root = document.querySelector(".is-checked.is-live"); return root?.toy || root?.querySelector(".lanes__row"); });
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => { const all = [...document.querySelectorAll(".is-checked li")]; all[(all.findIndex((li) => li.classList.contains("is-on")) + 1) % all.length].querySelector("button").click(); }); await settled(); };
   const state = () => page.evaluate(() => {
-    const root = document.querySelector(".is-checked"), stage = root.querySelector(".toy"), box = stage.getBoundingClientRect(), side = root.querySelector(".scene__text").getBoundingClientRect(), rows = [...root.querySelectorAll("li")], read = rows.filter((li) => { const p = li.querySelector("p:last-child"); return p.getClientRects().length && getComputedStyle(p).visibility !== "hidden"; });
+    const root = document.querySelector(".is-checked"), stage = root.querySelector(".toy, .lanes"), box = stage.getBoundingClientRect(), side = root.querySelector(".scene__text").getBoundingClientRect(), rows = [...root.querySelectorAll("li")], read = rows.filter((li) => { const p = li.querySelector("p:last-child"); return p.getClientRects().length && getComputedStyle(p).visibility !== "hidden"; });
     const words = [...stage.querySelectorAll("span"), ...root.querySelectorAll(".scene--toy dl > div")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
     const parts = () => root.toy.world.scene.children.map((o) => [...o.position, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
     // Each label with its place, its style, and the share of its ground that a model covers.
@@ -59,7 +59,8 @@ const tab = (page) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
     return { on: read.map((li) => rows.indexOf(li)), marked: rows.findIndex((li) => li.querySelector("button").getAttribute("aria-current") === "step"), bar: Boolean(root.querySelector("output, [data-next], .scene__steps")),
-      picture: parts(), own, labels: labels(), words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
+      picture: root.toy ? parts() : stage.innerHTML, own, labels: root.toy && labels(),  // a time line is plain page, without a model
+       words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
       out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
       drawing: Math.round(box.height), place: Math.round(box.top - root.getBoundingClientRect().top), foot: Math.round(Math.max(box.bottom, side.bottom) - Math.min(box.top, side.top)), wide: document.documentElement.scrollWidth - innerWidth };
   });
@@ -107,6 +108,9 @@ const tab = (page) => {
     { post: "one-engineer-many-agents", steps: 7, story: [["a change"], ["4 agents", "6 changes"], ["8 agents", "40 minutes waiting", "6 changes"], ["the brief", "approvals", "the check"], ["a second model", "now 2 minutes"], ["nobody waits", "14 changes"], ["11 are done", "3 come back"]] },
     { post: "one-engineer-many-agents", scene: "attention", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
+    } },
+    { post: "one-engineer-many-agents", scene: "lanes", steps: 5, flat: true, has: [["hour1.5", "each0 min", "idle75%"], ["hour6", "each0 min", "idle0%"], ["hour6", "each40 min", "idle0%"], ["hour14.1", "each0 min"], ["hour11.9", "each6.4 min"]], async own() {
+      await page.click(".is-checked [data-uneven]", { label: "irregular times" }); await slide(4); const s = await state(); check("lanes: four irregular agents", s.words.includes("hour4.8") && s.words.includes("each10.4 min"), s.words);
     } },
     { post: "poteto-seven-layers", steps: 6, story: [["an AI agent", "the price it wrote"], ["you", "the shop"], ["a note", "it got through"], ["a test"], ["the only way"], ["only one way"]] },
     { post: "poteto-seven-layers", scene: "layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
@@ -428,6 +432,7 @@ await Promise.all(tabs.map(async (t) => {
     await t.motion("reduce");
     if (t.SCENES[i].story) { await film(t, t.SCENES[i]); continue; }
     await still(t, t.SCENES[i]);
+    if (t.SCENES[i].flat) continue;  // it has no motion
     // With motion a step plays.
     await t.motion("");
     await moving(t, t.SCENES[i]);

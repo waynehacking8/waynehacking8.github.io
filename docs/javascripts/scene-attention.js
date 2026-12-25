@@ -1,4 +1,4 @@
-/* The picture in the section on attention of the post on one engineer with many agents: each agent works alone at its desk, then holds until
+/* The picture in the section on rework of the post on one engineer with many agents: each agent works alone at its desk, then holds until
    you come by. You walk from desk to desk in the order in which they finished. An agent that waits for you is rust.
    An agent runs WORK minutes alone for a change, and the change takes some of your minutes; the counts below the picture
    follow from these two (Olsen and Wood, Fan-out, CHI 2004). */

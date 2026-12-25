@@ -106,6 +106,8 @@ So far every change was good. If some of them come back, each good change costs 
 
 This assumes that a repair takes the same attention and the same agent time as the first attempt, and that it can fail again. Take 4 minutes of attention and one change in four coming back. A good change costs 4 / 0.75, about 5.3 minutes. Eight steady agents then deliver 10.6 good changes an hour, down from 14.1. If 60% come back, a good change costs 10 minutes. That is as much as before both changes to your attention, if nothing came back then.
 
+<!-- scene: attention -->
+
 Skipping the check therefore makes the attention look small on the day it is measured. The time returns later as an incident, a revert or a second repair. The Claude Code team counts [both sides](https://claude.dev/blog/solving-code-review-at-anthropic/): the time people spend reviewing, "and the time they spend fixing what bad code breaks". Its goal is at most one human in the loop for most pull requests, with no increase in reverts or incidents.
 
 Agents can also keep each other busy. The same team describes one pull request that went through more than fifty rounds of automated review and fixes in one night. About 59% of the code that the reviewer kept flagging had been there since its first pass. The team now asks the author to reconsider the approach after three rounds.

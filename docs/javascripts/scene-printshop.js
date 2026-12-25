@@ -99,7 +99,7 @@ export async function mount(root) {
 
     const on = (from, to = SECONDS[scene] + OUT) => since > from && since < to, two = (a, b) => `${a}<br><small>${b}</small>`, late = "toy__below toy__late", words = {}, put = (key, when, text, x, style = "toy__below") => { if (when) words[key] = [text, [x, -0.62, 0.8], style]; };
     if (scene === 0) {
-      put("agent", on(3.6, 11.3), two("an AI agent", "prints what you ask for"), HINGE - 1.2); put("you", on(0.5, 3.4), two("you", "start it"), 3.2);
+      put("agent", on(3.6, 8.7), two("an AI agent", "prints what you ask for"), HINGE - 1.2); put("you", on(0.5, 3.4), two("you", "start it"), small ? 4 : 4.3);
       put("test", on(3.7, 5.7), two("it leans", "you send it back"), 2.3, late); put("ok", on(10.6, 11.3), "it works", 2.3);
       put("fix", on(13), two("a shirt", "is one fix"), 0);
     }
