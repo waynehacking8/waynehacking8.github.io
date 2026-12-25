@@ -65,13 +65,15 @@ export async function mount(root) {
       else slide(got99, [[9.9, HALT], [11.3, REST]], LANES[1], ramp(t, s(9.8), 0.3));
     }
     if (scene === 6) {
-      const asks = 13, back = 15.6;
+      const asks = 13;
       size(tester, 1.8, near, [LEFT - 0.5, 0, -1]); size(app, 0.95, near, [APP + 0.3, 0, -0.3]); size(gate, 2, near, [DOOR, 0, -0.4]);
       tries.forEach((o, i) => { const n = 0.9 + i * 2.2; slide(o, [[n + 0.3, -1.3], [n + 1.1, -0.4], [n + 1.6, -0.4], [n + 2.1, -1.1]], -0.4, ramp(t, s(n), 0.25) * (1 - ramp(t, s(n + 1.8), 0.3))); });
       door.rotation.y = 1.75 * (ramp(t, s(asks), 0.4));
       size(a, 1.75, near * ramp(t, s(11), 0.4), [LEFT - 0.5, 0, 2.1]);
-      if (t < s(14.6)) { const go = track(t, [[s(12.2), 0], [s(13), 0.45], [s(13.4), 0.45], [s(14.5), 1]]); size(ask99, 1, near * ramp(t, s(11.4), 0.3) * (1 - ramp(t, s(14.2), 0.3)), [-1.6 + 4.4 * go, 0, 2 - 2.4 * Math.min(1, go / 0.45)]); }
-      else { const go = track(t, [[s(14.8), 0], [s(back), 1]]); size(own99, 1, near * ramp(t, s(14.7), 0.3), [2.2 - 3.8 * go, 0, -0.4 + 2.4 * Math.max(0, (go - 0.5) * 2)]); }
+      // The owner's request stops at the open door and its page starts there, so the frame never crosses the words.
+      const lane = (go) => [-1.8 + 1.1 * go, 0, 2 - 2.4 * go];
+      if (t < s(14.6)) size(ask99, 1, near * ramp(t, s(11.4), 0.3) * (1 - ramp(t, s(14.1), 0.3)), lane(ramp(t, s(12), 0.9)));
+      else size(own99, 1, near * ramp(t, s(14.7), 0.3), lane(1 - ramp(t, s(15), 0.7)));
     }
 
     const say = (key, words, at, kind = "toy__below") => world.say(key, words, at, kind), on = (p, q) => t > p && t < q, two = (name, small) => `${name}<br><small>${small}</small>`, late = "toy__late toy__below";
@@ -88,7 +90,7 @@ export async function mount(root) {
     say("tester", on(PAPER + 0.9, PROOF) ? "the tester" : on(PROOF + 0.9, PATCH) ? two("the tester", "logged in as B") : on(PATCH + 0.9, CAUSE) ? "the tester" : on(CAUSE + 0.9, 1e3) ? "the tester" : "", t < PROOF ? [-LEFT, 0, 0.45] : t < PATCH ? [LEFT, 0, 1] : t < CAUSE ? [LEFT - 0.2, 0, 0.9] : [LEFT - 0.4, 0, -0.45]);
     say("note", on(PAPER + 1.8, PROOF) ? two("the permission", "what, how and when") : "", [0, 0, -0.75]);
     say("made", on(PAPER + 8.2, PROOF) ? two("a made-up invoice of A", "no customer’s data is touched") : "", [0, 0, 2.15]);
-    say("proof", on(PROOF + 6, PATCH) ? two("proven", "one invoice is enough") : "", foot, late);
+    say("proof", on(PROOF + 6, PATCH) ? two("the hole is proven", "one invoice is enough") : "", foot, late);
     say("stop", on(PATCH + 3.4, CAUSE) ? "blocked" : "", [-0.4, 0, LANES[0] + 0.55]);
     say("part", on(PATCH + 11.6, CAUSE) ? two("partially fixed", "another spelling still gets it") : "", foot, late);
     say("check", on(CAUSE + 0.9, 1e3) ? "whose is it?" : "", [DOOR - 0.2, 0, 0.5]);

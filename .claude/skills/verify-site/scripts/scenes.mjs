@@ -140,7 +140,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-gate='1']", { label: "switch on the second gate" }); await settled();
       const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("stops 53") && s.words.includes("14 of 104"), s.words);
     } },
-    { post: "notes-federated-learning-dp", steps: 7, story: [["person A", "the shared model", "they stay on each phone"], ["the average"], ["the average", "13 suits nobody"], ["1 wrong", "10 wrong", "7 wrong"], ["rebuilt from the change alone"], ["the sum", "2 + 4 + 3 = 9"], ["1 wrong", "9 wrong"]] },
+    { post: "notes-federated-learning-dp", steps: 7, story: [["person A", "the server’s model", "they stay on each phone"], ["the average"], ["the average", "13 suits nobody"], ["1 wrong", "10 wrong", "7 wrong"], ["rebuilt from the change alone"], ["the sum", "the same as 2 + 4 + 3"], ["1 wrong", "9 wrong"]] },
     { post: "notes-federated-learning-dp", scene: "fedavg", steps: 5, has: [["point?Yes"], ["point?No, beside it"], ["point?Yes"], ["point?No, beside it"], ["point?No, beside it"]], async own() {
       const goal = async () => String(await page.evaluate(() => document.querySelector(".is-checked").toy.state().best)), before = await goal();
       await pull("c", 60, -30); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
