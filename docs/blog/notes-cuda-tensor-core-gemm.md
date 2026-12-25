@@ -51,7 +51,7 @@ The [CUDA guide on this site](pp-intro.md#matrix-multiplication) has this kernel
 
 ## Tensor Cores through WMMA
 
-Once data arrives fast enough, the next limit is the arithmetic, and Tensor Cores raise it. A Tensor Core multiplies small matrices as one collective step of a warp, and CUDA C++ reaches it through the WMMA (Warp Matrix Multiply-Accumulate) API. In the kernel below one warp computes one 16×16 tile of `C`, with half-precision (FP16) inputs and FP32 running sums.
+Once data arrives fast enough, the next limit is the arithmetic, and Tensor Cores raise it. A Tensor Core multiplies small matrices in one step that all 32 threads of a warp take together, and CUDA C++ reaches it through the WMMA (Warp Matrix Multiply-Accumulate) API. In the kernel below one warp computes one 16×16 tile of `C`, with half-precision (FP16) inputs and FP32 running sums.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/cuda/fig_warp_tile.svg" alt="Matrices A, B and C drawn as squares, each a tile of 16 by 16 values. For one tile of C, the warp goes through one row of tiles in A and one column of tiles in B. In each step it loads one tile of each, multiplies them and adds the product to its sum. The next step moves one tile to the right in A and one tile down in B. After the last step the sum is stored in C" loading="lazy" decoding="async">

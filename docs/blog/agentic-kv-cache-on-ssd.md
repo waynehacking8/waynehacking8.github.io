@@ -249,7 +249,7 @@ Figure 7 shows both prices for Kimi-K3, on drives rated for one write a day. Two
   <figcaption><strong>Figure 7.</strong> DRAM pays for every hour of KV it holds. NVMe pays for what it writes, until capacity sets the price past a day. The source computed this chart from list prices.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier">AMD and Embedded LLM 2026</a>, Figure 7.</span></figcaption>
 </figure>
 
-The threshold comes from the two bounds on the drives. They meet at a retention of 24 hours divided by the endurance rating. Below it, wear sets the drive budget, and the pool can grow to fill the drives at no extra cost. Above it, capacity sets the budget, as with DRAM. For 1 DWPD drives the threshold is a day. For 3 DWPD drives it is 8 hours.
+Two limits set how many drives a pool needs: the space it fills, and the writes a day that the drives endure. They meet at a retention of 24 hours divided by the endurance rating. Below it, wear sets the drive budget, and the pool can grow to fill the drives at no extra cost. Above it, capacity sets the budget, as with DRAM. For 1 DWPD drives the threshold is a day. For 3 DWPD drives it is 8 hours.
 
 In the wear-bound range the SSD bill is the SSD price per byte times 24 hours of writes, divided by the endurance rating. Set it equal to the DRAM bill and solve for the retention where the two meet. That crossover retention is 24 hours divided by the endurance rating, times the SSD price over the DRAM price.
 
