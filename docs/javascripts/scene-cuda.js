@@ -125,7 +125,7 @@ export async function mount(root) {
   }
 
   /* The reader's own hand on the bar: how many lines of boxes, and how far the stand has come since. */
-  let hand = null, clock = 0;
+  let hand = null, clock = 0, since = 0;  // the lines the reader pulled out, and the seconds and the moment since then
   const full = (lines) => 1.3 * lines;  // seconds for the whole picture
   const pulled = (u) => track(u, [[0.5, 1], [1.7, 8], [4.1, 8], [4.9, 1]]);
 
@@ -213,11 +213,10 @@ export async function mount(root) {
   ];
 
   const shown = ["cpu", "store", "box", "row", "a", "b", "shelf", "bar"], own = [rack, bar, ...ready, ...plates, ...sums];
-  let before = 0;
   function draw(t, step) {
     const [height, x, y, z, wide] = track(t, CAMERA(narrow())), low = Math.max(1, toy.clientWidth / toy.clientHeight / (narrow() ? 1.09 : 1.45)), now = performance.now(), said = {};
-    if (step === 5) clock += Math.min(0.05, (now - before) / 1000); else clock = 0;
-    before = now;
+    if (step !== 5) since = now;
+    clock = (now - since) / 1000;  // real time, so a slow computer shows fewer pictures and not a slower run
     world.look({ from: [0, height], at: [x, y, z], wide: wide * low });  // a low frame shows more to the sides, not less in height
     own.forEach((o) => { o.visible = false; }); caller.scale.setScalar(1);
     const all = [...Object.values(cards), boxes, lids, ways]; all.forEach((c) => c.begin());
@@ -241,7 +240,7 @@ export async function mount(root) {
   const pull = (e) => {
     const p = world.world(e, { y: 0.2 }); if (!p) return;
     const lines = Math.max(1, Math.min(MOST, Math.round((p[2] - off - YARD - 0.6) / LOOSE) + 1));
-    if (lines !== hand) { hand = lines; clock = 0; world.wake(); }
+    if (lines !== hand) { hand = lines; since = performance.now(); world.wake(); }
   };
   let off = null;  // from the bar to the finger that holds it
   grip.addEventListener("pointerdown", (e) => { const p = world.world(e, { y: 0.2 }); if (!p) return; off = p[2] - bar.position.z; grip.setPointerCapture(e.pointerId); grip.style.cursor = "grabbing"; e.preventDefault(); });
