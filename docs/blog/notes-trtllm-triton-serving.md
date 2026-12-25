@@ -17,6 +17,11 @@ A client sends a prompt to a server. An engine behind it groups requests into ba
 
 This post compares two engines for that middle place: TensorRT-LLM, NVIDIA's LLM inference library, and vLLM. Which one is faster depends on how many requests arrive at once, and one misplaced setting can hide the answer. The measurements ran on 4× H100 connected by NVLink (NVIDIA's GPU-to-GPU link).
 
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/trtllm/fig_system.svg" alt="A request goes from the load generator to the server, then to the engine, then to the GPUs. The server is trtllm-serve or vLLM's own server. The engine is TensorRT-LLM or vLLM, and groups requests into batches. The GPUs are two or four H100 joined by NVLink. A band marks the server and the engine as the compared parts. Above the server stands a cluster layer that picks a machine, such as Dynamo, which these tests do not use" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> The way of a request, and the part this post compares.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
+</figure>
+
 Other parts of the system have their own choices:
 
 | Part | What it decides | Choices |
@@ -29,7 +34,7 @@ Only TensorRT-LLM behind `trtllm-serve` and vLLM behind its own server are in th
 
 <figure class="pb-article-hero">
   <img src="/assets/blog/trtllm-triton.webp" alt="NVIDIA TensorRT-LLM and Triton serving architecture" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> NVIDIA’s illustration for TensorRT-LLM serving: inputs in several formats connect to three model instances. The pipeline the post measures is described below.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/scaling-llms-with-nvidia-triton-and-nvidia-tensorrt-llm-using-kubernetes/">NVIDIA Developer</a>.</span></figcaption>
+  <figcaption><strong>Figure 2.</strong> NVIDIA’s illustration for TensorRT-LLM serving: inputs in several formats connect to three model instances. The pipeline the post measures is described below.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/scaling-llms-with-nvidia-triton-and-nvidia-tensorrt-llm-using-kubernetes/">NVIDIA Developer</a>.</span></figcaption>
 </figure>
 
 ## The measured pipeline
@@ -118,4 +123,4 @@ Choose from the measured load regime: TensorRT-LLM with CUDA Graphs for the late
 1. [TensorRT-LLM + Triton serving benchmark](https://github.com/waynehacking8/trtllm-triton-serving), GitHub repository. Launch scripts, raw results and the load generator.
 2. NVIDIA. [TensorRT-LLM documentation](https://nvidia.github.io/TensorRT-LLM/). Runtime reference.
 3. NVIDIA. [Triton Inference Server documentation](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/). Model repository, scheduling, metrics, and protocol reference.
-4. NVIDIA Developer. [Scaling LLMs with NVIDIA Triton and NVIDIA TensorRT-LLM Using Kubernetes](https://developer.nvidia.com/blog/scaling-llms-with-nvidia-triton-and-nvidia-tensorrt-llm-using-kubernetes/). Source of Figure 1.
+4. NVIDIA Developer. [Scaling LLMs with NVIDIA Triton and NVIDIA TensorRT-LLM Using Kubernetes](https://developer.nvidia.com/blog/scaling-llms-with-nvidia-triton-and-nvidia-tensorrt-llm-using-kubernetes/). Source of Figure 2.
