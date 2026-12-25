@@ -1,10 +1,11 @@
 /* The stage of the toy scenes: Three.js, its light, soft shadows, contact shadows and labels. Built into
    docs/javascripts/toys.js by tools/figs/toys/build.sh. x runs right, y up, z towards the reader. */
-import { AnimationMixer, Color, DirectionalLight, Group, HalfFloatType, HemisphereLight, InstancedMesh, LoopOnce, Mesh, NoToneMapping, Object3D, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, Raycaster, Scene, ShadowMaterial, Vector2, Vector3, VSMShadowMap, WebGLRenderer, WebGLRenderTarget } from "three";
+import { AnimationMixer, CanvasTexture, Color, DirectionalLight, Group, HalfFloatType, HemisphereLight, InstancedMesh, LoopOnce, Mesh, MeshStandardMaterial, NoToneMapping, Object3D, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, VSMShadowMap, WebGLRenderer, WebGLRenderTarget } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -46,13 +47,15 @@ export async function stage(root, view, { cast, reach = 7 }) {
   const eye = new PerspectiveCamera(22, 1, 0.5, 120), target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }), passes = new EffectComposer(gl, target);
   const ao = new N8AOPass(scene, eye, 1, 1); Object.assign(ao.configuration, { aoRadius: 0.55, distanceFalloff: 0.5, intensity: 5, color: new Color("#3a2410"), gammaCorrection: false }); ao.setQualityMode("High"); ao.beautyRenderTarget.samples = 4;
   passes.addPass(ao); passes.addPass(new OutputPass()); passes.addPass(new SMAAPass(1, 1));
-  let size = "", sharp = Math.min(devicePixelRatio || 1, 2);
+  let size = "", place = "", eyes = null, sharp = Math.min(devicePixelRatio || 1, 2);
   function fit() {
     const w = root.clientWidth, h = root.clientHeight, dpr = Math.min(devicePixelRatio || 1, sharp), now = [w, h, dpr].join();
     if (!w || !h) return false;
-    if (now === size) return true;
-    size = now; gl.setPixelRatio(dpr); gl.setSize(w, h, false); passes.setPixelRatio(dpr); passes.setSize(w, h);
-    const { from, at, wide } = view(w), [a, up] = from.map((d) => d * Math.PI / 180), far = wide / 2 / Math.tan(eye.fov * Math.PI / 360) / (w / h);
+    if (now !== size) { size = now; place = ""; gl.setPixelRatio(dpr); gl.setSize(w, h, false); passes.setPixelRatio(dpr); passes.setSize(w, h); }
+    const { from, at, wide } = eyes ?? view(w), spot = [from, at, wide].join();
+    if (spot === place) return true;
+    place = spot;
+    const [a, up] = from.map((d) => d * Math.PI / 180), far = wide / 2 / Math.tan(eye.fov * Math.PI / 360) / (w / h);
     eye.aspect = w / h; eye.position.set(at[0] + far * Math.sin(a) * Math.cos(up), at[1] + far * Math.sin(up), at[2] + far * Math.cos(a) * Math.cos(up)); eye.lookAt(...at); eye.updateProjectionMatrix(); eye.updateMatrixWorld();
     sun.target.position.set(at[0], 0, 0); sun.position.set(at[0] - 5, 9, 6);
     return true;
@@ -81,6 +84,27 @@ export async function stage(root, view, { cast, reach = 7 }) {
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.userData.tap = tap; one.rotation.order = "YXZ"; scene.add(mesh);
     return { mesh, begin: () => { n = 0; }, end: () => { mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.boundingSphere = null; },
       add: (at, turn = 0, scale = 1, tip = 0, roll = 0) => { if (n >= most) return; one.position.set(...at); one.rotation.set(tip, turn, roll); one.scale.setScalar(scale); one.updateMatrix(); mesh.setMatrixAt(n++, one.matrix.multiply(from.matrix)); } };
+  }
+
+  /* A flat card w by d with words on it, that moves like any part. paint({ tone, fill, over, share }) sets its color, a
+     second color over its first `over` part, and how much of the words is written. */
+  function card(words, { w = 3, d = 0.62, h = 0.12, who = "" } = {}) {
+    const paper = document.createElement("canvas"), pen = paper.getContext("2d"), font = getComputedStyle(document.body).getPropertyValue("--md-text-font") || "sans-serif", k = 340; paper.width = w * k; paper.height = d * k;
+    const map = new CanvasTexture(paper); map.colorSpace = SRGBColorSpace; map.anisotropy = 16;
+    const shape = new RoundedBoxGeometry(w, h, d, 4, Math.min(h / 2, 0.05)), at = shape.attributes.position, uv = shape.attributes.uv;
+    for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / w + 0.5, 0.5 - at.getZ(i) / d);
+    const o = new Group(), m = new Mesh(shape, new MeshStandardMaterial({ map, roughness: 0.85 })); m.position.y = h / 2; m.castShadow = m.receiveShadow = true; o.add(m); scene.add(o);
+    const room = (w - 0.32 - (who ? 0.62 : 0)) * k; pen.font = `600 ${0.19 * k}px ${font}`;
+    if (pen.measureText(words).width > room) throw new Error("the card is too narrow for: " + words);
+    let last = "";
+    o.paint = ({ tone, fill = tone, over = 0, ink = "#2b2118", share = 1 }) => {
+      const now = [tone, fill, over.toFixed(3), ink, Math.round(share * words.length)].join(); if (now === last) return; last = now;
+      const [W, H] = [paper.width, paper.height]; pen.fillStyle = tone; pen.fillRect(0, 0, W, H); pen.fillStyle = fill; pen.fillRect(0, 0, W * over, H);
+      pen.fillStyle = ink; pen.textBaseline = "middle"; let x = 0.16 * k;
+      if (who) { pen.globalAlpha = 0.6; pen.font = `600 ${0.15 * k}px ${font}`; pen.fillText(who, x, H * 0.53); pen.globalAlpha = 1; x += 0.62 * k; }
+      pen.font = `600 ${0.19 * k}px ${font}`; pen.fillText(words.slice(0, Math.round(share * words.length)), x, H * 0.53); map.needsUpdate = true;
+    };
+    return o;
   }
 
   const p = new Vector3(), ray = new Raycaster(), page = new Vector2(), aim = (e) => { const b = canvas.getBoundingClientRect(); page.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(page, eye); };
@@ -123,5 +147,5 @@ export async function stage(root, view, { cast, reach = 7 }) {
   new ResizeObserver(wake).observe(root); still.addEventListener("change", wake); document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake);
   canvas.addEventListener("webglcontextrestored", wake);
   root.append(canvas, notes); fit();
-  return { canvas, scene, put, actor, many, say, under, world, spot, wake, draw, still, play: (f) => { step = f; wake(); } };
+  return { canvas, scene, put, actor, many, say, under, world, spot, wake, draw, still, card, look: (v) => { eyes = v; fit(); }, play: (f) => { step = f; wake(); } };
 }

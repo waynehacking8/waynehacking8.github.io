@@ -20,9 +20,9 @@ const tab = (page) => {
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await mark(scene); };
   const drawn = () => until(() => document.querySelector(".is-checked.is-live")?.toy);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
-  const next = async () => { await page.evaluate(() => document.querySelector(".is-checked [data-next]").click()); await settled(); };
+  const next = async () => { await page.evaluate(() => { const all = [...document.querySelectorAll(".is-checked li")]; all[(all.findIndex((li) => li.classList.contains("is-on")) + 1) % all.length].querySelector("button").click(); }); await settled(); };
   const state = () => page.evaluate(() => {
-    const root = document.querySelector(".is-checked"), stage = root.querySelector(".toy"), box = stage.getBoundingClientRect(), steps = root.querySelector(".scene__steps").getBoundingClientRect();
+    const root = document.querySelector(".is-checked"), stage = root.querySelector(".toy"), box = stage.getBoundingClientRect(), side = root.querySelector(".scene__text").getBoundingClientRect(), rows = [...root.querySelectorAll("li")], read = rows.filter((li) => { const p = li.querySelector("p:last-child"); return p.getClientRects().length && getComputedStyle(p).visibility !== "hidden"; });
     const words = [...stage.querySelectorAll("span"), ...root.querySelectorAll(".scene--toy dl > div")].filter((t) => t.textContent).map((t) => ({ words: t.textContent, b: t.getBoundingClientRect() }));
     const parts = () => root.toy.world.scene.children.map((o) => [...o.position, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
     // Each label with its place, its style, and the share of its ground that a model covers.
@@ -45,11 +45,10 @@ const tab = (page) => {
     words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
-    const shown = [...root.querySelectorAll("li")].find((li) => getComputedStyle(li).visibility !== "hidden");
-    return { head: shown && Math.round(shown.getBoundingClientRect().top - box.top), on: [...root.querySelectorAll("li")].flatMap((li, i) => getComputedStyle(li).visibility !== "hidden" ? [i] : []), count: root.querySelector("output").value,
+    return { on: read.map((li) => rows.indexOf(li)), marked: rows.findIndex((li) => li.querySelector("button").getAttribute("aria-current") === "step"), bar: Boolean(root.querySelector("output, [data-next], .scene__steps")),
       picture: parts(), own, labels: labels(), words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
       out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
-      drawing: Math.round(box.height), steps: Math.round(steps.top - box.top), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
+      drawing: Math.round(box.height), place: Math.round(box.top - root.getBoundingClientRect().top), foot: Math.round(Math.max(box.bottom, side.bottom) - Math.min(box.top, side.top)), wide: document.documentElement.scrollWidth - innerWidth };
   });
   const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".is-checked input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
   // Pulls a part of the picture by so many pixels, the way a hand does.
@@ -76,7 +75,7 @@ const tab = (page) => {
       await pull("server6", 0, 0); let s = await state(); check("spread: G fails and has no helpers in fixed groups", s.words.includes("Goff") && s.words.includes("Helpersnone"), s.words);
       await page.click(".is-checked .scene__try button:nth-child(2)", { label: "balanced table" }); await settled(); s = await state(); check("spread: in the table six help G", s.words.includes("Helpers6") && s.words.includes("1.17×"), s.words);
     } },
-    { post: "deepseek-3fs", scene: "request", steps: 7, has: [["Foundnot yet", "Loaded0 MiB"], ["Found781 blocks", "Loaded0 MiB"], ["busy", "prefill"], ["3FS300 servers", "Loaded0 MiB"], ["Loaded336 MiB"], ["Loaded336 MiB"], ["decode", "Loaded336 MiB"]], async own() {} },
+    { post: "deepseek-3fs", scene: "request", steps: 7, story: [["A chat comes back"], ["storage servers", "found", "new"], ["busy", "free"], ["Load the notes", "storage servers"], ["Read only"], ["writes the answer"], ["Mooncake", "NVIDIA CMX", "DeepSeek 3FS"]] },
     { post: "tepd-disaggregation", steps: 4, has: [["496", "2,496", "one machine"], ["Text behindwaits"], ["Text behindpasses", "language model"], ["1,984", "3,984", "Text behindpasses"]], async own() {
       await slide(3); let s = await state(); check("stages: three pages take 1,488 places", s.words.includes("1,488") && s.words.includes("3,488"), s.words);
       await page.click(".is-checked [data-own='1']", { label: "own encoder" }); await settled(); s = await state(); check("stages: an encoder of its own lets the text pass", s.words.includes("Text behindpasses"), s.words);
@@ -293,11 +292,10 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
       await next();  // the last one starts again
     }
     const at = `${name} ${w}px`;
-    check(`${at}: one text a step`, seen.every((s, i) => s.on.length === 1 && s.on[0] === i && s.count === `${i + 1} of ${steps}`), seen.map((s) => s.count));
+    check(`${at}: one text a step`, seen.every((s, i) => s.on.length === 1 && s.on[0] === i && s.marked === i && !s.bar), seen.map((s) => [s.on, s.marked, s.bar]));
     check(`${at}: every step has its own picture`, new Set(seen.map((s) => s.picture)).size === steps, `${new Set(seen.map((s) => s.picture)).size} of ${steps}`);
-    check(`${at}: the buttons stay in place`, new Set(seen.map((s) => s.steps)).size === 1, seen.map((s) => s.steps));
-    check(`${at}: the step's text starts at the same height`, new Set(seen.map((s) => s.head)).size === 1, seen.map((s) => s.head));
-    check(`${at}: drawing, text and buttons fit one screen`, seen.every((s) => s.drawing > 200 && s.foot <= h), seen.map((s) => [s.drawing, s.foot]));
+    check(`${at}: the picture stays in place`, new Set(seen.map((s) => s.place)).size === 1, seen.map((s) => s.place));
+    check(`${at}: drawing and text fit one screen`, seen.every((s) => s.drawing > 200 && s.foot <= h), seen.map((s) => [s.drawing, s.foot]));
     if (seen[0].labels) {
       const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key]).filter(Boolean)).size;
       check(`${at}: the labels share one style`, by("style") === 1 && by("small") <= 1, all.map((l) => [l.words, l.style, l.small]));
@@ -329,15 +327,56 @@ const moving = async ({ page, until, open, drawn }, { post, scene }) => {
     // breathe while nothing happens: of them only the place counts.
     const toy = document.querySelector(".is-checked").toy, pose = (o) => [...o.position, ...o.rotation, ...o.scale, o.visible, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count), ...(o.act ? [] : o.children.map(pose))].join(), parts = () => toy.world.scene.children.map(pose).join();
     window.requestAnimationFrame = (draw) => frame(() => { draw(performance.now()); window.__frames.add(parts()); });
-    document.querySelector(".is-checked [data-next]").click();
+    document.querySelector(".is-checked li:nth-child(2) button").click();
   });
   // A jump is one or two pictures at any speed.
   await until(() => window.__frames.size > 3, null, 180000);
   const frames = await page.evaluate(() => window.__frames.size);
+  const plays = await page.evaluate(() => document.querySelector(".is-checked").dataset.state);
+  check(`${post}: a chosen step plays on`, plays === "playing", plays);
   check(`${post}: a step plays`, frames > 3, `${frames} pictures${scene ? ` of ${scene}` : ""}, ${JSON.stringify(await page.evaluate(() => { const b = document.querySelector(".is-checked .toy").getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), screen: innerHeight }; }))}`);
   // Every triangle is drawn again for the shadow and the depth, so a phone feels a heavy part that is there a thousand times.
   const triangles = await page.evaluate(() => { let n = 0; document.querySelector(".is-checked").toy.world.scene.traverse((o) => { const g = o.isMesh && o.geometry; if (g?.attributes?.position) n += (g.index ?? g.attributes.position).count / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); });
   check(`${post}: light enough for a phone`, triangles < 500000, `${triangles} triangles`);
+};
+
+// A story plays by itself (javascripts/story.js): any moment can be asked for, so every quarter second is read.
+const film = async ({ page, size, until, motion, shot, open, settled }, { post, scene, steps, story }) => {
+  const name = scene ? `${post}-${scene}` : post, ready = () => until(() => document.querySelector(".is-checked").story), run = () => page.evaluate(() => document.querySelector(".is-checked").story.state());
+  for (const [w, h] of [[1470, 830], [1024, 700], [390, 664]]) {
+    await size(w, h); await open(post, scene); await ready(); await page.evaluate(() => document.fonts.ready); await settled();
+    const at = `${name} ${w}px`, rest = await run();
+    check(`${at}: less motion shows the end and plays nothing`, !rest.playing && rest.time > rest.length - 0.1, rest);
+    const seen = await page.evaluate(() => {
+      const root = document.querySelector(".is-checked"), { story } = root, { length, starts } = story.state(), box = (e) => e.getBoundingClientRect(), faults = new Set(), ends = [];
+      const read = (t) => {
+        story.seek(t); const s = box(root.querySelector(".toy")), labels = [...root.querySelectorAll(".toy__notes > *")].filter((e) => e.textContent.trim()).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { words: e.textContent, b: r.getBoundingClientRect() }; });
+        for (const p of labels) {
+          if (p.b.left < s.left - 1 || p.b.right > s.right + 1 || p.b.top < s.top || p.b.bottom > s.bottom) faults.add(`off the picture: ${p.words}`);
+          for (const q of labels) if (p !== q && Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 4) faults.add(`${p.words} / ${q.words} at ${t.toFixed(2)}`);
+        }
+        return [root.querySelector("li.is-on").textContent, ...labels.map((p) => p.words)].join(" | ");
+      };
+      for (let t = 0; t < length; t += 0.25) read(t);
+      starts.forEach((_, i) => ends.push(read((starts[i + 1] ?? length) - 0.05)));
+      const stage = box(root.querySelector(".toy")), text = box(root.querySelector(".scene__text"));
+      return { faults: [...faults], ends, height: Math.round(Math.max(stage.bottom, text.bottom) - Math.min(stage.top, text.top)), wide: document.documentElement.scrollWidth - innerWidth, apart: text.left >= stage.right || text.bottom <= stage.top };
+    });
+    check(`${at}: no label overlaps another or leaves the picture`, !seen.faults.length, seen.faults);
+    check(`${at}: the drawing and its steps fit one screen`, seen.height > 200 && seen.height <= h - 48 && seen.wide <= 0, [seen.height, seen.wide]);
+    check(`${at}: the text stands clear of the drawing`, seen.apart);
+    check(`${at}: every step shows its own things`, seen.ends.length === steps && story.every((words, i) => words.every((x) => seen.ends[i].includes(x))), seen.ends);
+    await shot(`${name}-${w}`);
+  }
+  await size(1470, 830); await motion(""); await open(post, scene); await ready();
+  await until(() => document.querySelector(".is-checked").story.state().time > 0.5);
+  check(`${name}: plays by itself in view`, (await run()).playing, await run());
+  await page.click(".is-checked li:nth-child(2) button", { label: "choose the third step" }); const chosen = await run();
+  check(`${name}: a chosen step starts and plays on`, chosen.step === 1 && chosen.playing, chosen);
+  await page.click(".is-checked .toy", { label: "pause" }); const halt = (await run()).time; await settled(); const after = await run();
+  check(`${name}: pause holds the picture`, !after.playing && after.time === halt, [halt, after.time]);
+  await page.evaluate(() => document.querySelector(".is-checked li.is-on button").focus()); await page.keyboard.press("ArrowRight");
+  check(`${name}: the arrow keys change the step`, (await run()).step === 2, await run());
 };
 
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
@@ -351,6 +390,7 @@ await Promise.all(tabs.map(async (t) => {
   for (let i = posts.shift(); i !== undefined; i = posts.shift()) {
     // Less motion shows the end picture of each step at once, so every step can be read without waiting.
     await t.motion("reduce");
+    if (t.SCENES[i].story) { await film(t, t.SCENES[i]); continue; }
     await still(t, t.SCENES[i]);
     // With motion a step plays.
     await t.motion("");
@@ -382,14 +422,14 @@ await open(post);
 await drawn();
 // The arrow keys belong to the picture only while the focus is in it.
 await next();
-const count = async () => (await state()).count;
-await page.evaluate(() => document.querySelector(".is-checked [data-next]").focus());
+const count = async () => (await state()).marked + 1;
+await page.evaluate(() => document.querySelector(".is-checked .is-on button").focus());
 await page.keyboard.press("ArrowRight");
 const inside = await count();
 await page.evaluate(() => document.activeElement.blur());
 await page.keyboard.press("ArrowRight");
 const outside = await count();
-check("arrow keys work inside the picture only", inside === "3 of 5" && outside === "3 of 5", `${inside}, ${outside}`);
+check("arrow keys work inside the picture only", inside === 3 && outside === 3, `${inside}, ${outside}`);
 
 // Soft navigation: to the list and back through the card.
 const at = (path) => until((path) => location.pathname === path && !document.body.classList.contains("pb-is-navigating"), path);
@@ -400,7 +440,7 @@ await at(`/blog/${post}/`);
 await mark();
 await drawn();
 const again = await state();
-check("soft navigation draws it again", again.count === "1 of 5" && again.drawing > 200 && await page.evaluate(() => window.__kept), again.count);
+check("soft navigation draws it again", again.marked === 0 && again.drawing > 200 && await page.evaluate(() => window.__kept), again.marked);
 
 // Without JavaScript the texts are a plain list.
 await page.cdp("Emulation.setScriptExecutionDisabled", { value: true });
@@ -409,7 +449,7 @@ try {
     await open(post, scene);
     const p = await page.evaluate(() => {
       const root = document.querySelector(".is-checked"), h = (e) => e.getBoundingClientRect().height;
-      return { texts: [...root.querySelectorAll("li")].filter((e) => h(e) > 20).length, stage: h(root.querySelector(".scene__stage")), buttons: h(root.querySelector(".scene__steps")) };
+      return { texts: [...root.querySelectorAll("li")].filter((e) => h(e) > 20).length, stage: h(root.querySelector(".scene__stage")), buttons: root.querySelectorAll("li button").length };
     });
     check(`${post}, no script: ${steps} texts, no empty drawing`, p.texts === steps && !p.stage && !p.buttons, p);
   }

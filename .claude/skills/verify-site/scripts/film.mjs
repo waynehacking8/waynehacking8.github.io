@@ -13,12 +13,12 @@ const until = (fn, arg, timeout = 14000) => page.waitForFunction(fn, arg, { time
 const open = (post) => page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 30000 });
 const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const state = () => page.evaluate(() => {
-  const root = document.querySelector(".scene--film"), b = root.querySelector(".scene__stage").getBoundingClientRect(), bar = root.querySelector(".scene__steps").getBoundingClientRect();
+  const root = document.querySelector(".scene--film"), b = root.querySelector(".scene__stage").getBoundingClientRect(), lines = root.querySelector(".scene__text").getBoundingClientRect();
   const film = root.querySelector("iframe")?.contentWindow, fold = (s) => (s || "").replace(/\s+/g, " ").trim(), li = [...root.querySelectorAll("li.is-on")];
   return {
-    step: film?.film?.step ?? -1, on: li.length === 1 ? [...root.querySelectorAll("li")].indexOf(li[0]) : -1, count: root.querySelector("output").value,
-    list: fold([...(li[0]?.children || [])].map((p) => p.textContent).join(" ")), film: fold([...(film?.document.querySelectorAll("#cap b, #cap span") || [])].map((p) => p.textContent).join(" ")),
-    x: b.left + b.width / 2, y: b.top + b.height / 2, top: b.top, tall: b.height, bar: bar.bottom, y0: Math.round(scrollY), high: innerHeight, wide: document.documentElement.scrollWidth - innerWidth,
+    step: film?.film?.step ?? -1, on: li.length === 1 ? [...root.querySelectorAll("li")].indexOf(li[0]) : -1, marked: [...root.querySelectorAll("li")].findIndex((li) => li.querySelector("button")?.getAttribute("aria-current")),
+    list: fold([...(li[0]?.querySelectorAll("p") || [])].map((p) => p.textContent).join(" ")), film: fold([...(film?.document.querySelectorAll("#cap b, #cap span") || [])].map((p) => p.textContent).join(" ")),
+    x: b.left + b.width / 2, y: b.top + b.height / 2, top: b.top, tall: b.height, lines: lines.top, y0: Math.round(scrollY), high: innerHeight, wide: document.documentElement.scrollWidth - innerWidth,
   };
 });
 // The film's list and count follow at its next drawn frame, which a machine without a graphics chip takes a second for.
@@ -41,7 +41,7 @@ const walk = async (name, steps, next) => {
   for (let n = 1; n < steps && !wrong.length; n++) {
     await next();
     const s = await reach(n);
-    if (s.step !== n || s.on !== n || s.count !== `${n + 1} of ${steps}` || s.list !== s.film) wrong.push(s);
+    if (s.step !== n || s.on !== n || s.marked !== n || s.list !== s.film) wrong.push(s);
   }
   check(`${name} reaches every step, list and film say the same`, !wrong.length, wrong[0] || `${steps} steps`);
 };
@@ -71,18 +71,19 @@ for (const { post, steps } of FILMS) {
     check(`${w}px starts`, await start(), await state());
     let s = await reach(0);
     await middle(); s = await state();
-    check(`${w}px picture and buttons fit one screen`, s.tall > 300 && s.bar - s.top <= s.high && s.wide <= 0, s);
+    check(`${w}px picture and lines fit one screen`, s.tall > 300 && s.top + s.tall - s.lines <= s.high && s.wide <= 0, s);
 
     await walk(`${w}px ${w < 600 ? "a finger" : "the mouse"} on the picture`, steps, async () => { const { x, y } = await state(); await (w < 600 ? finger({ x, y }) : page.mouse.click(x, y, { label: "next step" })); });
     const inked = await words(), bad = inked.filter((t) => t.cut || t.off > 0.04);
     check(`${w}px every word is whole and in the middle of its plate`, inked.length > 20 && !bad.length, bad.length ? bad.slice(0, 6) : `${inked.length} words`);
-    await page.click(".scene--film [data-next]", { label: "start again" });
+    await page.click(".scene--film li:nth-child(1) button", { label: "back to the first step" });
     s = await reach(0);
-    check(`${w}px starts again`, s.step === 0 && s.on === 0, s);
-    await walk(`${w}px the Next button`, steps, () => page.click(".scene--film [data-next]", { label: "next step" }));
-    await page.click(".scene--film [data-back]", { label: "one step back" });
+    check(`${w}px goes back to the first step`, s.step === 0 && s.on === 0, s);
+    let line = 1;
+    await walk(`${w}px the lines`, steps, () => page.click(`.scene--film li:nth-child(${++line}) button`, { label: "next step" }));
+    await page.click(`.scene--film li:nth-child(${steps - 1}) button`, { label: "one step back" });
     s = await reach(steps - 2);
-    check(`${w}px Back`, s.step === steps - 2 && s.on === steps - 2, s);
+    check(`${w}px one line back`, s.step === steps - 2 && s.on === steps - 2, s);
     await page.screenshot({ path: `${OUT}/${post}-${w}.png` });
 
     // Past the picture with the wheel or a finger that begins on it: the page moves, the step stays.
@@ -124,7 +125,7 @@ for (const { post, steps } of FILMS) {
     await until(() => !document.querySelector(".scene--film.is-live"));
     const p = await page.evaluate(() => {
       const root = document.querySelector(".scene--film"), h = (e) => e.getBoundingClientRect().height;
-      return { live: root.classList.contains("is-live"), texts: [...root.querySelectorAll("li")].filter((e) => h(e) > 20).length, bar: h(root.querySelector(".scene__steps")) + h(root.querySelector(".scene__stage")) };
+      return { live: root.classList.contains("is-live"), texts: [...root.querySelectorAll("li")].filter((e) => h(e) > 20).length, bar: root.querySelectorAll("li button").length + h(root.querySelector(".scene__stage")) };
     });
     check(`${name}: the texts of all steps, no dead buttons`, !p.live && p.texts === steps && !p.bar, p);
     await page.screenshot({ path: `${OUT}/${post}-${name.replace(/ /g, "-")}.png` });

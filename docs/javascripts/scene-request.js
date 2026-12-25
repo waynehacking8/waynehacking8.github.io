@@ -1,68 +1,77 @@
-/* The picture of the whole path in the post on 3FS: one prompt goes from the entry server to the answer. A flat tile is
-   a piece of the prompt as text, a box on it is the cache of that piece. Six old pieces stand for the 781 stored blocks. */
-import { mix, part, steps } from "/javascripts/scene.js";
+/* The whole path in the post on 3FS, told with one short chat. A card is a line of the chat. White: the model still has
+   to read it. Gold: the notes the model made when it read the line, which is its cache. */
+import { story, track } from "/javascripts/story.js";
 import { stage } from "/javascripts/toys.js";
 
-const ENTRY = -4.05, BUSY = -1.35, PREFILL = 1.35, DECODE = 4.05, OLD = 6, ALL = 7, STORE = 8, GAP = 0.35, TRAY = 1.8, LOW = 0.05, TOP = 0.3;
-const tile = (x, i, z = TRAY) => [x + (i - (ALL - 1) / 2) * GAP, 0, z];
-const shelf = (i) => [(i - (STORE - 1) / 2) * 1.2, TOP, -2.35];
-const home = (i) => (i * 3 + 1) % STORE;  // the server that keeps piece i
-const arc = (a, b, k, high = 1) => [mix(a[0], b[0], k), mix(a[1], b[1], k) + Math.sin(k * Math.PI) * high, mix(a[2], b[2], k)];
+const WHITE = "#fffdf5", GOLD = "#f2b452", LINES = [["system", "You are a helpful assistant."], ["user", "Why does the sea rise and fall?"], ["model", "The moon pulls on the water."], ["user", "Say it to a child."]], ANSWER = "The moon tugs at the sea.";
+const SECONDS = [4.6, 5, 4.4, 5, 3.8, 6, 6.4], OLD = 3, STORE = 8, UNITS = [-4.3, 0, 4.3], W = 3.9;
+const [ASK, FIND, PICK, LOAD, READ, WRITE, OTHERS] = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0));
+const shelf = (i) => [(i - (STORE - 1) / 2) * 1.32, 0.42, -4.9], home = [1, 6, 3, 4, 0];  // the server that keeps each line, the answer last
+const chat = (i) => [0, 0, 3.2 + i * 0.72], tray = (n, i) => [UNITS[n], 0, 0.75 + i * 0.72];
+const arc = (at, k, high) => [at[0], at[1] + Math.sin(k * Math.PI) * high, at[2]];
+
+/* Where the camera looks: from above by this angle, at this point, and how wide. The first is for a wide stage, the second for a phone. */
+const VIEWS = {
+  wide: [[54, 0, 0, 4.3, 6.4], [50, 0, 0, 0.1, 15.4], [50, 0, 0, -0.9, 14.6], [50, 0, 0, -1.1, 14.6], [54, 0, 0, 1.6, 6.6], [50, 0.6, 0, -0.7, 14.8], [48, -1.6, 0, -2.2, 16.4]],
+  tall: [[56, 0, 0, 4.3, 4.7], [50, -0.5, 0, 0.1, 13], [50, -0.5, 0, -0.9, 12.8], [50, -0.5, 0, -1.1, 12.8], [56, 0, 0, 1.6, 4.7], [50, 1.1, 0, -0.7, 12.6], [48, -1.6, 0, -2.2, 16.4]],
+};
 
 export async function mount(root) {
-  const [found, loaded] = root.querySelectorAll("dd"), bar = [...root.querySelectorAll("[data-bar] span")];
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 40], at: [0, 0.1, -0.15], wide: 12.9 } : { from: [0, 48], at: [0, 0, -0.25], wide: 11.7 },
-    { cast: ["/assets/toys/frame.glb", "/assets/toys/servers.glb", "/assets/toys/kimi.glb", "/assets/toys/engines-machines.glb"], reach: 8 });
-  for (let i = 0; i < STORE; i++) { const [x, , z] = shelf(i); world.put("server", [x, 0, z], { scale: 0.56 }); }
-  for (const x of [BUSY, PREFILL, DECODE]) world.put("unit", [x, 0, 0.45], { scale: 0.95 });
-  world.put("laptop", [ENTRY, 0, 0.45], { scale: 0.62 });
-  const text = world.many("slab", 40), cache = world.many("box", 60), fresh = world.many("mark", 40);
-  let step = 0, t = 0;
+  const world = await stage(root.querySelector(".toy"), () => ({ from: [0, 50], at: [0, 0, 0], wide: 17 }), { cast: ["/assets/toys/servers.glb", "/assets/toys/engines-machines.glb"], reach: 11 });
+  await document.fonts.load("600 20px Mulish");
+  for (let i = 0; i < STORE; i++) world.put("server", [shelf(i)[0], 0, shelf(i)[2]], { scale: 0.62 });
+  for (const x of UNITS) world.put("unit", [x, 0, -1], { scale: 1.35 });
+  const shared = world.put("server-extra", [-7.6, 0, -1], { scale: 1.1 });
+  const lines = LINES.map(([who, words]) => world.card(words, { w: W, who })), notes = [...LINES, ["model", ANSWER]].map(([who, words]) => world.card(words, { w: W, who }));
+  const answer = world.card(ANSWER, { w: W, who: "model" }), kept = LINES.slice(0, OLD).map(([who, words]) => world.card(words, { w: W, who })), other = [0, 1].map(() => world.card("somebody else's chat", { w: W })), spare = [0, 1, 2, 3].map(() => world.card("", { w: W }));
+  [...notes, ...kept].forEach((n) => n.paint({ tone: GOLD })); other.forEach((o, i) => { o.paint({ tone: i ? WHITE : GOLD }); o.position.set(...tray(0, i)); }); spare.forEach((s) => s.paint({ tone: GOLD }));
+  const place = (o, at, size = 1) => { o.visible = size > 0.01; o.position.set(...at); o.scale.setScalar(Math.max(size, 0.01)); };
 
-  const flat = (at, size = 1) => text.add([at[0], at[1] - 0.24 * size, at[2]], 0, 0.56 * size);
-  function show() {
-    text.begin(); cache.begin(); fresh.begin();
-    const box = (at, size = 0.56) => cache.add([at[0], at[1] + LOW, at[2]], 0, size), hot = (at, size = 0.56) => fresh.add([at[0], at[1] + LOW, at[2]], 0, size);
-    // The busy server works on somebody else's prompt all the time.
-    for (let i = 0; i < ALL; i++) { flat(tile(BUSY, i)); if (i < 5) box(tile(BUSY, i)); }
-    // The store keeps every old piece. When the entry server looks them up, they rise one after the other.
-    for (let i = 0; i < OLD; i++) { const at = shelf(home(i)), up = step === 1 ? part(t, 0.4 + i * 0.22, 0.9 + i * 0.22) : +(step > 1); cache.add([at[0], at[1], at[2]], 0, 0.34 + 0.26 * up); }
+  function draw(t, step) {
+    const small = root.clientWidth <= 700, views = VIEWS[small ? "tall" : "wide"], beside = W / 2 + (small ? 1.05 : 0.55), starts = [ASK, FIND, PICK, LOAD, READ, WRITE, OTHERS];
+    const [up, x, y, z, wide] = track(t, views.flatMap((v, i) => (i ? [[starts[i] - 0.1, views[i - 1]], [starts[i] + 1.2, v]] : [[0, v]])));
+    world.look({ from: [0, up], at: [x, y, z], wide });
 
-    const cut = step ? 1 : part(t, 0.5, 1.6), ride = step < 2 ? 0 : step === 2 ? part(t, 0.4, 2.2) : 1;
-    for (let i = 0; i < ALL; i++) {
-      const from = tile(ENTRY, i), whole = [ENTRY + (from[0] - ENTRY) * 0.8, 0, TRAY], start = [mix(whole[0], from[0], cut), 0, TRAY];
-      flat(arc(start, tile(PREFILL, i), ride, 1.3));
-    }
-    if (step === 3) for (let i = 0; i < OLD; i++) { const k = part(t, 0.3 + i * 0.16, 1.5 + i * 0.16); hot(arc(tile(PREFILL, i), shelf(home(i)), k, 0.9), 0.2 * Math.sin(Math.min(1, k + 0.25) * Math.PI / 2)); }
-    const over = step === 6 ? part(t, 0.3, 1.9) : 0;
-    if (step >= 4) for (let i = 0; i < OLD; i++) { const k = step === 4 ? part(t, 0.3 + i * 0.28, 1.6 + i * 0.28) : 1; if (k > 0) box(k < 1 ? arc(shelf(home(i)), tile(PREFILL, i), k, 1) : arc(tile(PREFILL, i), tile(DECODE, i), over, 1.1)); }
-    if (step >= 5) {
-      const grown = step === 5 ? part(t, 0.3, 1.3) : 1, sent = step === 5 ? part(t, 1.6, 2.8) : 1;
-      if (grown > 0.02) hot(arc(tile(PREFILL, OLD), tile(DECODE, OLD), over, 1.1), 0.56 * grown);
-      if (sent > 0) hot(arc(tile(PREFILL, OLD), shelf(home(OLD)), sent, 1), 0.5);
-    }
-    if (step === 6) {
-      for (let i = 0; i < ALL; i++) { const on = part(t, 0.2, 0.9); if (on > 0.02) flat(tile(DECODE, i), on); }
-      for (let i = 0; i < 3; i++) {
-        const at = tile(DECODE, i + 2, TRAY + 0.42), on = part(t, 2 + i * 0.35, 2.5 + i * 0.35), sent = part(t, 3.3 + i * 0.15, 4.4 + i * 0.15);
-        if (on > 0.02) { flat(at, on); hot(at, 0.56 * on); }
-        if (sent > 0) hot(arc(at, shelf([0, 5, 6][i]), sent, 1), 0.5);
+    const gone = track(t, [[OTHERS, 1], [OTHERS + 0.6, 0]]), moved = WRITE + 0.5;
+    LINES.forEach((_, i) => {
+      // The chat comes in line by line, goes to the free server, and on to the one that writes.
+      const from = 0.5 + i * 0.55, go = PICK + 1.5 + i * 0.12, on = moved + i * 0.1;
+      const rise = track(t, [[from, 0], [from + 0.5, 1]]), k = track(t, [[go, 0], [go + 1.3, 1]]), over = track(t, [[on, 0], [on + 1.1, 1]]);
+      const at = t < on ? arc(track(t, [[go, chat(i)], [go + 1.3, tray(1, i)]]), k, 1.4) : arc(track(t, [[on, tray(1, i)], [on + 1.1, tray(2, i)]]), over, 1.1);
+      place(lines[i], [at[0], at[1] + (1 - rise) * 0.8, at[2]], rise * gone);
+      const read = i < OLD ? 0 : track(t, [[READ + 1, 0], [READ + 2.9, 1]]);
+      lines[i].paint({ tone: WHITE, fill: GOLD, over: read });
+      // Its notes wait on a storage server, hop when they are found, and lie down on the line.
+      const found = FIND + 1.5 + i * 0.55, hop = Math.sin(track(t, [[found, 0], [found + 0.6, 1]]) * Math.PI) * 0.7, fly = LOAD + 1.1 + i * 0.3, down = fly + 1.5;
+      if (i < OLD) {
+        const k = track(t, [[fly, 0], [down, 1]]), top = lines[i].position.toArray();
+        place(kept[i], shelf(home[i]), t > fly ? 0.3 : 0);  // the store keeps its own copy
+        const lie = track(t, [[fly, shelf(home[i])], [down, [tray(1, i)[0], 0.07, tray(1, i)[2]]]]);
+        place(notes[i], t < down ? arc([lie[0], lie[1] + hop, lie[2]], k, 1.5) : [top[0], top[1] + 0.07, top[2]], track(t, [[fly, 0.3], [down, 1]]) * gone);
+        world.say(`mark${i}`, t > found && t < PICK + 0.6 ? "found" : "", [beside, 0, chat(i)[2] + 0.25]);
       }
-    }
-    text.end(); cache.end(); fresh.end();
-    const now = (on) => `toy__below${on ? " toy__late" : ""}`, front = TRAY + 0.72;
-    world.say("store", "3FS<br><small>300 servers</small>", [0, 0.75, -3.1], step === 1 || step === 3 ? "toy__late" : "");
-    world.say("entry", "entry", [ENTRY, 0, front], now(step < 2)); world.say("busy", "busy", [BUSY, 0, front], now(false));
-    world.say("prefill", "prefill", [PREFILL, 0, front], now(step > 1 && step < 6)); world.say("decode", "decode", [DECODE, 0, front], now(step === 6));
-  }
+    });
+    world.say("mark3", t > FIND + 3.4 && t < PICK + 0.6 ? "new" : "", [beside, 0, chat(3)[2] + 0.25], "toy__late");
 
-  const go = steps(root, (to) => {
-    step = to; t = world.still.matches ? 9 : 0;
-    bar.forEach((s, i) => { s.style.borderColor = i <= to ? "var(--pb-link)" : "var(--pb-line)"; s.style.color = i === to ? "var(--pb-link)" : ""; s.style.fontWeight = i === to ? "600" : ""; });
-    found.textContent = to ? "781 blocks" : "not yet"; loaded.textContent = to < 4 ? "0 MiB" : "336 MiB"; world.wake();
-  });
-  go(0);
-  const frame = (dt) => { t += dt; show(); };
-  world.play(frame);
-  root.toy = { world, state: () => ({ step }), frame: (seconds = 1 / 60) => { frame(seconds); world.draw(); } };
+    // The answer is written, and what was new goes to the store.
+    const wrote = track(t, [[WRITE + 1.8, 0], [WRITE + 3.4, 1]]);
+    place(answer, tray(2, 4), track(t, [[WRITE + 1.5, 0], [WRITE + 1.8, 1]]) * gone); answer.paint({ tone: WHITE, fill: GOLD, over: wrote, share: wrote });
+    [3, 4].forEach((i) => {
+      const go = WRITE + 3.8 + (i - 3) * 0.35, k = track(t, [[go, 0], [go + 1.4, 1]]);
+      place(notes[i], arc(track(t, [[go, [tray(2, i)[0], 0.07, tray(2, i)[2]]], [go + 1.4, shelf(home[i])]]), k, 1.5), t < go ? 0 : track(t, [[go, 1], [go + 1.4, 0.3]]));
+    });
+    const busy = track(t, [[FIND, 0], [FIND + 0.6, 1], [READ, 1], [READ + 0.6, 0]]); other.forEach((o) => place(o, o.position.toArray(), busy));
+
+    // The same notes in the three places where others keep them.
+    const mine = OTHERS + 0.9, pool = OTHERS + 2.3, own = OTHERS + 3.7, pop = (from) => track(t, [[from, 0], [from + 0.5, 0.36]]);
+    UNITS.forEach((u, i) => place(spare[i], [u, 0.86, -1], pop(mine + i * 0.12)));
+    place(spare[3], [-7.6, 0.8, -1], pop(pool)); shared.visible = t > OTHERS; shared.scale.setScalar(1.1 * Math.max(0.01, track(t, [[OTHERS, 0], [OTHERS + 0.6, 1]])));
+    const last = step === 6;
+    world.say("store", last ? (t > own ? "DeepSeek 3FS<br><small>servers of its own</small>" : "") : t > FIND + 0.8 ? "storage servers" : "", [0, 0.9, -5.6], last ? "toy__late" : "");
+    world.say("pool", last && t > pool ? "NVIDIA CMX<br><small>a shared box</small>" : "", [-7.6, 0, 0.1], "toy__below");
+    world.say("mine", last && t > mine ? "Mooncake<br><small>in the GPU servers themselves</small>" : "", [0, 0, 0.1], "toy__below");
+    const words = t > PICK + 0.8 && t < LOAD + 0.9 ? ["busy", "free", ""] : step === 5 && t > WRITE + 1 ? ["", "", "writes the answer"] : ["", "", ""];
+    words.forEach((w, i) => world.say(`unit${i}`, w, [UNITS[i], 1, -1.8], i ? "toy__late" : ""));
+  }
+  story(root, world, SECONDS, draw);
 }

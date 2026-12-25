@@ -1,34 +1,18 @@
 {# Picture of the whole path in the post on 3FS (the line `scene: request` in its text), drawn by javascripts/scene-request.js. #}
-<figure class="scene scene--toy" data-scene="/javascripts/scene-request.js">
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-request.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="An entry server, two prefill servers and a decode server in a row, with the storage servers of 3FS behind them. A prompt in seven pieces goes from the entry server to the free prefill server. The cache of its six old pieces comes from the store, the seventh is computed, and all go on to the decode server."></div>
-    <div class="scene__try" data-bar aria-hidden="true" style="gap: 0.2rem; max-width: none; font-size: 0.7rem">
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">cut</span>
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">find</span>
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">pick</span>
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">ask</span>
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">load</span>
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">run</span>
-      <span style="flex: 1; border-top: 3px solid var(--pb-line); padding-top: 0.2rem">write</span>
-    </div>
+    <div class="toy" role="img" aria-label="Four lines of a chat travel as cards to a free GPU server. Three of them are known, and their notes come from three storage servers. The fourth is read, and another server writes the answer."></div>
   </div>
   <div class="scene__text">
-    <p class="scene__ask">What happens to one long prompt?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Cut it into blocks</p><p>A user continues a long chat. The entry server cuts the prompt into blocks of 128 tokens.</p></li>
-      <li><p class="scene__title">Find the old part</p><p>The first 100,000 tokens were read before. Their 781 blocks are in the store, and only the last piece is new.</p></li>
-      <li><p class="scene__title">Pick a free server</p><p>One prefill server is busy, so the prompt goes to the other. Any of them can load any block.</p></li>
-      <li><p class="scene__title">Ask for the blocks</p><p>The prefill server works out where each block is and asks those storage servers directly.</p></li>
-      <li><p class="scene__title">Load the old part</p><p>The blocks come back over the network, 336 MiB in all. The GPU does not compute them again.</p></li>
-      <li><p class="scene__title">Compute the new part</p><p>The GPU computes only the last piece. Its cache is written to the store too.</p></li>
-      <li><p class="scene__title">Write the answer</p><p>A decode server takes the whole cache and writes the answer. The new blocks go to the store for the next turn.</p></li>
+      <li class="is-on"><p class="scene__title">A chat comes back</p><p>The model gets the whole chat again. Only the last line is new.</p></li>
+      <li><p class="scene__title">Look up the old lines</p><p>When the model read them, it made notes. Storage servers kept them: the gold cards.</p></li>
+      <li><p class="scene__title">Pick any free server</p><p>All GPU servers can reach the notes, so none has to be the one from last time.</p></li>
+      <li><p class="scene__title">Load the notes</p><p>They come from many servers at the same time. The old lines are not read again.</p></li>
+      <li><p class="scene__title">Read only what is new</p><p>The GPU works on one line in place of four.</p></li>
+      <li><p class="scene__title">Answer, and keep the notes</p><p>A second server writes the answer. The new notes go to the store for next time.</p></li>
+      <li><p class="scene__title">Where others keep the notes</p><p>The idea is the same. What differs is whose machines hold them.</p></li>
     </ol>
-    <dl><div><dt>Found</dt><dd></dd></div><div><dt>Loaded</dt><dd></dd></div></dl>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 7</output>
-  </div>
-  <figcaption>A flat tile is prompt text, and a box on it is its cache. Six pieces stand for the 781 stored blocks, and rust marks what is new.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>The notes are the KV cache. The real system cuts the chat into blocks of 128 tokens, and here a block is one line. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

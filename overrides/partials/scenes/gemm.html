@@ -19,10 +19,5 @@
       <li><p class="scene__title">A Tensor Core takes 16 at a time</p><p>With WMMA, a warp of 32 threads loads fragments of A and B. One instruction does 16×16×16 multiply-adds on them.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 3</output>
-  </div>
   <figcaption>Drag the tile button along the front of C, or use the slider. A toy with 32 × 32 matrices that counts loads as the kernel asks for them, without hardware caches. It shows memory traffic only, no speed.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

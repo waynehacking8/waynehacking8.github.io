@@ -23,10 +23,5 @@
       <li><p class="scene__title">Longer runs favor copying</p><p>Each copy serves four tokens, so copying wins. It depends on your machine and model: measure.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
   <figcaption>Pull the arrows in GPU memory to give KV more or less room, or choose what a miss does. All sizes and times are schematic: times are in made-up units, a copy takes three and a CPU run one, hits are free, the expert unused longest leaves first, and each token asks for one expert, though a real model uses a few in every layer. A suitcase is an idle conversation.<span class="pb-cap-src">Image source: drawn by me from the design docs cited below, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

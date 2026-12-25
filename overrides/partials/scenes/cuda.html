@@ -17,10 +17,5 @@
       <li><p class="scene__title">At stride 8 every thread loads alone</p><p>32 loads for the same 32 floats, and the whole warp waits for the last one. What helps is another data layout.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
   <figcaption>Drag the stride button in front of the counter, or use the slider; tap the memory to start one float late. The loads are counted with NVIDIA's rule for compute capability 6.0 and later, for 4-byte floats and without a cache hit. The time between loads is only for the eye.<span class="pb-cap-src">Image source: drawn by me from the <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">CUDA C++ Best Practices Guide</a>, section 10.2.1, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

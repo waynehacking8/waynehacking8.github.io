@@ -498,7 +498,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .pb-post-head > .pb-back { grid-column: 1 / -1; }
   .md-typeset .pb-post-head > :is(.pb-back, .pb-post-title) { margin-left: max(0rem, var(--frame) - var(--edge)); }
   .scene--toy .scene__try { margin-left: max(0rem, var(--frame) - max(1.6rem, 50vw - 31rem)); }
-  .is-live.scene--toy :is(.scene__text, .scene__steps), .md-typeset .pb-post-head .pb-post-lead { margin-right: max(0rem, var(--frame) - max(1.6rem, 50vw - 31rem)); }
+  .is-live.scene--toy .scene__text, .md-typeset .pb-post-head .pb-post-lead { margin-right: max(0rem, var(--frame) - max(1.6rem, 50vw - 31rem)); }
   .md-typeset .pb-post-head .pb-post-title { font-size: min(2.7rem, 0.3rem + 3.3vw); }
   .md-typeset .pb-post-head .pb-post-lead { margin-block: 0.2rem 0; margin-left: 0; font-size: 0.85rem; }
 }
@@ -811,7 +811,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* ---------- the opening picture of a post ----------
    Base: a figure that lists its steps. .is-live (scene.js): the drawing, and one step beside it. */
 .md-content .md-typeset .pb-main--post > .scene { display: block; margin: 0 calc(50% - 50vw + var(--frame)) 2.4rem; text-align: left; }
-.scene:not(.is-live) :is(.scene__stage, .scene__steps) { display: none; }
+.scene:not(.is-live) .scene__stage { display: none; }
 .md-typeset .scene p { margin: 0; }
 .md-typeset .scene__ask { color: var(--pb-muted); font: 400 0.95rem/1.4 var(--pb-head-font); }
 .md-content .md-typeset .scene ol { margin: 0; padding: 0; list-style: none; }
@@ -819,19 +819,21 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-typeset .scene__title { margin-bottom: 0.3rem; font: 400 1.25rem/1.2 var(--pb-head-font); text-wrap: balance; }
 
 .md-content .md-typeset .pb-main--post > .scene.is-live { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 3.5rem; }
-.is-live .scene__stage { grid-row: 1 / 3; touch-action: pan-y; }
+.is-live .scene__stage { touch-action: pan-y; }
 .scene code { padding: 0; background: none; font: inherit; font-weight: 600; }
-.is-live .scene__text { align-self: end; min-height: 13.5rem; display: flex; flex-direction: column; justify-content: end; }
-/* All steps lie in one cell, so the longest sets the height, and the title and the buttons stay in place. */
-.md-content .md-typeset .scene.is-live ol { display: grid; }
-.md-content .md-typeset .scene.is-live li { grid-area: 1 / 1; margin: 0; }
-.md-content .md-typeset .scene.is-live li:not(.is-on) { visibility: hidden; }
-.md-typeset .is-live .scene__title { margin: 0.3rem 0 0.7rem; font-size: 1.85rem; line-height: 1.2; }
-.scene__steps { display: flex; gap: 0.4rem; align-items: center; align-self: start; margin-top: 1rem; }
-.scene__steps button { min-height: 2.2rem; padding: 0 1rem; border: 1px solid var(--pb-muted); border-radius: 0.15rem; color: var(--pb-ink); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-.scene__steps [data-next] { border-color: var(--pb-ink); background: var(--pb-ink); color: var(--pb-page); }
-.scene__steps button:disabled { opacity: 0.35; cursor: default; }
-.scene__steps output { margin-left: auto; color: var(--pb-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.is-live .scene__text { display: flex; flex-direction: column; align-self: center; }
+/* The names of the steps are the control, with a line that fills while a step plays. The open one tells what happens. */
+.md-content .md-typeset .scene.is-live ol { order: 1; margin-top: 0.6rem; }
+.md-content .md-typeset .scene.is-live li { position: relative; margin: 0; padding: 0.4rem 0 0.4rem 1rem; }
+.scene.is-live li::before, .scene.is-live li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0.1rem; background: var(--pb-line); }
+.scene.is-live li::after { background: var(--pb-link); transform: scaleY(var(--done, 0)); transform-origin: 0 0; }
+.scene li > button { position: absolute; inset: 0; cursor: pointer; }
+.scene li > button:focus-visible { outline: 2px solid var(--pb-link); outline-offset: 2px; }
+.scene li a { position: relative; }  /* above the button of its step */
+.md-content .md-typeset .scene.is-live .scene__title { margin: 0; color: var(--pb-muted); font-size: 1rem; line-height: 1.25; }
+.md-content .md-typeset .scene.is-live li:hover .scene__title, .md-content .md-typeset .scene.is-live .is-on .scene__title { color: var(--pb-ink); }
+.md-content .md-typeset .scene.is-live .is-on .scene__title { font-size: 1.45rem; line-height: 1.15; }
+.md-content .md-typeset .scene.is-live li p:last-child { margin-top: 0.4rem; font-size: 0.9rem; line-height: 1.5; }
 .md-typeset .scene.is-live figcaption { grid-column: 1 / -1; max-width: var(--col); padding-top: 0.9rem; }
 
 .scene:not(.is-live) .scene__try { display: none; }
@@ -846,18 +848,21 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 @media (min-width: 760px) { .scene--frame .scene__try { column-gap: 0.4rem; } .scene--frame .scene__try button { padding: 0 0.5rem; } }
 
 @media (max-width: 759px) {
-  .md-content .md-typeset .pb-main--post > .scene.is-live { display: block; margin-bottom: 2rem; }
+  .md-content .md-typeset .pb-main--post > .scene.is-live { display: flex; flex-direction: column; margin-bottom: 2rem; }
   .scene__try { gap: 0.3rem; margin-top: 0.4rem; font-size: 0.75rem; }
   .scene__try button { flex: 1; padding: 0 0.3rem; }
-  .is-live .scene__text { display: block; min-height: 9.8rem; margin-top: 0.4rem; }
+  .is-live .scene__text { order: -1; margin-bottom: 0.4rem; }
   .md-typeset .scene__ask { font-size: 0.8rem; }
-  .md-typeset .is-live .scene__title { margin: 0.1rem 0 0.35rem; font-size: 1.3rem; }
-  .md-typeset .scene.is-live li p:last-child { font-size: 0.85rem; line-height: 1.5; }
-  .scene__steps { margin-top: 0.4rem; }
+  /* All steps lie in one cell, so the longest sets the height and the picture stays in place. Their names become a row of lines. */
+  .md-content .md-typeset .scene.is-live ol { position: relative; display: grid; margin-top: 0.3rem; padding-top: 0.6rem; }
+  .md-content .md-typeset .scene.is-live li { position: static; grid-area: 1 / 1; padding: 0; }
+  .md-content .md-typeset .scene.is-live li:not(.is-on) { visibility: hidden; }
+  .scene.is-live li::before, .scene.is-live li::after, .scene.is-live li > button { visibility: visible; inset: 0 auto auto calc(var(--i) * 100% / var(--n)); width: calc(100% / var(--n) - 0.2rem); height: 0.1rem; }
+  .scene.is-live li::after { transform: scaleX(var(--done, 0)); }
+  .scene.is-live li > button { top: -0.7rem; height: 1.5rem; }
+  .md-content .md-typeset .scene.is-live li .scene__title { font-size: 1.25rem; line-height: 1.2; }
+  .md-content .md-typeset .scene.is-live li p:last-child { margin-top: 0.25rem; font-size: 0.85rem; }
 }
-
-/* A film (scene-film.js) fills the column, on a phone the window. The bar under it stays on the same screen. Its list is for screen readers. */
-.md-content .md-typeset .pb-main--post > .scene--film.is-live { display: block; margin-inline: calc(50% - 50vw + var(--frame)); }
 .scene--film .scene__stage { position: relative; aspect-ratio: 16 / 9; max-height: calc(100svh - 7rem); overflow: hidden; background: #141a26; }
 @media (min-width: 1024px) { .md-content .md-typeset .pb-main--post > .scene--film { margin-top: 1.3rem; } }
 .scene--film .scene__stage :is(img, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
@@ -867,8 +872,12 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .scene--film [data-start] { position: absolute; left: 50%; bottom: 8%; translate: -50%; min-height: 2.6rem; padding: 0 1.4rem; border-radius: 0.15rem; background: var(--pb-page); color: var(--pb-ink); font-size: 0.9rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .scene--film [data-start] span { margin-left: 0.4rem; color: var(--pb-muted); font-weight: 400; }
 .scene--film { position: relative; }
-.scene--film.is-live .scene__text { position: absolute; inset-inline: 0; height: 0.05rem; min-height: 0; overflow: hidden; clip-path: inset(50%); }  /* full width: squeezed words would break, and some screen readers join them */
-.scene--film .scene__steps { margin-top: 0.8rem; }
+.md-content .md-typeset .scene--film.is-live .scene__text { position: relative; height: 1.2rem; margin: 0; }
+.md-content .md-typeset .scene--film.is-live :is(ol, li) { position: static; margin: 0; padding: 0; }
+.scene--film.is-live li::before, .scene--film.is-live li::after, .scene--film.is-live li > button { inset: 0.6rem auto auto calc(var(--i) * 100% / var(--n)); width: calc(100% / var(--n) - 0.2rem); height: 0.1rem; }
+.scene--film.is-live li::after { transform: scaleX(var(--done, 0)); }
+.scene--film.is-live li > button { top: 0; height: 1.2rem; }
+.md-content .md-typeset .scene--film.is-live li p { position: absolute; inset-inline: 0; height: 0.05rem; overflow: hidden; clip-path: inset(50%); }  /* full width: squeezed words would break, and some screen readers join them */
 @media (max-width: 759px) {
   .scene--film .scene__stage { aspect-ratio: auto; max-height: none; height: min(145vw, 100svh - 6.4rem); margin-inline: calc(0rem - var(--frame)); }
 }
@@ -958,7 +967,6 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* An opening picture built of toys (toys.js): a wide canvas, its labels in HTML. */
 .md-content .md-typeset .pb-main--post > .scene--toy.is-live { grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); column-gap: 2.5rem; }
 .toy { position: relative; aspect-ratio: 16 / 7.7; }
-@media (min-width: 760px) and (max-width: 1199px) { .scene--toy.is-live .scene__text { min-height: 17rem; } }  /* the longest step in a narrow column */
 @media (min-width: 760px) { .md-content .md-typeset .pb-main--post > .scene--toy.is-live { margin-inline: calc(50% - 50vw + max(1.6rem, 50vw - 31rem)); } }
 .toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent) intersect, linear-gradient(transparent 2%, #000 5%); }  /* a shadow fades out at the edge, and the ambient occlusion leaves specks on the top one */
 .toy__notes { position: absolute; inset: 0; pointer-events: none; }
@@ -977,3 +985,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .md-content .md-typeset .scene--toy dl { gap: 1.2rem; margin: 0.3rem 0; }
   .md-content .md-typeset .scene--toy dd { line-height: 1.15; }
 }
+
+/* A story (javascripts/story.js) plays through one example: its picture is higher, and a click on it pauses. */
+.scene--story .toy { aspect-ratio: 1.45; max-height: calc(100svh - 10rem); cursor: pointer; }
+@media (max-width: 759px) { .scene--story .toy { aspect-ratio: auto; max-height: none; height: min(92vw, 44svh); } }
