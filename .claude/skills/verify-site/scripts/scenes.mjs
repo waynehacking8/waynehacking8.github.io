@@ -16,7 +16,7 @@ const tab = (page) => {
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
   // A post may hold more pictures than its first: the one under check carries the class.
-  const mark = (scene) => page.evaluate((scene) => { const f = document.querySelector(scene ? `[data-scene*="/scene-${scene}.js"]` : ".scene"); f.classList.add("is-checked"); if (scene) f.scrollIntoView(); }, scene);
+  const mark = (scene) => page.evaluate((scene) => { const f = document.querySelector(scene ? `[data-scene*="/scene-${scene}.js"]` : ".scene"); f.classList.add("is-checked"); if (scene) f.scrollIntoView(); }, scene ?? null);
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await mark(scene); };
   const drawn = () => until(() => document.querySelector(".is-checked.is-live")?.toy);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
