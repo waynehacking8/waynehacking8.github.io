@@ -16,6 +16,11 @@ The beginning of a long prompt usually returns soon. In DeepSeek's measurements,
 
 This post follows one cached prompt through 3FS, the distributed file system in which DeepSeek keeps its KV cache. One idea explains most of the design. A shared cache is fast only while no single part is asked for more than its share. 3FS applies this to finding a block, reading it, surviving a failure and receiving the data. It pays with latency, and that price decides which workloads fit.
 
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/deepseek-3fs/fig_system.svg" alt="A request goes from the load balancer to a prefill server, and the finished cache goes on to a decode server, which writes the answer. A store of 300 storage servers stands beside the prefill server. Cached blocks come back from it and new blocks are written to it. A band over the store and these two lines marks 3FS, the part this post covers.">
+  <figcaption><strong>Figure 1.</strong> The way of a request through the service. 3FS is the store and the way to and from it.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
+</figure>
+
 The main source is the [3FS system paper](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf), which DeepSeek published in December 2026 with a new version of the code. Its performance figures are DeepSeek's own, and I found no independent reproduction. I have read the paper and parts of the code, and I have not run a cluster. The occasion for this post was a [walk through the 3FS code](https://gaocegege.com/Blog/genai/deepseek-3fs) on gaocegege's blog. For the reasons to keep KV on SSD at all, see [the post on agents and the KV cache](agentic-kv-cache-on-ssd.md).
 
 ## One prompt to follow
@@ -144,11 +149,11 @@ Changes to files are the slowest part, because each one is a transaction in a da
 
 ## One day in production
 
-The dedicated pool served all of DeepSeek's production models on the day shown in Figure 1. It delivered [6.3 TiB/s on average and 10.8 TiB/s at the peak](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/README.md). Writes averaged 530 GiB/s, so the pool read about 12 times as much as it wrote.
+The dedicated pool served all of DeepSeek's production models on the day shown in Figure 2. It delivered [6.3 TiB/s on average and 10.8 TiB/s at the peak](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/README.md). Writes averaged 530 GiB/s, so the pool read about 12 times as much as it wrote.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/deepseek-3fs/kvcache-day.png" alt="Two charts over one day of DeepSeek's KV cache pool: read and write bandwidth in TiB per second above, and the median and 99th percentile latency of reads and writes below" width="1050" height="810" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> One day of the KV cache pool. Above, reads far exceed writes. Below, the gap between the median (P50) and the slowest 1% (P99) of reads stays wide all day.<span class="pb-cap-src">Source: <a href="https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/images/kvcache_bw_latency.png">DeepSeek-AI, 3FS</a>, MIT licence.</span></figcaption>
+  <figcaption><strong>Figure 2.</strong> One day of the KV cache pool. Above, reads far exceed writes. Below, the gap between the median (P50) and the slowest 1% (P99) of reads stays wide all day.<span class="pb-cap-src">Source: <a href="https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/images/kvcache_bw_latency.png">DeepSeek-AI, 3FS</a>, MIT licence.</span></figcaption>
 </figure>
 
 The median time to load the whole cache of one request was 14.7 ms. The example prefix needs at least 7.7 ms, so the two are of the same order. More cannot be said, because the requests of that day had many different lengths. In the figure, the slowest 1% take at least 65 to 125 ms, depending on the hour. That range is my reading of the chart. The text gives no number.
