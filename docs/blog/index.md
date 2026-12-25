@@ -18,7 +18,7 @@ peak_from: northeast
 
 <div class="pb-posts">
 <a class="pb-post-card" href="tepd-disaggregation/" data-tags="Serving,Architecture,Multimodal">
-<span class="pb-post-image"><img src="/assets/blog/tepd-disaggregation/cover-cloudflare.png" alt="The cover of Cloudflare's article on TEPD: four building blocks, one above the other, with arrows between them" width="1200" height="675" loading="eager" decoding="async"><span class="pb-image-credit">Cloudflare</span></span>
+<span class="pb-post-image"><img src="/assets/blog/tepd-disaggregation/cover-cloudflare.png" alt="Cloudflare's diagram of TEPD: the load balancer asks the tokenizer and the cache index, then sends work to the vision encoder, prefill and decode" width="2160" height="1215" loading="eager" decoding="async"><span class="pb-image-credit">Cloudflare</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">TEPD: When to Split a Multimodal Request</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-blue">Multimodal</span></span>
