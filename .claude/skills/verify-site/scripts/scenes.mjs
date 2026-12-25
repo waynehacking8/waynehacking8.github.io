@@ -240,7 +240,8 @@ const tab = (page) => {
       await page.click(".is-checked [data-check] + [data-check]", { label: "give travel back to a person" }); await settled(); const s = await said();
       check("routing: one check by a person still means every receipt", s.includes("100 of 100"), s);
     } },
-    { post: "agent-harness-boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["not written", "changed", "breakresult"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
+    { post: "agent-harness-boundaries", steps: 7, story: [["AI model", "the file", "its request"], ["a gate", "a tool", "the record"], ["it stops here"], ["added twice", "already done"], ["other files", "passwords", "a sandbox"], ["Prime", "Hermes", "OpenClaw"], ["the record", "the loop", "a new one"]] },
+    { post: "agent-harness-boundaries", scene: "boundaries", steps: 4, has: [["TypeScript host", "Python kernel", "Python namespace"], ["not written", "changed", "breakresult"], ["your OS account", "credentials"], ["external sandbox", "mount and allow"]], async own() {
       const said = () => page.evaluate(() => document.querySelector(".is-checked li.is-on").textContent);
       await page.click(".is-checked [data-run]:nth-child(2)", { label: "pick Hermes" }); await next(); await settled();
       let s = await state(); check("boundaries: Hermes has four things to confirm", (await said()).includes("session write, index, memory scope and terminal backend"), await said());

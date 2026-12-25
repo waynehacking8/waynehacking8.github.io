@@ -3,7 +3,7 @@ description: "Following one long task, a comparison of how three agent runtimes 
 date: "2026-09-15"
 updated: "2026-12-25"
 language: "en"
-hero: boundaries
+hero: halfway
 image: "https://wayne.is-a.dev/assets/blog/agent-runtime/cover-hermes.jpg"
 tags:
   - Architecture
@@ -184,7 +184,9 @@ An action passes three different checkpoints:
 2. Policy, approval or pairing decides whether the action can enter the execution path.
 3. Some process, container or remote worker actually executes the action.
 
-These three steps may be handled by different components. An approval records "this action is allowed", and process isolation has to be verified separately. Pairing confirms "this device or sender is recognized", and command scope still has to be checked separately.
+These three steps may be handled by different components. An approval records "this action is allowed", and process isolation has to be verified separately. Pairing confirms "this device or sender is recognized", and command scope still has to be checked separately. In the picture below, pick a runtime, break the loop where you like and turn the sandbox on.
+
+<!-- scene: boundaries -->
 
 <figure class="pb-article-hero pb-article-contain">
   <table>

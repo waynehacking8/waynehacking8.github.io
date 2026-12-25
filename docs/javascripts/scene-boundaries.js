@@ -1,4 +1,4 @@
-/* The opening picture of the three-runtimes post: one repair task walks the same loop through a workshop, and each part
+/* The picture in section "Execution boundaries" of the three-runtimes post: one repair task walks the same loop through a workshop, and each part
    is named after what owns it. The reader breaks the loop with a cone and puts a fence, the sandbox, around the tool. */
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
