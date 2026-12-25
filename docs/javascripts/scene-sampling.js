@@ -1,4 +1,4 @@
-/* The opening picture of FDE chapter 5: receipts ride a belt past a reviewer who follows the
+/* The picture in section 3.3 of FDE chapter 5: receipts ride a belt past a reviewer who follows the
    CSP-1 rule, and a stack keeps the long-run number of wrong ones that get through (section 3.3). */
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";

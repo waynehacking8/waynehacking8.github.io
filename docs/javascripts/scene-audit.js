@@ -85,7 +85,7 @@ export async function mount(root) {
     say("copy", on(READ + 2, SECOND) || on(PERSON + 0.8, RACE) ? "the model's copy" : "", [COPY, 0, 4.2], "toy__below");
     say("employee", on(0.5, READ) ? "an employee" : "", [PAPER, 1.85, BACK - 0.4]);
     say("model", on(READ + 0.8, SECOND) ? "a model" : "", [COPY, 1.85, BACK - 0.4]);
-    say("other", on(SECOND + 0.6, CODE) ? `a second model<br><small>${t > SECOND + 4.6 ? "says the math is right" : "checks the math"}</small>` : "", [COPY, 1.85, BACK - 0.4]);
+    say("other", on(SECOND + 1.2, CODE) ? `a second model<br><small>${t > SECOND + 4.6 ? "says the math is right" : "checks the math"}</small>` : "", [COPY, 1.85, BACK - 0.4]);
     say("code", on(CODE + 0.6, PERSON) ? `code<br><small>${t > CODE + 5.2 ? "52.61 is not 54.96" : "adds up every line"}</small>` : "", [COPY, 2, BACK - 0.4]);
     say("person", on(PERSON + 0.6, RACE) ? `a person<br><small>${t > PERSON + 4.6 ? "finds two misread prices" : "compares"}</small>` : "", [0, 1.85, BACK - 0.4]);
     PATHS.forEach(({ x: at }, n) => { say("path" + n, on(RACE + 0.8, SPLIT + 0.2) ? (n ? "a model and code<br><small>code does 15 of 20 steps</small>" : "a model alone<br><small>does all 20 steps</small>") : "", [at, 0, -2]); say("left" + n, on(RACE + 0.8, SPLIT + 0.2) ? `${counts[n]} of 100<br><small>receipts still right</small>` : "", [at, 0, 4.7], "toy__below"); });

@@ -62,7 +62,7 @@ export async function mount(root) {
     size(writer, 2.1, 1 - ramp(t, OTHER, 0.5) + ramp(t, RULE, 0.5) - ramp(t, BOTH, 0.4)); size(second, 2.1, guards); size(small, 1.1, ramp(t, ALL + 0.4, 0.6) * guards);
 
     const say = (key, words, spot, kind) => world.say(key, words, spot, kind), on = (from, to) => t > from && t < to, sorted = on(ALL + 6.6, RULE), waits = on(ALL + 1.2, ALL + 3.3);
-    say("shelf", on(FIND + 0.6, ANSWER) ? "documents" : "", [SHELF, 0.8, -2.5]);
+    say("shelf", on(FIND + 1.2, ANSWER) ? "documents" : "", [SHELF, 0.8, -2.5]);
     say("writer", t < FIND + 0.8 ? "the model" : on(SELF + 0.6, OTHER) ? `the same model<br><small>${t > SELF + 2.8 ? "lets it pass" : "checks"}</small>` : on(RULE + 0.8, BOTH) ? "the first model" : "", [WRITER, 1.9, BACK - 0.4]);
     say("second", on(OTHER + 1, ALL) ? `another model<br><small>${t > OTHER + 3.4 ? "stops it" : "checks"}</small>` : on(ALL + 0.8, RULE) ? "another model" : "", [SECOND, 1.9, BACK - 0.4]);
     say("small", on(ALL + 1, RULE) ? "small checker" : "", [SMALL + 0.4, 1.05, BACK - 0.2]);

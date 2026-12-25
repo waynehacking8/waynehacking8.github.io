@@ -273,7 +273,8 @@ const tab = (page) => {
       await settled(); s = await state(); check("lock: the reader's own taps open it", s.words.includes("every line passed") && s.on[0] === 2, s.words);
       await page.click(".is-checked [data-swap]", { label: "change the model" }); await settled(); s = await state(); check("lock: a new model voids the signatures", s.words.includes("void") && s.words.includes("HOLD") && s.on[0] === 3, s.words);
     } },
-    { post: "fde/5-sustain", steps: 4, has: [["1 in 10", "23.4%", "1.53%"], ["every one", "46.1%", "2.16%", "Limit2.16%"], ["99.5%", "0.07%"], ["4.68%"]], async own() {
+    { post: "fde/5-sustain", steps: 7, story: [["decides", "reads each one"], ["7 sent to audit", "93 let pass", "2 mistakes"], ["50 in a row", "then 1 in 10"], ["1 mistake", "found", "50 again"], ["23 read", "all read"], ["a careful reader", "14 found", "a tired reader", "5 get out"], ["the new version", "all 21 right"]] },
+    { post: "fde/5-sustain", scene: "sampling", steps: 4, has: [["1 in 10", "23.4%", "1.53%"], ["every one", "46.1%", "2.16%", "Limit2.16%"], ["99.5%", "0.07%"], ["4.68%"]], async own() {
       const set = async (name, value) => { await page.evaluate(([name, v]) => { const i = document.querySelector(`.is-checked [data-${name}]`); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [name, value]); await settled(); };
       await set("wrong", 0); let s = await state(); check("sampling: 0.5% wrong reads 12.5% and lets 0.44% out", s.words.includes("12.5%") && s.words.includes("0.44%") && s.on[0] === 0, s.words);
       await set("wrong", 5); s = await state(); check("sampling: 8% wrong reads 87.8% and lets 0.98% out", s.words.includes("87.8%") && s.words.includes("0.98%"), s.words);

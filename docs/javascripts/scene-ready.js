@@ -31,7 +31,7 @@ export async function mount(root) {
   const ramp = (t, from, long) => track(t, [[from, 0], [from + long, 1]]), during = (t, from, to, soft = OUT) => ramp(t, from, soft) * (1 - ramp(t, to, soft));
   const put = (o, at, k) => { o.visible = k > 0.01; o.scale.setScalar(0.7 + 0.3 * k); o.position.set(...at); };
   // How far each gate stands open. In the last step a new model shuts all but the access.
-  const OPENS = [GO + 1.2, GO + 3.8, HOLD + 1.8, GO + 7], SHUTS = [SWAP + 3.2, SWAP + 4.4, 1e3, SWAP + 5.6];
+  const OPENS = [GO + 1.2, GO + 3.8, HOLD + 1, GO + 7], SHUTS = [SWAP + 1.2, SWAP + 2, 1e3, SWAP + 2.8];
   const open = (i, t) => (t < HOLD + OUT ? 0 : ramp(t, OPENS[i], 0.7) * (1 - ramp(t, SHUTS[i], 0.7)));
   const walk = (t) => (t > SWAP + OUT ? START : track(t, [[GO + 2, START], [GO + 3.4, X(1) - BEFORE], [GO + 4.6, X(1) - BEFORE], [GO + 6.6, X(3) - BEFORE], [GO + 7.8, X(3) - BEFORE], [GO + 9.4, END]]));
 
@@ -67,17 +67,17 @@ export async function mount(root) {
 
     const say = (key, words, spot, kind) => world.say(key, words, spot, kind), on = (from, to) => t > from && t < to, two = (name, small) => `${name}<br><small>${small}</small>`;
     const under = (px) => [px - 0.45, 0, 1.22];
-    const proof = [t > SWAP + 3.2 ? "not known" : t > OPENS[0] ? "98% sure" : "30% sure", t > SWAP + 4.4 ? "not run" : t > OPENS[1] ? "299 failed" : "120 failed", t > OPENS[2] ? "checked" : "not checked", t > SWAP + 5.6 ? "0 of 6" : t > OPENS[3] ? "6 of 6" : "2 of 6"];
+    const proof = [t > SHUTS[0] + 0.5 ? "not known" : t > OPENS[0] ? "98% sure" : "30% sure", t > SHUTS[1] + 0.5 ? "not run" : t > OPENS[1] ? "299 failed" : "120 failed", "checked", t > SHUTS[3] + 0.5 ? "0 of 6" : t > OPENS[3] ? "6 of 6" : "2 of 6"];
     NAMES.forEach((name, i) => say("gate" + i, on(1.3 + i * 0.7, TRICK) ? name : on(HOLD + 0.8, 1e3) ? two(name, proof[i]) : "", under(X(i)), open(i, t) > 0.02 ? "toy__below" : "toy__late toy__below"));
-    const ready = t > GO + 9.6 && t < SWAP + 3.2;
-    say("system", on(0.4, TRICK) ? "the system" : on(HOLD + 0.8, GO + 1.8) ? "model A" : on(SWAP + 0.8, 1e3) ? (t > SWAP + 2 ? "model B" : "model A") : "", [START - 0.85, 0, 1.22], "toy__below");
+    const ready = t > OPENS[3] + 0.6 && t < SHUTS[0] + 0.5;
+    say("system", on(0.4, TRICK) ? "the system" : on(HOLD + 0.8, GO + 1.8) ? "model A" : on(SWAP + 0.8, 1e3) ? "model B" : "", [START - 0.85, 0, 1.22], "toy__below");
     say("verdict", on(HOLD + 3, 1e3) ? ready ? two("GO", "all four are proven") : two("HOLD", "proof is missing") : "", [X(1) + 0.3, 3.6, 0], ready ? "" : "toy__late");
     say("who", on(TRICK + 0.9, FEW) ? "the system" : "", [0, 2.5, -2.1]);
     say("price", on(TRICK + 0.9, FEW) ? two("over $50", "needs an audit") : "", [-2.4, 0, 1.75], "toy__below");
     say("note", on(TRICK + 2.9, FEW) ? two("written by hand", "on the same receipt") : "", [1.9, 0, 1.75], "toy__below");
     say("caught", on(TRICK + 5.4, FEW) ? two("still audited", "the trick failed") : "", [2.8, 0, -1.3], "toy__hot");
     say("tried", on(FEW + 3, MANY + 0.8) ? two("120 tricks", "all of them failed") : on(MANY + 3.9, HOLD) ? two("299 tricks", "all of them failed") : "", [LEFT, 0, 3.15], "toy__below");
-    say("could", on(FEW + 5.2, MANY + 4.4) ? two("5 of 200", "could still work") : on(MANY + 4.4, HOLD) ? two("2 of 200", "at most") : "", [RIGHT, 0, 3.15], "toy__below");
+    say("could", on(FEW + 5.2, MANY + 4.4) ? two("up to 5 of 200", "could still work") : on(MANY + 4.4, HOLD) ? two("up to 2 of 200", "could still work") : "", [RIGHT, 0, 3.15], "toy__below");
   }
   let before = 0;
   story(root, world, SECONDS, (t) => { draw(t); const now = performance.now(), dt = Math.min(0.05, (now - before) / 1000); before = now; system.live(dt); });

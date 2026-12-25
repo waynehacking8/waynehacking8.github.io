@@ -3,7 +3,7 @@ description: "Stage five of an FDE engagement: roll the agent out, reduce human 
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: sampling
+hero: watched
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -181,6 +181,10 @@ Here the rule asks for 50 clean receipts in a row and then samples 10%. The tabl
 | 14% | 99.5% | 99.4% | 0.07% | 4.67% |
 
 The rule saves effort when quality is good and returns to full inspection when quality is bad. So the share that gets through has a ceiling: at most 2.16%, reached when the system errs on 4.08% of items. That assumes reviewers catch every error. When they catch only 70%, a system that errs on 14% of items lets 4.67% through. The catch rate of your reviewers is therefore an input to the design, and you must measure it.
+
+The picture below runs the rule. Change how often the system is wrong and how many errors the reviewers catch.
+
+<!-- scene: sampling -->
 
 ### 3.4 Reviewer behavior
 
