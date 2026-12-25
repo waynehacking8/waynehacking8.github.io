@@ -48,7 +48,7 @@ export async function mount(root) {
       }
     }
     data.end(); parity.end();
-    for (const i of servers.keys()) { const [x, , z] = seat(i); world.say(`off${i}`, down.has(i) ? "off" : "", Math.abs(x) > 4 ? [x * 1.33, 0.2, z] : [x, 0, z + (z > 0 ? 0.5 : 0.62)], "toy__below toy__late"); }
+    for (const i of servers.keys()) { const [x, , z] = seat(i); world.say(`off${i}`, down.has(i) ? "off" : "", Math.abs(x) > 4 ? [x * 1.27, 0.2, z] : [x, 0, z + 0.64], "toy__below toy__late"); }
     const n = Math.min(DATA, up().length);
     world.say("block", mode === "whole" ? "one block<br><small>440 KiB</small>" : mode === "stored" ? "each piece<br><small>44 KiB</small>" : n < DATA ? `pieces left<br><small>${n} of 10</small>` : "block again<br><small>any 10 pieces</small>", [0, 0, 0.78], `toy__below${mode === "read" && n < DATA ? " toy__late" : ""}`);
     world.say("spare", mode === "whole" ? "parity<br><small>2 pieces</small>" : "", [2.05, 0, 0.78], "toy__below");
