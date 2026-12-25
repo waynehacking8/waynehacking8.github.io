@@ -23,7 +23,7 @@ RULES = [
     ("dash punctuation", re.compile(r"[–—]")),
     ("emoji", re.compile(r"[\U0001F300-\U0001FAFF☀-➿⭐⭕]")),
     ("Chinese text (posts are English only)", re.compile(r"[㐀-䶿一-鿿　-〿！-～]")),
-    ("workstation GPU model (say Blackwell workstation)", re.compile(r"sm_?12\d\b|\bsm12x\b|pro ?6000|max-q|96 ?gb", re.I)),
+    ("workstation GPU model (say Blackwell workstation)", re.compile(r"sm_?12\d\b|\bsm12x\b|pro ?6000|max-q|(?<![\d.])96 ?gb", re.I)),
     ("private CS329Z wiki", PRIVATE_SOURCES),
     ("private local detail (paths, wstack, vault, raw copies)",
      re.compile(r"wstack|~/|/Users/|\braw/|local copy|本機副本|\bvault\b|vault 裡|全文存在", re.I)),

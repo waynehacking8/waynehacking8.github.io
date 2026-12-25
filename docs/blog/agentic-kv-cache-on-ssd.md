@@ -20,23 +20,6 @@ This post builds that answer from first principles. It explains what the KV cach
 
 Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier) (AMD and Embedded LLM, 2026). vLLM is an open-source LLM serving engine. The post's authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, one prefill node and one decode node. The KV pool was UMBP (Unified Memory and Bandwidth Pool), from AMD's MoRI (Modular RDMA Interface) library. You need to know what a transformer layer is. The post defines every other term on first use and links setup guides and benchmark tables without repeating them.
 
-**Notation.** These symbols appear throughout.
-
-| Symbol | Meaning | Typical unit |
-|---|---|---|
-| \(h\) | Hit rate: the share of prompt tokens whose KV comes from a cache | % |
-| \(b\) | KV bytes per token, summed over the layers that keep per-token KV | bytes |
-| \(P\) | Length of a prefix | tokens |
-| \(N\) | Prompt tokens that arrive per hour | tokens/h |
-| \(n\) | Prompt tokens the server computes per hour: the misses, \(N(1-h)\) | tokens/h |
-| \(R\) | Write rate: the KV bytes a pool stores per hour, about \(n \times b\) plus saved model state | TB/h |
-| \(C\) | Capacity of a pool | TB |
-| \(T\) | Retention: how long a block survives in the pool after its last use | minutes or hours |
-| \(D\) | Total capacity of the drives under a pool | TB |
-| \(E\) | Endurance rating of a drive, in drive writes per day | DWPD |
-| \(v\) | Prefill speed | tokens/s |
-| \(B\) | Bandwidth of the path that loads KV | GB/s |
-
 KB, GB and TB are powers of 1000. KiB and GiB are powers of 1024.
 
 <figure class="pb-article-hero pb-article-contain">
@@ -52,34 +35,28 @@ In a decoder layer, each token produces a query, a key and a value vector. The l
 
 Grouped-query attention (GQA) lets several query heads share one key head and one value head. For a standard GQA layer stack, the cache per token is:
 
-$$
-b = 2 \times L \times H_{kv} \times d_h \times s
-$$
+KV bytes per token = 2 × layers × key and value heads × head dimension × bytes per stored value
 
-Here \(L\) is the number of layers and \(H_{kv}\) is the number of key and value heads. \(d_h\) is the dimension of each head, and \(s\) is the bytes per stored value. The 2 counts the key and the value.
+The 2 counts the key and the value.
 
 !!! example "Worked example 1: one agent prompt on a dense model"
     Llama 3 70B has 80 layers and 8 KV heads of dimension 128 ([Llama Team 2024](https://arxiv.org/abs/2407.21783)). In BF16, a 16-bit floating point format, each value takes 2 bytes:
 
-    \(b = 2 \times 80 \times 8 \times 128 \times 2 = 327{,}680\) bytes, which is 320 KiB per token.
+    2 × 80 layers × 8 heads × 128 × 2 bytes = 327,680 bytes, which is 320 KiB per token.
 
-    The median turn in the agent traces below has 142K tokens. Llama 3.1 itself stops at a 128K context, so take a model of this shape with a longer window. Its KV for one such turn takes \(142{,}000 \times 327{,}680 \approx 46.5\) GB. One session fills a large share of one GPU's memory, and a server runs dozens of sessions at once. Worked example 6 counts how many fit. (My arithmetic.)
+    The median turn in the agent traces below has 142K tokens. Llama 3.1 itself stops at a 128K context, so take a model of this shape with a longer window. Its KV for one such turn takes 142,000 tokens × 327,680 bytes ≈ 46.5 GB. One session fills a large share of one GPU's memory, and a server runs dozens of sessions at once. Worked example 6 counts how many fit. (My arithmetic.)
 
 ### Three kinds of layer state
 
 Recent models mix layer types, and each type keeps a different kind of state. That difference shapes almost every later section, so it is worth fixing now.
 
 1. **Per-token KV.** Full attention keeps a key and a value for every token, so its state grows with the prompt. Multi-head latent attention (MLA) is a compressed form. It stores one latent vector per token and layer, and rebuilds the keys and values of every head from it. DeepSeek-V2 uses a 512-value latent plus a 64-value key that carries position, so 576 values per token and layer ([DeepSeek-AI 2024](https://arxiv.org/abs/2405.04434)).
-2. **A fixed-size running state.** A linear attention layer, such as Kimi's KDA (Kimi Delta Attention), folds each new token into one state of fixed size. The state at position \(p\) summarizes all tokens up to \(p\), and no per-token slice exists. To resume at \(p\), the engine needs a copy of the state saved at \(p\): a checkpoint.
-3. **A bounded window.** A sliding window layer attends only to its last \(W\) tokens. It needs the KV of those \(W\) tokens and nothing older.
+2. **A fixed-size running state.** A linear attention layer, such as Kimi's KDA (Kimi Delta Attention), folds each new token into one state of fixed size. The state at any position summarizes all tokens up to it, and no per-token slice exists. To resume at a position, the engine needs a copy of the state saved there: a checkpoint.
+3. **A bounded window.** A sliding window layer attends only to a fixed number of its most recent tokens, its window. It needs the KV of those tokens and nothing older.
 
-So the KV of \(P\) tokens has three parts. The per-token layers add their bytes for every token. The fixed-size states and the window come on top, once per sequence or per checkpoint:
+So the KV of a prefix has three parts. The per-token layers add their bytes for every token. The fixed-size states and the window come on top, once per sequence or per checkpoint. The total is the prefix length times the KV bytes per token, plus the fixed state and the window state.
 
-$$
-\text{KV bytes for } P \text{ tokens} \;=\; P \times \sum_{\text{per-token layers}} b_\ell \;+\; \text{fixed state} \;+\; \text{window state}
-$$
-
-In this post \(b\) is the sum in that formula. For a dense GQA model it is the formula above. Kimi-K3, the main model of the vLLM post, has 93 layers: 24 MLA layers keep per-token KV, and 69 KDA layers keep fixed-size state.
+In this post, KV bytes per token are summed over the layers that keep per-token KV. For a dense GQA model they follow the formula above. Kimi-K3, the main model of the vLLM post, has 93 layers: 24 MLA layers keep per-token KV, and 69 KDA layers keep fixed-size state.
 
 ### Prefill and decode
 
@@ -106,7 +83,7 @@ A new request hashes its own blocks and walks the chain from the first block. Th
   <figcaption><strong>Figure 2.</strong> Prefix caching in an agent loop. Each block's name covers its own tokens and, through the parent hash, every token before it. The reply in turn 2 is drawn as computed, as when its KV stays on a separate decode node. A single engine can also cache the full blocks of its own reply.<span class="pb-cap-src">Drawn by Wayne from vLLM's prefix caching design doc. Schematic: each real block holds a fixed number of tokens.</span></figcaption>
 </figure>
 
-The **hit rate** \(h\) is the share of prompt tokens whose KV came from a cache. In the vLLM post it counts hits in GPU memory and hits in the pool together. Prefill work is proportional to the rest, the miss rate \(1 - h\).
+The **hit rate** is the share of prompt tokens whose KV came from a cache. In the vLLM post it counts hits in GPU memory and hits in the pool together. Prefill work is proportional to the rest, the miss rate.
 
 ### Where else KV can live
 
@@ -138,8 +115,8 @@ The vLLM post, citing AMD, reports that over 96% of the AgentX prompt tokens are
 !!! example "Worked example 2: the value of one point of hit rate"
     Take the 142K-token median turn.
 
-    1. At \(h = 96\%\), prefill computes \(0.04 \times 142{,}000 = 5{,}680\) tokens.
-    2. At \(h = 95\%\), prefill computes \(0.05 \times 142{,}000 = 7{,}100\) tokens.
+    1. At a 96% hit rate, prefill computes 0.04 × 142,000 = 5,680 tokens.
+    2. At a 95% hit rate, prefill computes 0.05 × 142,000 = 7,100 tokens.
 
     One point of hit rate adds 25% to prefill work. The work follows the miss rate, and a change from 4% to 5% is a 25% increase. CPU caches follow the same arithmetic. When hits are the norm, a small absolute change to the miss rate is a large relative change in work.
 
@@ -155,58 +132,54 @@ Pools in DRAM, on NVMe and in both sit near the same line, so the medium explain
 Worked example 2 says one point costs 25% more prefill. Figure 3 says one point is worth 10% of throughput. A small model connects the two.
 
 !!! example "Worked example 3: a cost model that links prefill work and throughput"
-    Measure the GPU time of one request in units of *prefill the whole prompt*. The misses cost \(1 - h\). Everything else, mostly decode, costs a constant \(a\). Throughput is then proportional to \(1 / (a + 1 - h)\), and one point of hit rate changes it by a relative \(1 / (a + 1 - h)\) per unit of \(h\).
+    Measure the GPU time of one request in units of *prefill the whole prompt*. The misses then cost as much as the miss rate. Everything else, mostly decode, costs a fixed amount, called the other work here. Throughput is then proportional to 1 / (other work + miss rate). So one point of hit rate raises throughput by about 0.01 / (other work + miss rate).
 
-    1. Fit \(a\). The measured slope is 10% per point near \(h = 95\%\), so \(1 / (a + 0.05) = 10\), and \(a = 0.05\). At a 95% hit rate, the misses still take half the GPU time.
-    2. Check it on Figure 3. From 92.56% to 96% the model predicts a ratio of \((0.05 + 0.0744) / (0.05 + 0.04) \approx 1.38\). The measured ratio is \(14{,}200 / 9{,}851 \approx 1.44\).
-    3. Check it on Figure 6 below, a different corpus. From 90% to 41% the model predicts a fall of \(1 - 0.15 / 0.64 \approx 77\%\). The measurement fell 80%. For 93% against 52% it predicts \(0.53 / 0.12 \approx 4.4\) times, and the measurement was 5.1 times.
+    1. Fit the other work. The measured slope is 10% per point near a 95% hit rate. So 0.01 / (other work + 0.05) = 0.10, and the other work is 0.05. At a 95% hit rate, the misses still take half the GPU time.
+    2. Check it on Figure 3. From 92.56% to 96% the model predicts a ratio of (0.05 + 0.0744) / (0.05 + 0.04) ≈ 1.38. The measured ratio is 14,200 / 9,851 ≈ 1.44.
+    3. Check it on Figure 6 below, a different corpus. From 90% to 41% the model predicts a fall of 1 − 0.15 / 0.64 ≈ 77%. The measurement fell 80%. For 93% against 52% it predicts 0.53 / 0.12 ≈ 4.4 times, and the measurement was 5.1 times.
 
     The line in Figure 3 is the local tangent of this curve. The model is mine, and it ignores queueing, so treat it as a rough lens.
 
 ### Retention: how long a block survives
 
-A hit needs the prefix to still be in a cache when the next turn arrives. Call the time a pool keeps a block after its last use the **retention** \(T\).
+A hit needs the prefix to still be in a cache when the next turn arrives. Call the time a pool keeps a block after its last use the **retention**.
 
-Take a full pool that stores every new block and evicts the least recently used one. A block leaves when \(C\) bytes of other blocks have moved ahead of it since its last use. New blocks arrive at the write rate \(R\), and each one moves ahead. So a block survives at most:
-
-$$
-T = \frac{C}{R}
-$$
+Take a full pool that stores every new block and evicts the least recently used one. A block leaves when other blocks adding up to the pool's capacity have moved ahead of it since its last use. New blocks arrive at the **write rate**, and each one moves ahead. The write rate is the KV bytes the pool stores per hour. It is about the tokens computed per hour times the KV bytes per token, plus saved model state. So a block's retention is at most the pool's capacity divided by its write rate.
 
 The formula rests on three assumptions:
 
-1. The pool is full and \(R\) is steady.
-2. \(R\) counts only new bytes. A hit writes nothing, because the hash finds the block already stored.
+1. The pool is full and the write rate is steady.
+2. The write rate counts only new bytes. A hit writes nothing, because the hash finds the block already stored.
 3. Nothing else evicts blocks early. The KV store section shows that segment cleaning breaks this one.
 
-Under these assumptions \(C/R\) is an upper bound. Hits on older blocks also move them ahead of a block and push it out sooner.
+Under these assumptions capacity divided by write rate is an upper bound. Hits on older blocks also move them ahead of a block and push it out sooner.
 
-For a FIFO pool, which evicts in write order, the formula is exact when \(T\) counts from the write. For LRU it is close when the blocks that get hits are a small share of \(C\). For Kimi-K3 at 96 sessions that share is about a tenth of a 1.8 TB pool (Worked example 6). So \(C/R\) overstates retention by at most about 10%. The vLLM post uses the same formula to size pools, and it is the most useful formula in this post.
+For a FIFO pool, which evicts in write order, the formula is exact when retention counts from the write. For LRU it is close when the blocks that get hits are a small share of the pool's capacity. For Kimi-K3 at 96 sessions that share is about a tenth of a 1.8 TB pool (Worked example 6). So the formula overstates retention by at most about 10%. The vLLM post uses the same formula to size pools, and it is the most useful formula in this post.
 
 Figure 4, panel A, draws it as a conveyor.
 
 !!! example "Worked example 4: retention of a 1.8 TB pool"
     In the vLLM tests Kimi-K3 wrote between 2.3 and 4.6 TB of KV an hour, depending on load.
 
-    1. At 4.6 TB/h: \(T = 1.8 / 4.6 \approx 0.39\) h, about 23 minutes.
-    2. At 2.3 TB/h: \(T = 1.8 / 2.3 \approx 0.78\) h, about 47 minutes.
-    3. At 70 sessions on the AgentX traces, \(R \approx 3.0\) TB/h, so \(T \approx 36\) minutes.
-    4. At 96 sessions on the AgentX traces, \(R = 3.5\) TB/h, so \(T \approx 31\) minutes.
+    1. At 4.6 TB/h: retention is 1.8 TB / 4.6 TB per hour ≈ 0.39 h, about 23 minutes.
+    2. At 2.3 TB/h: retention is 1.8 TB / 2.3 TB per hour ≈ 0.78 h, about 47 minutes.
+    3. At 70 sessions on the AgentX traces, the write rate is about 3.0 TB/h, so retention is about 36 minutes.
+    4. At 96 sessions on the AgentX traces, the write rate is 3.5 TB/h, so retention is about 31 minutes.
 
     Twice the pool gives twice the retention. Twice the traffic gives half.
 
 ### Reuse gaps and the miss curve
 
-Whether half an hour is enough depends on the time between reuses. For each block that a later request reuses, measure the time since its last use. Call that time the **reuse gap**. A pool with retention \(T\) hits a block whose gap is at most \(T\) and misses it otherwise (Figure 4, panel B). So the extra miss rate of the pool is the share of reused tokens whose gap is longer than \(T\). It is the tail of the gap distribution.
+Whether half an hour is enough depends on the time between reuses. For each block that a later request reuses, measure the time since its last use. Call that time the **reuse gap**. A pool hits a block whose gap is at most the pool's retention and misses it otherwise (Figure 4, panel B). So the extra miss rate of the pool is the share of reused tokens whose gap is longer than the retention. It is the tail of the gap distribution.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agentic-kv/fig_reuse_gap.svg" alt="A. A full LRU pool drawn as a conveyor: new and reused KV enters at the newest end at rate R, and a block that nobody uses again reaches the oldest end and is evicted after about C over R. B. Three sessions on a 60 minute time line with a retention of 10 minutes: each turn is followed by a band of 10 minutes in which its KV is still in the pool; gaps of 8 minutes hit, gaps of 25 and 38 minutes miss" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 4.</strong> Retention and reuse gaps. A: a full LRU pool keeps a block for about \(C/R\) after its last use. B: a turn hits if it starts inside the retention band of the turn before it.<span class="pb-cap-src">Drawn by Wayne. Schematic: real pools hold blocks of many sessions, and the gaps here are made up.</span></figcaption>
+  <img src="/assets/blog/agentic-kv/fig_reuse_gap.svg" alt="A. A full LRU pool drawn as a conveyor: new and reused KV enters at the newest end at the write rate, and a block that nobody uses again reaches the oldest end and is evicted after about the pool's capacity divided by the write rate. B. Three sessions on a 60 minute time line with a retention of 10 minutes: each turn is followed by a band of 10 minutes in which its KV is still in the pool; gaps of 8 minutes hit, gaps of 25 and 38 minutes miss" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 4.</strong> Retention and reuse gaps. A: a full LRU pool keeps a block for about its capacity divided by its write rate, counted from the last use. B: a turn hits if it starts inside the retention band of the turn before it.<span class="pb-cap-src">Drawn by Wayne. Schematic: real pools hold blocks of many sessions, and the gaps here are made up.</span></figcaption>
 </figure>
 
 This is old theory in new units. Denning's working set model describes a program by the pages it used in a recent window ([Denning 1968](https://doi.org/10.1145/363095.363141)). Mattson and colleagues measured the stack distance of each reference in one pass over a trace. From that one pass they got the miss rate of an LRU cache of every size ([Mattson et al. 1970](https://doi.org/10.1147/sj.92.0078)).
 
-Che, Tung and Wang showed why a single time describes an LRU cache well. Such a cache has a characteristic time, and it acts "roughly as a low-pass filter with its cutoff frequency equal to the inverse of the characteristic time" ([Che et al. 2002](https://doi.org/10.1109/JSAC.2002.801752)). Retention \(T\) plays the role of that characteristic time. Here the trace is a set of agent sessions, and the distance is in minutes.
+Che, Tung and Wang showed why a single time describes an LRU cache well. Such a cache has a characteristic time, and it acts "roughly as a low-pass filter with its cutoff frequency equal to the inverse of the characteristic time" ([Che et al. 2002](https://doi.org/10.1109/JSAC.2002.801752)). Retention plays the role of that characteristic time. Here the trace is a set of agent sessions, and the distance is in minutes.
 
 Figure 5 shows the miss curve for the AgentX traces. The vLLM authors replayed the recorded timing of the traces through a model of an LRU pool. The baseline is a pool that never evicts. A pool that keeps KV for 1 minute misses about 14% more of the prompt tokens. At 5 minutes the extra misses are 4%, at 36 minutes 1.0%, at 1 hour 0.7%, at 3.2 hours 0.27% and at 24 hours 0.03%. Agents wait for tools, builds and people, so the tail is long.
 
@@ -222,16 +195,16 @@ Figure 5 shows the miss curve for the AgentX traces. The vLLM authors replayed t
 
 ### Load shrinks retention, and misses feed on themselves
 
-\(T = C / R\) has a consequence under load. More open sessions write more KV per hour into the same capacity, so retention falls exactly when the system is busiest. A tier that is large enough at light load can fall onto the steep part of the miss curve at peak.
+That rule, capacity divided by write rate, has a consequence under load. More open sessions write more KV per hour into the same capacity, so retention falls exactly when the system is busiest. A tier that is large enough at light load can fall onto the steep part of the miss curve at peak.
 
 Two effects make the fall steeper than a smooth slide along the miss curve.
 
-1. **The live set.** At any moment the open sessions have prefixes that they will reuse within minutes. Call those prefixes the live set. If \(C\) is smaller than the live set, LRU evicts prefixes that are about to be reused, and the hit rate collapses. Denning's working set describes the same condition for pages. Operating systems call the result thrashing. Above the live set, the second regime begins, and the miss curve decides.
-2. **Feedback loops.** The vLLM post explains its steepest fall this way: "each miss causes more misses: a recompute holds up the prefill node, the queue grows, sessions wait longer between turns, and their KV must survive longer in the pool." The queue stretches the reuse gaps, so the same retention covers less of them. A second loop runs through the write rate. Every miss is computed, and every computed block is written, so \(n = N(1 - h)\) and \(R \approx n \times b\). Fewer hits mean more writes, and more writes mean a shorter \(T\). At light load both loops settle. Near the edge they can run away, and the hit rate falls off a cliff.
+1. **The live set.** At any moment the open sessions have prefixes that they will reuse within minutes. Call those prefixes the live set. If the pool's capacity is smaller than the live set, LRU evicts prefixes that are about to be reused, and the hit rate collapses. Denning's working set describes the same condition for pages. Operating systems call the result thrashing. Above the live set, the second regime begins, and the miss curve decides.
+2. **Feedback loops.** The vLLM post explains its steepest fall this way: "each miss causes more misses: a recompute holds up the prefill node, the queue grows, sessions wait longer between turns, and their KV must survive longer in the pool." The queue stretches the reuse gaps, so the same retention covers less of them. A second loop runs through the write rate. Every miss is computed, and every computed block is written, so the tokens computed per hour are the arriving prompt tokens times the miss rate. The write rate is about those computed tokens times the KV bytes per token. Fewer hits mean more writes, and more writes mean shorter retention. At light load both loops settle. Near the edge they can run away, and the hit rate falls off a cliff.
 
 !!! example "Worked example 6: does the live set fit?"
     1. A dense model in GPU memory. Assume one server with eight 80 GB GPUs, 640 GB in all. A model of Llama 3 70B's shape takes about 140 GB of weights in BF16. That leaves about 500 GB for KV, minus activations. At 46.5 GB per median agent turn (Worked example 1), about 10 sessions fit. A server that runs dozens of sessions sits in the first regime, whatever the miss curve says.
-    2. Kimi-K3 in a 1.8 TB pool. One median turn holds \(142{,}000 \times 13{,}824 \approx 1.96\) GB of MLA KV. At 96 sessions the live set is about 190 GB, a tenth of the pool, before KDA checkpoints. The pool sits in the second regime, where retention and the miss curve decide.
+    2. Kimi-K3 in a 1.8 TB pool. One median turn holds 142,000 tokens × 13,824 bytes ≈ 1.96 GB of MLA KV. At 96 sessions the live set is about 190 GB, a tenth of the pool, before KDA checkpoints. The pool sits in the second regime, where retention and the miss curve decide.
 
     (My arithmetic. The server in item 1 is an assumption for illustration.)
 
@@ -242,35 +215,27 @@ Figure 6 shows both regimes in the measurements. With GPU memory alone, Kimi-K3'
   <figcaption><strong>Figure 6.</strong> Smaller tiers collapse as sessions grow. A 4.6 TB NVMe pool holds up. Kimi-K3 on vLLM, kvlab corpus, one prefill node and one decode node.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier">AMD and Embedded LLM 2026</a>, Figure 5.</span></figcaption>
 </figure>
 
-Now put the steps together. Agent prompts are almost all prefix, so the hit rate sets the cost. The hit rate depends on retention through the miss curve, as long as the live set fits. Retention is capacity divided by write rate, and the write rate rises with the misses. The rest of the post is about two goals: make \(C\) large and cheap, and make \(R\) small.
+Now put the steps together. Agent prompts are almost all prefix, so the hit rate sets the cost. The hit rate depends on retention through the miss curve, as long as the live set fits. Retention is capacity divided by write rate, and the write rate rises with the misses. The rest of the post is about two goals: make the pool's capacity large and cheap, and make the write rate small.
 
 ## Why the KV ends up on SSD
 
 ### Two ways to pay for retention
 
-Turn the retention formula around. The capacity you need is \(C = R \times T\). The price model of that capacity decides which medium wins.
+Turn the retention formula around. The capacity you need is the write rate times the retention you want. The price model of that capacity decides which medium wins.
 
-**DRAM is priced by the bytes it holds.** Its cost is \(p_{\text{DRAM}} \times R \times T\), which grows in a straight line with retention. Twice the retention costs twice the DRAM.
+**DRAM is priced by the bytes it holds.** Its cost is the DRAM price per byte times that capacity. So it grows in a straight line with retention. Twice the retention costs twice the DRAM.
 
-**SSD is priced by the bytes written to it.** Flash cells wear out with writes. So each drive has an endurance rating \(E\) in drive writes per day (DWPD). The rating tells how many times a day you can overwrite the whole drive during its warranty period.
+**SSD is priced by the bytes written to it.** Flash cells wear out with writes. So each drive has an endurance rating in drive writes per day (DWPD). The rating tells how many times a day you can overwrite the whole drive during its warranty period.
 
-Two sizes now matter, and they can differ: the capacity of the pool \(C\), and the total capacity of the drives under it \(D\). The drives take \(24\text{ h} \times R / D\) drive writes a day. To stay within the rating:
+Two sizes now matter, and they can differ: the pool's capacity, and the drive capacity, which is the total of the drives under it. The drive writes a day are 24 hours of writes divided by the drive capacity. To stay within the rating, the drive capacity must be at least 24 hours of writes divided by the endurance rating. The pool's capacity, its write rate times its retention, cannot exceed the drive capacity.
 
-$$
-D \;\ge\; \frac{24 \text{ h} \times R}{E}, \qquad C = R \times T \;\le\; D
-$$
+When the pool fills its drives, the drive writes a day are 24 divided by the retention in hours. A pool that keeps a day writes each drive once a day.
 
-When the pool fills its drives (\(C = D\)), the drive writes a day are \(24/T\), with \(T\) in hours. A pool that keeps a day writes each drive once a day.
+Read the two bounds together. They meet at a threshold retention of 24 hours divided by the endurance rating. Below it, wear sets the drive budget, and the pool can grow to fill the drives at no extra cost. Above it, capacity sets the budget, as with DRAM. For 1 DWPD drives the threshold is a day. For 3 DWPD drives it is 8 hours.
 
-Read the two bounds together. Below a retention of \(24/E\) hours, wear sets the drive budget, and the pool can grow to fill the drives at no extra cost. Above it, capacity sets the budget, as with DRAM. For 1 DWPD drives the threshold is a day. For 3 DWPD drives it is 8 hours.
+In the wear-bound range the SSD bill is the SSD price per byte times 24 hours of writes, divided by the endurance rating. Set it equal to the DRAM bill and solve for the retention where the two meet. That crossover retention is 24 hours divided by the endurance rating, times the SSD price over the DRAM price.
 
-In the wear-bound range the SSD bill is \(p_{\text{SSD}} \times 24R/E\). Set it equal to the DRAM bill and solve for the retention where the two meet:
-
-$$
-T_\times = \frac{24 \text{ h}}{E} \times \frac{p_{\text{SSD}}}{p_{\text{DRAM}}}
-$$
-
-\(R\) cancels. The crossover depends only on the two prices and the rating, so you can redo it with your own prices.
+The write rate cancels. The crossover depends only on the two prices and the rating, so you can redo it with your own prices.
 
 The comparison rests on three assumptions:
 
@@ -279,9 +244,9 @@ The comparison rests on three assumptions:
 3. Each byte the pool writes is written once on the flash. Write amplification, where a drive physically writes more data than the host sent, would raise the wear.
 
 !!! example "Worked example 7: the price of retention for Kimi-K3"
-    The vLLM post uses list prices of November 13, 2026: $42.15 per GB of DDR5 server memory and $666.04 per TB of enterprise SSD. A drive rated for one write a day takes 1,825 writes in five years. So each TB written uses about $0.36 of drive. At 96 sessions Kimi-K3 writes \(R = 3.5\) TB an hour, about 83 TB a day (3.5 is rounded).
+    The vLLM post uses list prices of November 13, 2026: $42.15 per GB of DDR5 server memory and $666.04 per TB of enterprise SSD. A drive rated for one write a day takes 1,825 writes in five years. So each TB written uses about $0.36 of drive. At 96 sessions Kimi-K3 writes 3.5 TB an hour, about 83 TB a day (3.5 is rounded).
 
-    1. The crossover is \(T_\times = 24 \text{ h} \times 666.04 / 42{,}150 \approx 0.38\) h, about 23 minutes. Add the DRAM buffers that the NVMe pool keeps (about $3,400), and the vLLM post gets about 24 minutes, 1.4 TB at this write rate.
+    1. The crossover is 24 h × $666.04 per TB / $42,150 per TB ≈ 0.38 h, about 23 minutes. Add the DRAM buffers that the NVMe pool keeps (about $3,400), and the vLLM post gets about 24 minutes, 1.4 TB at this write rate.
     2. A 1.8 TB DRAM pool costs about $76,000 and keeps 31 minutes.
     3. Drives rated for one write a day must add up to about 83 TB to absorb the writes. Filled, they keep a day of KV. Over five years the pool costs about $59,000, including the DRAM buffers.
     4. A 1.8 TB NVMe pool that is replaced as it wears out costs about the same, because it takes the same writes. Drives that hold exactly 1.8 TB would take about 46 writes a day and last about 40 days. That is about 46 replacements in five years, and the price leaves out the work of each swap.
@@ -422,9 +387,9 @@ Figure 11 applies the rule to such a turn.
     1. A checkpoint every 7,168 tokens (`--prefix-cache-retention-interval 7168`) raised the hit rate from 91.4% to 95.6%. Throughput rose 33%, from 5,113 to 6,791 tokens per second per GPU (kvlab corpus, 8 sessions, DRAM pool).
     2. Checkpoints are writes. Even at vLLM's default spacing, they were more than half of Kimi-K3's NVMe writes on the AgentX traces.
 
-    Denser checkpoints raise \(h\) and raise \(R\) at the same time. The test in item 1 shows only the gain. The vLLM post does not report how much the denser checkpoints raised \(R\), and at 8 sessions on a DRAM pool, retention did not bind. On an NVMe pool under load, the spacing is a trade between hit rate and retention, and the cost side is still unmeasured.
+    Denser checkpoints raise the hit rate and the write rate at the same time. The test in item 1 shows only the gain. The vLLM post does not report how much the denser checkpoints raised the write rate. At 8 sessions on a DRAM pool, retention did not bind. On an NVMe pool under load, the spacing is a trade between hit rate and retention, and the cost side is still unmeasured.
 
-Sliding window layers allow a cheaper method. DeepSeek-V4.1-Flash's window is only 128 tokens, so DeepInfer's bounded replay keeps no window checkpoints. On a hit it recomputes the last 128 tokens and limits their attention to the replayed span. A query at position \(i\) sees only keys from \(\max(s, i - 127)\) to \(i\), where \(s\) is where the replay starts. DeepSeek says this "yields an approximate SWA KV cache". In exchange, "The cost of recomputation is thereby reduced to a constant, independent of context length and layer count" ([DeepInfer Q&amp;A](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)).
+Sliding window layers allow a cheaper method. DeepSeek-V4.1-Flash's window is only 128 tokens, so DeepInfer's bounded replay keeps no window checkpoints. On a hit it recomputes the last 128 tokens and limits their attention to the replayed span. A query sees only keys from its own token and at most 127 tokens before it, never from before the replay's start. DeepSeek says this "yields an approximate SWA KV cache". In exchange, "The cost of recomputation is thereby reduced to a constant, independent of context length and layer count" ([DeepInfer Q&amp;A](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)).
 
 The method trades exactness for a fixed cost. In the vLLM post it gave 2.2 times the throughput of a window checkpoint every 2K tokens (DRAM pool, 288 sessions, kvlab corpus).
 
@@ -461,7 +426,7 @@ The log-structured file system uses the same design ([Rosenblum and Ousterhout 1
 
 With the default 4 GiB files, each freed file threw away KV that sessions still used. The authors changed only one setting, to 256 MiB files. At 70 sessions, Kimi-K3's hit rate rose from 94.45% to 95.65%. TTFT p90 fell from 63.0 s to 21.3 s, and throughput rose 15.6%. NVMe went from 12.8% behind DRAM to 0.8% ahead. Smaller files cost more open files.
 
-In terms of the formulas, segment cleaning lowers the effective capacity \(C\), because it evicts live KV early. Smaller segments give some of that capacity back.
+In sizing terms, segment cleaning lowers the pool's effective capacity, because it evicts live KV early. Smaller segments give some of that capacity back.
 
 **3. Two cache levels must share what they see.** GPU memory and the pool form two cache levels. The pool holds copies of blocks that GPU memory also holds, so the arrangement is inclusive. GPU memory serves the hottest prefixes itself, and the pool never sees those reads. To the pool's LRU the hottest blocks look cold, so it evicts them first. When GPU memory later drops one of them, the pool's copy is already gone (Figure 15, top).
 
@@ -478,7 +443,7 @@ The vLLM post does not say why UMBP stays inclusive. Two reasons seem likely to 
   <figcaption><strong>Figure 15.</strong> Two cache levels, one blind spot: the pool never sees the hits that GPU memory serves, unless the engine reports them.<span class="pb-cap-src">Drawn by Wayne from AMD and Embedded LLM 2026.</span></figcaption>
 </figure>
 
-**4. Writes need admission.** On SSD every write spends endurance, and \(R\) sets both retention and wear. So the choice of what to store becomes a policy.
+**4. Writes need admission.** On SSD every write spends endurance, and the write rate sets both retention and wear. So the choice of what to store becomes a policy.
 
 Sometimes a later turn resumes from a KDA checkpoint and moves well past it. The connector can then mark that checkpoint as replaced. UMBP drops a replaced checkpoint when it leaves the DRAM buffer, and does not move it to NVMe.
 
@@ -497,7 +462,7 @@ vLLM's own offloading connector exposes admission and eviction as settings ([off
 
 ### Model: bytes per token set the write rate
 
-**The problem.** \(R \approx n \times b\). At the same traffic, the model's architecture sets how fast a pool fills and wears. Worked example 1 showed a dense model at 320 KiB per token.
+**The problem.** The write rate is about the tokens computed per hour times the KV bytes per token. At the same traffic, the model's architecture sets how fast a pool fills and wears. Worked example 1 showed a dense model at 320 KiB per token.
 
 **The mechanism.** Each architectural lever shrinks one term of the KV formula, or removes per-token KV from some layers:
 
@@ -507,49 +472,41 @@ vLLM's own offloading connector exposes admission and eviction as settings ([off
 4. Short windows and cross-layer sharing. Sliding window layers need only their window, and some designs reuse the KV of one layer in other layers.
 
 !!! example "Worked example 9: the same traffic on two models"
-    Kimi-K3 keeps about 14 KB of KV per token. The vLLM post gives the breakdown: 576 bytes in each of its 24 MLA layers with FP8 KV, \(576 \times 24 = 13{,}824\) bytes. Its 69 KDA layers keep fixed-size state. A dense GQA model like Llama 3 70B keeps 320 KiB per token in BF16, or 160 KiB in FP8.
+    Kimi-K3 keeps about 14 KB of KV per token. The vLLM post gives the breakdown: 576 bytes in each of its 24 MLA layers with FP8 KV, 576 × 24 = 13,824 bytes. Its 69 KDA layers keep fixed-size state. A dense GQA model like Llama 3 70B keeps 320 KiB per token in BF16, or 160 KiB in FP8.
 
     Pick a traffic level that matches the measurements. At 96 sessions Kimi-K3 writes 3.5 TB an hour, and checkpoints are more than half of it. So its KV alone is below about 1.75 TB an hour, about 127 million tokens at 13,824 bytes each. Take a round 100 million prompt tokens computed per hour, one hour of retention, and ignore checkpoints:
 
-    1. Kimi-K3: \(10^8 \times 13{,}824\) bytes \(\approx 1.4\) TB written per hour, so a 1.4 TB pool keeps an hour.
-    2. The dense model in BF16: \(10^8 \times 327{,}680\) bytes \(\approx 32.8\) TB per hour, about 9 GB/s of sustained writes. The same hour takes 32.8 TB, and at equal capacity every drive wears about 24 times faster.
+    1. Kimi-K3: 100 million tokens × 13,824 bytes ≈ 1.4 TB written per hour, so a 1.4 TB pool keeps an hour.
+    2. The dense model in BF16: 100 million tokens × 327,680 bytes ≈ 32.8 TB per hour, about 9 GB/s of sustained writes. The same hour takes 32.8 TB, and at equal capacity every drive wears about 24 times faster.
 
     (My arithmetic. The ratio compares Kimi-K3 in FP8 with the dense model in BF16. In FP8 the dense model is about 12 times heavier.)
 
 The vLLM post states the consequence: "A dense model without MLA stores many times more and would need that much more drive bandwidth." DeepSeek pushes in the other direction. The [DeepSeek-V4.1-Flash](https://arxiv.org/abs/2609.19969) paper combines cross-layer KV reuse with FP4 KV caching. That brings its global KV footprint in HBM to 890 bytes per token, roughly a quarter of DeepSeek-V4-Flash's. Bounded replay then brings the persistent footprint, the part kept on SSD or in host memory, to roughly an eighth.
 
-**The cost.** None of these levers changes how long a user pauses. They shrink \(R\) and leave the reuse gaps as they are. The hybrid levers also bring back the checkpoint trade from the engine section.
+**The cost.** None of these levers changes how long a user pauses. They shrink the write rate and leave the reuse gaps as they are. The hybrid levers also bring back the checkpoint trade from the engine section.
 
 ### Data path: when loading beats recomputing
 
-**The problem.** A load is worth it only if it is faster than a recompute. For a prefix of \(P\) tokens:
+**The problem.** A load is worth it only if it is faster than a recompute. A load takes about a fixed cost plus the prefix's KV bytes divided by the load bandwidth. The fixed cost covers a lookup and a transfer setup. The load bandwidth is that of the path that loads KV. A recompute takes about the prefix length divided by the prefill speed, in tokens per second.
 
-$$
-t_{\text{load}} \approx t_0 + \frac{P \times b}{B}, \qquad t_{\text{recompute}} \approx \frac{P}{v}
-$$
-
-Here \(t_0\) is the fixed cost of a lookup and a transfer setup. \(B\) is the bandwidth of the load path, and \(v\) is the prefill speed. Both times grow with \(P\), so the slopes decide. Loading wins for long prefixes only if \(b / B < 1 / v\), that is, if
-
-$$
-B > b \times v
-$$
+Both times grow with the prefix length, so the slopes decide. Loading wins for long prefixes only if the load bandwidth exceeds the KV bytes per token times the prefill speed.
 
 The path must move a token's KV faster than prefill computes it. When that holds, loading wins above the break-even prefix:
 
-$$
-P^{*} = \frac{t_0}{1/v - b/B}
-$$
+Break-even prefix length = fixed load cost / (prefill time per token − load time per token)
+
+Prefill time per token is one divided by the prefill speed. Load time per token is the KV bytes per token divided by the load bandwidth.
 
 On long prompts, prefill slows per token, because attention compares every token with every earlier one. That bends the recompute line upward and helps loading, so the linear condition is the conservative one.
 
 !!! example "Worked example 10: three models on one load path"
-    Take \(v \approx 16{,}600\) tokens per second, from the 7.7 s recompute of 128K tokens in MoRI's test. Assume \(B = 5\) GB/s and \(t_0 = 0.2\) s. These are values for illustration.
+    Take a prefill speed of about 16,600 tokens per second, from the 7.7 s recompute of 128K tokens in MoRI's test. Assume a load bandwidth of 5 GB/s and a fixed load cost of 0.2 s. These are values for illustration.
 
-    1. Kimi-K3, \(b = 13{,}824\) bytes: \(b \times v \approx 0.23\) GB/s, far below \(B\). \(P^{*} = 0.2 / (60.2 - 2.8)\,\mu\text{s} \approx 3{,}500\) tokens. A 142K agent prefix is about 40 times longer.
-    2. A dense 70B model in FP8, \(b = 163{,}840\) bytes: \(b \times v \approx 2.7\) GB/s. \(P^{*} \approx 7{,}300\) tokens.
-    3. The same model in BF16, \(b = 327{,}680\) bytes: \(b \times v \approx 5.4\) GB/s, above \(B\). Loading never beats recompute on this path. A 128K prefix holds about 42 GB, about 8.4 s to load against 7.7 s to recompute.
+    1. Kimi-K3, 13,824 bytes per token: it needs 13,824 × 16,600 ≈ 0.23 GB/s, far below 5 GB/s. It breaks even at 0.2 s / (60.2 µs − 2.8 µs) ≈ 3,500 tokens. A 142K agent prefix is about 40 times longer.
+    2. A dense 70B model in FP8, 163,840 bytes per token: it needs about 2.7 GB/s. It breaks even at about 7,300 tokens.
+    3. The same model in BF16, 327,680 bytes per token: it needs about 5.4 GB/s, above 5 GB/s. Loading never beats recompute on this path. A 128K prefix holds about 42 GB, about 8.4 s to load against 7.7 s to recompute.
 
-    Each model prefills at its own speed, so in practice \(v\) differs too. The condition still shows where SSD offload gets hard: heavy KV, fast prefill and a slow path.
+    Each model prefills at its own speed, so in practice prefill speed differs too. The condition still shows where SSD offload gets hard: heavy KV, fast prefill and a slow path.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/fig_breakeven.svg" alt="Time against prefix length from 0 to 32K tokens. Recompute rises from zero in a straight line. A load line for 14 KB per token starts at 0.2 s and stays almost flat, crossing the recompute line near 3.5K tokens. A load line for 160 KiB per token crosses near 7.3K tokens. A load line for 320 KiB per token starts above recompute and rises faster, so it never crosses" loading="lazy" decoding="async">
@@ -568,7 +525,7 @@ The py-kvcache study of vLLM with NVMe found the losing case on one setup: "on a
 
 ### Hardware: endurance becomes the budget
 
-At the bottom of the stack, the price model of the medium sets the design. For DRAM the budget is capacity. For SSD the budget is endurance. The vLLM test pool sat on two 3.84 TB drives rated for one write a day. At 96 sessions the drives took about 11 drive writes a day (\(84 / 7.68\)), "enough to use up its rated life in about five and a half months." The 1.8 TB pool did not fill its 7.68 TB of drives, so the wear follows \(R / D\), with \(D\) the drive capacity.
+At the bottom of the stack, the price model of the medium sets the design. For DRAM the budget is capacity. For SSD the budget is endurance. The vLLM test pool sat on two 3.84 TB drives rated for one write a day. At 96 sessions the drives took about 11 drive writes a day (84 / 7.68), "enough to use up its rated life in about five and a half months." The 1.8 TB pool did not fill its 7.68 TB of drives, so the wear follows the write rate divided by the drive capacity.
 
 The remedies are more drives or fewer writes. That is why write admission and smaller KV per token matter as much as raw capacity. The authors plan to spread the writes over more SSDs with a distributed version of the pool.
 
@@ -589,11 +546,11 @@ KV is derived from the prompt. A store that keeps it for days holds user data fo
 The vLLM post ends with a method to size a pool. Here is the method applied to the numbers in this post, with both bounds computed before the choice.
 
 !!! example "Worked example 11: size a pool for Kimi-K3 at 96 sessions"
-    1. **Measure the write rate.** Run the load and read how many TB the pool writes per hour, at peak and on average. Here \(R = 3.5\) TB/h. The cost figures assume this load around the clock, so peak and average are equal.
-    2. **Compute the wear bound.** \(D \ge 24 \text{ h} \times R / E\): 84 TB of drives at \(E = 1\), or 28 TB at \(E = 3\). (Worked example 7 says 83 TB, because the vLLM post uses the unrounded write rate.)
+    1. **Measure the write rate.** Run the load and read how many TB the pool writes per hour, at peak and on average. Here the write rate is 3.5 TB/h. The cost figures assume this load around the clock, so peak and average are equal.
+    2. **Compute the wear bound.** The drive capacity must be at least 24 hours of writes divided by the endurance rating. That is 84 TB at 1 DWPD, or 28 TB at 3 DWPD. (Worked example 7 says 83 TB, because the vLLM post uses the unrounded write rate.)
     3. **Read your miss curve.** Measure the reuse gaps of your own traffic. On the AgentX curve, 31 minutes leaves about 1% extra misses, 1 hour 0.7%, 3.2 hours 0.27% and a day 0.03%.
-    4. **Compute the capacity bound.** \(C = R \times T\). One hour needs 3.5 TB.
-    5. **Take the larger bound.** At \(E = 1\) the 84 TB of drives already hold a day. Let the pool fill them: \(T \approx 24\) h at no extra drive cost. At \(E = 3\) the 28 TB hold 8 hours, between the 3.2 hour and one day points of the curve.
+    4. **Compute the capacity bound.** The pool's capacity is the write rate times the retention you want. One hour needs 3.5 TB.
+    5. **Take the larger bound.** At 1 DWPD the 84 TB of drives already hold a day. Let the pool fill them: retention is about 24 h at no extra drive cost. At 3 DWPD the 28 TB hold 8 hours, between the 3.2 hour and one day points of the curve.
     6. **Estimate the throughput.** A day instead of 31 minutes removes about 1% of prompt tokens from the misses. By the fit in Figure 3, that is worth roughly 10% of throughput. That is the vLLM post's estimate, and it chains two fitted models.
     7. **Check the bandwidth.** 3.5 TB an hour is about 1 GB/s of sustained writes, plus the reads of every pool hit. In the same-size runs, reads peaked at about 0.64 GB/s.
     8. **Compare with DRAM.** One hour in DRAM is 3.5 TB, about $147,500 at $42.15 per GB. A day is about $3.5 million. The NVMe pool costs about $59,000 over five years.
@@ -605,12 +562,7 @@ The vLLM post ends with a method to size a pool. Here is the method applied to t
 
 The whole stack serves one chain of dependencies:
 
-$$
-\begin{aligned}
-&\text{throughput rises with } h, \qquad h \text{ follows } m(T), \qquad T = \frac{C}{R},\\
-&R \approx n \times b, \qquad n = N(1-h)
-\end{aligned}
-$$
+Throughput rises with the hit rate. The hit rate follows the miss curve at the pool's retention. Retention is the pool's capacity divided by its write rate. The write rate is about the tokens computed per hour times the KV bytes per token. The tokens computed per hour are the arriving prompt tokens times the miss rate.
 
 The last link closes the chain into a loop (Figure 17). Each layer controls one link:
 
@@ -623,7 +575,7 @@ The last link closes the chain into a loop (Figure 17). Each layer controls one 
 7. The hardware sets the price of an hour.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agentic-kv/fig_chain_loop.svg" alt="A loop of four quantities: hit rate h feeds prefill work n through the misses, n feeds the write rate R through b, R feeds retention T through C over R, and T feeds h through the miss curve. Throughput rises with h. Inputs from outside the loop: the application, routing and engine set which KV is kept and where; hardware and the KV store set the capacity C; the model sets b. Under load the loop feeds itself: fewer hits, more writes, shorter retention, and misses also lengthen the queue, which stretches the reuse gaps" loading="lazy" decoding="async">
+  <img src="/assets/blog/agentic-kv/fig_chain_loop.svg" alt="A loop of four quantities: hit rate feeds prefill work through the misses, prefill work feeds the write rate through the KV bytes per token, the write rate feeds retention through the pool's capacity divided by it, and retention feeds the hit rate through the miss curve. Throughput rises with the hit rate. Inputs from outside the loop: the application, routing and engine set which KV is kept and where; hardware and the KV store set the pool's capacity; the model sets the KV bytes per token. Under load the loop feeds itself: fewer hits, more writes, shorter retention, and misses also lengthen the queue, which stretches the reuse gaps" loading="lazy" decoding="async">
   <figcaption><strong>Figure 17.</strong> The chain behind every layer, drawn as a loop. Each layer of Figure 1 sets one input.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 
@@ -646,17 +598,17 @@ The last link closes the chain into a loop (Figure 17). Each layer controls one 
 
 1. A pool of 4 TB takes 2 TB of new KV an hour. Estimate its retention, and say whether the estimate is high or low.
 2. The hit rate falls from 97% to 96%. By how much does prefill work grow?
-3. With the cost model of Worked example 3 (\(a = 0.05\)), estimate the throughput gain from a hit rate of 96% to 97%.
+3. With the cost model of Worked example 3 (other work of 0.05), estimate the throughput gain from a hit rate of 96% to 97%.
 4. Drives are rated 3 DWPD, and the pool writes 1 TB an hour around the clock. How many TB of drives keep the wear within the rating? What retention do they give if the pool fills them?
 5. A model keeps 64 KiB of KV per token, and prefill runs at 20,000 tokens per second. What bandwidth must the load path exceed for loading to win on long prefixes?
 6. Without touch, why does a pool lose whole sessions, and not just single blocks?
 
 ??? success "Answers"
-    1. \(T \le C / R = 2\) hours. It is an upper bound, because hits on other blocks also push a block toward eviction.
+    1. Retention is at most 4 TB / 2 TB per hour = 2 hours. It is an upper bound, because hits on other blocks also push a block toward eviction.
     2. The miss rate goes from 3% to 4%, so prefill work grows by a third.
-    3. \((0.05 + 0.04) / (0.05 + 0.03) \approx 1.125\), about 12.5% more throughput.
-    4. \(D \ge 24 \times 1 / 3 = 8\) TB. Filled, the pool keeps \(8 / 1 = 8\) hours, which is the \(24/E\) threshold.
-    5. \(b \times v = 65{,}536 \times 20{,}000 \approx 1.3\) GB/s.
+    3. (0.05 + 0.04) / (0.05 + 0.03) ≈ 1.125, about 12.5% more throughput.
+    4. The drive capacity must be at least 24 h × 1 TB per hour / 3 = 8 TB. Filled, the pool keeps 8 TB / 1 TB per hour = 8 hours. That is the threshold of 24 hours divided by the rating.
+    5. 65,536 bytes per token × 20,000 tokens per second ≈ 1.3 GB/s.
     6. The pool sees a block only when it is written, so it evicts the oldest writes first. Those are the head of each long session's hash chain. The lookup stops at the first missing hash, so every later block of the session becomes unreachable.
 
 ## Citation

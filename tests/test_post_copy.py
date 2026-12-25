@@ -49,6 +49,10 @@ class PostCopyRules(unittest.TestCase):
         ok = "TensorRT-LLM on a Blackwell workstation, 2026-12-08, pass^k and sm_90 kernels"
         self.assertEqual(list(post_copy.findings(ok)), [])
 
+    def test_a_decimal_is_not_the_card(self):
+        self.assertEqual(list(post_copy.findings("6,000 tokens take 1.96 GB, and the pool 196 GB")), [])
+        self.assertTrue(list(post_copy.findings("one card with 96 GB")))
+
 
 if __name__ == "__main__":
     unittest.main()
