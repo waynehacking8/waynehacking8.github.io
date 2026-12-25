@@ -36,6 +36,17 @@ one or two short sentences. The last step shows how others solve the same proble
 Run `check.sh scenes`. `scenes.json` has `"pass": true`.
 Look at the captures too: the script checks states, boxes and numbers, not looks. A swipe is not driven.
 
+## Telling a story
+
+1. One real, small example goes through the whole system, and the reader can read it on the parts. In `request` it is a chat of four lines.
+2. The first step shows where the thing the story is about comes from. A thing that the text only names, such as a cache, is not understood.
+3. One step shows what is gained, side by side with the way without it, at the same speed for both. The caption says what the race leaves out.
+4. A step has one idea. Its text says why, in words a reader without the field knows, and names whose system it is.
+5. A colour has one meaning from the first step to the last.
+6. The last step shows how others in the field solve the same problem, each with the same thing moving in its own way. Their facts come from the post and its sources.
+7. Words on a part are read in the wide view too: few words, large.
+8. Somebody who does not know the field gets one frame a second and says what each step did, why, and what is gained. What they get wrong is a fault of the picture.
+
 ## Gotchas
 
 - A story shows the idea. A number stands in it only when the reader has seen where it comes from.
