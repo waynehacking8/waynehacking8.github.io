@@ -73,7 +73,7 @@ const tab = (page) => {
       await pull("server4", 0, 0); s = await state(); check("fragments: a repaired server brings it back", s.words.includes("10 of 12") && s.words.includes("Blocksafe"), s.words);
     } },
     { post: "deepseek-3fs", scene: "spread", steps: 4, has: [["Busiest1.0×", "Gno data"], ["Busiest1.5×", "Helpers2", "Chains hit1"], ["Busiest1.0×", "G1.0×"], ["Busiest1.17×", "Helpers6", "Chains hit3"]], async own() {
-      await pull("server6", 0, 0); let s = await state(); check("spread: G holds nothing in fixed groups", s.words.includes("Helpersnone"), s.words);
+      await pull("server6", 0, 0); let s = await state(); check("spread: G fails and has no helpers in fixed groups", s.words.includes("Goff") && s.words.includes("Helpersnone"), s.words);
       await page.click(".is-checked .scene__try button:nth-child(2)", { label: "balanced table" }); await settled(); s = await state(); check("spread: in the table six help G", s.words.includes("Helpers6") && s.words.includes("1.17×"), s.words);
     } },
     { post: "deepseek-3fs", scene: "request", steps: 7, has: [["Foundnot yet", "Loaded0 MiB"], ["Found781 blocks", "Loaded0 MiB"], ["busy", "prefill"], ["3FS300 servers", "Loaded0 MiB"], ["Loaded336 MiB"], ["Loaded336 MiB"], ["decode", "Loaded336 MiB"]], async own() {} },
@@ -311,6 +311,7 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
     if (has && w === 1470) check(`${name}: every step says the post's numbers`, has.every((words, i) => words.every((x) => seen[i].words.includes(x))), seen.map((s) => s.words));
   }
   await size(1470, 830);
+  await settled();  // the camera follows the new size with the next frame, and a tap is aimed through it
   await own();
 };
 
@@ -319,6 +320,8 @@ const moving = async ({ page, until, open, drawn }, { post, scene }) => {
   await drawn();
   await page.evaluate(() => {
     window.__frames = new Set();
+    // Formulas and pictures above may have arrived since the page opened and pushed it off the screen, where it rests.
+    document.querySelector(".is-checked").scrollIntoView({ behavior: "instant" });
     // A tenth of the speed: a step takes less than a second, in which a busy machine may draw only two pictures.
     const now = performance.now.bind(performance), from = now(), frame = window.requestAnimationFrame.bind(window);
     performance.now = () => from + (now() - from) / 10;
@@ -331,7 +334,7 @@ const moving = async ({ page, until, open, drawn }, { post, scene }) => {
   // A jump is one or two pictures at any speed.
   await until(() => window.__frames.size > 3, null, 180000);
   const frames = await page.evaluate(() => window.__frames.size);
-  check(`${post}: a step plays`, frames > 3, `${frames} pictures`);
+  check(`${post}: a step plays`, frames > 3, `${frames} pictures${scene ? ` of ${scene}` : ""}, ${JSON.stringify(await page.evaluate(() => { const b = document.querySelector(".is-checked .toy").getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), screen: innerHeight }; }))}`);
   // Every triangle is drawn again for the shadow and the depth, so a phone feels a heavy part that is there a thousand times.
   const triangles = await page.evaluate(() => { let n = 0; document.querySelector(".is-checked").toy.world.scene.traverse((o) => { const g = o.isMesh && o.geometry; if (g?.attributes?.position) n += (g.index ?? g.attributes.position).count / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); });
   check(`${post}: light enough for a phone`, triangles < 500000, `${triangles} triangles`);
