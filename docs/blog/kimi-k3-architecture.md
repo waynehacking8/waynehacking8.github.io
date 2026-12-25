@@ -1,7 +1,7 @@
 ---
-description: "A walkthrough of the Kimi K3 2.8T architecture: KDA hybrid linear attention, Attention Residuals, Stable LatentMoE, and where it diverges from Inkling 975B."
+description: "Most layers of Kimi K3 keep a memory of fixed size, where a plain transformer looks back at every token. What that changes in the model, and what it costs to serve."
 date: "2026-07-20"
-updated: "2026-12-15"
+updated: "2026-12-25"
 language: "en"
 hero: kimi
 image: "https://wayne.is-a.dev/assets/blog/kimi-k3-cover.webp"
@@ -11,136 +11,160 @@ tags:
   - MoE
 ---
 
-# Kimi K3 2.8T: KDA, AttnRes and a 16-of-896 MoE
+# How Kimi K3 reads a million tokens
 
-Full attention gets expensive as sequences grow, and signals pass poorly through very deep networks. Moonshot AI has released the **Kimi K3** API: 2.8T total parameters, native vision and 1M-token context, aimed at long-horizon coding, knowledge work and reasoning. It hands the problem of very long sequences to **Kimi Delta Attention (KDA)** and the problem of very deep networks to **Attention Residuals (AttnRes)**.[^k3-overview]
+A language model reads and writes text in tokens, which are words or pieces of words. When it answers a question about a long document, it normally looks back at every earlier token for each new one it writes. The longer the text, the more there is to store and to read.
 
-This post covers what the lab has published about the architecture: KDA, AttnRes and the 16-of-896 MoE (mixture of experts). It compares the route with Inkling 975B, reads the API and the demos, and lists what is still missing. Exercises on the numbers close it.
-
-!!! note "Release status (2026-07-20)"
-    Kimi K3 is available on Kimi.com, Kimi Work, Kimi Code and the API. The official docs say the full model weights will be released **before 2026-07-27**. I don't write the weight release as if it had already happened. The architecture details are limited to what the lab has published so far.[^k3-quickstart]
-
-!!! note "Update (2026-12-15)"
-    The Kimi K3 Quickstart now says "The full model weights have been released." It also still says "More details on architecture, training, and evaluation will be published with the Kimi K3 technical report." The sections below keep their 2026-07-20 status. The launch post adds that K3 applies quantization-aware training (training for low precision) from the SFT (supervised fine-tuning) stage onward, using MXFP4 weights with MXFP8 activations (low-bit floats, one scale per block).[^k3-overview] [^k3-quickstart]
+Kimi K3, an open model from Moonshot AI with 2.8 trillion parameters, takes another way. A model is a stack of layers that the text passes through, and three out of four layers in K3 never look back. They carry a memory of fixed size, update it with each token, and leave exact recall to the remaining layers. This keeps long texts affordable, but it moves a problem to the server, because the work done for one request is harder to reuse for the next.
 
 <figure class="pb-article-hero">
   <img src="/assets/blog/kimi-k3-cover.webp" alt="Official Moonshot AI key visual for Kimi K3" loading="lazy" decoding="async">
   <figcaption>Official platform key visual<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://www.kimi.com/blog/kimi-k3">Source: Moonshot AI</a></span></figcaption>
 </figure>
 
-## Architecture at a glance
+## The whole model
 
-- **2.8T parameters**, which the lab calls the first 3T-class open model.
-- Uses **KDA hybrid linear attention** and **AttnRes**.
-- Stable LatentMoE: 16 of 896 experts (sub-networks that a router picks per token) active.
-- Native visual understanding and 1M context.
-- The lab claims about **2.5× overall scaling efficiency** over K2. That is a vendor number, and the full technical report is still to come.
-- The API is live. As of this post's date, the full weights are still only announced.
+Every token enters as a vector, a long list of numbers, and a small vision network turns images into vectors of the same kind. These vectors pass through a stack of 93 layers, and the next token comes out at the top. Each layer does two things:
 
-## KDA: updating long-sequence state with channel-wise gating
+1. **Attention** lets a token use what came before it.
+2. **A feed-forward network** then works on each token alone. In all layers but the first, K3 uses a mixture of experts here: many small networks, of which a router picks a few for each token.
 
-The cost of standard full attention grows quickly with sequence length. MLA (DeepSeek's attention that compresses the KV cache) mainly compresses the KV (key and value) representation, while KDA takes the hybrid linear attention route. Moonshot's earlier Kimi Linear extended Delta Attention into a recurrent-style state update with fine-grained gating. The model can then control writing, retention and forgetting per feature dimension.[^kda-paper]
+The [technical report](https://arxiv.org/pdf/2607.24653#page=3) changes this stack in three places, and each change answers a question that every large model has to answer:
 
-KDA compresses a large amount of token-to-token history into an updatable state, then mixes that with other attention paths. For 1M context, this is a more scalable shape of computation than looking back over the full history at every step.
-
-K3's full layer ratio, kernel details and ablations have to wait for the technical report. So the exact 6.3× decoding speedup circulating online can't be generalized to every deployment without the same hardware, batch and output settings.
-
-### The state linear attention maintains
-
-Standard causal attention has to read all previous keys and values at token $t$. Linear or recurrent-style attention instead maintains a state $S_t$ of fixed shape. The conceptual form is below. As of 2026-07-20 the lab had not published K3's exact update, layer ratio or kernels.
-
-$$
-S_t = G_t \odot S_{t-1} + U_t,
-\qquad y_t = q_t^\top S_t.
-$$
-
-$G_t$ is the forget/retain gate, $U_t$ is the update written by the current token, and $\odot$ is the elementwise product. The point of KDA's channel-wise gating is that different feature channels need not share one decay rate. This turns "look back over the whole history" into "update a summary state".
-
-It also brings a new kernel problem. The state update has a sequential dependency, so training needs a parallelizable scan. Decode needs the state to stay resident in fast memory. The linear complexity on paper only turns into real throughput when kernel fusion and memory layout are done well.
-
-## AttnRes: residuals no longer connect only to the previous layer
-
-A traditional residual connection usually adds the previous layer's state to the current transformation. AttnRes lets a deep network choose and aggregate information from the outputs of earlier layers based on content. The goal is to improve how signals pass across layers, and how gradient paths get diluted, in very deep models.[^attnres-paper]
-
-KDA and AttnRes handle two different directions of information flow:
-
-- KDA handles long-range information flow along the **sequence direction**.
-- AttnRes handles cross-layer information flow along the **network depth direction**.
-
-The 2.5× overall scaling efficiency the lab reports is the combined result of KDA, AttnRes, and the training and data recipe. It can't be credited to AttnRes alone, and it does not mean training time is cut by 60%.
-
-## Stable LatentMoE: 16 of 896
-
-K3 pushes MoE sparsity to **896 experts with 16 active at a time**, paired with Stable LatentMoE. The huge total parameter count gives more model capacity, and sparse activation keeps the compute each token actually runs under control.
-
-16/896 describes only the active experts. Deployment still has to store the full weights and pay for cross-GPU and cross-node routing, memory bandwidth and load balancing. The full serving cost has to wait for real measurements with the weights, quantization schemes and runtimes such as vLLM (an open-source LLM serving engine).
-
-### Three MoE budgets to keep apart
-
-To judge 16 of 896, at least three budgets have to be looked at separately:
-
-1. **Capacity**: the 2.8T total parameters set the checkpoint size and how much expert knowledge it can hold.
-2. **Active compute**: 16 active experts per token set the main matrix multiplication load, but attention, the router and shared components add to it.
-3. **Communication**: token dispatch and all-to-all (every GPU sends data to every other GPU) depend on expert placement, batch composition and load balancing. They can hit network and HBM (GPU memory) bandwidth limits before FLOPs (floating-point operations) are saturated.
-
-Higher sparsity also raises the pressure on routing and load balancing. If token distribution skews toward a few experts, the capacity factor (a per-expert cap on tokens) causes padding or dropped/rerouted tokens. If experts span nodes, all-to-all latency also becomes a source of tail latency in decode.
-
-## How the route differs from Inkling 975B
-
-| Aspect | Thinky Inkling | Moonshot Kimi K3 |
+| Question | Usual answer | K3 |
 |---|---|---|
-| Total parameters | 975B | 2.8T |
-| Long-sequence approach | 5:1 sliding-window / global attention | KDA hybrid linear attention |
-| Deep-layer signal | short convolution + residual stream | Attention Residuals |
-| MoE | 256 routed + 2 shared, 6 routed active | 896 experts, 16 active |
-| Multimodal | Text, image, audio | Native vision (the lab's current focus) |
-| Positioning | Customizable general multimodal base | Long-horizon coding and knowledge work |
+| How does a token use earlier tokens? | It looks at all of them, in every layer | Three layers out of four read a fixed-size memory, the fourth looks at all tokens |
+| How does a layer use earlier layers? | It gets the sum of everything before it | It chooses which earlier layers to read |
+| How does the model grow without more work per token? | More experts, a few of them active | 896 experts, 16 active, each working on a vector of half the length |
 
-Both are moving away from the single route of full attention in every layer, plus RoPE, plus one optimizer, but by different methods. Inkling lowers how often global attention appears and then uses convolution to cover local mixing. K3 rebuilds sequence memory as a KDA state update and rebuilds depth-direction signal passing with AttnRes.
+The report calls them Kimi Delta Attention (KDA), Attention Residuals and Stable LatentMoE. The first one matters most for long texts and for the server, so it gets the most room here.
 
-## API and deployment strategy
+## What others do about long context
 
-The K3 API offers a fixed 1M context, and the official docs say there is no tiered unit price by context length. Cache hit, cache miss and output are still priced separately. It also offers automatic context caching, tool calls, structured output, dynamic tool loading, and low/high/max reasoning effort settings.[^k3-pricing]
+With full attention, the model stores two vectors for every earlier token. The key says what the token can be found by, and the value says what it contributes. A new token sends out a query, compares it with all the keys, and takes most from the values whose keys fit best. The stored keys and values are the KV cache. All of it is read again for each new token, so both the space and the work grow with the text. Labs answer this in four ways:
 
-As of July 20, only the API is live. The weights and the full technical report are not public, so there are no verifiable vLLM throughput, quantization quality or multi-node routing results yet.
+| Approach | What a token can still see | Example |
+|---|---|---|
+| Keep full attention and store less per token | Everything | [DeepSeek-V2](https://arxiv.org/abs/2405.04434) |
+| Look at a window of recent tokens in most layers | Recent tokens, and everything in a few layers | [Gemma 3](https://arxiv.org/abs/2503.19786), [Inkling](inkling-975b-architecture.md) |
+| Pick the tokens worth reading | The tokens that a quick first comparison rates highest | [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) |
+| Fold the past into a memory of fixed size in most layers | A summary, and everything in a few layers | [Qwen3-Next](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct), [Nemotron 3](https://arxiv.org/abs/2512.20856), Kimi K3 |
 
-## Moonshot's focus on long-horizon coding
+K3 belongs in the last row, and its few full layers also use the first. Its successor [K3.1 Pro](https://vllm.ai/blog/2026-11-04-kimi-k31-pro) adds the third, so that even those layers read only selected tokens.
 
-The long-horizon coding tasks Moonshot demonstrates include understanding large repositories, coordinating terminal tools, and using visual feedback for frontend, game development and CAD. The lab's kernel optimization case study has the model profile, rewrite and benchmark GPU kernels repeatedly, inside a sandbox, for up to 24 hours.
+Whether the last row is worth it is still open. The company MiniMax built [MiniMax-01](https://arxiv.org/abs/2501.08313) and [MiniMax-M1](https://arxiv.org/abs/2506.13585) this way, and then [went back to full attention](https://www.minimax.io/news/why-did-m2-end-up-as-a-full-attention-model) for M2. Its engineers write that at a larger scale such a mix had shown "clear deficits in complex, multi-hop reasoning tasks", which are questions that need several facts combined. They found a repair, but could not tell whether it would hold at a still larger scale.
 
-Inkling emphasizes controllable inference cost and a general text/image/audio base. K3's product demos center on long workflows and large engineering tasks. Their input modalities and serving scenarios differ, and a single benchmark table is not enough to compare deployment trade-offs.
+## A memory of fixed size
 
-## Limits of the leaderboards
+A KDA layer has 96 heads, which are independent copies of the same mechanism, and each keeps one table of numbers. The table has 128 rows, called channels, of 128 numbers each, and it never grows. When a new token arrives, the layer [does four things](https://arxiv.org/pdf/2607.24653#page=4):
 
-The lab itself admits that K3 overall still trails the strongest proprietary models. Arena, GDPval and the kernel benchmark each measure a different ability, and vendor-reported results may use different harnesses, thinking budgets and tool permissions. A single Frontend Arena rank, an Artificial Analysis metric or a hallucination rate should each come with the test version and method. They can't be stitched into a conclusion like "beats model X across the board."
+1. It fades each channel by its own amount, so one can forget within a few tokens while another holds on for thousands.
+2. It looks up what the table already holds under this token's key.
+3. It compares that with the token's value and writes the difference, with a strength that the token itself sets. An old entry for the same key is therefore corrected and does not pile up.
+4. It reads the table with the token's query, and the result is what the layer passes on.
 
-## What is still missing after the weights ship
+The third step is the "delta" in the name. [Gated DeltaNet](https://arxiv.org/abs/2412.06464) joined it with the fading of the first step. There, all channels of a head forget at the same rate. Moonshot gave each channel its own rate in [Kimi Linear](https://arxiv.org/abs/2510.26692), the smaller model that came before K3.
 
-This list is as of 2026-07-20. The update at the top covers the weights and the quantization format.
+A token therefore costs these layers the same at position 100 and at position 1,000,000. The price is that a table of fixed size cannot hold everything, and a detail that no channel kept is gone.
 
-Once the weights and technical report are out, I still need precision formats, single-node and multi-node throughput, expert communication, long-context quality and quantization degradation. Only then can I judge the real deployment cost of the 2.8T architecture.
+### What K3 changed: a limit on forgetting
+
+Each state of the table depends on the one before it, and a GPU is slow at work that must happen in order. KDA therefore cuts the text into short chunks. Inside a chunk it works in parallel, and only from one chunk to the next does it go in order.
+
+To compare tokens inside a chunk, the parallel part has to undo the fading, which means dividing by what is left. If a channel has forgotten almost everything, that is a division by almost zero, and the result is too large for the number format. Kimi Linear avoided this with a separate, slower calculation for part of each chunk. K3 [limits the fading](https://arxiv.org/pdf/2607.24653#page=5) instead: in one step, every channel keeps at least about 0.7% of its value. Over 16 tokens the numbers then fit into a common 16-bit format (bfloat16). Everything runs as ordinary matrix multiplication, which is what GPUs do best.
+
+### Every fourth layer looks at everything
+
+Because the memory can lose details, one layer of full attention follows every three KDA layers, and one more stands [at the very end](https://arxiv.org/pdf/2607.24653#page=4). That makes 69 KDA layers and 24 full ones. The full layers use the space-saving form from DeepSeek-V2, which stores one short vector for each token in place of all its keys and values.
+
+Most models tell their attention layers where each token stands in the text. K3's full layers [are not told](https://arxiv.org/pdf/2607.24653#page=5), because the KDA layers between them already carry the order.
+
+## Choosing which earlier layers to read
+
+In a usual stack each layer adds its result to a running sum, and the next layer sees only that sum, so an early result is slowly buried. With [Attention Residuals](https://arxiv.org/abs/2603.15031), a layer gives a weight to each earlier result and reads the mixture. It is the idea of attention again, applied to layers in place of tokens.
+
+Keeping the results of all 93 layers would take too much memory, so K3 [puts them in groups of twelve](https://arxiv.org/pdf/2607.24653#page=6) and keeps one sum for each group. A layer then chooses among the input, the finished groups and the running sum of its own group, which is at most nine things.
+
+DeepSeek works on the same problem from another side. Its [mHC](https://arxiv.org/abs/2512.24880) keeps several running sums in place of one. Layers may mix them, but only in a way that keeps the signal from growing out of control in a deep stack.
+
+## 16 of 896 experts
+
+A mixture of experts lets a model know more without more work per token, because only a few experts run each time. K3 has 896 of them in a layer and uses 16 for each token, beside 2 shared ones that every token passes through. Its predecessor K2 [had 384 and used 8](https://arxiv.org/pdf/2607.24653#page=11).
+
+The experts are spread over many GPUs, so using more of them for each token normally means sending more data between GPUs. Normally each of them would receive all 7,168 numbers of the token's vector. K3 halves the vector before the experts and widens it again afterwards. This is LatentMoE, which the two larger Nemotron 3 models [use too](https://arxiv.org/abs/2512.20856).
+
+At this size two things [went wrong in training](https://arxiv.org/pdf/2607.24653#page=6), and "Stable" in the name stands for the repairs:
+
+1. **Values exploded** inside the experts. K3 now brings the result to a normal size before widening it, and uses a function inside the experts whose output cannot exceed a limit.
+2. **Some experts got too many tokens** while others got almost none. K3 looks at the router's scores for a whole group of texts and sets a bonus for each expert from them, so that each gets its fair share.
+
+## What "2.5 times more efficient" means
+
+Moonshot reports about 2.5 times better scaling efficiency than K2, and the number is easy to misread. The [curve behind it](https://arxiv.org/pdf/2607.24653#page=11) compares how much training compute each model needs to predict unseen text equally well, and K3 needs about 2.5 times less.
+
+That gain comes from the architecture, the data and the training recipe together, and the report does not split it. It also says nothing about how fast the finished model answers.
+
+## What it asks of a server
+
+### Memory for the weights
+
+The files on Hugging Face take [1.56 TB](https://huggingface.co/api/models/moonshotai/Kimi-K3). Nearly all of that is the routed experts, which hold 2.72 of the 2.78 trillion parameters. They are rounded to 4 bits, plus a small shared scale for every 32 of them, while the rest stays in 16 bits. K3 [went through its later training with this rounding](https://arxiv.org/pdf/2607.24653#page=14), so the 4-bit files are the intended model and not a compression made afterwards.
+
+So the first question is how many GPUs hold the files. The recipe of [vLLM](https://recipes.vllm.ai/moonshotai/Kimi-K3), a widely used open program for running such models, starts with eight B300 GPUs, which together have about 2.1 TB of memory. That is enough to hold the model. Moonshot itself recommends [64 or more accelerators](https://www.kimi.com/blog/kimi-k3).
+
+### A memory that cannot be cut
+
+A new request often starts with text the server has already seen, such as a system prompt or the chat so far. With full attention the server keeps the KV cache of that text and reads it again, up to the point where the new request differs.
+
+The fixed-size memory does not allow this. It is overwritten with every token, so its state in the middle of a text is lost unless the server [saved a copy](https://vllm.ai/blog/2026-07-27-k3) at exactly that point. And a copy is large. I worked out the sizes from the [published configuration](https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json) for vLLM 0.35. It keeps the KDA memory in 32-bit numbers by default, and its recipe keeps the KV cache in 8 bits:
+
+| Kept for one conversation | Size |
+|---|---|
+| Full attention, 24 layers | 13.8 KB for every token |
+| KDA, 69 layers | about 450 MB, once |
+
+Those sizes are for the whole model. On the recipe's eight GPUs, every GPU [holds the full KV cache but only an eighth of the KDA memory](https://vllm.ai/blog/2026-09-13-kimi-k3-performance-optimization). For each GPU, one copy therefore takes as much space as the KV cache of about 4,000 tokens. A server that saved a copy every 4,000 tokens would need about twice the space for its cache.
+
+vLLM therefore saves few copies. The cache is managed in blocks of tokens. It always keeps a copy at the last block boundary before the end of a prompt, because the next turn of a chat continues from there. When two prompts share a beginning and then differ, it notices this while it runs the second one. It then saves a copy at the end of the last block that both share. Version 0.35 also has an option to save copies at a fixed distance. It works only partly for models of this kind, and the main branch [no longer allows it](https://github.com/vllm-project/vllm/pull/72081) for them.
+
+I think this is the main thing to know before you serve K3. With full attention, reuse comes almost for free, while here it depends on where your prompts end. Three habits follow:
+
+1. Put what all users share at the start, and keep it identical to the byte.
+2. Add to a conversation at its end. An edit in the middle loses everything after the last copy before it.
+3. Measure with your own traffic how much of the cache is reused. Published speeds may not show it: in September, vLLM [turned this reuse off](https://vllm.ai/blog/2026-09-13-kimi-k3-performance-optimization) for its K3 speed comparison, because the older of the two versions it compared had a fault there.
+
+The same holds for a store that keeps cache for days, like the one in [the 3FS post](deepseek-3fs.md). A stored piece of KV cache can start a K3 request only if a KDA copy was saved at its end.
+
+## Which sources to trust for what
+
+The sizes and the design come from the report and the configuration file, so anyone can check them. Most of the scores are Moonshot's own tests, and some come from outside evaluators such as Artificial Analysis. The report itself says that K3 [trails the strongest closed models](https://arxiv.org/pdf/2607.24653#page=2) overall.
+
+I found no independent study of how much the fixed-size memory loses in long texts. Given what MiniMax saw, that is the test I would want before trusting K3 with a question that needs several exact details from far back.
 
 ## Exercises
 
-1. What share of the experts is active per token in K3? Which of the three MoE budgets does that number describe?
-2. Estimate the weight memory of 2.8T parameters at 4 bits each, and at 2 bytes each. Compare the 2-byte figure with the 1.95 TB that [the Inkling post](inkling-975b-architecture.md) computes for 975B parameters in BF16.
-3. The lab reports about 2.5× overall scaling efficiency over K2. Why can you not read it as a 60% cut in training time?
-4. A blog table shows K3 ahead of model X on one Arena rank. What do you ask for before you accept a claim that K3 beats model X across the board?
+1. How many of K3's layers can still find one exact word from 500,000 tokens ago, and why does the model need the others?
+2. A server saves a KDA copy at the last block boundary before the end of each prompt, and another where it sees two prompts part. Three users send the same 20,000-token manual, each followed by a different question. What can the second and the third request reuse?
+3. The routed experts hold 2.72 trillion parameters at 4 bits, plus one 8-bit scale for every 32 of them. The other 57 billion take 16 bits. How large are the files?
+4. Someone writes: "K3 is 2.5 times more efficient, so it answers 2.5 times faster." What is wrong?
 
 ??? success "Answers"
-    1. $16/896=1/56\approx1.8\%$. It describes only active compute. Capacity and communication follow the total expert count, so the 2.8T checkpoint and the all-to-all traffic stay.
-    2. $2.8\times10^{12}\times0.5$ bytes $=1.4$ TB at 4 bits, before scales and metadata. At 2 bytes it is 5.6 TB, which is about 2.9 times the 1.95 TB for Inkling, the same ratio as 2.8T to 975B.
-    3. The 2.5× is a vendor number for overall scaling efficiency. It combines KDA, AttnRes and the training and data recipe, and the launch post leaves its measurement to the technical report. So 1/2.5 = 40% of the training time does not follow from it.
-    4. The test version and method, the harness, the thinking budget and the tool permissions. Each leaderboard measures a different ability, and vendor results may differ in these settings.
+
+    1. The 24 full attention layers store every token, so they can look it up. The 69 KDA layers may have lost it. They are there because their cost and memory do not grow with the text.
+    2. It depends on the length of the first question. If the question is short, the last block boundary still lies inside the manual, so both later requests reuse nearly all of it. If the question is long, the first copy lies after its beginning, and the second request can reuse nothing. While that one runs, the server notices the shared manual and saves a copy at its last block boundary. The third request then reuses the manual up to there.
+    3. The routed experts take 2.72 trillion times 4.25 bits, about 1.45 TB. The rest takes 0.11 TB. Together that is 1.56 TB, the size on Hugging Face.
+    4. The number compares training compute at equal loss. It does not measure the speed of answers.
 
 ## Citation
 
-> Chiu, Wayne. (Jul 2026, updated Dec 2026). Kimi K3 2.8T: KDA, AttnRes and a 16-of-896 MoE. wayne.is-a.dev. https://wayne.is-a.dev/blog/kimi-k3-architecture/
+> Chiu, Wayne. (Jul 2026, updated Dec 2026). How Kimi K3 reads a million tokens. wayne.is-a.dev. https://wayne.is-a.dev/blog/kimi-k3-architecture/
 
 ## References
 
-[^k3-overview]: [Moonshot AI, “Kimi K3”](https://www.kimi.com/blog/kimi-k3). Used for the announced architecture and product positioning.
-[^k3-quickstart]: [Kimi K3 Quickstart & Specifications](https://platform.kimi.ai/docs/guide/kimi-k3-quickstart). Used for availability, context length, and release-state claims.
-[^kda-paper]: [“Kimi Linear: An Expressive, Efficient Attention Architecture”](https://arxiv.org/abs/2510.26692). Used for the KDA mechanism. K3-specific layer ratios remain undisclosed.
-[^attnres-paper]: [“Attention Residuals”](https://arxiv.org/abs/2603.15031). Used for the cross-layer residual mechanism.
-[^k3-pricing]: [Kimi API pricing](https://platform.kimi.ai/docs/pricing/chat-k3). Used for cache and token-pricing distinctions.
+1. Kimi Team. [Kimi K3: Open Frontier Intelligence](https://arxiv.org/abs/2607.24653), technical report, 2026.
+2. Kimi Team. [Kimi Linear](https://arxiv.org/abs/2510.26692), 2025. The first model with KDA.
+3. Kimi Team. [Attention Residuals](https://arxiv.org/abs/2603.15031), 2026.
+4. Moonshot AI. [Kimi K3 on Hugging Face](https://huggingface.co/moonshotai/Kimi-K3), weights, configuration and code.
+5. vLLM. [Kimi K3 Is Here: Efficient Day-0 Support on vLLM](https://vllm.ai/blog/2026-07-27-k3), July 2026.
+6. SGLang. [Day-0 support for Kimi K3](https://www.lmsys.org/blog/2026-07-27-kimi-k3-day0-support), July 2026. Another design for the same cache problem.
+7. MiniMax. [Why Did M2 End Up as a Full Attention Model?](https://www.minimax.io/news/why-did-m2-end-up-as-a-full-attention-model), October 2025.
