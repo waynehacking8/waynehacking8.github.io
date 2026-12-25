@@ -1,6 +1,7 @@
 ---
 description: "My study notes on Lauren Tan's (poteto) pstack: the seven layers a rule for a coding agent can live in, the loops that move rules between them, and the task flow."
 date: "2026-12-08"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/poteto-seven-layers/cover-talk.jpg"
 tags:
@@ -11,9 +12,19 @@ hero: layers
 ---
 # poteto's method: pstack and agent-facing text
 
-Rules files, [skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (instruction folders an agent loads when needed) and docs written for agents keep growing. The open question is which of those sentences actually change what an agent does, and what should replace the ones that don't. This note is my study of the answer Lauren Tan (poteto) gives. It draws on three sources. [pstack](https://github.com/cursor/plugins/tree/main/pstack) is her plugin of skills for coding agents. [AIE](https://www.ai.engineer/) is the AI Engineer conference, where she gave a talk. The third is her X posts. The note starts with what you bring to the agent: a done check and the right words. Then it covers the seven layers a rule can live in and the three loops that move rules between them. Last, it shows how one task runs through the flow that uses the layers as checks.
+Teams keep adding text for agents: rules files, [skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) (instruction folders loaded when needed) and docs. Nothing fails when an agent ignores one of those sentences. The open question is which of them actually change what an agent does, and what should replace the ones that don't.
 
-**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md) at commit `aa9d1df` (2026-12-04) | [her X posts, 2026-08-17 to 2026-12-08](https://x.com/poteto) | [more posts, 2026-06-12 to 2026-12-06](https://x.com/poteto) | [AIE talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g)
+This note is my study of how Lauren Tan (poteto), who writes about coding agents on X, answers it. Her answer is to put each rule in the highest layer of checks that can enforce it. Other text stays only when a blinded test shows that it helps, where blinded means the grader cannot tell which version made each output. The note draws on [pstack](https://github.com/cursor/plugins/tree/main/pstack), her plugin of skills, on her talk at the [AI Engineer](https://www.ai.engineer/) conference and on her X posts.
+
+The whole system looks like this. You give an agent a task with a done check. The harness, the program around the model, lets it read the repo, edit files and run commands. Its change then passes a stack of checks before it merges.
+
+Some of those checks are code, such as types, lint and tests, which fail on their own. The others are sentences that the model may skip. This note is about where each rule belongs in that stack and how repeated mistakes move rules up. The model itself and the servers behind it are outside its scope.
+
+Others work on the same problem from different ends. OpenAI describes [linters whose error messages say how to fix, and a short `AGENTS.md` used as a map](https://openai.com/index/harness-engineering/) to the docs. Claude Code [hooks](https://code.claude.com/docs/en/hooks-guide) run a command at fixed points, whether or not the model chooses to. [Spec Kit](https://github.com/github/spec-kit) puts its weight on a written spec and plan before code. A [study of repository context files](https://arxiv.org/abs/2602.11988) found that they generally did not improve task success and raised inference cost by over 20%.
+
+The note starts with what you bring to the agent, a done check and the right words. It then covers the seven layers where a rule can live and the three loops that move rules between them. It ends with how one task runs through the flow that uses those layers as checks.
+
+**Sources:** [pstack on GitHub](https://github.com/cursor/plugins/tree/main/pstack) (MIT, Copyright (c) 2026 Lauren Tan) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md) at commit `aa9d1df` (2026-12-04) | [her X posts, 2026-06-12 to 2026-12-14](https://x.com/poteto) | [more posts from the same months](https://x.com/poteto) | [AI Engineer talk transcript](https://www.youtube.com/watch?v=O_zcc6Xl12g)
 
 ## The method in six points
 
@@ -22,9 +33,9 @@ Rules files, [skills](https://platform.claude.com/docs/en/agents-and-tools/agent
 3. Part 2: seven layers check every change. Put each rule in the highest layer that can hold it, and leave agent judgment last.
 4. Part 3: `/correct` moves repeated mistakes up the layers, `/no-prose` prunes the text, and the Eval playbook decides what stays.
 5. Part 4: `/poteto-mode` runs each task through understand, design, build, verify and ship, using the layers as its checks.
-6. On "software factory": she calls it a meaningless term. Her answer is this whole stack, built as code you own. Her list of techniques for each layer is in the appendix. The debate and her stream on it have [their own note](../poteto-software-factory/).
+6. On "software factory": she calls it a meaningless term, and her answer is this whole stack, built as code you own. Her techniques for each layer are in the appendix, while the debate and her stream on it have [their own note](../poteto-software-factory/).
 
-The main text runs from here to Exercises and takes about 20 minutes. Each list marked "click to open" is optional. The two appendices at the end are reference: her 24 principles and the vocabulary.
+The main text runs from here to Exercises and takes about 20 minutes. Each list marked "click to open" is optional. The three appendices at the end are reference: her posts, her 24 principles and the vocabulary.
 
 ## Five words to know first
 
@@ -38,53 +49,16 @@ The main text runs from here to Exercises and takes about 20 minutes. Each list 
 
 ## The framework
 
-**Source:** her X posts, each linked in the lists below | X post, 2026-12-03 | [no-prose](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)
+**Source:** her X posts, each linked in [the appendix](#appendix-her-posts) | X post, 2026-12-03 | [no-prose](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/no-prose/SKILL.md) | [pstack guide](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/README.md)
 
-Everything she has posted and packaged fits one system with four parts, summarized in [The method in six points](#the-method-in-six-points) and laid out below. The posts, folded below, are tagged with the part they belong to.
+Everything she has posted and packaged fits one system with four parts, summarized in [The method in six points](#the-method-in-six-points) and laid out below. [An appendix](#appendix-her-posts) lists the posts, each tagged with the part it belongs to.
 
-| Part | Question it answers | pstack pieces | Posts below |
+| Part | Question it answers | pstack pieces | Posts |
 |---|---|---|---|
 | 1 What you bring | What can I ask for? | the five-part prompt, `/in-your-own-words`, `/reframe`, `/sharpen` | [8](https://x.com/poteto/status/2128224903812006072), [16](https://x.com/poteto/status/2104744961904394699), [22](https://x.com/poteto/status/2126754224843473374), [23](https://x.com/poteto/status/2127183911050690606) |
 | 2 The stack | Where should a rule live? | `/architect`, types, lints, `/tdd`, formal verification skills, verification skill, CI | [1](https://x.com/poteto/status/2089067865098113024), [4](https://x.com/poteto/status/2110149626133438732), [6](https://x.com/poteto/status/2111133080526495985), [10](https://x.com/poteto/status/2129498256610832769), [12](https://x.com/poteto/status/2130046873268334977), [13](https://x.com/poteto/status/2130101150418346219), [17](https://x.com/poteto/status/2109699980248408574), [18](https://x.com/poteto/status/2117043478140276847), [20](https://x.com/poteto/status/2118416074601545968), [21](https://x.com/poteto/status/2121646643124809848) |
 | 3 The loops | How does a rule move up, or die? | `/correct`, `/no-prose`, Eval playbook, `/reflect` | [2](https://x.com/poteto/status/2093182292915298366), [3](https://x.com/poteto/status/2094287476840124811), [5](https://x.com/poteto/status/2110161793331208527), [7](https://x.com/poteto/status/2126374995098288438), [9](https://x.com/poteto/status/2128593148456898836), [11](https://x.com/poteto/status/2129636897622516071), [14](https://x.com/poteto/status/2065261102888575028), [15](https://x.com/poteto/status/2090546476464451907) |
 | 4 The task flow | How does one task run? | `/poteto-mode`, 22 playbooks, overnight loop | guide 02 to 07, [19](https://x.com/poteto/status/2117437607940681849) |
-
-??? quote "Her posts 1 to 13, one line each, newest last (click to open)"
-
-    1. Order of value for a correction: eliminate by architecture, then a lint or test in CI, then a skill or rule, then human review, last. ([2026-08-17](https://x.com/poteto/status/2089067865098113024)) → *Part 2, the order*
-    2. Start with zero skills. Add only the ones that measurably make the agent better, and compare them scientifically. ([2026-08-28](https://x.com/poteto/status/2093182292915298366)) → *Part 3, Eval*
-    3. The best memory is the one you did not need. A memory that says "use X, not Y" should be a lint against Y plus a finished migration. ([2026-08-31](https://x.com/poteto/status/2094287476840124811)) → *Part 3, `/correct` to layer 2*
-    4. Delete most code comments. Agents copy what exists, so a workaround comment spreads like a weed. ([2026-10-14](https://x.com/poteto/status/2110149626133438732)) → *Part 2, layer 1*
-    5. For a migration, add a lint that blocks new uses of the old pattern, then rewrite the rest. Never a deprecation comment. ([2026-10-14](https://x.com/poteto/status/2110161793331208527)) → *Part 3, `/correct` to layer 2*
-    6. Inverse pyramid of effort: codebase improvements, then static analysis, then prose used minimally (keep a verification skill), then human review. ([2026-10-17](https://x.com/poteto/status/2111133080526495985)) → *Part 2, the order*
-    7. Agents may update a skill when they fix something stale. Any other skill change runs an eval first. ([2026-11-28](https://x.com/poteto/status/2126374995098288438)) → *Part 3, Eval*
-    8. "learn new words. you can only ask for what you can imagine" ([2026-12-03](https://x.com/poteto/status/2128224903812006072)) → *Part 1*
-    9. Most if not all unstructured text in a codebase is a liability. Evals may show it hurts. Make it obvious in code so no text is needed. ([2026-12-04](https://x.com/poteto/status/2128593148456898836)) → *Part 3, `/no-prose`*
-    10. Deterministic constraints and guardrails cost far fewer tokens than a pile of rules and skills. ([2026-12-06](https://x.com/poteto/status/2129498256610832769)) → *Part 2, why the order*
-    11. Eval whether [ADRs](https://adr.github.io/) (architecture decision records, written reasons for design choices) help or hurt your agents. ([2026-12-07](https://x.com/poteto/status/2129636897622516071)) → *Part 3, Eval*
-    12. Seven layers, from her [AIE talk "All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g): codebase shape, static analysis, testing, formal methods, runtime, feedback loop (CI gates, evals), and last agent judgment (rules, skills, prompts, review), "only for things no tool above can decide". That last sliver must be eval-ed. ([2026-12-08](https://x.com/poteto/status/2130046873268334977)) → *Part 2, the seven layers*
-    13. Models will absorb more of the harness (the code that runs the model's loop), so treat rules and skills as temporary bugfixes for model behavior. The codebase is the team's shared memory: deterministic checks hold the same bar for every builder, however they prompt. ([2026-12-08](https://x.com/poteto/status/2130075631274623336), [2026-12-08](https://x.com/poteto/status/2130101150418346219)) → *Part 2, layer 7 and layer 1*
-
-??? quote "Posts 14 to 24, added 2026-12-10, newest last (click to open)"
-
-    14. Start with nothing: no plugins, skills or AGENTS.md. Prompt, watch the failure modes, codify the repeats into skills, or better, into lint rules or code structure. ([2026-06-12](https://x.com/poteto/status/2065261102888575028)) → *Part 3, `/correct` and Eval*
-    15. "every team needs a gardener": someone watching the PR stream for smells. "every weed you pull becomes a rule, so it can't grow back." ([2026-08-21](https://x.com/poteto/status/2090546476464451907)) → *Part 3, `/correct`*
-    16. "restate in your own words what you think my goals are and what the problem i'm trying to solve is", one of her most used prompts. pstack ships it as `/in-your-own-words`. ([2026-09-29](https://x.com/poteto/status/2104744961904394699)) → *Part 1*
-    17. "your codebase is memory": every mistake you see agents make must become a constraint, or they keep repeating it. Better still, make the anti-pattern impossible. "forget rules and skills. you can add those later." ([2026-10-13](https://x.com/poteto/status/2109699980248408574)) → *Part 2, layer 1*
-    18. Her game tibo.dog: a lint rule for every issue she found, a formal verification skill for each major system, context in file paths (code in `.hot.ts` files may not allocate), comments banned by a lint rule. ([2026-11-02](https://x.com/poteto/status/2117043478140276847)) → *Part 2, layers 1, 2 and 4*
-    19. Adversarial reviews are "mostly a waste of tokens". Spend them on empirical plus formal verification. pstack now uses `/interrogate` less. ([2026-11-03](https://x.com/poteto/status/2117437607940681849)) → *Part 4, design*
-    20. Formal methods prove that the code matches a spec. They do not prove that the spec is right. Pair model checking with running the code, and layer it with guardrails and empirical checks. ([2026-11-06](https://x.com/poteto/status/2118416074601545968)) → *Part 2, layer 4*
-    21. "quick fixes considered harmful": a bandaid gets copied by the next agent, so sometimes ask for the root cause fix even when it is more invasive. ([2026-11-15](https://x.com/poteto/status/2121646643124809848)) → *Part 2, layer 1*
-    22. "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything". ([2026-11-29](https://x.com/poteto/status/2126754224843473374)) → *Part 1*
-    23. Sprinkle "empirical(ly)" into prompts: "be empirical", "prove empirically". ([2026-11-30](https://x.com/poteto/status/2127183911050690606)) → *Part 1*
-    24. "centralized software factories are planned economies" and "bet on individual excellence instead". ([2026-12-06](https://x.com/poteto/status/2129382835240710394)) → *[software factory note](../poteto-software-factory/#appendix-the-debate-on-x-november-and-december)*
-
-??? quote "Posts 25 to 28, added 2026-12-14, newest last (click to open)"
-
-    25. "we need to go way faster. way, way, way, way, way, way faster. impress me. i believe in u big dawg": the delusional goal, said louder. ([2026-12-09](https://x.com/poteto/status/2130563337302004007)) → *Part 1*
-    26. "some of the most interesting software and games are gonna be built by people who’ve never coded in their lives but have built up a lot of taste" and "also, delusional goals work!", with a clip of the streamer xQc building a Roblox game with agents on stream. ([2026-12-10](https://x.com/poteto/status/2130720250438230217)) → *Part 1*
-    27. "rageprompt like a super overlord": seven game development prompts in that voice (parallel versions, bot swarms, invariants, property tests, a frame rate target, "verify it empirically") and 28 game design terms, "some words to yell at the swarm". Her reply: "we should rename prompts to “op spells”". ([2026-12-13](https://x.com/poteto/status/2131783153215766591), [reply](https://x.com/poteto/status/2131849254553747496)) → *Part 1, Learn new words*
-    28. "learn more words", then "know more words/concepts/mental models = you can describe your vision more clearly". ([2026-12-14](https://x.com/poteto/status/2132279637657235527), [reply](https://x.com/poteto/status/2132279889122476512)) → *Learn new words*
 
 pstack is how she packages this. It ships 60 skills ([24 principles](#appendix-the-24-principles) and 36 working skills), and `/poteto-mode` routes each task to one of 22 playbooks. The guide adds the reason human review sits outside the ranking: "A reviewer who must catch the same mistake on every PR is the problem this fixes."
 
@@ -104,7 +78,7 @@ Leave out the how, including a list of skills. Leave out your theory of the caus
 
 Three of her posts are prompts she uses herself:
 
-1. **Restate first.** "restate in your own words what you think my goals are and what the problem i'm trying to solve is". She called it "one of my most used prompts", and added: "just yap for 10 minutes over voice and then ask it to restate the problem and your goals" ([post 16](https://x.com/poteto/status/2104744961904394699)). pstack ships it as `/in-your-own-words`. [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) explains why: "A misreading shows up in the restatement, before any code exists."
+1. **Restate first.** "restate in your own words what you think my goals are and what the problem i'm trying to solve is". She called it "one of my most used prompts", ([post 16](https://x.com/poteto/status/2104744961904394699)), and added: "just yap for 10 minutes over voice and then ask it to restate the problem and your goals" ([reply](https://x.com/poteto/status/2104745542828122358)). pstack ships it as `/in-your-own-words`. [guide 02](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/02-poteto-mode.md) explains why: "A misreading shows up in the restatement, before any code exists."
 2. **Aim high.** "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything", "turn every bug we've ever fixed into a property test", "find all implicit invariants, formally prove them or find counterexamples" ([post 22](https://x.com/poteto/status/2126754224843473374)).
 3. **Ask for evidence.** "it’s kind of a cheat code to sprinkle in “empirical(ly)” into your prompts": "be empirical", "prove empirically" ([post 23](https://x.com/poteto/status/2127183911050690606)).
 
@@ -112,7 +86,7 @@ In my reading, a delusional goal still needs the done check from the list above.
 
 She keeps coming back to the second one: "we need to go way faster. way, way, way, way, way, way faster. impress me. i believe in u big dawg" ([post 25](https://x.com/poteto/status/2130563337302004007)), and "also, delusional goals work!" ([post 26](https://x.com/poteto/status/2130720250438230217)).
 
-On 2026-12-13 she rewrote post 22 for game development as a "rageprompt" ([post 27](https://x.com/poteto/status/2131783153215766591)). Its wording ("megacook", "get everybody back to work before i get really mad") comes from clips she had shared of the streamer xQc prompting agents on stream. In my reading, each bullet is a method from this note:
+On 2026-12-13 she rewrote post 22 for game development as a "rageprompt" ([post 27](https://x.com/poteto/status/2131783153215766591)). She had shared a clip of the streamer xQc building a game with agents. In my reading, each bullet is a method from this note:
 
 - Build several versions and keep the best.
 - Fuzz with bots and keep every crash as a replay seed.
@@ -139,9 +113,9 @@ The twelve words from her post are in [the appendix](#learn-new-words).
 
 ## Part 2 · The stack
 
-**Source:** [post 12](https://x.com/poteto/status/2130046873268334977) (2026-12-08, from [the AIE talk](https://www.youtube.com/watch?v=O_zcc6Xl12g)) | [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md)
+**Source:** [post 12](https://x.com/poteto/status/2130046873268334977) (2026-12-08, from [the AI Engineer talk](https://www.youtube.com/watch?v=O_zcc6Xl12g)) | [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md)
 
-Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. A rule goes in the highest layer that can hold it. Which pstack pieces and principles sit in each layer is my mapping. The post numbers refer to the list above.
+Layers 1 to 6 fail by themselves, but layer 7 does nothing when an agent skips it. A rule therefore goes in the highest layer that can hold it. Which pstack pieces and principles sit in each layer is my mapping, and the post numbers refer to [the list in the appendix](#appendix-her-posts).
 
 | Layer | What it stops | pstack pieces and principles | Posts |
 |---|---|---|---|
@@ -156,7 +130,7 @@ Layers 1 to 6 fail by themselves. Layer 7 does nothing when an agent skips it. A
 
 ### Each layer, with her examples
 
-**Source:** [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md) | [guide 06](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/06-verify-and-ship.md) | posts [17](https://x.com/poteto/status/2109699980248408574), [18](https://x.com/poteto/status/2117043478140276847), [20](https://x.com/poteto/status/2118416074601545968), [21](https://x.com/poteto/status/2121646643124809848) | [AIE talk](https://www.youtube.com/watch?v=O_zcc6Xl12g) (YouTube automatic captions, with times linking to the video)
+**Source:** [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md) | [guide 06](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/06-verify-and-ship.md) | posts [17](https://x.com/poteto/status/2109699980248408574), [18](https://x.com/poteto/status/2117043478140276847), [20](https://x.com/poteto/status/2118416074601545968), [21](https://x.com/poteto/status/2121646643124809848) | [AI Engineer talk](https://www.youtube.com/watch?v=O_zcc6Xl12g) (YouTube automatic captions, with times linking to the video)
 
 Each item gives what pstack says about the layer, then her examples from X and from the talk. tibo.dog is her game: about 1,150 PRs in four days ([post 18](https://x.com/poteto/status/2117043478140276847)). Grok Bot is the product she works on, and Dune is its client framework.
 
@@ -174,11 +148,11 @@ Each item gives what pstack says about the layer, then her examples from X and f
     - tibo.dog has "many formal verification skills, one for each major system" ([post 18](https://x.com/poteto/status/2117043478140276847)).
     - A proof shows the code "matches the spec under certain assumptions", and with TLA+ "there's always a risk of drift", so she pairs it "with empirical verification (running the code)" ([post 20](https://x.com/poteto/status/2118416074601545968)).
 5. **Runtime.** Boundary Discipline "validates at the boundary and trusts internal types." Make Operations Idempotent "converges retries on the same end state."
-6. **Feedback loop.** "Run the same command locally and in CI." Each new check is proven to fail on a real past mistake, and evals and the verification skill rerun on every change.
+6. **Feedback loop.** "Run the same command locally and in CI." Each new check is proven to fail on a real past mistake, and runs locally and in CI.
     - Cindy "says that 70% of her daily tokens go into verification" ([11:53](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=713s)), and "most of my token usage goes to verification" ([12:13](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=733s)).
 7. **Agent judgment.** "Write docs or agent rules last, only for judgment calls. Nothing fails when an agent skips them." She calls rules and skills temporary bugfixes for model behavior ([post 13](https://x.com/poteto/status/2130075631274623336)).
     - Agents use docs, comments, rules or skills "as a place to write down their justifications for not doing the right thing" ([6:57](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=417s)).
-8. **Outside: human review.** When every correction becomes a check, agents merge most of their own PRs ([9:23](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=563s)). "our code review process has now really shrunk into looking at verification artifacts instead": videos, screenshots, diagrams ([9:45](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=585s)).
+8. **Outside: human review.** When every correction becomes a check, agents can merge most of their own PRs ([9:23](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=563s)). "our code review process has now really shrunk into looking at verification artifacts instead": videos, screenshots, diagrams ([9:45](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=585s)).
 
 ### Why this order
 
@@ -186,11 +160,11 @@ Each step down depends more on someone reading text. A lint fails by itself. A r
 
 In the talk the same order is an inverse pyramid: API design and architecture, then lint rules, types and tests, then runtime and formal verification, then "a little bit of prose". Her advice for adopting it: "start with a lint rule to prevent new occurrences of anti-patterns and then clean up those old patterns as well". Automate the loop last, because "if your inner coding loop produces slop, then automating that loop just produces more slop" ([15:21](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=921s)).
 
-On her 2026-12-11 stream she redrew the pyramid with a cost arrow. Prose is paid in tokens on every conversation and in evals on every new model. Human review is paid in salary. That part is in [the software factory note](../poteto-software-factory/#why-the-bottom-of-the-pyramid-costs-the-most).
+On her stream of 9 December 2026 she redrew the pyramid with a cost arrow. Prose is paid in tokens on every conversation and in evals on every new model. Human review is paid in salary. That part is in [the software factory note](../poteto-software-factory/#why-the-bottom-of-the-pyramid-costs-the-most).
 
 ## Part 3 · The loops
 
-The stack is not set once. Three loops move rules across it. `/correct` starts from mistakes and moves each class up. `/no-prose` starts from the text in layer 7 and deletes or converts it. The Eval playbook is the test both use before text stays.
+The stack is not set once, because three loops move rules across it. `/correct` starts from mistakes and moves each class up, and `/no-prose` starts from the text in layer 7 and deletes or converts it. Both use the Eval playbook as the test before any text stays.
 
 ### Method 1: `/correct`
 
@@ -405,22 +379,59 @@ In the morning, `/show-me-your-work` reads the decision log (`decisions.tsv`: ti
 
 `/automate-me` mines your transcripts into your own mode skill. `/reflect` sorts a session's lessons into Accepted, Rejected and Backlog and waits for approval: "One weird session is an anecdote, not a rule." "A skill edit affects every future session, so test it like the experiment it is." "Don't edit a skill mid-task because it's misbehaving. Fix it in its own PR."
 
-## The software factory debate
-
-This section moved on 2026-12-14 to its own note, [poteto on software factories](../poteto-software-factory/), together with her 2026-12-11 stream on the topic. In one line: she objects to the term but not to the idea. Her answer is this stack built as code you own, with the trigger added last.
-
 ## Further reading
+
+[poteto on software factories](../poteto-software-factory/) covers the debate on the term and her stream of 9 December 2026. She objects to the term but not to the idea. Her answer is this stack built as code you own, with the trigger added last.
 
 [Agent harness interview prep](../agent-harness-design-frame/) turns this note into interview answers: the five-step frame, evals, a weaker model, guardrails by layer.
 
-Boris Cherny, who created Claude Code, [treats `CLAUDE.md` as the main correction channel](https://x.com/bcherny/status/2007179840848597422), and [tags Claude on coworkers' PRs to add review lessons to `CLAUDE.md`](https://x.com/bcherny/status/2007179842928947333). poteto fixes the order. Architecture, types, lint and tests come first. Text comes only when none of them can decide, and the surviving text gets a blinded eval. Both put the verification loop first.
+Boris Cherny, who created Claude Code, [adds Claude's mistakes to `CLAUDE.md`](https://x.com/bcherny/status/2007179840848597422), and [tags Claude on coworkers' PRs to add review lessons to `CLAUDE.md`](https://x.com/bcherny/status/2007179842928947333). poteto fixes the order. Architecture, types, lint and tests come first. Text comes only when none of them can decide, and the surviving text gets a blinded eval. Both stress [giving the agent a way to verify its work](https://x.com/bcherny/status/2007179861115511237).
 
 ## Exercises
 
 1. Your `CLAUDE.md` says "never import the DB client outside `repo/`". Which `/correct` level would you try first, and what proves the new check works?
-2. A rule passed 3/3 in condition A and 3/3 in condition C. What does `/no-prose` tell you to do with it, and why was the prune rule written before the run?
+2. A rule passed 3 of 3 runs with full instructions and 3 of 3 with minimal ones. What does `/no-prose` tell you to do with it, and why was the prune rule written before the run?
 3. An overnight prompt says "work on the parser for 4 hours". What is missing, and how would you rewrite it?
 4. Place each in the seven layers: a lint that bans the old API, a `CLAUDE.md` line "prefer small diffs", a TLA+ model of two overlapping retries, and a review comment you have written on five PRs. Which loop moves the last one, and to which layer?
+
+## Appendix: her posts
+
+??? quote "Her posts 1 to 13, one line each, newest last (click to open)"
+
+    1. Order of value for a correction: eliminate by architecture, then a lint or test in CI, then a skill or rule, then human review, last. ([2026-08-17](https://x.com/poteto/status/2089067865098113024)) → *Part 2, the order*
+    2. Start with zero skills. Add only the ones that measurably make the agent better, and compare them scientifically. ([2026-08-28](https://x.com/poteto/status/2093182292915298366)) → *Part 3, Eval*
+    3. The best memory is the one you did not need. A memory that says "use X, not Y" should be a lint against Y plus a finished migration. ([2026-08-31](https://x.com/poteto/status/2094287476840124811)) → *Part 3, `/correct` to layer 2*
+    4. Delete most code comments. Agents copy what exists, so a workaround comment spreads like a weed. ([2026-10-14](https://x.com/poteto/status/2110149626133438732)) → *Part 2, layer 1*
+    5. For a migration, add a lint that blocks new uses of the old pattern, then rewrite the rest. Never a deprecation comment. ([2026-10-14](https://x.com/poteto/status/2110161793331208527)) → *Part 3, `/correct` to layer 2*
+    6. Inverse pyramid of effort: codebase improvements, then static analysis, then prose used minimally (keep a verification skill), then human review. ([2026-10-17](https://x.com/poteto/status/2111133080526495985)) → *Part 2, the order*
+    7. Agents may update a skill when they fix something stale. Any other skill change runs an eval first. ([2026-11-28](https://x.com/poteto/status/2126374995098288438)) → *Part 3, Eval*
+    8. "learn new words. you can only ask for what you can imagine" ([2026-12-03](https://x.com/poteto/status/2128224903812006072)) → *Part 1*
+    9. Most if not all unstructured text in a codebase is a liability. Evals may show it hurts. Make it obvious in code so no text is needed. ([2026-12-04](https://x.com/poteto/status/2128593148456898836)) → *Part 3, `/no-prose`*
+    10. Deterministic constraints and guardrails cost far fewer tokens than a pile of rules and skills. ([2026-12-06](https://x.com/poteto/status/2129498256610832769)) → *Part 2, why the order*
+    11. Eval whether [ADRs](https://adr.github.io/) (architecture decision records, written reasons for design choices) help or hurt your agents. ([2026-12-07](https://x.com/poteto/status/2129636897622516071)) → *Part 3, Eval*
+    12. Seven layers, from her [AI Engineer talk "All Code Is Slop (Except Mine)"](https://www.youtube.com/watch?v=O_zcc6Xl12g): codebase shape, static analysis, testing, formal methods, runtime, feedback loop (CI gates, evals), and last agent judgment (rules, skills, prompts, review), "only for things no tool above can decide". That last sliver must be eval-ed. ([2026-12-08](https://x.com/poteto/status/2130046873268334977)) → *Part 2, the seven layers*
+    13. Models will absorb more of the harness (the code that runs the model's loop), so treat rules and skills as temporary bugfixes for model behavior. The codebase is the team's shared memory: deterministic checks hold the same bar for every builder, however they prompt. ([2026-12-08](https://x.com/poteto/status/2130075631274623336), [2026-12-08](https://x.com/poteto/status/2130101150418346219)) → *Part 2, layer 7 and layer 1*
+
+??? quote "Posts 14 to 24, added 2026-12-10, newest last (click to open)"
+
+    14. Start with nothing: no plugins, skills or AGENTS.md. Prompt, watch the failure modes, codify the repeats into skills, or better, into lint rules or code structure. ([2026-06-12](https://x.com/poteto/status/2065261102888575028)) → *Part 3, `/correct` and Eval*
+    15. "every team needs a gardener": someone watching the PR stream for smells. "every weed you pull becomes a rule, so it can't grow back." ([2026-08-21](https://x.com/poteto/status/2090546476464451907)) → *Part 3, `/correct`*
+    16. "restate in your own words what you think my goals are and what the problem i'm trying to solve is", one of her most used prompts. pstack ships it as `/in-your-own-words`. ([2026-09-29](https://x.com/poteto/status/2104744961904394699)) → *Part 1*
+    17. "your codebase is memory": every mistake you see agents make must become a constraint, or they keep repeating it. Better still, make the anti-pattern impossible. "forget rules and skills. you can add those later." ([2026-10-13](https://x.com/poteto/status/2109699980248408574)) → *Part 2, layer 1*
+    18. Her game tibo.dog: a lint rule for every issue she found, a formal verification skill for each major system, context in file paths (code in `.hot.ts` files may not allocate), comments banned by a lint rule. ([2026-11-02](https://x.com/poteto/status/2117043478140276847)) → *Part 2, layers 1, 2 and 4*
+    19. Adversarial reviews are "mostly a waste of tokens". Spend them on empirical plus formal verification. pstack now uses `/interrogate` less. ([2026-11-03](https://x.com/poteto/status/2117437607940681849)) → *Part 4, design*
+    20. Formal methods prove that the code matches a spec. They do not prove that the spec is right. Pair model checking with running the code, and layer it with guardrails and empirical checks. ([2026-11-06](https://x.com/poteto/status/2118416074601545968)) → *Part 2, layer 4*
+    21. "quick fixes considered harmful": a bandaid gets copied by the next agent, so sometimes ask for the root cause fix even when it is more invasive. ([2026-11-15](https://x.com/poteto/status/2121646643124809848)) → *Part 2, layer 1*
+    22. "your prompts should feel a little delusional": "make this 100x faster", "delete half the codebase without breaking anything". ([2026-11-29](https://x.com/poteto/status/2126754224843473374)) → *Part 1*
+    23. Sprinkle "empirical(ly)" into prompts: "be empirical", "prove empirically". ([2026-11-30](https://x.com/poteto/status/2127183911050690606)) → *Part 1*
+    24. "centralized software factories are planned economies" and "bet on individual excellence instead". ([2026-12-06](https://x.com/poteto/status/2129382835240710394)) → *[software factory note](../poteto-software-factory/#appendix-the-debate-on-x-november-and-december)*
+
+??? quote "Posts 25 to 28, added 2026-12-14, newest last (click to open)"
+
+    25. "we need to go way faster. way, way, way, way, way, way faster. impress me. i believe in u big dawg": the delusional goal, said louder. ([2026-12-09](https://x.com/poteto/status/2130563337302004007)) → *Part 1*
+    26. "some of the most interesting software and games are gonna be built by people who’ve never coded in their lives but have built up a lot of taste" and "also, delusional goals work!", with a clip of the streamer xQc building a Roblox game with agents on stream. ([2026-12-10](https://x.com/poteto/status/2130720250438230217)) → *Part 1*
+    27. "rageprompt like a super overlord": seven game development prompts in that voice (parallel versions, bot swarms, invariants, property tests, a frame rate target, "verify it empirically") and 28 game design terms, "some words to yell at the swarm". Her reply: "we should rename prompts to “op spells”". ([2026-12-13](https://x.com/poteto/status/2131783153215766591), [reply](https://x.com/poteto/status/2131849254553747496)) → *Part 1, Learn new words*
+    28. "learn more words", then "know more words/concepts/mental models = you can describe your vision more clearly". ([2026-12-14](https://x.com/poteto/status/2132279637657235527), [reply](https://x.com/poteto/status/2132279889122476512)) → *Learn new words*
 
 ## Appendix: the 24 principles
 
@@ -432,33 +443,33 @@ Boris Cherny, who created Claude Code, [treats `CLAUDE.md` as the main correctio
 <thead><tr><th>Group</th><th>Principle</th><th>When it applies (pstack)</th><th>Part (my mapping)</th></tr></thead>
 <tbody>
 <tr><td class="pb-group" rowspan="10">Core</td><td>Laziness Protocol</td><td>Refactoring, sizing a diff, or tempted to add abstractions</td><td>4 build</td></tr>
-<tr><td>Foundational Thinking</td><td>Before writing logic</td><td>2 · L1</td></tr>
-<tr><td>Redesign from First Principles</td><td>Integrating a new requirement</td><td>2 · L1</td></tr>
+<tr><td>Foundational Thinking</td><td>Before writing logic</td><td>2, layer 1</td></tr>
+<tr><td>Redesign from First Principles</td><td>Integrating a new requirement</td><td>2, layer 1</td></tr>
 <tr><td>Attack the Premise</td><td>Two or more fixes sharing one premise failed the same gate</td><td>4 debug</td></tr>
-<tr><td>Subtract Before You Add</td><td>Sequencing an addition, refactor or rewrite</td><td>2 · L1</td></tr>
-<tr><td>Minimize Reader Load</td><td>Code that's hard to trace</td><td>2 · L1</td></tr>
-<tr><td>Outcome-Oriented Execution</td><td>Planned rewrites and migrations</td><td>2 · L1</td></tr>
+<tr><td>Subtract Before You Add</td><td>Sequencing an addition, refactor or rewrite</td><td>2, layer 1</td></tr>
+<tr><td>Minimize Reader Load</td><td>Code that's hard to trace</td><td>2, layer 1</td></tr>
+<tr><td>Outcome-Oriented Execution</td><td>Planned rewrites and migrations</td><td>2, layer 1</td></tr>
 <tr><td>Experience First</td><td>Product, UX or scope tradeoffs</td><td>1</td></tr>
 <tr><td>Exhaust the Design Space</td><td>No precedent in the codebase</td><td>4 design</td></tr>
-<tr><td>Build the Lever</td><td>Any non-trivial work</td><td>2 · L6</td></tr>
-<tr class="pb-group-start"><td class="pb-group" rowspan="6">Architecture</td><td>Model the Domain</td><td>Stateful logic, heavy branching</td><td>2 · L1</td></tr>
-<tr><td>Boundary Discipline</td><td>Wiring validation, errors, adapters</td><td>2 · L5</td></tr>
-<tr><td>Type System Discipline</td><td>Designing types or signatures</td><td>2 · L2</td></tr>
-<tr><td>Make Operations Idempotent</td><td>Steps that run amid crashes and retries</td><td>2 · L5</td></tr>
-<tr><td>Migrate Callers Then Delete Legacy APIs</td><td>New API while old callers exist</td><td>2 · L1</td></tr>
-<tr><td>Separate Before Serializing Shared State</td><td>Concurrent actors may write the same thing</td><td>2 · L1</td></tr>
-<tr class="pb-group-start"><td class="pb-group" rowspan="5">Verification</td><td>Prove It Works</td><td>Before declaring done</td><td>2 · L6</td></tr>
+<tr><td>Build the Lever</td><td>Any non-trivial work</td><td>2, layer 6</td></tr>
+<tr class="pb-group-start"><td class="pb-group" rowspan="6">Architecture</td><td>Model the Domain</td><td>Stateful logic, heavy branching</td><td>2, layer 1</td></tr>
+<tr><td>Boundary Discipline</td><td>Wiring validation, errors, adapters</td><td>2, layer 5</td></tr>
+<tr><td>Type System Discipline</td><td>Designing types or signatures</td><td>2, layer 2</td></tr>
+<tr><td>Make Operations Idempotent</td><td>Steps that run amid crashes and retries</td><td>2, layer 5</td></tr>
+<tr><td>Migrate Callers Then Delete Legacy APIs</td><td>New API while old callers exist</td><td>2, layer 1</td></tr>
+<tr><td>Separate Before Serializing Shared State</td><td>Concurrent actors may write the same thing</td><td>2, layer 1</td></tr>
+<tr class="pb-group-start"><td class="pb-group" rowspan="5">Verification</td><td>Prove It Works</td><td>Before declaring done</td><td>2, layer 6</td></tr>
 <tr><td>Fix Root Causes</td><td>Debugging</td><td>4 debug</td></tr>
-<tr><td>Sequence Work into Verifiable Units</td><td>Multi-step work, stacking commits and PRs</td><td>2 · L6</td></tr>
-<tr><td>Test Behavior, Not Implementation</td><td>Writing, changing or keeping a test</td><td>2 · L3</td></tr>
-<tr><td>Explain the Number</td><td>Before you measure or trust a number</td><td>2 · L6</td></tr>
+<tr><td>Sequence Work into Verifiable Units</td><td>Multi-step work, stacking commits and PRs</td><td>2, layer 6</td></tr>
+<tr><td>Test Behavior, Not Implementation</td><td>Writing, changing or keeping a test</td><td>2, layer 3</td></tr>
+<tr><td>Explain the Number</td><td>Before you measure or trust a number</td><td>2, layer 6</td></tr>
 <tr class="pb-group-start"><td class="pb-group" rowspan="2">Delegation</td><td>Guard the Context Window</td><td>Context filling up</td><td>4 delegation</td></tr>
 <tr><td>Never Block on the Human</td><td>Tempted to ask about reversible work</td><td>4 delegation</td></tr>
 <tr class="pb-group-start"><td class="pb-group">Meta</td><td>Encode Lessons in Structure</td><td>Writing the same instruction a second time</td><td>3 <code>/correct</code></td></tr>
 </tbody>
 </table>
 
-The Part column places each principle in the framework (L1 to L6 are the layers of Part 2).
+The Part column places each principle in the framework. For Part 2 it also names the layer.
 
 ## Appendix: vocabulary
 
@@ -470,7 +481,7 @@ Reference for the words used above: the twelve words from her [2026-12-03 post](
 
 "learn new words. you can only ask for what you can imagine" ([2026-12-03](https://x.com/poteto/status/2128224903812006072)). Her follow-up: "try pstack's /reframe to help you learn and use these words!" ([reply](https://x.com/poteto/status/2128227297828421937)). Knowing the expert word for a thing is how you ask an agent for it. `/reframe` gives 8 to 12 such terms for your own description and rewrites it with them.
 
-She said it again on 2026-12-14, "learn more words", then "i was being genuine btw lmao" and "know more words/concepts/mental models = you can describe your vision more clearly" ([post 28](https://x.com/poteto/status/2132279637657235527), [reply](https://x.com/poteto/status/2132279889122476512)). On her stream three days earlier she put vocabulary next to taste as what sets builders apart ([the software factory note](../poteto-software-factory/#where-the-engineer-moves)). Her 2026-12-13 rageprompt ends with a game design version of the twelve words: 28 terms, from "coyote time" and "input buffering" to "pity timer" and "AI director" ([post 27](https://x.com/poteto/status/2131783153215766591)).
+She said it again on 2026-12-14, "learn more words", then "i was being genuine btw lmao" and "know more words/concepts/mental models = you can describe your vision more clearly" ([post 28](https://x.com/poteto/status/2132279637657235527), [reply](https://x.com/poteto/status/2132279889122476512)). On her stream five days earlier she put vocabulary next to taste as what sets builders apart ([the software factory note](../poteto-software-factory/#where-the-engineer-moves)). Her 2026-12-13 rageprompt ends with a game design version of the twelve words: 28 terms, from "coyote time" and "input buffering" to "pity timer" and "AI director" ([post 27](https://x.com/poteto/status/2131783153215766591)).
 
 ??? quote "Her 2026-12-13 list, &quot;some words to yell at the swarm&quot; (click to open)"
 
@@ -501,7 +512,7 @@ The twelve words, grouped by field (the grouping is mine):
 
 ### Her technique list, layer by layer
 
-**Source:** [her post of 2026-12-08](https://x.com/poteto/status/2130046873268334977) (extracted from her [AIE talk](https://www.youtube.com/watch?v=O_zcc6Xl12g))
+**Source:** [her post of 2026-12-08](https://x.com/poteto/status/2130046873268334977) (extracted from her [AI Engineer talk](https://www.youtube.com/watch?v=O_zcc6Xl12g))
 
 She calls it "a big (not exhaustive) list of things i extracted from my AIE talk you can ask your agents to research for you and explain" ([2026-12-08](https://x.com/poteto/status/2130046873268334977)). The techniques are quoted as she wrote them. The explanations are mine. The headings she gives the layers:
 
@@ -600,7 +611,7 @@ She calls it "a big (not exhaustive) list of things i extracted from my AIE talk
 | `worker.md` | The file every dispatched agent reads first. The kickoff's standard is the whole standard, and the worker adds no gates of its own. |
 | Kickoff / brief | The task description handed to a subagent. |
 | Done check / finish condition | A finish condition that can pass or fail. |
-| Session override | A phrase such as "I'm going to sleep" or "run to the end" that tells the agent to stop asking. |
+| Session override | A phrase such as "going to bed" or "run until done" that tells the agent to keep going. |
 | Escape hatch | When truly stuck, stop and write down why, so the agent does not rewrite its goal at random all night. |
 | Decision log | `decisions.tsv`, one line per decision. |
 | Plateau | The loop makes no progress. Change direction, and never loosen the finish condition in secret. |
@@ -621,6 +632,6 @@ She calls it "a big (not exhaustive) list of things i extracted from my AIE talk
 ## References
 
 1. Tan, L. (2026). [pstack](https://github.com/cursor/plugins/tree/main/pstack), skills and guide, read at commit `aa9d1df` (2026-12-04). MIT license.
-2. Tan, L. AIE talk "All Code Is Slop (Except Mine)". [YouTube](https://www.youtube.com/watch?v=O_zcc6Xl12g). The times in this note link into the video and follow YouTube's automatic captions.
+2. Tan, L. AI Engineer talk "All Code Is Slop (Except Mine)". [YouTube](https://www.youtube.com/watch?v=O_zcc6Xl12g). The times in this note link into the video and follow YouTube's automatic captions.
 3. Tan, L. (2026). [Posts on X](https://x.com/poteto), 2026-06-12 to 2026-12-14. Each post is linked where it is used.
 4. Cherny, B. Two posts on `CLAUDE.md`: [corrections](https://x.com/bcherny/status/2007179840848597422) and [review lessons](https://x.com/bcherny/status/2007179842928947333).

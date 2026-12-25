@@ -17,7 +17,7 @@ cd "$(dirname "$0")/../.."
 
 NOTE=$(python3 "$FIND" "poteto方法論_pstack與名詞解釋.md")
 python3 tools/posts/vault_to_post.py "$NOTE" poteto-seven-layers \
-  --vault "$VAULT" --date 2026-12-08 \
+  --vault "$VAULT" --date 2026-12-08 --updated 2026-12-25 \
   --description "My study notes on Lauren Tan's (poteto) pstack: the seven layers a rule for a coding agent can live in, the loops that move rules between them, and the task flow." \
   --image "/assets/blog/poteto-seven-layers/cover-talk.jpg" \
   --tag Agents --tag Architecture --tag Evals \
@@ -46,7 +46,7 @@ python3 tools/posts/vault_to_post.py "$NOTE" poteto-seven-layers \
 
 NOTE=$(python3 "$FIND" "Agent harness面試準備.md")
 python3 tools/posts/vault_to_post.py "$NOTE" agent-harness-design-frame \
-  --vault "$VAULT" --date 2026-12-08 \
+  --vault "$VAULT" --date 2026-12-08 --updated 2026-12-25 \
   --description "$(sed -n 's/^description: "\(.*\)"$/\1/p' docs/blog/agent-harness-design-frame.md)" \
   --image "/assets/blog/agent-harness-design-frame/cover-cs329z.png" \
   --tag Agents --tag Evals --tag Security \
@@ -55,12 +55,14 @@ python3 tools/posts/vault_to_post.py "$NOTE" agent-harness-design-frame \
   --drop-section "Your own evidence" \
   --drop-block "threads-q2-q3.png" \
   --hero frame
+# The site names the course wiki's pages without linking to them (post_copy.py).
+perl -pi -e 's{\[([^\]]+)\]\(https://github\.com/bohr109/[^)]*\)}{$1}g' docs/blog/agent-harness-design-frame.md
 
 SF=raw/articles/poteto-software-factory_2026-12-14
 NOTE=$(python3 "$FIND" "poteto軟體工廠_先修迴圈再自動化.md")
 python3 tools/posts/vault_to_post.py "$NOTE" poteto-software-factory \
-  --vault "$VAULT" --date 2026-12-14 \
-  --description "My notes on Lauren Tan's (poteto) take on software factories, from her 2026-12-11 stream and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
+  --vault "$VAULT" --date 2026-12-14 --updated 2026-12-25 \
+  --description "My notes on Lauren Tan's (poteto) take on software factories, from her stream of 9 December 2026 and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
   --image "/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" \
   --tag Agents --tag Architecture --tag Evals \
   --hero factory \
@@ -73,7 +75,7 @@ python3 tools/posts/vault_to_post.py "$NOTE" poteto-software-factory \
 
 NOTE=$(python3 "$FIND" "推理引擎的七個設計啟發.md")
 python3 tools/posts/vault_to_post.py "$NOTE" inference-engine-lessons \
-  --vault "$VAULT" --date 2026-12-14 \
+  --vault "$VAULT" --date 2026-12-14 --updated 2026-12-25 \
   --description "What 23 inference projects, from llama.cpp, vLLM and SGLang to one-person engines, teach about where MoE experts and the KV cache should live: seven design lessons read from their own docs, with few numbers." \
   --image "/assets/blog/inference-engine-lessons/cover-llamacpp.png" \
   --hero experts \
@@ -82,7 +84,7 @@ python3 tools/posts/vault_to_post.py "$NOTE" inference-engine-lessons \
 
 NOTE=$(python3 "$FIND" "最近大家在討論的推理引擎.md")
 python3 tools/posts/vault_to_post.py "$NOTE" inference-engines-talked-about \
-  --vault "$VAULT" --date 2026-12-14 \
+  --vault "$VAULT" --date 2026-12-14 --updated 2026-12-25 \
   --description "The local inference engines people discussed in 2026, from 云八云's video and the most starred new projects: what each one is, who builds it, why it drew attention and who it is for." \
   --image "/assets/blog/inference-engines-talked-about/cover-video.jpg" \
   --link "推理引擎的七個設計啟發=inference-engine-lessons" \

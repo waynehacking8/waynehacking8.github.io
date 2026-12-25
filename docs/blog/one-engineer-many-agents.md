@@ -1,6 +1,7 @@
 ---
 description: "How many coding agents one engineer can run: a queueing model of attention, worked numbers for steady and irregular agents, and what each of Boris Cherny's twelve Claude Code habits changes in it."
 date: "2026-12-25"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/one-engineer-many-agents/cover-claude-dev.png"
 tags:
@@ -10,9 +11,9 @@ hero: attention
 ---
 # How Many Agents One Engineer Can Run
 
-An engineer who runs one coding agent spends much of the time waiting for it. The usual answer is to run several at once, and for a while the output grows with each one. Then it stops. The agents finish, ask a question or hold a diff, and wait for the same person. Starting another agent costs a few seconds, so nothing on the screen shows that the limit has been reached. This post works out where the limit lies, what moves it, and which risks come with moving it.
+An engineer who runs one coding agent spends much of the time waiting for it, so the usual answer is to run several at once. Output grows with each agent for a while and then levels off. The agents finish, ask a question or hold a diff, and all of them wait for the same person. Starting another agent costs a few seconds, so nothing on the screen shows that the limit has been reached. This post works out where that limit lies, what moves it, and which risks come with moving it.
 
-The occasion is [a thread of December 23, 2026](https://x.com/bcherny/status/2135821781680509089) by Boris Cherny, who created Claude Code, with twelve habits from their daily work. The thread lists the habits. The model below is my way of explaining why they work together. Eleven of them save attention or let agents work alone for longer. The twelfth spends attention to buy understanding, and it has a section of its own.
+The occasion is [a thread of December 23, 2026](https://x.com/bcherny/status/2135821781680509089) by Boris Cherny, who created Claude Code, with twelve habits from their daily work. The thread lists the habits, and the model below is my way of explaining why they work together. Eleven of them save attention or let agents work alone for longer. The twelfth spends attention to buy understanding, so it has a section of its own.
 
 ## Attention as a single server
 
@@ -38,11 +39,11 @@ Take an invented engineer whose agents work 30 minutes alone. Each change takes 
 
 Four more agents add nothing except waiting. At eight, an agent spends half of its 80-minute cycle in the queue.
 
-Robotics measured the same limit two decades ago. Olsen and Wood ([2004](https://doi.org/10.1145/985692.985722)) call it fan-out: the number of robots that one person can keep active. Their equation divides the time a robot stays active after a command by the time the person spends interacting with it. The second time could not be measured directly, so they worked it out from the average number of active robots. In the example that is 30 / 10 = 3 active agents. The limit of four also counts the agent being served.
+Robotics measured the same limit two decades ago. Olsen and Wood ([2004](https://doi.org/10.1145/985692.985722)) call it fan-out: the number of robots that one person can keep active. Their equation divides the time a robot stays active after a command by the time the person spends interacting with it. They could not measure the second time. So they computed a stand-in without a unit, "interaction effort", from the average number of active robots. In the example that is 30 / 10 = 3 active agents. The limit of four also counts the agent being served.
 
 The result depends on how much a robot can do alone. The robots were simulated. In the test with sparse obstacles, one that planned its own path around obstacles reached a fan-out of about 9. One that only drove straight toward its target reached about 2. The equation described many of the effects they saw, but it became unreliable at very low fan-out.
 
-Two of their observations carry over to coding agents. With several robots, giving the command was in their experience a minor part of the interaction time. They suppose that the rest goes into watching the robots, choosing the next one, getting back into its situation and solving its problem. Past the limit, more robots "may in some situations cause a decrease", namely if the extra ones still ask for attention.
+Two of their points carry over to coding agents. With several robots, giving the command was in their experience a minor part of the interaction time. They suppose that the rest goes into watching the robots, choosing the next one, getting back into its situation and solving its problem. They also expected, without measuring it, that robots past the limit can lower the result, if the extra ones still ask for attention.
 
 Operations research knows the subject as the [machine interference problem](https://ideas.repec.org/a/eee/ejores/v179y2007i2p469-482.html). One operator looks after several machines, and a stopped machine waits while the operator is at another.
 
@@ -81,6 +82,8 @@ Commands that cannot be undone belong behind a fixed rule or in a sandbox, where
 
 Suppose the invented engineer now needs no time for approvals and checks evidence in 2 minutes. With 2 minutes for the brief, attention falls from 10 minutes to 4. The limit rises from 4 agents to 8.5, and the ceiling from 6 changes an hour to 15. With eight agents, steady work gives 14.1 changes an hour and irregular work 11.9.
 
+Other teams attack the same minutes in other ways. StrongDM [removes human review](https://factory.strongdm.ai/) and judges changes with scenarios that are often stored outside the codebase, out of the agents' view. OpenAI's [Symphony](https://openai.com/index/open-source-codex-orchestration-symphony/) gives each open issue its own agent, so people review results instead of steering sessions. Its authors report that most people could comfortably manage three to five sessions before switching became painful. [Spec Kit](https://github.com/github/spec-kit) puts more into the brief, as a written specification and plan. Each approach moves attention or removes it, and each needs its own proof that the changes hold.
+
 ## Longer work alone
 
 The second group of habits lets agents run without the person, so that fewer things stop them before they are done. Boris [runs everything in the cloud](https://x.com/bcherny/status/2135821785723757018), so that a closed laptop stops nothing. [Scheduled routines](https://x.com/bcherny/status/2135821792099041602) start maintenance work without a person: deleting dead code, fixing flaky tests, keeping the docs up to date. A [target that can be measured](https://x.com/bcherny/status/2135821801209184764), such as a page load under 500 ms, lets the agent decide for itself whether to continue.
@@ -97,7 +100,7 @@ The end of an unattended run also says little. For scheduled tasks, the document
 
 So far every change was good. If some of them come back, each good change costs more visits. Divide the attention per change by the share that is good, and you have the attention per good change.
 
-This assumes that a repair takes the same attention and the same agent time as the first attempt, and that it can fail again. Take 4 minutes of attention and one change in four coming back. A good change costs 4 / 0.75, about 5.3 minutes. Eight steady agents then deliver 10.6 good changes an hour, down from 14.1. If 60% come back, a good change costs 10 minutes. That is as much as before the shorter check, if nothing came back then.
+This assumes that a repair takes the same attention and the same agent time as the first attempt, and that it can fail again. Take 4 minutes of attention and one change in four coming back. A good change costs 4 / 0.75, about 5.3 minutes. Eight steady agents then deliver 10.6 good changes an hour, down from 14.1. If 60% come back, a good change costs 10 minutes. That is as much as before both changes to your attention, if nothing came back then.
 
 Skipping the check therefore makes the attention look small on the day it is measured. The time returns later as an incident, a revert or a second repair. The Claude Code team counts [both sides](https://claude.dev/blog/solving-code-review-at-anthropic/): the time people spend reviewing, "and the time they spend fixing what bad code breaks". Its goal is at most one human in the loop for most pull requests, with no increase in reverts or incidents.
 
@@ -105,7 +108,9 @@ Agents can also keep each other busy. The same team describes one pull request t
 
 ## Evidence from companies
 
-Chen and Stratton ([2026](https://fion.ac/jellyfish.pdf)) followed 720,542 workers at 655 firms. After the firms adopted coding agents, pull requests opened per worker rose by 35.7%, and merged ones by 26.0%. Resolved Jira issues rose by 13.7%, an increase that just misses statistical significance. The time from submitting a change to merging it grew by 56.1%.
+Review time is the check part of attention, so company data on review tests the central term of the model.
+
+Chen and Stratton ([2026](https://fion.ac/jellyfish.pdf)) followed 720,542 workers at 655 firms. At firms that adopted coding agents, pull requests opened per worker rose by 35.7%, and merged ones by 26.0%. Resolved Jira issues rose by 13.7%, an increase that just misses statistical significance. The time from submitting a change to merging it grew by 56.1%.
 
 The authors name code review as the bottleneck. Active review took 58.5% longer, and each pull request drew 38.6% more comments. A review tool alone did not remove it: 79.1% of the firms had one, and most still kept a person in the loop.
 
@@ -121,7 +126,11 @@ I found no controlled study of how many agents one engineer should run. The publ
 
 One cost does not show up in these minutes. A person can approve good evidence for a change without knowing how the system now works. Addy Osmani [puts it this way](https://addyosmani.com/blog/cognitive-parallel-agents/): "What scales is your throughput of supervision, not your throughput of understanding." The debt shows when an incident needs somebody who can explain the design.
 
-The remaining habit in the thread addresses this. Boris asks for [interactive artifacts and videos](https://x.com/bcherny/status/2135821803000156538) that explain a new codebase or a complex system, asks follow-up questions, and often adds them to code reviews. This takes more attention and lowers the hourly count. I would spend it on the changes that alter a design, and leave it out for a dependency update.
+The remaining habit in the thread addresses this. Boris asks for [interactive artifacts and videos](https://x.com/bcherny/status/2135821803000156538) that explain a new codebase or a complex system, asks follow-up questions, and often adds them to code reviews.
+
+The [clip in that post](https://x.com/bcherny/status/2135821803000156538) shows how little such a video needs. In 17 seconds, one small schema passes through the nine steps of a program that turns schemas into TypeScript types. Each step has its name, its source file and a few words, and the change it makes is visible in the example. A bar along the bottom shows all nine steps and the current one. A viewer sees the whole system before opening a file.
+
+Watching or making such a clip takes more attention and lowers the hourly count. I would spend it on the changes that alter a design, and leave it out for a dependency update.
 
 The model also leaves out fatigue. Osmani repeats an observation of Simon Willison: with four agents in parallel, one is worn out by 11 a.m. A limit computed from minutes says how many agents fit into an hour. How many such hours a day holds is a separate limit, and it can be the lower one.
 
@@ -134,7 +143,7 @@ Four numbers from one ordinary day are enough:
 3. **Changes that came back.** Count how many of the ten needed another visit after they were called done.
 4. **Where the minutes went.** Mark each one as brief, approval, answer, check or switching.
 
-Add the two averages and divide by the first. That is your limit. Compare it with the number of agents you run. Below it, another agent helps. Near it, one or two more still add some output, at the price of longer waits. Above it, look at the largest part of the attention and change that one first.
+Add the two averages and divide the sum by the average attention, which gives your limit. Compare it with the number of agents you run. Below the limit another agent helps, and near it one or two more still add some output at the price of longer waits. Above it, another agent adds little and mostly waits. Change the largest part of your attention first.
 
 Without such numbers, I would begin with the check that the agent runs on its own work. It can lower both the time for review and the rework.
 

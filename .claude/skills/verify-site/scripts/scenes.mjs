@@ -76,6 +76,7 @@ const tab = (page) => {
       await pull("server6", 0, 0); let s = await state(); check("spread: G holds nothing in fixed groups", s.words.includes("Helpersnone"), s.words);
       await page.click(".is-checked .scene__try button:nth-child(2)", { label: "balanced table" }); await settled(); s = await state(); check("spread: in the table six help G", s.words.includes("Helpers6") && s.words.includes("1.17×"), s.words);
     } },
+    { post: "deepseek-3fs", scene: "request", steps: 7, has: [["Foundnot yet", "Loaded0 MiB"], ["Found781 blocks", "Loaded0 MiB"], ["busy", "prefill"], ["3FS300 servers", "Loaded0 MiB"], ["Loaded336 MiB"], ["Loaded336 MiB"], ["decode", "Loaded336 MiB"]], async own() {} },
     { post: "tepd-disaggregation", steps: 4, has: [["496", "2,496", "one machine"], ["Text behindwaits"], ["Text behindpasses", "language model"], ["1,984", "3,984", "Text behindpasses"]], async own() {
       await slide(3); let s = await state(); check("stages: three pages take 1,488 places", s.words.includes("1,488") && s.words.includes("3,488"), s.words);
       await page.click(".is-checked [data-own='1']", { label: "own encoder" }); await settled(); s = await state(); check("stages: an encoder of its own lets the text pass", s.words.includes("Text behindpasses"), s.words);
@@ -87,9 +88,9 @@ const tab = (page) => {
     { post: "tepd-disaggregation", scene: "breakeven", steps: 4, has: [["4,896", "4,095", "−16%"], ["6,773", "6,776", "Change0%"], ["7,565", "8,287", "+10%"], ["7,823", "8,342", "+7%"]], async own() {
       await slide(2); const s = await state(); check("breakeven: the slider moves the load", s.words.includes("+10%") && s.on[0] === 2, s.words);
     } },
-    { post: "one-engineer-many-agents", scene: "irregular", steps: 4, has: [["Changes an hour6", "waits0 min", "idle0%"], ["4.76", "10.4 min", "21%"], ["2.82", "2.5 min", "53%"], ["5.95", "40.7 min", "1%"]], async own() {
+    { post: "one-engineer-many-agents", scene: "irregular", steps: 5, has: [["Changes an hour6", "waits0 min", "idle0%"], ["4.76", "10.4 min", "21%"], ["2.82", "2.5 min", "53%"], ["5.69", "23.3 min", "5%"], ["5.95", "40.7 min", "1%"]], async own() {
       await page.click(".is-checked [data-uneven='1']", { label: "irregular times" }); await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
-      const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min"), s.words);
+      const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min") && s.on[0] === 3, s.words);
     } },
     { post: "one-engineer-many-agents", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);

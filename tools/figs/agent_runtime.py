@@ -41,7 +41,7 @@ def overview(f):
               [("model", "Model", "writes a cell"), ("code", "Files, shell", ""), ("code", "Skills, MCP", ""), ("code", "Child agents", "rlm.spawn(...)"), ("key", "Session", "and harness state")]),
              ("Hermes Agent", ["One loop behind a", "personal service."],
               [("out", "Entry", "CLI, gateway, ACP"), ("code", "Prompt builder", ""), ("code", "Provider", "resolver"), ("code", "Tool registry", "terminal, web, MCP"), ("key", "SQLite, FTS5", "memory, skills")]),
-             ("OpenClaw 2.0", ["The Gateway owns", "every run."],
+             ("OpenClaw", ["The Gateway owns", "every run."],
               [("out", "Entry", "channels, CLI, nodes"), ("code", "Routing", "of sessions"), ("code", "Agent loop", ""), ("code", "Policy", "plugins, cron"), ("key", "Workspace", "Markdown, FTS5")])]
     f.title("Three agent runtimes, three control surfaces", "Three runtimes, three surfaces")
     f.key(KEY + [("clay", "control surface")])

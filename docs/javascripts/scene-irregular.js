@@ -6,7 +6,7 @@ import { steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
 const WORK = 30, MINE = 10, SLOT = 5, SEEN = 120, PACE = 4;  // minutes, and minutes in a second
-const STEPS = [[4, false], [4, true], [2, true], [8, true]];
+const STEPS = [[4, false], [4, true], [2, true], [6, true], [8, true]];
 const LEFT = -3.9, LONG = 8.6, BELT = 0.5, FRONT = 2.75;
 
 /* Changes in an hour and minutes of waiting for each. */
@@ -79,7 +79,7 @@ export async function mount(root) {
     pick.forEach((b) => b.setAttribute("aria-pressed", +b.dataset.agents === agents)); kind.forEach((b) => b.setAttribute("aria-pressed", !!+b.dataset.uneven === uneven));
     rate.textContent = c.rate.toFixed(2).replace(/\.?0+$/, ""); wait.textContent = `${c.wait.toFixed(1).replace(/\.0$/, "")} min`; wait.classList.toggle("is-hot", c.wait > 5); idle.textContent = `${Math.round(spare * 100)}%`; world.wake();
   };
-  const text = () => !uneven ? 0 : agents === 2 ? 2 : agents === 4 ? 1 : 3;
+  const text = () => !uneven ? 0 : STEPS.findIndex(([n, u]) => u && n === agents);
   const go = steps(root, (step) => { [agents, uneven] = STEPS[step]; clear(); words(); });
   const set = (n, u) => { agents = n; uneven = u; clear(); go(text(), true); words(); };
   for (const b of pick) b.onclick = () => set(+b.dataset.agents, uneven);

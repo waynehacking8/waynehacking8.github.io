@@ -1,6 +1,7 @@
 ---
 description: "A textbook walk through why long agent sessions push the KV cache from GPU memory onto SSD, built up from first principles, and what that changes in every layer of the serving stack: the API, the router, the engine, the KV store, the model, the data path and the hardware."
 date: "2026-12-15"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/agentic-kv/cover-vllm.png"
 hero: kv
@@ -12,26 +13,32 @@ tags:
 
 # Why agents put the KV cache on SSD, and what every layer must change
 
-AI agents now run long sessions. Each turn resends the whole conversation, a median of 142K tokens in one recorded set of Claude Code sessions. Between turns the agent waits minutes or hours for tools, builds and people. More than 96% of those prompt tokens are a prefix the server has already computed. If the server still holds that prefix's KV cache when the next turn arrives, it skips most of the prefill. If it has dropped the KV, it computes the whole prompt again. The problem is where to keep the KV of many paused sessions for hours, cheaply, and still load it back fast.
+A coding agent sends its whole conversation to the model on every turn. Between turns it waits minutes or hours for tools, builds and people. In one set of recorded Claude Code sessions, over 96% of prompt tokens had been processed before. The result of that work is the KV cache, the model's stored keys and values for every earlier token. A server that still holds it skips most of the prompt, and one that dropped it computes everything again.
 
-GPU memory runs out first. On an eight-GPU server, a dense 70B-class model in BF16 (a 16 bit format) has room for the KV of about ten such sessions. Host DRAM holds more, but its cost grows with every hour of KV it keeps. SSD is priced by the bytes written to it. At November 2026 list prices it becomes the cheaper medium once KV must live longer than about 24 minutes. In a recent test, an NVMe pool (flash drives on PCIe) served agent traffic as well as a DRAM pool of the same size. Moving the KV there changes every layer of the serving stack, from the API that sells cache lifetimes down to drive endurance.
+The trouble is that the cache is large, so GPU memory runs out after a handful of long sessions. The server's main memory (DRAM) holds more, but every extra hour of KV kept there costs more money. This post is about putting the cache on flash drives (SSDs) instead. An SSD is slower, but its space is cheap. What it costs is wear, because a drive survives only so many writes, however long the data then stays. In a recent test, a pool of SSDs with a small DRAM write buffer served agent traffic about as well as a DRAM pool of the same size.
 
-This post builds that answer from first principles. It explains what the KV cache holds and how agent traffic turns it into session state. It then shows why SSD wins on price and when its slower reads stay hidden. After that it walks through what each layer of the stack changes, and combines the formulas to size a pool. Two questions run through it: why an SSD pool lost nothing against DRAM, and whether every model needs its own offloading design. Exercises with answers close the post.
+## The ways out, and where SSD fits
 
-Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier) (AMD and Embedded LLM, 2026). vLLM is an open-source LLM serving engine. The post's authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, one prefill node and one decode node. The KV pool was UMBP (Unified Memory and Bandwidth Pool), from AMD's MoRI (Modular RDMA Interface) library. You need to know what a transformer layer is. The post defines every other term on first use and links setup guides and benchmark tables without repeating them.
+The shortage has several answers. A model can keep less KV per token. A server can keep the KV in its own memory or drives, if the router sends each session back. Many servers can also share one pool, as [Mooncake](https://arxiv.org/abs/2407.00079) and [LMCache](https://github.com/LMCache/LMCache) do. A server can also drop the KV and compute it again. NVIDIA now offers a [flash tier built for KV](https://developer.nvidia.com/blog/introducing-nvidia-bluefield-4-powered-inference-context-memory-storage-platform-for-the-next-frontier-of-ai/) as well.
+
+This post follows the SSD pool, mainly through vLLM's measurements, because moving KV there changes every layer of the serving stack. Those changes reach from the API that sells cache lifetimes down to drive wear. Two questions run through the post. They are why an SSD pool on a busy engine lost almost nothing against DRAM, and whether every model needs its own offloading design.
+
+Unless a sentence says otherwise, a measurement comes from the vLLM post [Skip the DRAM Tier](https://vllm.ai/blog/2026-11-23-skip-the-dram-tier) (AMD and Embedded LLM, 2026). vLLM is an open-source LLM serving engine. The post's authors served Kimi-K3 and DeepSeek models on 16 AMD MI355X GPUs, in one prefill node and one decode node. Their KV pool was UMBP (Unified Memory and Bandwidth Pool), from AMD's MoRI (Modular RDMA Interface) library. You need to know what a transformer layer is, and every other term is explained on first use.
 
 KB, GB and TB are powers of 1000. KiB and GiB are powers of 1024.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/fig_stack.svg" alt="Seven layers of the serving stack, top down, each with its question, the link of the chain it moves, and the techniques it adds once agent KV lives on SSD: application and API (stable prefixes, priced retention, retention hints), routing (session affinity, shared KV pool), inference engine (asynchronous load, layer-wise load, state checkpoints, bounded replay), KV store (write buffer, log segments, touch, write admission), model (compressed KV, fixed-size state, short windows, FP8 KV cache), data path (direct I/O, GPUDirect, RDMA transfer, admission by length) and hardware (host DRAM, local NVMe, flash tier)" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> The serving stack, top down, and what each layer adds once agent KV has to live for minutes to days. The last line under each layer names the link of the chain it moves. The post builds up to this picture.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
+  <figcaption><strong>Figure 1.</strong> The serving stack, top down, and what each layer adds once agent KV has to live for minutes to days. The last line under each layer names the link of the chain it moves. A turn enters at the top. The router and engine find its KV, and the store and data path bring it back.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 
 ## Background: the KV cache in one page
 
+This section covers what the engine and model layers of Figure 1 hold.
+
 ### What the cache holds
 
-In a decoder layer, each token produces a query, a key and a value vector. The layer compares a new token's query with the keys of every earlier token, and the result weights their values. A token attends only to tokens before it, so the keys and values of earlier tokens never change. The server computes them once and keeps them. That store is the KV cache.
+In a decoder layer, each token produces a query, a key and a value vector. The layer compares a new token's query with the keys of every earlier token, and the result weights their values. Because a token attends only to tokens before it, the keys and values of earlier tokens never change. The server therefore computes them once and keeps them, and that store is the KV cache.
 
 Grouped-query attention (GQA) lets several query heads share one key head and one value head. For a standard GQA layer stack, the cache per token is:
 
@@ -40,7 +47,7 @@ KV bytes per token = 2 × layers × key and value heads × head dimension × byt
 The 2 counts the key and the value.
 
 !!! example "Worked example 1: one agent prompt on a dense model"
-    Llama 3 70B has 80 layers and 8 KV heads of dimension 128 ([Llama Team 2024](https://arxiv.org/abs/2407.21783)). In BF16, a 16-bit floating point format, each value takes 2 bytes:
+    A dense model keeps KV for every token in every layer. Llama 3 70B is one, with 80 layers and 8 KV heads of dimension 128 ([Llama Team 2024](https://arxiv.org/abs/2407.21783)). In BF16, a 16-bit floating point format, each value takes 2 bytes:
 
     2 × 80 layers × 8 heads × 128 × 2 bytes = 327,680 bytes, which is 320 KiB per token.
 
@@ -60,9 +67,9 @@ In this post, KV bytes per token are summed over the layers that keep per-token 
 
 ### Prefill and decode
 
-A request runs in two phases. Prefill reads the whole prompt and computes the KV of every token in every layer. It processes the tokens in parallel, so compute limits it, and its cost grows with the prompt length. Decode then generates one token at a time. Each decode step reads the whole cache, so memory bandwidth limits it.
+A request runs in two phases. Prefill reads the whole prompt and computes the KV of every token in every layer. It works on many tokens in parallel, so compute limits it. Its cost grows with the prompt. Decode then generates one token at a time, and each step reads the whole cache, so memory bandwidth limits it.
 
-The time from sending a request to receiving its first token is the time to first token (TTFT). It is mostly the wait for a prefill slot plus prefill itself.
+What the user waits for is the time to first token (TTFT), which is mostly the wait for a prefill slot plus prefill itself.
 
 Large deployments often run the two phases on different GPUs. This is prefill and decode disaggregation (P/D). In the vLLM post, the prefill node sends each request's KV to the decode node over RDMA. Remote direct memory access (RDMA) lets a network card read and write another machine's memory without its CPU. In most tests the prefill node also hosts the KV pool. A cached prefix saves prefill work, so the cache belongs next to prefill.
 
@@ -83,7 +90,7 @@ A new request hashes its own blocks and walks the chain from the first block. Th
   <figcaption><strong>Figure 2.</strong> Prefix caching in an agent loop. Each block's name covers its own tokens and, through the parent hash, every token before it. The reply in turn 2 is drawn as computed, as when its KV stays on a separate decode node. A single engine can also cache the full blocks of its own reply.<span class="pb-cap-src">Drawn by Wayne from vLLM's prefix caching design doc. Schematic: each real block holds a fixed number of tokens.</span></figcaption>
 </figure>
 
-The **hit rate** is the share of prompt tokens whose KV came from a cache. In the vLLM post it counts hits in GPU memory and hits in the pool together. Prefill work is proportional to the rest, the miss rate.
+The **hit rate** is the share of prompt tokens whose KV came from a cache. The vLLM post counts GPU memory and the pool together. Prefill work is proportional to the rest, which is the miss rate.
 
 ### Where else KV can live
 
@@ -99,14 +106,14 @@ This post uses three words for this, and keeps them apart:
 
 ### Every turn resends the conversation
 
-An agent works on one task in a **session**. Each call to the model inside it is a **turn**. Each turn sends the whole history again: the system prompt, the tool definitions, every earlier message and tool result, and then the newest part.
+This part starts at the top layer of Figure 1, the application and its API. An agent works on one task in a **session**, and each call to the model inside it is a **turn**. Every turn sends the whole history again (system prompt, tool definitions, earlier messages and tool results) before the newest part.
 
 The vLLM post replayed two recorded agent workloads on their recorded timing:
 
 1. The **AgentX traces**: 393 Claude Code sessions that SemiAnalysis recorded for [AgentX](https://inferencex.semianalysis.com/infx/agentx), the agentic benchmark of its InferenceX suite. The median turn carries 142K input tokens.
 2. The **kvlab corpus**: about 3,200 sessions of WEKA's own agent traffic, recorded over 40 days and published with kvlab, WEKA's agent replay benchmark. Its prompts are longer, with a median of 165K tokens in the replayed requests.
 
-The vLLM post, citing AMD, reports that over 96% of the AgentX prompt tokens are a prefix that the server has already seen. So almost every token of an agent prompt is a possible hit, and the hit rate controls the cost of serving it.
+The vLLM post, citing AMD, reports that over 96% of the AgentX prompt tokens are a prefix that the server has already seen. Almost every token of an agent prompt is therefore a possible hit, so the hit rate controls the cost of serving it.
 
 **Throughput** in the vLLM post counts input and output tokens per second per GPU, as AgentX reports it. It averages over all 16 GPUs and counts cached prompt tokens too.
 
@@ -122,7 +129,7 @@ The vLLM post, citing AMD, reports that over 96% of the AgentX prompt tokens are
 
 The vLLM post measured the effect on throughput (Figure 3). The authors ran Kimi-K3 at 70 sessions 42 times, with pools in DRAM, on NVMe and in both, at different sizes and settings. Across those runs, the hit rate alone explained 96% of the variance in throughput, or 92% without the one run with a 0.9 TB pool. Each extra point of hit rate added about 1,280 tokens per second per GPU, about 10% near a 95% hit rate.
 
-Pools in DRAM, on NVMe and in both sit near the same line, so the medium explained little beyond the hit rate. The scatter around the line is still visible. Between 95.5% and 96%, runs spread from about 13,250 to 14,250 tokens per second, about 7.5%. The NVMe run with the default 4 GiB segment files sits furthest below the line, for a reason that the KV store section explains.
+Pools in DRAM, on NVMe and in both sit near the same line, so the medium explained little beyond the hit rate. Some scatter around the line remains. Between 95.5% and 96%, runs spread from about 13,250 to 14,250 tokens per second, about 7.5%. The NVMe run with the default 4 GiB segment files sits furthest below the line, for a reason that the KV store section explains.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/hit-rate.png" width="1344" height="1030" alt="Scatter of 42 Kimi-K3 runs at 70 sessions: throughput per GPU rises along one line with the KV cache hit rate, R squared 0.96, from 9,851 tokens per second at 92.56% to about 14,200 near 96%, whatever the pool medium" loading="lazy" decoding="async">
@@ -142,9 +149,9 @@ Worked example 2 says one point costs 25% more prefill. Figure 3 says one point 
 
 ### Retention: how long a block survives
 
-A hit needs the prefix to still be in a cache when the next turn arrives. Call the time a pool keeps a block after its last use the **retention**.
+A hit needs the prefix to still be in a cache when the next turn arrives. What matters is how long a pool keeps a block after its last use. This post calls that time the **retention**.
 
-Take a full pool that stores every new block and evicts the least recently used one. A block leaves when other blocks adding up to the pool's capacity have moved ahead of it since its last use. New blocks arrive at the **write rate**, and each one moves ahead. The write rate is the KV bytes the pool stores per hour. It is about the tokens computed per hour times the KV bytes per token, plus saved model state. So a block's retention is at most the pool's capacity divided by its write rate.
+Take a full pool that stores every new block and evicts the least recently used one. A block leaves once other blocks adding up to the pool's capacity have moved ahead of it since its last use. Every new block moves ahead, and new blocks arrive at the **write rate**, the KV bytes the pool stores per hour. That rate is about the tokens computed per hour times the KV bytes per token, plus saved model state. A block's retention is therefore at most the pool's capacity divided by its write rate.
 
 The formula rests on three assumptions:
 
@@ -154,7 +161,7 @@ The formula rests on three assumptions:
 
 Under these assumptions capacity divided by write rate is an upper bound. Hits on older blocks also move them ahead of a block and push it out sooner.
 
-For a FIFO pool, which evicts in write order, the formula is exact when retention counts from the write. For LRU it is close when the blocks that get hits are a small share of the pool's capacity. For Kimi-K3 at 96 sessions that share is about a tenth of a 1.8 TB pool (Worked example 6). So the formula overstates retention by at most about 10%. The vLLM post uses the same formula to size pools, and it is the most useful formula in this post.
+For a FIFO pool, which evicts in write order, the formula is exact when retention counts from the write. For LRU it is close when the blocks that get hits are a small share of the pool's capacity. For Kimi-K3 at 96 sessions that share is about a tenth of a 1.8 TB pool (Worked example 6). So by a rough estimate the formula overstates retention by about 10%. The estimate leaves out Kimi-K3's checkpoints. The vLLM post uses the same formula to size pools, and it is the most useful formula in this post.
 
 Figure 4, panel A, draws it as a conveyor.
 
@@ -170,7 +177,7 @@ Figure 4, panel A, draws it as a conveyor.
 
 ### Reuse gaps and the miss curve
 
-Whether half an hour is enough depends on the time between reuses. For each block that a later request reuses, measure the time since its last use. Call that time the **reuse gap**. A pool hits a block whose gap is at most the pool's retention and misses it otherwise (Figure 4, panel B). So the extra miss rate of the pool is the share of reused tokens whose gap is longer than the retention. It is the tail of the gap distribution.
+Whether half an hour is enough depends on how long a block waits before somebody needs it again, its **reuse gap**. A pool hits a block whose gap is at most the pool's retention and misses it otherwise (Figure 4, panel B). The pool's extra miss rate is therefore the share of reused tokens with a gap longer than the retention. That is the tail of the gap distribution.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/fig_reuse_gap.svg" alt="A. A full LRU pool drawn as a conveyor: new and reused KV enters at the newest end at the write rate, and a block that nobody uses again reaches the oldest end and is evicted after about the pool's capacity divided by the write rate. B. Three sessions on a 60 minute time line with a retention of 10 minutes: each turn is followed by a band of 10 minutes in which its KV is still in the pool; gaps of 8 minutes hit, gaps of 25 and 38 minutes miss" loading="lazy" decoding="async">
@@ -195,12 +202,14 @@ Figure 5 shows the miss curve for the AgentX traces. The vLLM authors replayed t
 
 ### Load shrinks retention, and misses feed on themselves
 
-That rule, capacity divided by write rate, has a consequence under load. More open sessions write more KV per hour into the same capacity, so retention falls exactly when the system is busiest. A tier that is large enough at light load can fall onto the steep part of the miss curve at peak.
+Because retention is capacity divided by write rate, it suffers under load. More open sessions write more KV per hour into the same capacity, so retention falls exactly when the system is busiest. A tier that is large enough at light load can fall onto the steep part of the miss curve at peak.
 
 Two effects make the fall steeper than a smooth slide along the miss curve.
 
 1. **The live set.** At any moment the open sessions have prefixes that they will reuse within minutes. Call those prefixes the live set. If the pool's capacity is smaller than the live set, LRU evicts prefixes that are about to be reused, and the hit rate collapses. Denning's working set describes the same condition for pages. Operating systems call the result thrashing. Above the live set, the second regime begins, and the miss curve decides.
-2. **Feedback loops.** The vLLM post explains its steepest fall this way: "each miss causes more misses: a recompute holds up the prefill node, the queue grows, sessions wait longer between turns, and their KV must survive longer in the pool." The queue stretches the reuse gaps, so the same retention covers less of them. A second loop runs through the write rate. Every miss is computed, and every computed block is written, so the tokens computed per hour are the arriving prompt tokens times the miss rate. The write rate is about those computed tokens times the KV bytes per token. Fewer hits mean more writes, and more writes mean shorter retention. At light load both loops settle. Near the edge they can run away, and the hit rate falls off a cliff.
+2. **Feedback loops.** The vLLM post explains its steepest fall this way: "each miss causes more misses: a recompute holds up the prefill node, the queue grows, sessions wait longer between turns, and their KV must survive longer in the pool." The queue stretches the reuse gaps, so the same retention covers less of them.
+
+    A second loop runs through the write rate. Every miss is computed, and every computed block is written, so the tokens computed per hour are the arriving prompt tokens times the miss rate. The write rate is about those computed tokens times the KV bytes per token. Fewer hits mean more writes, and more writes mean shorter retention. At light load both loops settle. Near the edge they can run away, and the hit rate falls off a cliff.
 
 !!! example "Worked example 6: does the live set fit?"
     1. A dense model in GPU memory. Assume one server with eight 80 GB GPUs, 640 GB in all. A model of Llama 3 70B's shape takes about 140 GB of weights in BF16. That leaves about 500 GB for KV, minus activations. At 46.5 GB per median agent turn (Worked example 1), about 10 sessions fit. A server that runs dozens of sessions sits in the first regime, whatever the miss curve says.
@@ -215,19 +224,21 @@ Figure 6 shows both regimes in the measurements. With GPU memory alone, Kimi-K3'
   <figcaption><strong>Figure 6.</strong> Smaller tiers collapse as sessions grow. A 4.6 TB NVMe pool holds up. Kimi-K3 on vLLM, kvlab corpus, one prefill node and one decode node.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier">AMD and Embedded LLM 2026</a>, Figure 5.</span></figcaption>
 </figure>
 
-Now put the steps together. Agent prompts are almost all prefix, so the hit rate sets the cost. The hit rate depends on retention through the miss curve, as long as the live set fits. Retention is capacity divided by write rate, and the write rate rises with the misses. The rest of the post is about two goals: make the pool's capacity large and cheap, and make the write rate small.
+Put together, the steps form one argument. Agent prompts are almost all prefix, so the hit rate sets the cost. As long as the live set fits, retention sets the hit rate through the miss curve. Retention in turn is capacity divided by write rate, which rises with the misses. The rest of the post is therefore about making the pool large and cheap, and making the write rate small.
 
 ## Why the KV ends up on SSD
 
 ### Two ways to pay for retention
 
-Turn the retention formula around. The capacity you need is the write rate times the retention you want. The price model of that capacity decides which medium wins.
+This choice sits in the bottom layer of Figure 1, the hardware.
 
-**DRAM is priced by the bytes it holds.** Its cost is the DRAM price per byte times that capacity. So it grows in a straight line with retention. Twice the retention costs twice the DRAM.
+Turned around, the retention formula says that the capacity you need is the write rate times the retention you want. Which medium wins then depends on how that capacity is priced.
 
-**SSD is priced by the bytes written to it.** Flash cells wear out with writes. So each drive has an endurance rating in drive writes per day (DWPD). The rating tells how many times a day you can overwrite the whole drive during its warranty period.
+**DRAM is priced by the bytes it holds.** Twice the retention therefore costs twice the DRAM.
 
-Two sizes now matter, and they can differ: the pool's capacity, and the drive capacity, which is the total of the drives under it. The drive writes a day are 24 hours of writes divided by the drive capacity. To stay within the rating, the drive capacity must be at least 24 hours of writes divided by the endurance rating. The pool's capacity, its write rate times its retention, cannot exceed the drive capacity.
+**SSD is priced by the bytes written to it**, because flash cells wear out with writes. Each drive therefore has an endurance rating in drive writes per day (DWPD). It says how often a day you can overwrite the whole drive during its warranty.
+
+Two sizes now matter, and they can differ: the pool's capacity and the drive capacity, which is the total of the drives under it. The drive writes a day are 24 hours of writes divided by the drive capacity. To stay within the rating, the drive capacity must be at least 24 hours of writes divided by the endurance rating. The pool's capacity, its write rate times its retention, cannot exceed the drive capacity.
 
 When the pool fills its drives, the drive writes a day are 24 divided by the retention in hours. A pool that keeps a day writes each drive once a day.
 
@@ -263,15 +274,15 @@ I think this reframing is the most useful idea in the vLLM post. It moves the qu
 
 ### Hiding SSD latency
 
-A cheaper medium helps only if its slower reads stay out of TTFT. Three facts explain why they mostly did in these tests.
+A cheaper medium helps only if its slower reads do not make the user wait longer. In these tests they mostly did not, for three reasons.
 
-First, compare with the right alternative. Without a large SSD pool, the KV that only such a pool can keep would be gone. So the fair comparison for an SSD hit is a recompute. MoRI's guide has a single-request test with a 128K-token prefix (Kimi-K2.6 under SGLang, another open-source engine, eight drives, six of them on a second node). The first token came 0.45 s after a DRAM hit, 0.84 s after an NVMe hit and 7.7 s after a recompute. An SSD hit costs about 0.4 s more than a DRAM hit, and saves about 7 s against a miss.
+First, compare with the right alternative. DRAM is too small to hold all that an SSD pool holds, so those extra blocks would otherwise be computed again. The fair comparison for an SSD hit is a recompute. MoRI's guide has a single-request test with a 128K-token prefix (Kimi-K2.6 under SGLang, another open-source engine, eight drives, six of them on a second node). The first token came 0.45 s after a DRAM hit, 0.84 s after an NVMe hit and 7.7 s after a recompute. An SSD hit costs about 0.4 s more than a DRAM hit, and saves about 7 s against a miss.
 
-Second, a busy engine hides the load. vLLM's KV connector API lets a connector load KV asynchronously. The scheduler holds a request back until its KV arrives, and schedules other requests meanwhile. On a busy prefill node a request waits for a prefill slot anyway. A load hides when that wait is at least as long as the load. On DeepSeek-V4-Pro at 64 sessions, a load took 0.80 s from DRAM and 0.85 s from NVMe, a difference of 0.05 s. It finished about 2 s before the request's prefill started (Figure 8, panel A).
+Second, a busy engine hides the load. vLLM's KV connector API lets a connector load KV asynchronously, so the scheduler holds that request back and runs others meanwhile. A request on a busy prefill node waits for a prefill slot anyway. When that wait is longer than the load, the load adds no delay. On DeepSeek-V4-Pro at 64 sessions, a load took 0.80 s from DRAM and 0.85 s from NVMe, a difference of 0.05 s. The NVMe load finished about 2 s before the request's prefill started (Figure 8, panel A).
 
 The vLLM tests ran deep in this regime. On the AgentX traces at 70 sessions, the median TTFT was about 5 s and the 90th percentile (p90) was 16 to 23 s. At 96 sessions the median was about 24 s.
 
-Third, pools of the same size with the same eviction rules keep the same KV, so they hit the same blocks. The vLLM post compared Kimi-K3 on the AgentX traces six times: three loads on two sets of machines. The hit rates of the DRAM and NVMe pools differed by at most 0.08% of prompt tokens, and throughput stayed within 1%.
+Third, pools of the same size with the same eviction rules keep the same KV, so they hit the same blocks. An SSD pool comes close to DRAM's eviction rules only after its file size is tuned (see the KV store section). The vLLM post compared Kimi-K3 on the AgentX traces six times: three session counts, each on two sets of machines. The hit rates of the DRAM and NVMe pools differed by at most 0.08% of prompt tokens, and throughput stayed within 1%.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/fig_timeline.svg" alt="Two timelines from two setups. A, busy engine, DeepSeek-V4-Pro on vLLM at 64 sessions: a DRAM load of 0.80 s and an NVMe load of 0.85 s both finish inside the wait for a prefill slot, so the first token comes at the same time. B, idle engine, Kimi-K2.6 on SGLang, one request with a 128K-token prefix: the first token comes 0.45 s after a DRAM hit, 0.84 s after an NVMe hit and 7.7 s after a recompute" loading="lazy" decoding="async">
@@ -291,7 +302,7 @@ The result has five limits.
 Several providers now say in public that they keep KV for longer than a few minutes, and some say where.
 
 - DeepSeek's API has cached prompt prefixes ["on a distributed disk array"](https://api-docs.deepseek.com/news/news0802) since August 2024. It [clears an unused cache](https://api-docs.deepseek.com/guides/kv_cache) "usually within a few hours to a few days". Its [DeepInfer](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md) serving stack keeps KV in the 3FS file system on roughly 100 PiB of SSD. The time to live is 3 days for agent traffic and 7 days for chat (Figure 9).
-- OpenAI's extended prompt caching keeps prefixes for up to 24 hours by ["offloading the key/value tensors to GPU-local storage when memory is full"](https://developers.openai.com/api/docs/changelog) ([November 13, 2025](https://openai.com/index/gpt-5-1-for-developers/)).
+- On models before GPT-5.6, OpenAI's extended prompt caching typically keeps prefixes for about 30 minutes and can keep them for up to 24 hours. It does so by ["offloading the key/value tensors to GPU-local storage when memory is full"](https://developers.openai.com/api/docs/changelog) ([November 13, 2025](https://openai.com/index/gpt-5-1-for-developers/)).
 - Google's Gemini 4 models can store evicted implicit cache prefixes ["in encrypted durable storage (SSD) for up to 12 hours"](https://aistudio.google.com/docs/changelog) (December 4, 2026).
 - NVIDIA's [CMX platform](https://developer.nvidia.com/blog/introducing-nvidia-bluefield-4-powered-inference-context-memory-storage-platform-for-the-next-frontier-of-ai/) adds "a new G3.5 layer, an Ethernet-attached flash tier optimized specifically for KV cache" (March 16, 2026). The hardware section places it in the hierarchy.
 
@@ -302,7 +313,7 @@ Several providers now say in public that they keep KV for longer than a few minu
 
 ## What every layer must change, top down
 
-When KV lives on storage for hours, no single component can keep it alone. The vLLM team draws agentic serving as three planes (Figure 10):
+Keeping KV on storage for hours takes more than one component, which is why the vLLM team draws agentic serving as three planes (Figure 10):
 
 1. a control plane that routes and schedules requests,
 2. an execution plane that generates tokens,
@@ -317,7 +328,7 @@ Figure 1 splits the same stack into seven layers. In its terms, the control plan
 
 ### Application and API: retention becomes a contract
 
-**The problem.** The best possible eviction policy removes the block whose next use lies furthest in the future ([Belady 1966](https://doi.org/10.1147/sj.52.0078)). No cache knows the future, so LRU guesses from the past. For agents the guess fails in a specific way. When a turn ends, a session that waits for a long tool call looks exactly like a session that is finished. A vLLM RFC states the problem: "vLLM cannot distinguish a temporarily idle but valuable agent context from a prefix that will never be used again" ([#52113](https://github.com/vllm-project/vllm/issues/52113)).
+**The problem.** The best possible eviction policy would remove the block whose next use lies furthest in the future ([Belady 1966](https://doi.org/10.1147/sj.52.0078)). Since no cache knows the future, LRU guesses from the past, and for agents the guess fails in a specific way. When a turn ends, a session that waits for a long tool call looks exactly like a session that is finished. A vLLM RFC states the problem: "vLLM cannot distinguish a temporarily idle but valuable agent context from a prefix that will never be used again" ([#52113](https://github.com/vllm-project/vllm/issues/52113)).
 
 **The mechanism.** The application knows which sessions will come back, and it controls whether their prefixes stay valid. Three mechanisms follow.
 
@@ -325,18 +336,20 @@ The first is a stable prefix. Retention helps only if the next prompt matches th
 
 An agent that puts a timestamp at the top of its system prompt starts each turn with a cold prefix. Reordering its tools or compacting its history does the same.
 
-The second is priced retention. API providers now sell cache lifetimes.
+The second is priced retention. Some API providers now sell cache lifetimes.
 
 | Provider | Default lifetime | Longer option | Price of a cache write |
 |---|---|---|---|
 | [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) | 5 minutes | 1 hour | 1.25 times base input for 5 minutes, 2 times for 1 hour |
 | [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching), GPT-5.6 and later | 30 minutes | 12 hours (Responses API) | 1.25 times for 30 minutes, 2.5 times for 12 hours |
-| [Google](https://aistudio.google.com/docs/caching), Gemini 4 | 5 minute minimum from January 12, 2027 | evicted prefixes kept on SSD for up to 12 hours | 1.25 times from January 12, 2027 |
+| [Google](https://aistudio.google.com/docs/caching), Gemini 4 | 5 minute minimum from January 12, 2027 | evicted prefixes may stay on SSD for up to 12 hours, at no storage fee | 1.25 times from January 12, 2027 |
 | [DeepSeek](https://api-docs.deepseek.com/guides/kv_cache) | best effort | cleared within hours to days | no separate write price |
 
-A longer lifetime costs more per write. That matches a cache held in memory, where each extra hour holds capacity. The SSD arithmetic above suggests that extra hours can be nearly free once a pool sits on flash. I read the price gap two ways. Short lifetimes may be served from tiers priced like memory. And a paid lifetime is a promise, while a pool offers only best effort. The providers do not publish their tiers, so this is my reading.
+At Anthropic and OpenAI a longer lifetime costs more per write. That matches a cache held in memory, where each extra hour occupies capacity. On flash, by the arithmetic above, extra hours can be nearly free. Google's free SSD copies fit that. I read the price gap at the other two in two ways, although they do not publish their tiers. Short lifetimes may be served from tiers priced like memory, and a paid lifetime is a promise while a pool offers only best effort.
 
-The third is a retention hint inside the server. vLLM v0.35.0 (December 8, 2026) added best-effort retention leases to its CPU offload tier ([#70151](https://github.com/vllm-project/vllm/pull/70151)). An orchestrator can send a `cpu.retain` hint for the KV that a request used. The lease lasts 300 seconds by default and 3,600 seconds at most, and the orchestrator can release or invalidate it later. The design RFC treats hints as recommendations, because they "come from a remote orchestrator and are not capacity-aware". Retained chunks stay evictable. So a hint can lower the hit rate under pressure, but it can never block new stores ([#69888](https://github.com/vllm-project/vllm/issues/69888)).
+The third is a retention hint inside the server. vLLM v0.35.0 (December 8, 2026) added best-effort retention leases to its CPU offload tier ([#70151](https://github.com/vllm-project/vllm/pull/70151)). An orchestrator can send a `cpu.retain` hint for the KV that a request used. The lease lasts 300 seconds by default and 3,600 seconds at most, and the orchestrator can release or invalidate it later.
+
+The design RFC treats hints as recommendations, because they "come from a remote orchestrator and are not capacity-aware". Retained chunks stay evictable. So a hint can lower the hit rate under pressure, but it can never block new stores ([#69888](https://github.com/vllm-project/vllm/issues/69888)).
 
 **The cost.** Retention that one tenant pays for is capacity that other KV cannot use. Leases that are too generous push out new KV, which is why vLLM keeps leased chunks evictable.
 
@@ -344,7 +357,7 @@ My view: these mechanisms move retention out of the cache's private policy and i
 
 ### Routing: send the turn to its KV, or make the KV reachable
 
-**The problem.** A hit happens only where the KV is. With many replicas, the next turn of a session can land on a replica that never saw the session.
+**The problem.** A hit happens only where the KV is. With many replicas, the next turn of a session can land on one that never saw it.
 
 **The mechanism.** There are two options, and they combine.
 
@@ -368,7 +381,7 @@ The vLLM post built layer-wise loading into vLLM for Kimi-K3. On an idle engine 
 
 A turn can resume only at a point where every layer type has its state. vLLM's [offloading guide](https://github.com/vllm-project/vllm/blob/main/docs/features/kv_offloading_usage.md) states the rule: "a hybrid prefix is reusable only up to a boundary where every group has a residency".
 
-The rule bites when a turn shares only part of an earlier prompt. An agent that only appends shares the whole earlier prompt, and a checkpoint at its end is enough. Three patterns share only part:
+The rule bites when a turn shares only part of an earlier prompt. An agent that only appends shares all of it, so a checkpoint at its end is enough, but three patterns share less:
 
 1. compaction or truncation, which rewrites the history (Figure 2, last row),
 2. subagents and parallel sessions, which share a system prompt and some context with a parent and then diverge,
@@ -389,7 +402,7 @@ Figure 11 applies the rule to such a turn.
 
     Denser checkpoints raise the hit rate and the write rate at the same time. The test in item 1 shows only the gain. The vLLM post does not report how much the denser checkpoints raised the write rate. At 8 sessions on a DRAM pool, retention did not bind. On an NVMe pool under load, the spacing is a trade between hit rate and retention, and the cost side is still unmeasured.
 
-Sliding window layers allow a cheaper method. DeepSeek-V4.1-Flash's window is only 128 tokens, so DeepInfer's bounded replay keeps no window checkpoints. On a hit it recomputes the last 128 tokens and limits their attention to the replayed span. A query sees only keys from its own token and at most 127 tokens before it, never from before the replay's start. DeepSeek says this "yields an approximate SWA KV cache". In exchange, "The cost of recomputation is thereby reduced to a constant, independent of context length and layer count" ([DeepInfer Q&amp;A](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)).
+Sliding window layers allow a cheaper method. DeepSeek-V4.1-Flash's window is only 128 tokens, so DeepInfer keeps the window state only in the server's main memory and never writes it to SSD. When that copy is missing, bounded replay recomputes the last 128 tokens of the hit and limits their attention to the replayed span. A query sees only keys from its own token and at most 127 tokens before it, never from before the replay's start. DeepSeek says this "yields an approximate SWA KV cache". In exchange, "The cost of recomputation is thereby reduced to a constant, independent of context length and layer count" ([DeepInfer Q&amp;A](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)).
 
 The method trades exactness for a fixed cost. In the vLLM post it gave 2.2 times the throughput of a window checkpoint every 2K tokens (DRAM pool, 288 sessions, kvlab corpus).
 
@@ -404,18 +417,18 @@ This answers the second of the two questions from the opening. All models share 
 
 ### KV store: old storage ideas on a new workload
 
-The pool reuses four ideas from storage systems, and it adds a fifth property that storage systems rarely have. Each idea solves a problem that appears once the pool sits on flash.
+Once the pool sits on flash it meets old storage problems, and five points follow. Four are old storage problems with old answers. The fifth, that KV can be recomputed, is something storage systems rarely have.
 
 **1. DRAM only buffers writes and stages reads.** In the NVMe pool of the vLLM post, new KV lands in a 64 GB DRAM write buffer. The buffer moves blocks on to the drives as it fills. For a hit on the drives, the pool reads the block into a 16 GiB staging buffer. It reads with direct I/O, which bypasses the operating system's page cache, the DRAM cache of recently read files (the data path section explains why). The engine loads the block from there (Figure 13).
 
-The pool keeps about 80 GB of DRAM, under 5% of the pool, against 1.8 TB for the DRAM pool it matched. The buffer absorbs bursts and serves the newest blocks. It does not try to hold the live set.
+All this takes about 80 GB of DRAM, against 1.8 TB for the DRAM pool it matched. That is enough to absorb bursts and serve the newest blocks, without trying to hold the live set.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agentic-kv/datapath.png" width="1344" height="844" alt="Two data paths on the prefill node: a DRAM pool where the vLLM prefill engine saves and loads KV from a 1.8 TB UMBP pool in host memory; and an NVMe pool where the engine saves KV to a 64 GB DRAM write buffer that writes 256 MiB segment files to 1.8 TB of NVMe, and drive hits are read with direct I/O into a 16 GiB staging buffer" loading="lazy" decoding="async">
   <figcaption><strong>Figure 13.</strong> Where the pool sits, with a DRAM pool and with an NVMe pool. In the NVMe pool, DRAM only buffers writes and stages reads.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier">AMD and Embedded LLM 2026</a>, Figure 2.</span></figcaption>
 </figure>
 
-**2. Writes become a log.** UMBP only appends. It writes each block at the end of a segment file, and evicting a block frees no space by itself. Space comes back only when UMBP deletes a whole file.
+**2. Writes become a log.** UMBP only appends each block to the end of a segment file, so evicting a block frees no space by itself. Space comes back only when UMBP deletes a whole file.
 
 The log-structured file system uses the same design ([Rosenblum and Ousterhout 1992](https://doi.org/10.1145/146941.146943)), and it brings the same cleaning problem. Before the cleaner deletes a file, it must deal with the live data in it. A file system copies live data forward. UMBP can evict it instead, because KV can be recomputed (idea 5). UMBP picks the files with the fewest live blocks and the least recent use. The file is still the unit, so its size decides how much useful KV leaves with the stale KV (Figure 14).
 
@@ -428,13 +441,15 @@ With the default 4 GiB files, each freed file threw away KV that sessions still 
 
 In sizing terms, segment cleaning lowers the pool's effective capacity, because it evicts live KV early. Smaller segments give some of that capacity back.
 
-**3. Two cache levels must share what they see.** GPU memory and the pool form two cache levels. The pool holds copies of blocks that GPU memory also holds, so the arrangement is inclusive. GPU memory serves the hottest prefixes itself, and the pool never sees those reads. To the pool's LRU the hottest blocks look cold, so it evicts them first. When GPU memory later drops one of them, the pool's copy is already gone (Figure 15, top).
+**3. Two cache levels must share what they see.** GPU memory and the pool form two cache levels. The pool also holds copies of what GPU memory holds, an inclusive arrangement. GPU memory serves the hottest prefixes itself, so the pool never sees those reads. To the pool's LRU the hottest blocks therefore look cold, and it evicts them first. When GPU memory later drops one of them, the pool's copy is already gone (Figure 15, top).
 
-The damage is larger than one block. Without the GPU's reads, the pool sees each block only when it is written, so its LRU acts like FIFO in write order. For a long session the oldest writes are the start of its prompt: the system prompt, the tools, the first turns. Those blocks are the head of the session's hash chain. The lookup stops at the first missing hash. So when the pool evicts the head, every later block of the session becomes unreachable, even though it is still on the drives. I think this explains why touch, below, cut the tail latency so much.
+The damage is larger than one block. For a block that GPU memory keeps serving, the pool sees only the write. Such blocks therefore age in write order, as in a FIFO.
 
-Storage researchers met the same problem between client caches and disk array caches. Che, Tung and Wang modelled two LRU caches in a row as "a tandem of low-pass filters" ([Che et al. 2002](https://doi.org/10.1109/JSAC.2002.801752)). The lower cache sees only what the upper one misses. Wong and Wilkes showed that an inclusive pair acts only as large as the larger of the two caches. They proposed exclusive caching, where a block lives at one level only. When the client evicts a block, a DEMOTE operation passes it down to the array ([Wong and Wilkes 2002](https://www.usenix.org/legacy/publications/library/proceedings/usenix02/wong.html)).
+For a long session the oldest writes are the start of its prompt: the system prompt, the tools, the first turns. Those blocks are the head of the session's hash chain. The lookup stops at the first missing hash. So when the pool evicts the head, every later block of the session becomes unreachable, even though it is still on the drives. I think this explains why touch, below, cut the tail latency so much.
 
-UMBP keeps the inclusive copies and removes the blind spot with touch. vLLM's connector reports each GPU prefix hit to the pool, and the pool marks those blocks as recently used (Figure 15, bottom). On Kimi-K3 at 70 sessions, touch cut the 99th percentile TTFT (p99) from 70 to 77 s down to 35 to 43 s. It also added 2.1% and 3.9% to throughput in two tests.
+Storage researchers met the same problem between client caches and disk array caches. Web caches have it too: Che, Tung and Wang modelled two levels of them as "a tandem of low-pass filters" ([Che et al. 2002](https://doi.org/10.1109/JSAC.2002.801752)). The lower cache sees only what the upper one misses. Wong and Wilkes showed that an inclusive pair acts only as large as the larger of the two caches. They proposed exclusive caching, where a block lives at one level only. When the client evicts a block, a DEMOTE operation passes it down to the array ([Wong and Wilkes 2002](https://www.usenix.org/legacy/publications/library/proceedings/usenix02/wong.html)).
+
+UMBP keeps the inclusive copies and removes the blind spot with touch. vLLM's connector reports each GPU prefix hit to the pool, and the pool marks those blocks as recently used (Figure 15, bottom). On Kimi-K3 at 70 sessions, touch cut the 99th percentile TTFT (p99) from 70 to 77 s down to 35 to 43 s. It also added 2.1% and 3.9% to throughput in two tests, both on pools of DRAM plus NVMe. The connector side of touch is not in vLLM yet and sits in an open pull request.
 
 The vLLM post does not say why UMBP stays inclusive. Two reasons seem likely to me. The prefill engine writes every block it computes to the pool anyway, so the copy exists from the start. Demotion would add writes at the moment GPU memory is under pressure. And GPU memory is small next to the pool, so the copies cost little capacity.
 
@@ -443,11 +458,11 @@ The vLLM post does not say why UMBP stays inclusive. Two reasons seem likely to 
   <figcaption><strong>Figure 15.</strong> Two cache levels, one blind spot: the pool never sees the hits that GPU memory serves, unless the engine reports them.<span class="pb-cap-src">Drawn by Wayne from AMD and Embedded LLM 2026.</span></figcaption>
 </figure>
 
-**4. Writes need admission.** On SSD every write spends endurance, and the write rate sets both retention and wear. So the choice of what to store becomes a policy.
+**4. Writes need admission.** On SSD every write spends endurance, and the write rate sets both retention and wear, so what to store becomes a policy.
 
-Sometimes a later turn resumes from a KDA checkpoint and moves well past it. The connector can then mark that checkpoint as replaced. UMBP drops a replaced checkpoint when it leaves the DRAM buffer, and does not move it to NVMe.
+A later turn may resume from a saved KDA checkpoint and move well past it, so that a newer checkpoint takes its place. The connector can then mark the old one as replaced. UMBP drops a replaced checkpoint when it leaves the DRAM buffer, and does not move it to NVMe.
 
-This cut NVMe writes by 53% at 70 sessions, with 1.8 TB of DRAM in front of the drives. Writes fell from 2.26 to 1.05 TB an hour, and the hit rate stayed the same. TTFT p99 rose from 38 s to 62 s, and throughput fell 1.0%. The vLLM post does not explain the p99 rise, and these are single runs. Behind a small write buffer, fewer checkpoints get replaced before they reach NVMe, so the saving is smaller.
+At 70 sessions this cut NVMe writes by 53%. That run put a 1.8 TB DRAM tier in front of the drives in place of the 64 GB buffer. Writes fell from 2.26 to 1.05 TB an hour, and the hit rate stayed the same. TTFT p99 rose from 38 s to 62 s, and throughput fell 1.0%. The vLLM post does not explain the p99 rise, and these are single runs. Behind a small write buffer, fewer checkpoints get replaced before they reach NVMe, so the saving is smaller.
 
 vLLM's own offloading connector exposes admission and eviction as settings ([offloading guide](https://github.com/vllm-project/vllm/blob/main/docs/features/kv_offloading_usage.md)):
 
@@ -462,7 +477,7 @@ vLLM's own offloading connector exposes admission and eviction as settings ([off
 
 ### Model: bytes per token set the write rate
 
-**The problem.** The write rate is about the tokens computed per hour times the KV bytes per token. At the same traffic, the model's architecture sets how fast a pool fills and wears. Worked example 1 showed a dense model at 320 KiB per token.
+**The problem.** The write rate is about the tokens computed per hour times the KV bytes per token. At the same traffic, the model's architecture therefore sets how fast a pool fills and wears. Worked example 1 showed a dense model at 320 KiB per token.
 
 **The mechanism.** Each architectural lever shrinks one term of the KV formula, or removes per-token KV from some layers:
 
@@ -487,7 +502,7 @@ The vLLM post states the consequence: "A dense model without MLA stores many tim
 
 ### Data path: when loading beats recomputing
 
-**The problem.** A load is worth it only if it is faster than a recompute. A load takes about a fixed cost plus the prefix's KV bytes divided by the load bandwidth. The fixed cost covers a lookup and a transfer setup. The load bandwidth is that of the path that loads KV. A recompute takes about the prefix length divided by the prefill speed, in tokens per second.
+**The problem.** A load is worth it only if it is faster than a recompute. A load takes a fixed cost (a lookup and a transfer setup) plus the prefix's KV bytes divided by the bandwidth of the load path. A recompute takes about the prefix length divided by the prefill speed, in tokens per second.
 
 Both times grow with the prefix length, so the slopes decide. Loading wins for long prefixes only if the load bandwidth exceeds the KV bytes per token times the prefill speed.
 
@@ -525,7 +540,7 @@ The py-kvcache study of vLLM with NVMe found the losing case on one setup: "on a
 
 ### Hardware: endurance becomes the budget
 
-At the bottom of the stack, the price model of the medium sets the design. For DRAM the budget is capacity. For SSD the budget is endurance. The vLLM test pool sat on two 3.84 TB drives rated for one write a day. At 96 sessions the drives took about 11 drive writes a day (84 / 7.68), "enough to use up its rated life in about five and a half months." The 1.8 TB pool did not fill its 7.68 TB of drives, so the wear follows the write rate divided by the drive capacity.
+At the bottom of the stack, the price model of the medium sets the design, because DRAM is budgeted by capacity and SSD by endurance. The vLLM test pool sat on two 3.84 TB drives rated for one write a day. At 96 sessions the drives took about 11 drive writes a day (84 / 7.68), "enough to use up its rated life in about five and a half months." The 1.8 TB pool did not fill its 7.68 TB of drives, so the wear follows the write rate divided by the drive capacity.
 
 The remedies are more drives or fewer writes. That is why write admission and smaller KV per token matter as much as raw capacity. The authors plan to spread the writes over more SSDs with a distributed version of the pool.
 
@@ -560,9 +575,7 @@ The vLLM post ends with a method to size a pool. Here is the method applied to t
 
 ### The chain, as a loop
 
-The whole stack serves one chain of dependencies:
-
-Throughput rises with the hit rate. The hit rate follows the miss curve at the pool's retention. Retention is the pool's capacity divided by its write rate. The write rate is about the tokens computed per hour times the KV bytes per token. The tokens computed per hour are the arriving prompt tokens times the miss rate.
+The whole stack serves one chain of dependencies. Throughput rises with the hit rate, which follows the miss curve at the pool's retention. Retention is the pool's capacity divided by its write rate. The write rate is about the tokens computed per hour times the KV bytes per token. Those tokens are the arriving prompt tokens times the miss rate.
 
 The last link closes the chain into a loop (Figure 17). Each layer controls one link:
 
@@ -581,7 +594,7 @@ The last link closes the chain into a loop (Figure 17). Each layer controls one 
 
 ### The two questions, answered
 
-1. **Why nothing got worse on SSD.** Pools of the same size and policy keep the same blocks, so they hit the same tokens. The hit rate decides throughput. The extra read time hid in the queue of a busy engine. And GPU memory served most hits, so the pool's reads were a small share of the work. The answer holds for busy engines, small-KV models and pools that serve a minority of hits. Outside those conditions it is still open.
+1. **Why almost nothing got worse on SSD.** With the 64 GB write buffer, the NVMe pool stayed close to DRAM. Without it, one run at 96 sessions lost 6.7%. Pools of the same size and policy keep the same blocks, so they hit the same tokens. The hit rate decides throughput. The extra read time hid in the queue of a busy engine. And GPU memory served most hits, so the pool's reads were a small share of the work. The answer holds for busy engines, small-KV models and pools that serve a minority of hits. Outside those conditions it is still open.
 2. **Whether every model needs its own offloading design.** The interface is shared, because every model goes through the same connector. The model decides what the connector must store (KV, checkpoints, windows), where a turn can resume, and how many bytes each token costs.
 
 ### What is still open
@@ -592,7 +605,7 @@ The last link closes the chain into a loop (Figure 17). Each layer controls one 
 4. Wear. A small pool on 1 DWPD drives at 96 sessions uses up its rated life in about five and a half months.
 5. Hybrid models make checkpoints both a cost and a correctness risk.
 6. Benchmarks. SemiAnalysis's AgentX benchmark caps the idle time of each stream at 5 minutes and lists SSD offloading as ["a fast follow"](https://newsletter.semianalysis.com/p/agentx-inferencexv3-does-cuda-moat). The vLLM post replayed the same traces on their recorded timing, but each run measures one hour after 37 to 46 minutes of warmup. Gaps of several hours appear only in the miss curve model.
-7. Defaults. The [vLLM recipes](https://github.com/vllm-project/recipes/blob/main/SCHEMA.md) site offers the simple CPU offload on every model. The tiered options, including MoRI UMBP, render "only on recipes that list it as `verified`", which means an end-to-end run with that option on that model.
+7. Defaults. The [vLLM recipes](https://github.com/vllm-project/recipes/blob/main/SCHEMA.md) site offers the simple CPU offload on every model it covers, except omni models and those marked `unsupported`. The tiered options, including MoRI UMBP, render "only on recipes that list it as `verified`", which means an end-to-end run with that option on that model.
 
 ## Exercises
 
@@ -609,7 +622,7 @@ The last link closes the chain into a loop (Figure 17). Each layer controls one 
     3. (0.05 + 0.04) / (0.05 + 0.03) ≈ 1.125, about 12.5% more throughput.
     4. The drive capacity must be at least 24 h × 1 TB per hour / 3 = 8 TB. Filled, the pool keeps 8 TB / 1 TB per hour = 8 hours. That is the threshold of 24 hours divided by the rating.
     5. 65,536 bytes per token × 20,000 tokens per second ≈ 1.3 GB/s.
-    6. The pool sees a block only when it is written, so it evicts the oldest writes first. Those are the head of each long session's hash chain. The lookup stops at the first missing hash, so every later block of the session becomes unreachable.
+    6. While GPU memory serves a block, the pool sees only its write, so it evicts the oldest writes first. Those are the head of each long session's hash chain. The lookup stops at the first missing hash, so every later block of the session becomes unreachable.
 
 ## Citation
 

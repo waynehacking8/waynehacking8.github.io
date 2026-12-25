@@ -5,6 +5,16 @@ peak_from: northeast
 
 # Blog
 
+Most posts follow one request on its way down. An engineer gives an agent a task, the agent calls a model, and servers run that model on GPUs.
+
+1. **The engineer.** [Running many agents](one-engineer-many-agents.md), [software factories](poteto-software-factory.md), [the engineer at the customer](forward-deployed-engineering.md).
+2. **The harness**, the program around the model. [Three agent runtimes](agent-harness-boundaries.md), [seven layers of rules](poteto-seven-layers.md), [a frame for design questions](agent-harness-design-frame.md).
+3. **Serving**, which answers the model calls. Cache: [agents and SSDs](agentic-kv-cache-on-ssd.md), [3FS](deepseek-3fs.md), [MFlashKV](mflashkv-ssd-sparse-kv.md). Engines: [which ones people talk about](inference-engines-talked-about.md), [what they teach](inference-engine-lessons.md), [TensorRT-LLM and vLLM](notes-trtllm-triton-serving.md). Images: [TEPD](tepd-disaggregation.md).
+4. **The model.** [Kimi K3](kimi-k3-architecture.md), [Inkling](inkling-975b-architecture.md).
+5. **The GPU.** [CUDA](pp-intro.md), [matrix multiplication](notes-cuda-tensor-core-gemm.md), [NVLink](nccl-nvlink-bandwidth.md), [a kernel bug in vLLM](vllm-b12x-fc2-input-scale.md).
+
+Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated learning](notes-federated-learning-dp.md), [meta-RL](meta-rl.md), [penetration tests](pentest-intro.md).
+
 <div class="pb-filters" aria-label="Filter blog posts by tag">
 <button type="button" data-tag="Architecture">Architecture</button>
 <button type="button" data-tag="Agents">Agents</button>
@@ -32,7 +42,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">How DeepSeek 3FS Serves a Cached Prompt</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">Distributed</span></span>
-<span class="pb-post-excerpt">A shared cache is fast only while no single part is asked for more than its share. One prompt of 100,000 tokens, followed through DeepSeek's file system, shows how 3FS keeps to that and what it gives up.</span>
+<span class="pb-post-excerpt">DeepSeek keeps the KV cache of all its users for days on 300 storage servers. The whole path of a request, the other ways to build such a store, and one long prompt followed through 3FS.</span>
 <span class="pb-post-date">2026-12-25</span>
 </span>
 </a>
@@ -147,18 +157,18 @@ peak_from: northeast
 <a class="pb-post-card" href="kimi-k3-architecture/" data-tags="Architecture">
 <span class="pb-post-image"><img src="/assets/blog/kimi-k3-cover.webp" alt="Kimi K3 launch artwork" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Moonshot AI</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">Kimi K3 2.8T: KDA, AttnRes and a 16-of-896 MoE</span>
+<span class="pb-post-title">How Kimi K3 reads a million tokens</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-blue">Linear Attention</span><span class="pb-tag pb-tag-green">Agents</span></span>
-<span class="pb-post-excerpt">KDA, Attention Residuals and a 16-of-896 Stable LatentMoE, and the difference between the API being live and the weights still unreleased.</span>
+<span class="pb-post-excerpt">The whole 93-layer stack, what other labs do about long context, and why a memory of fixed size makes a cached prompt harder to reuse.</span>
 <span class="pb-post-date">2026-07-20</span>
 </span>
 </a>
 <a class="pb-post-card" href="notes-trtllm-triton-serving/" data-tags="Serving">
 <span class="pb-post-image"><img src="/assets/blog/trtllm-triton.webp" alt="NVIDIA TensorRT-LLM and Triton deployment architecture" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">TensorRT-LLM vs vLLM on 4×H100: The Concurrency Crossover</span>
+<span class="pb-post-title">TensorRT-LLM and vLLM on H100: Which One Is Faster, and When</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Serving</span><span class="pb-tag pb-tag-purple">NVIDIA stack</span></span>
-<span class="pb-post-excerpt">A matched benchmark: TensorRT-LLM leads at low and mid concurrency, vLLM leads at high concurrency.</span>
+<span class="pb-post-excerpt">Two engines given the same work on the same GPUs. TensorRT-LLM leads at light load with an 8-bit model, and vLLM leads nearly everywhere else.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>
@@ -183,9 +193,9 @@ peak_from: northeast
 <a class="pb-post-card" href="notes-federated-learning-dp/" data-tags="Privacy,ML,Security">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/federated-dp.webp" alt="Google Research figure on federated learning with differential privacy" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Google Research</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">FedAvg Under Non-IID Data: What DP-SGD and Secure Aggregation Protect</span>
+<span class="pb-post-title">Federated Learning: What Goes Wrong and What Each Repair Protects</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-red">Privacy</span><span class="pb-tag pb-tag-blue">FL</span></span>
-<span class="pb-post-excerpt">From client drift to privacy bounds: measured limits of FedAvg, FedProx, SCAFFOLD, DP-SGD and secure aggregation.</span>
+<span class="pb-post-excerpt">One loop between a server and many clients, the three things that go wrong in it, and what a small lab measured about each repair.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>
@@ -194,7 +204,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">From Naive GEMM to WMMA: Where Each CUDA Kernel Stalls</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">CUDA</span><span class="pb-tag pb-tag-blue">Kernels</span></span>
-<span class="pb-post-excerpt">Naive, shared-memory tiling and WMMA kernels compared, with cuBLAS on the same shape as the production baseline.</span>
+<span class="pb-post-excerpt">From naive GEMM to shared-memory tiling and WMMA: how data moves in each kernel, where it stalls, and how to compare it with cuBLAS.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>

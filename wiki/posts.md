@@ -43,12 +43,17 @@ What is only in Chinese in a note vanishes from its post; `--replace` lines in t
 
 1. Front matter like the other posts, with `hero: NAME` for its [opening picture](scenes.md).
 2. A nav line in `mkdocs.yml` and a card in `docs/blog/index.md`. The home page takes its three newest from there.
+   A link in the map above the cards too, in the layer the post belongs to: engineer, harness, serving, model, GPU, or beside.
    "Read next" at the end of a post outside a series comes from the cards too: the two that share most topics, newest first.
 3. A cover from the source, credited, never one of our diagrams, on paper (`tools/figs/paper.py`), as large as the card
    shows it. Our own drawings: [figures](figures.md).
 
 ## The text
 
+- Start with the whole: what the system is for, its parts, and what passes through them in order. Then who else solves the
+  same problem and by which idea, with links. Only then one part or one example in detail.
+- No symbol, abbreviation or equation of our own. A sum is said in words with its numbers. A symbol stays when the source or
+  the field uses it and the reader will meet it there. `style_check.py` lists every formula as a warning: judge each one.
 - English only. A cited Chinese name goes into `CJK_NAMES` of `tools/posts/post_copy.py` and `NAMES` of the
   `english-only` script. `check.sh english-only` reads `innerText`, so text in a closed box counts.
 - Sentences of about 25 words or fewer, active voice, no semicolons, no dashes, lists for sequences.
