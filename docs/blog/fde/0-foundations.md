@@ -1,6 +1,7 @@
 ---
-description: "Chapter 0 of the FDE textbook: what a model can do, who should own the control flow, and what constrains its actions on external systems. Ends with a lab on a tool-gated agent loop."
+description: "Chapter 0 of the FDE book: what a model can do, who should own the control flow, and what constrains its actions on external systems. Ends with a lab on a tool-gated agent loop."
 date: "2026-12-23"
+updated: "2026-12-25"
 language: "en"
 hero: errors
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -10,70 +11,31 @@ tags:
 ---
 # 0. Foundations
 
-A Forward Deployed Engineer (FDE) is an engineer stationed with the customer who turns model capability into a working system. Before starting any project step, an FDE must be able to judge three things:
+A forward deployed engineer (FDE) turns what a model can do into a working system for a customer. This chapter explains the machine that such systems are built from, and it assumes that you have called an LLM API before. Every later chapter rests on it, though it is not one of the five phases of the method.
 
-1. What the model itself can do.
-2. Who should decide the system's control flow.
-3. What mechanism constrains the model's operations on external systems.
+That machine is a loop, run by a program called the harness, which sends the conversation to a model. The model cannot act on its own, so it either answers or asks for a tool. The harness decides whether the tool may run and asks a person before a risky action. Then it runs the tool and sends the result back.
 
-This chapter assumes basic experience with LLM APIs. It produces shared terms and decision rules for later chapters, plus an agent loop with a permission gate.
+In [the running case](../forward-deployed-engineering.md#the-running-case), the tools reach the expense system through a server. That server speaks MCP (Model Context Protocol), a common protocol between model applications and tools. The case turns out to need less than a full loop, for reasons that section 3 gives. The loop is still worth knowing, because it shows where permissions, cost and failures come from.
 
-Three markers appear in the text:
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/fde/fig_foundations_loop.svg" alt="The model sends tool_use to the harness. The harness asks an approver about writes, passes allowed calls to an MCP server that reads or writes the expense system, and returns a tool_result to the model.">
+  <figcaption><strong>Figure 1.</strong> The agent loop. Follow the numbers: the model only makes a request (tool_use), and the harness decides whether it runs, asking a person (the approver) before a write.</figcaption>
+</figure>
 
-- **(my design)** marks an approach that this chapter proposes.
-- **(inference)** marks something I inferred from the material.
-- **(assumption)** marks a condition I added to the case.
+The sections take the loop apart:
 
-## 0. Where this chapter sits in the workflow
+- Section 2 covers the model.
+- Section 3 asks whether you need a loop at all.
+- Sections 4 and 6 cover the tools and the protocol that connects them.
+- Section 5 covers what goes into each request.
+- Section 7 covers the loop itself and when it stops.
+- Section 8 covers what the harness must refuse.
 
-This series follows a method published by Anthropic's FDE team. The method has five phases and 13 steps. This chapter belongs to none of those steps. It covers the technical foundation needed to carry them out. The [overview](../forward-deployed-engineering.md) introduces the series.
+The technical content draws on Anthropic's engineering articles and API documentation, the MCP specification, OWASP, Meta and research papers.
 
-| Level | What you can do afterwards | Sections |
-| --- | --- | --- |
-| Junior | Name five properties of a model, complete one tool use round trip, and tell a single call, a workflow and an agent apart | §1, §2, §4 |
-| Mid | Choose a control structure by rule, estimate an agent's cost and reliability, design tools and stop conditions | §3, §5 to §7 |
-| Senior | Design a permission model, analyze prompt injection paths, decide which operations a person must approve | §8 |
+## 1. [Junior] Terms
 
-??? info "Reading notes"
-    The backbone of the series is Abby Sticha's [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) (2026-12-07). It describes one vendor's practice for building agents, and it is not a standard.
-
-    The technical content of this chapter draws on Anthropic's engineering articles and API documentation, the MCP specification, OWASP, Meta and research papers.
-
-    The case shared across the series is the expense receipt audit in the OpenAI Cookbook, [Eval Driven System Design](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection). The original describes it as a hypothetical scenario.
-
-    API parameters, prices and protocol versions quoted here were read on 2026-12-23. Check them again before you use them.
-
-## 1. [Junior] The main framework
-
-### 1.1 What the method says about this chapter
-
-Step 01 of the method requires ruling out other solutions before scoping an agent:
-
-> Before scoping an agent, we ask whether another solution would handle the work better.
-
-The alternatives it lists are:
-
-- An existing Claude product.
-- A traditional ML model (suited to prediction).
-- An OR solver (suited to optimization).
-- Plain code (suited to fully deterministic processes).
-- A single API call (suited to one-pass classification or summarization).
-
-The original then asks you to judge each part of the process step by step:
-
-> So we judge the process step by step. Where deterministic rules are enough, we recommend writing code (Figure 3).
-
-Step 03 asks for the agent architecture: triggers, tools, decision points, escalation paths and the division of work among sub-agents. Step 04 decides the platform, including MCP servers, the agent runtime and supporting infrastructure. Step 05 asks for critical errors, human-in-the-loop checkpoints and entitlements. Entitlements set what the agent may read, what it may write and what stays human-only.
-
-| Item in the method | Section in this chapter | Additional source |
-| --- | --- | --- |
-| Step 01: rule out other solutions | §3 Control structures | Building effective agents |
-| Step 03: architecture and tools | §4 tool use, §5 context, §7 agent loop | Claude API documentation |
-| Step 04: MCP and runtime | §6 MCP, §8 sandbox | MCP specification, Agent SDK documentation |
-| Step 05: entitlements and human checkpoints | §8 permissions | OWASP, Meta |
-| Premise of every step | §2 model properties | Papers and engineering articles |
-
-### 1.2 Terms
+Before anyone scopes an agent, step 01 of the method asks whether something simpler would do the work ([chapter 1](1-prioritize.md) covers that). The method's design steps, 03 to 05, then fix the tools, the platform and what the agent may read or write. This chapter supplies the background for those choices.
 
 | Term | Definition | In this case |
 | --- | --- | --- |
@@ -87,17 +49,19 @@ Step 03 asks for the agent architecture: triggers, tools, decision points, escal
 
 ## 2. [Junior] Properties of the model
 
+This section covers the model, the part of the loop that asks for tools. Five of its properties shape everything around it.
+
 ### 2.1 Tokens and cost
 
-A model reads, writes and bills in tokens. Anthropic's [glossary](https://platform.claude.com/docs/en/about-claude/glossary) says that on earlier models one token is about 3.5 English characters. The tokenizer of Claude 4.7 and later produces about 30% more tokens for the same text. You therefore cannot convert a word count into a token count. To estimate cost, read the usage fields that the API returns.
+A model reads, writes and bills in tokens. Anthropic's [glossary](https://platform.claude.com/docs/en/about-claude/glossary) says that on earlier models one token is about 3.5 English characters. The tokenizer (the part that cuts text into tokens) of Claude 4.7 and later produces about 30% more tokens than the earlier one for the same text. You therefore cannot convert a word count into a token count. To estimate cost, read the usage fields that the API returns.
 
 ### 2.2 Output is not fixed
 
-The same input on the same model may produce different output. The glossary explains that results are not fully deterministic even with temperature set to 0.
+The same input on the same model may produce different output, and the glossary says this holds even with temperature set to 0.
 
-[An analysis by Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) sampled one prompt 1,000 times from Qwen3-235B at temperature 0. It got 80 different outputs. The article attributes this mainly to serving load changing the batch size, while some kernels compute results that vary with batch size.
+[An analysis by Thinking Machines](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) sampled one prompt 1,000 times from Qwen3-235B at temperature 0 and got 80 different outputs. The article attributes this mainly to serving load. The load changes how many requests the server processes together, and some of its math routines give slightly different results at different batch sizes.
 
-The API adds another limit. According to [model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), `temperature`, `top_p` and `top_k` are removed in API version `2026-10-21`, and sending them returns a 400 error. Earlier API versions also return an error for non-default values on Claude 4.7 and later models.
+Anthropic's API adds another limit. According to [model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), `temperature`, `top_p` and `top_k` are removed in API version `2026-10-21`, and sending them returns a 400 error. Earlier API versions also return an error for non-default values on Claude 4.7 and later models.
 
 The engineering conclusions are these:
 
@@ -113,32 +77,34 @@ The engineering conclusions are these:
 - For long documents, quote verbatim before answering.
 - Ask for sources.
 
-The page says these measures reduce hallucination and cannot eliminate it. Critical information still needs verification.
+The page says these measures only reduce hallucination, so critical information still needs verification.
 
 ### 2.4 Structured output and stop reasons
 
-When a program has to parse the model's answer, use structured outputs. `output_config.format` sets the JSON schema of the response, and `strict: true` validates tool names and inputs (see [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)). A schema guarantees fields and types. The field values can still be wrong (inference).
+When a program has to parse the model's answer, use structured outputs. `output_config.format` sets the JSON schema of the response, and `strict: true` validates tool names and inputs (see [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)). A schema guarantees fields and types, but the field values can still be wrong (inference).
 
-Check `stop_reason` before parsing. [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) lists values including `end_turn`, `max_tokens`, `tool_use`, `pause_turn`, `refusal` and `model_context_window_exceeded`. The documentation says output may not match the schema on `refusal`, `max_tokens` or `schema_enforcement_failed`.
+Check `stop_reason` before parsing. [Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) lists values including `end_turn`, `max_tokens`, `tool_use`, `pause_turn`, `refusal`, `schema_enforcement_failed` and `model_context_window_exceeded`. The documentation says output may not match the schema on `refusal`, `max_tokens` or `schema_enforcement_failed`.
 
 ### 2.5 Limits of context
 
-The context window holds the system prompt, all messages, tool results and tool definitions. It also holds the output generated this time (see [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)). Large capacity does not mean that every part gets used equally:
+The context window holds the system prompt, all messages, tool results, tool definitions and the output generated this time (see [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)). A large window does not mean that the model uses every part of it equally:
 
 1. [Lost in the Middle](https://arxiv.org/abs/2307.03172) (2023) measured clearly lower performance with relevant information in the middle of a long input, compared with the start or end.
 2. Chroma's [context rot report](https://research.trychroma.com/context-rot) (2025-07) tested 18 models. Performance grew less stable as the input grew longer.
 
 ### [Junior] Example: extracted numbers do not add up
 
-**Symptom.** The Cookbook uses o4-mini to extract a Walmart receipt. The four line item amounts are 28.28, 6.67, 12.70 and 0.77, a total of 48.42. The same extraction reports a subtotal of 50.77, tax of 4.19 and total of 54.96. The downstream audit model reports `math_error=False`, reasoning that subtotal plus tax equals total.
+**Symptom.** The Cookbook's first prototype uses o4-mini to extract a Walmart receipt. The four line item amounts are 28.28, 6.67, 12.70 and 0.77, a total of 48.42. The same extraction reports a subtotal of 50.77, tax of 4.19 and total of 54.96. The downstream audit model reports `math_error=False`, reasoning that subtotal plus tax equals total.
 
-**Cause.** The original article points out that the extraction has recognition errors. The prices sent to the audit model do not add up to the total, and the audit model did not notice. The audit prompt defines `MATH_ERROR` as line items that do not sum to the total. Even with tax added, the line items reach only 52.61. The model's reasoning verified only the subtotal plus tax step.
+**Cause.** The original article points out that the extraction has recognition errors, so the prices do not add up to the total. The audit prompt defines `MATH_ERROR` as exactly that case, and even with tax the line items reach only 52.61. The audit model missed it because its reasoning checked only that subtotal plus tax equals the total.
 
-**Action.** Summing and amount caps are deterministic rules, so code should check them. Section 1 of Lab 0 demonstrates this with these numbers. A failed check means the data is internally inconsistent. The cause may be the receipt itself or an extraction error. My design therefore flags it for human review and does not declare a violation.
+**Action.** Summing and amount caps are deterministic rules, so code should check them, as section 1 of Lab 0 does with these numbers. A failed check only says that the data disagrees with itself, because of the receipt or of the extraction. My design therefore sends it to human review instead of declaring a violation.
 
-The final decision in this case is still correct (the amount exceeds USD 50 and is not travel). An eval that looks only at the final decision therefore misses this defect. For component-level grading see [chapter 3](3-build-evaluate.md).
+The final decision is still correct, because the amount exceeds USD 50 and is not travel. An eval that looks only at the final decision therefore misses this defect. [Chapter 3](3-build-evaluate.md) shows how to score each step separately.
 
 ## 3. [Mid] Control structures: single call, workflow, agent
+
+Before building the loop, decide who picks the next step: your code or the model.
 
 ### 3.1 Definitions
 
@@ -151,7 +117,7 @@ The article also notes that the tooling ecosystem has changed a great deal since
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/fde/fig_foundations_modes.svg" alt="Three rows. A single call turns receipt text into a travel label. A workflow runs extract, check amounts, judge policy and audit flag in an order fixed in code. An agent loops between the model and tools until the model stops.">
-  <figcaption><strong>Figure 1.</strong> Three control structures. Compare who picks the next step in each row. The middle row is how I split the receipt case (my design). The original prototype is two LLM calls.</figcaption>
+  <figcaption><strong>Figure 2.</strong> Three control structures. Compare who picks the next step in each row. The middle row is how I split the receipt case (my design). The original prototype is two model calls, one to read the photo and one to decide.</figcaption>
 </figure>
 
 The article sums up these workflow patterns:
@@ -180,31 +146,33 @@ For agents, the original requires ground truth from the environment at each step
 
 ### 3.3 Compounding errors
 
-Suppose a task needs n steps and each succeeds independently with probability p. The overall success rate is \(p^n\) (my design, and independence is an assumption).
+Ten steps that each succeed 99% of the time all succeed about 90% of the time. The table multiplies the success rate once per step (my design). It assumes that steps fail independently.
 
-| p | n=1 | n=5 | n=10 | n=20 |
+| Success per step | 1 step | 5 steps | 10 steps | 20 steps |
 | --- | --- | --- | --- | --- |
 | 0.99 | 0.990 | 0.951 | 0.904 | 0.818 |
 | 0.95 | 0.950 | 0.774 | 0.599 | 0.358 |
 
-Steps in real systems are not independent. Ground truth returned by tools gives the model a chance to correct itself, so treat the table as an order of magnitude. Two conclusions follow:
+Steps in real systems are not independent, because what a tool returns gives the model a chance to correct itself. So treat the table as an order of magnitude. Two conclusions follow:
 
 1. Keep the number of steps as small as possible.
 2. Replace a step with code wherever code can do it.
 
-Reliability also needs a measure of success every time. [τ-bench](https://arxiv.org/abs/2406.12045) (2024) defines pass^k, which measures how consistently the same task succeeds across k repetitions. It reported that models of that time scored below 25% pass^8 in the retail domain.
+Reliability also needs a measure of success every time, which [chapter 3](3-build-evaluate.md) calls pass^k: the chance that all k repeats of the same task succeed.
 
 ### [Mid] Example: the control structure for the receipt audit
 
 **Symptom.** The customer wants to process 1 million receipts a year automatically (assumption: the customer proposes building it as an agent).
 
-**Cause.** The rules of the case are fixed at four: travel related, amount over USD 50, math error and handwritten X. The order of steps is known in advance.
+**Cause.** The case has [four fixed rules](../forward-deployed-engineering.md#what-happens-to-a-receipt), so the step order is known in advance.
 
-**Action.** Use a workflow. Image extraction and "is it travel" need interpretation, so an LLM handles them. Code handles summing and the amount cap. Reassess an agent only if later requirements change the path (assumption). One example is looking up an employee's travel request, comparing several systems and choosing the next lookup from the result.
+**Action.** Use a workflow. A model reads the image and judges travel, because both need interpretation, and code handles summing and the amount cap. Reassess an agent only if later requirements change the path (assumption). One example is looking up an employee's travel request, comparing several systems and choosing the next lookup from the result.
 
-The case's yearly cost is \(100{,}000 + 1{,}900{,}000 \cdot fp + 1{,}400{,}000 \cdot fn + 10^6 c\), where \(c\) is the inference cost per receipt. The control structure directly affects \(c\) (see §5.2).
+The control structure shows up in the [yearly cost of chapter 1](1-prioritize.md#61-cost-function) as the model fee. Across 1 million receipts, each extra tenth of a cent per receipt adds $1,000 a year (see §5.2).
 
 ## 4. [Junior] Tool use
+
+Tools are how the loop reaches the outside world.
 
 ### 4.1 The contract
 
@@ -230,7 +198,7 @@ According to [Handle tool calls](https://platform.claude.com/docs/en/agents-and-
 4. It adds a user message with one `tool_result` for each `tool_use`. A failed tool must also get a reply.
 5. Repeat until `stop_reason` is some other value.
 
-On failure, return `is_error: true`. The error message should say what went wrong and what to do next, for example "Rate limit exceeded. Retry after 60 seconds.". The model may call again because of it, and the documentation requires the loop to limit retries.
+On failure, return `is_error: true`. The error message should say what went wrong and what to do next, for example "Rate limit exceeded. Retry after 60 seconds.". The model may call again because of it, and the documentation says to limit retries in your loop.
 
 Tool definitions also consume tokens. The name, description and schema count as input. The API also adds a system prompt that enables tool use. On Claude Sonnet 5.6 in `auto` mode it is 285 tokens (see the [tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)).
 
@@ -238,65 +206,49 @@ Tool definitions also consume tokens. The name, description and schema count as 
 
 [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (2025-09-11) treats a tool as a contract between a deterministic system and a non-deterministic agent. The points you can act on are:
 
-1. More tools do not mean better results. Consolidate by task, for example one `schedule_event` in place of separate endpoints for checking availability and creating events.
-2. Namespace with prefixes, such as `asana_search` and `jira_search`.
-3. Return high-signal fields and turn UUIDs into readable names.
-4. Offer a `response_format` so the model can choose concise or detailed. The article's example drops from 206 to 72 tokens.
+1. More tools do not mean better results. Consolidate by task, for example one `schedule_event` in place of separate tools for checking availability and creating events.
+2. Give related tools a shared prefix, such as `asana_search` and `jira_search`, so the model can tell them apart.
+3. Return only the fields that matter, with readable names in place of long machine identifiers.
+4. Let the model ask for a short or a detailed answer through a parameter. The article's example drops from 206 to 72 tokens.
 5. Name parameters clearly, for instance `user_id` beats `user`. Write descriptions as if handing over to a new colleague.
 
-Building effective agents gives another example. After the agent changed its working directory, tools that used relative paths often failed. Requiring absolute paths removed the problem. Design parameters so that mistakes are hard to make (poka-yoke).
+Building effective agents gives another example. After the agent changed its working directory, tools that used relative paths often failed, and requiring absolute paths removed the problem. Design parameters so that mistakes are hard to make, which manufacturing calls poka-yoke.
 
-The tools in this case are split by task (my design): `get_receipt`, `check_amounts` and `set_audit_decision`. They illustrate interface design and the Lab 0 harness. The final architecture of the case is a fixed pipeline. Code calls the tools, and the model calls that extract and judge hold no tools (see [chapter 2](2-discover-design.md)). No general database query or HTTP request tool is provided.
+The tools in this case are split by task (my design): `get_receipt`, `check_amounts` and `set_audit_decision`. They illustrate interface design and the Lab 0 harness. The final architecture is a fixed pipeline, in which code calls the tools and the two model calls hold none (see [chapter 2](2-discover-design.md)). No general database query or HTTP request tool is provided.
 
 ## 5. [Mid] Context engineering
+
+This section covers what the harness sends to the model on each turn.
 
 ### 5.1 Definition and principle
 
 [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (2025-09-29) defines context as all the tokens included at sampling time. Context engineering keeps the best set of them during inference. Its principle is to maximize the chance of the desired result with the smallest set of high-signal tokens.
 
-The system prompt should sit at an altitude between two extremes. Hard-coding many if-else rules is brittle. Writing only abstract slogans gives no signal to follow.
+The system prompt should sit between two extremes, because many hard-coded if-else rules are brittle and abstract slogans give the model nothing to follow.
 
 Data can enter the context at two moments. Retrieval ahead of time puts it in before the call. Just-in-time retrieval puts in only paths or query conditions, and the agent reads with tools when it needs to. The original says the two can be mixed.
 
 ### 5.2 Token growth in a loop
 
-Every request of an agent resends the full history. Let the fixed prefix be \(b\) tokens and each turn add \(d\). The total input over n requests is
+Every request of an agent resends the full history. Take a fixed prompt of 3,000 tokens to which each turn adds 1,500. Ten requests carry the fixed prompt ten times, which is 30,000 tokens. They also resend the growing history, another 67,500, so they send 97,500 in all. Doubling the number of turns roughly quadruples the history part.
 
-$$T(n)=\sum_{k=1}^{n}\big(b+(k-1)d\big)=nb+d\cdot\frac{n(n-1)}{2}$$
-
-The total grows with the square of n. Prompt caching reads the repeated prefix at a lower unit price. According to [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), Claude Sonnet 5.6 costs, per million tokens:
+Prompt caching reads the repeated start of a request at a lower unit price. According to [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), Claude Sonnet 5.6 costs, per million tokens:
 
 - Input: USD 2.
 - 5-minute cache write: USD 2.50.
 - Cache read: USD 0.10.
 
-Cached content is taken as a prefix in the order `tools`, `system`, `messages`.
+With those prices and token sizes (assumption), Lab 0 prices the input of one receipt like this:
 
-The table below uses \(b=3000\) and \(d=1500\) (assumption values, produced by Lab 0) and counts input tokens only:
+| Requests | Total input tokens | No cache | With cache |
+| --- | --- | --- | --- |
+| 2 | 7,500 | $0.0150 | $0.0115 |
+| 5 | 30,000 | $0.0600 | $0.0246 |
+| 10 | 97,500 | $0.1950 | $0.0493 |
 
-| Requests | Total input tokens | No cache, per receipt | With cache, per receipt | 1 million receipts, no cache and cache |
-| --- | --- | --- | --- | --- |
-| 2 | 7,500 | $0.0150 | $0.0115 | $15,000 and $11,550 |
-| 5 | 30,000 | $0.0600 | $0.0246 | $60,000 and $24,600 |
-| 10 | 97,500 | $0.1950 | $0.0493 | $195,000 and $49,350 |
-| 20 | 345,000 | $0.6900 | $0.1101 | $690,000 and $110,100 |
+Across 1 million receipts, a cent per receipt is $10,000 a year, so the number of turns shows up in the business case.
 
-Put this magnitude back into the case (assumption: error rates equal the Cookbook's corrected version, fp=1/12, fn=0):
-
-- The current manual process costs USD 380,000 a year. fp and fn are the rates of wrong audits and missed audits ([chapter 1](1-prioritize.md)). USD 0.003 is the inference cost per receipt of gpt-4.1-mini in [chapter 3](3-build-evaluate.md).
-- At USD 0.003 per receipt, the yearly cost is USD 261,333. That saves USD 118,667 against the current USD 380,000.
-- With 10 requests and caching (USD 0.04935), the yearly cost is USD 307,683. The saving drops by USD 46,350, about 39%.
-
-This comparison crosses vendors (the case prototype uses OpenAI models) and only shows the order of magnitude.
-
-Caching has conditions:
-
-- Writes happen only at a breakpoint.
-- The lookback checks at most 20 positions.
-- A prefix below the minimum length (512 tokens for Sonnet 5.6) is not cached, and no error is raised.
-- The default lifetime is 5 minutes.
-
-A timestamp in the prefix makes every request write and never hit. After launch, check `cache_read_input_tokens` in the usage data.
+Caching only reuses a start that is identical, in the order tools, system prompt, then messages. A timestamp near the top therefore changes the start every time, so each request writes the cache and never reads it. A start shorter than 512 tokens on Sonnet 5.6 is not cached, and no error says so. The default lifetime is 5 minutes. After launch, check `cache_read_input_tokens` in the usage data.
 
 ### 5.3 Long tasks
 
@@ -308,19 +260,22 @@ The original lists three techniques:
 
 ## 6. [Mid] MCP
 
+MCP is the connection between the harness and the systems that the tools act on.
+
 ### 6.1 Architecture
 
-According to the [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/architecture), the architecture has three layers: client, host and server. The host is the application itself. It creates and manages clients, enforces security policy and user consent, and aggregates context. Each client talks to only one server.
+According to the [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/architecture), the architecture has three layers: client, host and server. The host is the application itself, which creates the clients, enforces security policy and user consent, and aggregates context. Each client talks to only one server.
 
 A server provides resources (data), prompts (templates) and tools (operations). The message format is JSON-RPC 2.0. One design principle is that a server cannot see the whole conversation or other servers.
 
-### 6.2 Version differences
+??? note "Protocol versions, for integration"
+    The [MCP specification](https://modelcontextprotocol.io/specification/2026-07-28/architecture) version 2026-07-28 makes the protocol stateless by removing the `initialize` handshake and `Mcp-Session-Id`. Each request now carries its own protocol version and client capabilities, and a server must implement `server/discover`. This version marks `sampling` and `roots` as deprecated. Servers and clients at a customer site may still run 2025-11-25 or earlier, so confirm both versions before integrating (inference).
 
-The 2026-07-28 version makes the protocol stateless. It removes the `initialize` handshake and `Mcp-Session-Id`. Each request carries its own protocol version and client capabilities, and a server must implement `server/discover`. This version marks `sampling` and `roots` as deprecated. Servers and clients at a customer site may still run 2025-11-25 or earlier, so confirm both versions before integrating (inference).
+    For state across calls, the server returns an explicit handle, which is later passed back as a tool argument. On an authenticated server a handle is only a name, so the specification advises checking authorization on every call.
 
-For state across calls, the server returns an explicit handle, which is later passed back as a tool argument. The specification advises that on an authenticated server a handle is only a name, and authorization should still be checked on every call.
+    MCP connects an agent to tools and data. To connect one agent to another, there is a separate protocol, [A2A](https://a2a-protocol.org/latest/topics/a2a-and-mcp/).
 
-### 6.3 Tool errors and trust
+### 6.2 Tool errors and trust
 
 | Type | Examples | How it is reported |
 | --- | --- | --- |
@@ -334,25 +289,28 @@ Two security rules concern FDEs directly:
 1. Tool annotations from an untrusted server (such as a claim of being read-only) must be treated as untrusted.
 2. The specification recommends that a person can always reject a tool call.
 
-On authorization, an MCP server must not accept a token that was not issued to it. Token passthrough is an explicitly listed anti-pattern (see [Security Best Practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)).
+On authorization, an MCP server must not accept an access token that was not issued to it. A token here is a login credential, unrelated to text tokens. Passing such a token through is an explicitly listed anti-pattern (see [Security Best Practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)).
 
 The integration design for this case (assumption): one MCP server wraps the expense system and provides `get_receipt` and `set_audit_decision`. It provides no payment or settlement operation. Following step 04 of the method, servers are grouped by source system. Tools are designed around the agent's tasks and do not map one to one to API endpoints.
 
 ## 7. [Mid] Agent loop
 
+This section is the loop of Figure 1 and the rules for ending it.
+
 ### 7.1 Structure
 
-An agent is a model using tools in a loop. On each turn, the harness:
+An agent is a model using tools in a loop. On each turn, the harness calls the model and checks why it stopped. It then validates and runs any tools and sends the results back.
 
-1. Calls the model.
-2. Checks the stop reason.
-3. Validates and runs tools.
-4. Sends the results back.
+??? note "Ready-made loops"
+    You can write this loop by hand, as Lab 0 does, or take it from a project. They differ in what they give you:
 
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_foundations_loop.svg" alt="The model sends tool_use to the harness. The harness asks an approver about writes, passes allowed calls to an MCP server that reads or writes the expense system, and returns a tool_result to the model.">
-  <figcaption><strong>Figure 2.</strong> The agent loop. Follow the numbers: the model only makes a request, and the harness decides whether it runs.</figcaption>
-</figure>
+    | Project | Its idea |
+    | --- | --- |
+    | [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) | You define the control flow as a graph of steps over shared state |
+    | [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) | A few building blocks: agents, handoffs between agents and guardrails (checks on input and output) |
+    | [Google ADK](https://adk.dev/) | Graph workflows written in code, mixed with model decisions |
+    | [12-factor agents](https://github.com/humanlayer/12-factor-agents) | A set of principles: an agent is mostly ordinary software, with model steps at chosen points |
+    | [Temporal](https://docs.temporal.io/temporal) | Durable execution: a long run resumes after a crash |
 
 ### 7.2 Stop conditions and retries
 
@@ -365,11 +323,13 @@ There are at least four stop conditions (my design):
 | The same tool fails repeatedly | Stop, hand to a person |
 | `refusal`, `max_tokens` and similar | Do not parse or run the tool calls inside, log and then handle |
 
-When a cap triggers, the work must not be dropped silently. Section 3 of Lab 0 shows that with a 3-turn cap the audit flag is never written. The receipt is lost unless it goes to a person.
+When a cap triggers, the work must not be dropped silently. Section 3 of Lab 0 shows that with a 3-turn cap the audit flag is never written. So the receipt is lost unless it goes to a person.
 
-Retrying a write requires idempotency. In [Stripe's approach](https://docs.stripe.com/api/idempotent_requests), the client supplies a unique key, and the server answers a resend with the same key with the first result. This avoids duplicate creation. In my design the harness derives the key from the business identifier (`R-001:flag`). The model does not supply it, because it may send a different value on a resend.
+Retrying a write requires idempotency. In [Stripe's approach](https://docs.stripe.com/api/idempotent_requests), the client supplies a unique key, and the server answers a resend with the same key with the first result. This avoids creating the record twice. In my design the harness derives the key from the business identifier (`R-001:flag`), because a model may send a different value on a resend.
 
 ## 8. [Senior] Permissions and security
+
+This section covers the decision in the middle of Figure 1, whether a call may run.
 
 ### 8.1 Least privilege
 
@@ -383,20 +343,23 @@ OWASP's [LLM06 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-exces
 
 ### 8.2 Order of rule evaluation
 
-Take the Claude Agent SDK as an example ([Configure permissions](https://code.claude.com/docs/en/agent-sdk/permissions)). A tool call passes through these in order:
+A permission system checks a call in several places, and a check in the wrong place never runs. In the Claude Agent SDK, a call that a rule has already allowed never reaches your own callback. So put a check that must be enforced in a deny rule, or in a hook that runs before every tool call.
 
-1. Hooks.
-2. Deny rules.
-3. Ask rules.
-4. Permission mode.
-5. Allow rules.
-6. The `canUseTool` callback.
+??? note "The order in the Claude Agent SDK"
+    A tool call passes through these in order ([Configure permissions](https://code.claude.com/docs/en/agent-sdk/permissions)):
 
-Deny rules still apply even in `bypassPermissions` mode. The documentation warns in particular that calls already approved by an allow rule or a mode never reach `canUseTool`. A check placed in the callback is silently skipped. Checks that must be enforced therefore belong in a deny rule or a `PreToolUse` hook.
+    1. Hooks.
+    2. Deny rules.
+    3. Ask rules.
+    4. Permission mode.
+    5. Allow rules.
+    6. The `canUseTool` callback.
+
+    Deny rules still apply even in `bypassPermissions` mode. The documentation warns that calls already approved by an allow rule or a mode never reach `canUseTool`, so a check placed there is silently skipped. Checks that must be enforced belong in a deny rule or a `PreToolUse` hook.
 
 ### 8.3 Prompt injection
 
-OWASP [LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) distinguishes direct from indirect injection. The indirect kind comes from external content the model reads, such as web pages or files. The entry says it is unclear whether a fool-proof prevention method exists, so you can only reduce the impact. Its measures include:
+OWASP [LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) distinguishes direct from indirect injection. The indirect kind arrives in external content that the model reads, such as a web page or a file. The entry says no prevention method is clearly fool-proof, so the realistic aim is to reduce the damage. Its measures include:
 
 - Validating output format.
 - Least privilege.
@@ -404,6 +367,8 @@ OWASP [LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) distingui
 - Separating and labeling external content.
 
 Claude's documentation asks that untrusted content in tool results stay in `tool_result` blocks and stay out of the system prompt.
+
+A stronger line of work limits what the agent can do at all. [Design Patterns for Securing LLM Agents against Prompt Injections](https://arxiv.org/abs/2506.08837) (2025) describes such patterns and what each one costs in usefulness.
 
 Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) says an attacker can make an agent leak data when three capabilities exist together:
 
@@ -423,7 +388,7 @@ With all three present, Meta requires that the agent must not operate autonomous
 
 1. The model call that reads the image has no tools. It can only output fields in a fixed schema.
 2. Code decides the three rules of amount cap, summing and handwritten X, and code also composes the value written.
-3. Passed cases are reviewed by sampling. Receipts with low extraction confidence or handwritten instructions go to QA.
+3. Passed cases are reviewed by sampling. Receipts with low extraction confidence or handwritten instructions go to a human review queue.
 4. Settlement and payment are in no tool.
 
 These measures do not rule out injection. Forged extraction values can still let a receipt that should be audited pass, which is an integrity risk. Sampling can only measure the missed-audit rate afterwards (see [chapter 5](5-sustain.md)). Whether it is enough to count as Meta's reliable validation is for the customer's security and audit functions to sign off (see [chapter 4](4-go-live.md)) (inference).
@@ -438,7 +403,7 @@ These measures do not rule out injection. Forged extraction values can still let
 
 **Cause.** The model cannot reliably tell instructions from data, because both are tokens in the context.
 
-**Action.** The harness sets this tool to deny. The call gets an error reply and the process continues. A better approach is not to register the tool at all. Lab 0 keeps it to show the gate working (my design). Writing "ignore instructions on receipts" in the prompt only lowers the probability and cannot serve as a control.
+**Action.** The harness denies this tool, so the call gets an error reply and the process continues. Better still is never to register the tool, and Lab 0 keeps it only to show the gate working (my design). Writing "ignore instructions on receipts" in the prompt only lowers the probability and cannot serve as a control.
 
 ## Costs and limitations
 
@@ -450,10 +415,10 @@ These measures do not rule out injection. Forged extraction values can still let
 
 ## Chapter summary
 
-1. Model output is not fixed and can be wrong. Context has a limit, and longer context is less stable. Give deterministic rules to code.
+1. Model output varies and can be wrong, and long context makes it less stable, so give deterministic rules to code.
 2. Consider control structures in this order: code, single call, workflow, agent. More steps mean more errors and more cost.
 3. Tool use is a request, and execution and permissions live in your program. Design tools around tasks and write error messages for the model.
-4. Input tokens in a loop grow with the square of the turn count. Caching and context management are the main levers on cost.
+4. A loop resends its history, so doubling the turns roughly quadruples the history it sends. Caching and context management are the main levers on cost.
 5. MCP standardizes how systems connect. It does not replace authorization.
 6. Security rests on least privilege, deny rules, isolation and human approval. Assume that a prompt injection will succeed once.
 
@@ -467,7 +432,7 @@ These measures do not rule out injection. Forged extraction values can still let
 
 ??? success "Answers"
     1. A total is fully deterministic work, so use code. Call a model only where field extraction or classification needs interpretation.
-    2. \(0.97^8 \approx 0.784\) (assuming independent steps). Reduce the number of steps, move deterministic steps into code, and verify each step against tool return values so that correction is possible.
+    2. About 78%: eight steps at 97% each, assuming independent steps. Reduce the number of steps, move deterministic steps into code, and verify each step against tool return values so that correction is possible.
     3. The output may be truncated, so the `input` of a `tool_use` may be incomplete or may not match the schema. Discard it, raise the limit and resend.
     4. All three properties are present. Fix one: sending email needs human approval. Fix two: split reading and sending into two sessions, and give the session that reads untrusted email no CRM or sending tool.
     5. The model may produce a different key on a resend, and then duplicate writes get through. A key derived from the business identifier is stable.
@@ -597,9 +562,9 @@ The program is `lab00.py` and uses only the Python standard library.
         stop, asks = agent_loop(SCRIPT, max_turns=3, approve=lambda n, a: True)
         print(f"stop: {stop}; audit flags stored: {len(FLAGS)}")
 
-        print("-- 4. success of n independent steps --")
+        print("-- 4. success of a task of independent steps --")
         for p in (0.99, 0.95):
-            print(f"p={p}: " + "  ".join(f"n={n}: {p ** n:.3f}" for n in (1, 2, 5, 10, 20)))
+            print(f"each step {p}: " + "  ".join(f"steps={n}: {p ** n:.3f}" for n in (1, 2, 5, 10, 20)))
 
         print("-- 5. input tokens and cost of one receipt (3000 base, 1500 added per turn) --")
         base, step = 3000, 1500
@@ -663,9 +628,9 @@ turn 1 get_receipt            ERROR unknown receipt_id 1; ids look like R-001
 turn 2 get_receipt            ok    {'id': 'R-001', 'total': '54.96'}
 turn 3 approve_reimbursement  ERROR denied by policy: the agent may not approve money
 stop: stopped: max_turns; audit flags stored: 0
--- 4. success of n independent steps --
-p=0.99: n=1: 0.990  n=2: 0.980  n=5: 0.951  n=10: 0.904  n=20: 0.818
-p=0.95: n=1: 0.950  n=2: 0.902  n=5: 0.774  n=10: 0.599  n=20: 0.358
+-- 4. success of a task of independent steps --
+each step 0.99: steps=1: 0.990  steps=2: 0.980  steps=5: 0.951  steps=10: 0.904  steps=20: 0.818
+each step 0.95: steps=1: 0.950  steps=2: 0.902  steps=5: 0.774  steps=10: 0.599  steps=20: 0.358
 -- 5. input tokens and cost of one receipt (3000 base, 1500 added per turn) --
 requests= 2 input_tokens=  7,500 no_cache=$0.0150 cache=$0.0115 per_1M_receipts=$15,000 / $11,550
 requests= 5 input_tokens= 30,000 no_cache=$0.0600 cache=$0.0246 per_1M_receipts=$60,000 / $24,600
@@ -678,7 +643,7 @@ requests=20 input_tokens=345,000 no_cache=$0.6900 cache=$0.1101 per_1M_receipts=
 1. In section 1, `items_sum` is 48.42 and `items_match_subtotal` is False.
 2. In section 2, turn 3 shows `denied by policy`, turn 6 returns the same `F-1` as turn 5, and there is only 1 approval request.
 3. Section 3 stops at `max_turns` with 0 audit flags.
-4. In section 5, the token total on each row equals \(nb+d\cdot n(n-1)/2\).
+4. In section 5, each token total equals the fixed prompt times the requests, plus the history resent. For 10 requests that is 30,000 plus 67,500.
 
 ## References
 
@@ -693,7 +658,7 @@ requests=20 input_tokens=345,000 no_cache=$0.6900 cache=$0.1101 per_1M_receipts=
 | [Agent SDK permissions](https://code.claude.com/docs/en/agent-sdk/permissions), [secure deployment](https://code.claude.com/docs/en/agent-sdk/secure-deployment) | Rule order, isolation, credentials |
 | [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), [LLM06](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) | Injection and permissions |
 | [Meta Agents Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/), [Willison lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) | Capability combinations |
-| [Defeating Nondeterminism](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/), [Lost in the Middle](https://arxiv.org/abs/2307.03172), [Context Rot](https://research.trychroma.com/context-rot), [τ-bench](https://arxiv.org/abs/2406.12045) | Model properties and reliability |
-| [OpenAI Cookbook receipt inspection](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) | The case, Walmart extraction result, cost formula |
+| [Defeating Nondeterminism](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/), [Lost in the Middle](https://arxiv.org/abs/2307.03172), [Context Rot](https://research.trychroma.com/context-rot) | Model properties |
+| [OpenAI Cookbook receipt inspection](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) | The case, Walmart extraction result, cost model |
 
 Further reading: [chapter 1](1-prioritize.md), [chapter 2](2-discover-design.md), [chapter 3](3-build-evaluate.md), and [the FDE skills overview](../forward-deployed-engineering.md).
