@@ -230,7 +230,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
       check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0%") && s.includes("5 of 20"), s);
     } },
-    { post: "fde/2-discover-design", steps: 7, story: [["a person", "100 of 100"], ["the policy says", "the expert"], ["a model", "code"], ["approved", "over $50"], ["100", "23"], ["$38", "60 of 100 unsure"], ["accounting", "internal audit"]] },
+    { post: "fde/2-discover-design", steps: 7, story: [["a person", "100 of 100"], ["the policy says", "the expert"], ["AI model", "applies the rules"], ["approved", "over $50"], ["100", "23"], ["$38", "60 of 100 unsure"], ["accounting", "internal audit"]] },
     { post: "fde/2-discover-design", scene: "routing", steps: 4, has: [["100 of 100", "3%"], ["13 of 100", "8.5%"], ["43 of 100", "4.2%"], ["73 of 100", "none pays"]], async own() {
       const said = async () => (await state()).words;
       const table = [];
