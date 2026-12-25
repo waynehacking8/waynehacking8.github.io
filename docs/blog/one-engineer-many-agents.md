@@ -7,7 +7,7 @@ image: "https://wayne.is-a.dev/assets/blog/one-engineer-many-agents/cover-claude
 tags:
   - Agents
   - Architecture
-hero: rounds
+hero: kitchen
 ---
 # How Many Agents One Engineer Can Run
 

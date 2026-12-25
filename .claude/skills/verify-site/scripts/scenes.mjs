@@ -104,7 +104,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-uneven='1']", { label: "irregular times" }); await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
       const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min") && s.on[0] === 3, s.words);
     } },
-    { post: "one-engineer-many-agents", steps: 7, story: [["30 minutes", "10 minutes", "30 minutes free"], ["4 agents", "6 changes"], ["8 agents", "40 minutes waiting", "6 changes"], ["the brief", "approvals", "the check"], ["a second model", "now 2 minutes"], ["nobody waits", "14 changes"], ["9 are done", "3 come back"]] },
+    { post: "one-engineer-many-agents", steps: 7, story: [["the next task", "a change"], ["4 agents", "6 changes"], ["8 agents", "40 minutes waiting", "6 changes"], ["the brief", "approvals", "the check"], ["a second model", "now 2 minutes"], ["nobody waits", "14 changes"], ["9 are done", "3 come back"]] },
     { post: "one-engineer-many-agents", scene: "attention", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
     } },
