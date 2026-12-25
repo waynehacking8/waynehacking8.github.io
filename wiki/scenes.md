@@ -38,6 +38,8 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 
 ## Gotchas
 
+- A picture has to clear a place where a reader gets stuck. Try a sentence, a small example or a still figure first.
+  It shows the real thing, never an everyday metaphor.
 - Each picture plays its own mechanism. The same motion in every step or post is what Wayne rejected.
 - A new picture needs a row in `SCENES` of the script, with the numbers its post states; `tests/test_wiki.py` asks for the row, and for a picture on every post.
   A picture to try has its row in `TRIES` of `tries.mjs`: what the reader sets, the numbers that follow, and whether the goal is met.
