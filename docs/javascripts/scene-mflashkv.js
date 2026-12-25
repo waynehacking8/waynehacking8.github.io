@@ -49,7 +49,7 @@ function run(x, ahead, stations, z = 0) {
 export async function mount(root) {
   const narrow = () => root.clientWidth <= 700;
   const world = await stage(root.querySelector(".toy"), () => ({ from: [0, 8], at: [16, 2, 0], wide: 15 }), {
-    cast: ["railway", "railway-train", "railway-woods", "railway-town"].map((name) => `/assets/toys/${name}.glb`), reach: 16, sun: [-7, 11, 8],
+    cast: ["/assets/toys/railway.glb", "/assets/toys/railway-train.glb", "/assets/toys/railway-woods.glb", "/assets/toys/railway-town.glb"], reach: 16, sun: [-7, 11, 8],
     outdoors: { sky: ["#c9d6cf", "#f7e6c4"], haze: [34, 150], lens: 34 },
   });
   await document.fonts.load("600 20px Mulish");
