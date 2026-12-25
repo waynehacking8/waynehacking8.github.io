@@ -133,7 +133,8 @@ const tab = (page) => {
       await pull("end", -160, 0); const s = await state(); check("kv: pulling the belt end shortens it", !s.words.includes("kept a day") && await late() > 0, s.words);
       await pull("end", 0, 0); check("kv: taking hold of the belt alone changes nothing", (await state()).words === s.words, (await state()).words);
     } },
-    { post: "rag-groundedness-guardrail", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
+    { post: "rag-groundedness-guardrail", steps: 8, story: [["the model"], ["documents"], [], ["lets it pass"], ["stops it"], ["53 wrong, 31 good", "43 wrong, 73 good"], ["the first model"], ["86 of 100 made up", "50 of 100 made up"]] },
+    { post: "rag-groundedness-guardrail", scene: "rag", steps: 5, has: [["96 made up", "104 sound"], ["70 made up", "97 sound"], ["53 made up", "89 sound"], ["41 made up", "73 sound"], ["29 made up", "61 sound"]], async own() {
       await page.click(".is-checked [data-gate='1']", { label: "switch on the second gate" }); await settled();
       const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("stops 53") && s.words.includes("14 of 104"), s.words);
     } },
