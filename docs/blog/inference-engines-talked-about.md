@@ -14,7 +14,7 @@ An inference engine is the program between a model file and your hardware. A cha
 
 What separates many of them is which machine they target and what they do when the model does not fit in GPU memory. For each engine people discussed most, I say what it is, who builds it and why people talk about it. I also say who it is for, and the last section maps machines to engines.
 
-[云八云's video](https://www.youtube.com/watch?v=tNg_cbIAPXY) (2026-12-11) covered seven engines. I added the others that drew the most GitHub stars or Hacker News discussion, with llama.cpp, vLLM and SGLang as the baseline. Many of these engines run mixture of experts (MoE) models, where a router sends each token to a few expert sub-networks. They also keep a KV cache, the attention keys and values of earlier tokens. Where the engines place both is in a separate post, [Seven lessons from today's inference engines](../inference-engine-lessons/).
+[云八云's video](https://www.youtube.com/watch?v=tNg_cbIAPXY) (2026-12-11) tested six engines: NInfer-all, Seppia, Strata, Basalt-Ada, Halocline and Xolotl. It also mentions Adamant. I added the others that drew the most GitHub stars or Hacker News discussion, with llama.cpp, vLLM and SGLang as the baseline. Many of these engines run mixture of experts (MoE) models, where a router sends each token to a few expert sub-networks. They also keep a KV cache, the attention keys and values of earlier tokens. Where the engines place both is in a separate post, [Seven lessons from today's inference engines](../inference-engine-lessons/).
 
 The engines fall roughly into five groups. General runners such as llama.cpp run almost anywhere, while servers such as vLLM and SGLang serve many users at once. Strata and most engines built from it keep part of a large model outside the GPU. Some engines are written for one kind of chip or a few models. A few drop the usual base, with no GPU or no operating system. Outside this list, [Ollama](https://github.com/ollama/ollama) downloads and runs open models with one command, [MLX LM](https://github.com/ml-explore/mlx-lm) serves Apple silicon and [exo](https://github.com/exo-explore/exo) joins several devices.
 
@@ -48,6 +48,8 @@ Stars as of 2026-12-25.
 llama.cpp runs almost any open model on almost any machine, from a laptop CPU to a GPU server. vLLM and SGLang serve many users at once from GPU servers. All three are general by design. The engines below give some of that up. Most target one kind of machine, several support only a few models, and they tune their kernels for that pair.
 
 ## The engines in 云八云's video
+
+This part also covers NInfer and Basalt, because engines in the video are built from them.
 
 Five engines here come from Strata's code. Basalt forks Strata ([Basalt](https://github.com/jesdga95/basalt/blob/7e8de8d2789489b3d27710851edc809abe1d0547/README.md?plain=1#L152)), and Basalt-Ada and Adamant fork Basalt ([Basalt-Ada](https://github.com/KurrynDev13/Basalt-Ada/blob/99fb2ca00ee231ce0f0e64c590f03f45dc16429d/README.md?plain=1#L3), [Adamant](https://github.com/nixcat-dev/adamant/blob/518b3173ff2a01a30571b28a598d2e0c1106872a/README.md?plain=1#L5-L8)). Xolotl was "Built from Strata, and grown a long way past it" ([Xolotl](https://github.com/Indras-Mirror/Xolotl/blob/2f11e87798ee6c697dcbc712bec9244293508481/README.md?plain=1#L7)). Halocline starts from a snapshot of Strata and Basalt code ([Halocline](https://github.com/T-Crypt/halocline/blob/4fdc1a95a4178218e38a416318157bb71f43d1f8/README.md?plain=1#L221-L225)).
 

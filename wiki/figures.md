@@ -51,6 +51,7 @@ Our own figures are SVGs in one style, on the site's paper: words beside dots an
 | `agentic_kv.py` | `blog/agentic-kv-cache-on-ssd.md` |
 | `mflashkv.py` | `blog/mflashkv-ssd-sparse-kv.md` |
 | `vault_posts.py` | the posts copied from vault notes |
+| `cuda.py` | `blog/pp-intro.md`, `blog/notes-cuda-tensor-core-gemm.md` |
 | `trtllm.py` | `blog/notes-trtllm-triton-serving.md` |
 | `vllm_b12x.py` | `blog/vllm-b12x-fc2-input-scale.md` |
 

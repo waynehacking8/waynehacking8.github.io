@@ -200,7 +200,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="notes-cuda-tensor-core-gemm/" data-tags="CUDA">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/cuda/cover-cutlass.png" alt="NVIDIA drawing of a warp tile cut from a thread block tile" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">From Naive GEMM to WMMA: Where Each CUDA Kernel Stalls</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">CUDA</span><span class="pb-tag pb-tag-blue">Kernels</span></span>

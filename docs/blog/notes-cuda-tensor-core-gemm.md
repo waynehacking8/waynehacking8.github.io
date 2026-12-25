@@ -4,7 +4,7 @@ date: "2026-05-31"
 updated: "2026-12-25"
 language: "en"
 hero: gemm
-image: "https://wayne.is-a.dev/assets/blog/wmma-tile.webp"
+image: "https://wayne.is-a.dev/assets/blog/cuda/cover-cutlass.png"
 tags:
   - CUDA
   - Tensor Cores
@@ -54,8 +54,8 @@ The [CUDA guide on this site](pp-intro.md#matrix-multiplication) has this kernel
 Once data arrives fast enough, the next limit is the arithmetic, and Tensor Cores raise it. A Tensor Core multiplies small matrices as one collective step of a warp, and CUDA C++ reaches it through the WMMA (Warp Matrix Multiply-Accumulate) API. In the kernel below one warp computes one 16×16 tile of `C`, with half-precision (FP16) inputs and FP32 running sums.
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> WMMA warp-level tile structure. One warp's tile splits into several fragments, which are pieces of A, B and the running sum (the 4×2 grid on the right), and each matrix-multiply-accumulate works on one set of fragments.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">NVIDIA Developer</a>.</span></figcaption>
+  <img src="/assets/blog/cuda/fig_warp_tile.svg" alt="Matrices A, B and C drawn as squares, each a tile of 16 by 16 values. For one tile of C, the warp goes through one row of tiles in A and one column of tiles in B. In each step it loads one tile of each, multiplies them and adds the product to its sum. The next step moves one tile to the right in A and one tile down in B. After the last step the sum is stored in C" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> What one warp does in the kernel below.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 
 A **fragment** holds such a tile in pieces spread over the registers of the warp's 32 threads. Because the API does not say which thread holds which element, you load, multiply and store fragments as a whole.
@@ -130,4 +130,4 @@ The [RTX PRO and GeForce Blackwell cards](https://developer.nvidia.com/cuda/gpus
 
 1. NVIDIA. [CUDA C++ Programming Guide: Warp Matrix Functions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html#warp-matrix-functions). The specification for WMMA fragments, layouts and supported types.
 2. NVIDIA. [Parallel Thread Execution ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html). Which targets get `wgmma`, `tcgen05` and block-scaled `mma`.
-3. NVIDIA Developer. [CUTLASS: Fast Linear Algebra in CUDA C++](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/). Source of Figure 1.
+3. NVIDIA Developer. [CUTLASS: Fast Linear Algebra in CUDA C++](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/). Tiles at block, warp and thread level.

@@ -59,7 +59,7 @@ For decode, the last column counts. However small the message gets, the time doe
 
 ## With small messages, the start is everything
 
-The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the **algorithm bandwidth**, the speed at which whole messages get finished. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The bus bandwidth of 366 is higher because in a ring every byte travels over more than one link.
+The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the **algorithm bandwidth**, the speed at which whole messages get finished. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The bus bandwidth of 366 counts what the links carry. In a ring of four, each GPU sends 1.5 times the size of the message, and 1.5 times 243 is about 366.
 
 Take a message of 64 KB, larger than any of the decode messages above. At 243 GB/s its transfer takes 0.27 microseconds, while the start takes 23.1, more than eighty times as long. The two only become equal at about 5.6 MB.
 

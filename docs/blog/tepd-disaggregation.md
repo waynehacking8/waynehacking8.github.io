@@ -81,7 +81,7 @@ The tokenizer does not have to be a separate service for this. The router needs 
 
 An encoder is a complete model with its own weights. It needs no KV cache and nothing from the language model. It can therefore run alone on a GPU, and several encoders can share the images of one request. The language model keeps the memory that the encoder used to take.
 
-The encoder sends its embeddings straight into the memory of the chosen prefill GPU. That GPU must keep room for them, because they can arrive before the request is scheduled. This room needs a rule for what never gets collected. Cloudflare found a leak of this kind in vLLM, the open-source engine it uses. When one image of a request never arrived, the others [stayed in the buffer](https://github.com/vllm-project/vllm/pull/72012) and slowly filled it.
+The encoder sends its embeddings straight into the memory of the chosen prefill GPU. That GPU must keep room for them, because they can arrive before the request is scheduled. It also needs a rule for freeing embeddings that no request ever uses. Cloudflare found a leak of this kind in vLLM, the open-source engine it uses. When one image of a request never arrived, the others [stayed in the buffer](https://github.com/vllm-project/vllm/pull/72012) and slowly filled it.
 
 ## What moves between the stages
 

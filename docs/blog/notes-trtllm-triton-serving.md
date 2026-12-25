@@ -61,7 +61,13 @@ TensorRT-LLM 0.20 could run a model through an engine compiled in advance or thr
 
 I had asked for them in an earlier run on the PyTorch backend, and that run was slow as well. The line stood in the wrong place of the configuration. The server ignored it and gave no warning. Only the startup log showed the truth: `use_cuda_graph=False`.
 
-With the line in the right place, the PyTorch backend gave 374 tokens per second in the FP8 test. Compared with the 162, the backend and the batch limits had changed too, so the gain does not belong to CUDA Graphs alone. It did not help everywhere either. At 128 requests the compiled engine had been slightly faster, with 15,006 tokens per second against 13,802.
+With the line in the right place, the PyTorch backend gave 374 tokens per second in the FP8 test. Compared with the 162, the backend and the batch limits had changed too, so the gain does not belong to CUDA Graphs alone. It did not help everywhere either. At 128 requests the compiled engine had been slightly faster.
+
+| Run | CUDA Graphs | Tokens per second, 1 request | Tokens per second, 128 requests |
+| --- | --- | ---: | ---: |
+| Compiled engine | not asked for | 162 | 15,006 |
+| PyTorch, line in the wrong place | asked for, ignored | slow as well | not given here |
+| PyTorch, line in the right place | on | 374 | 13,802 |
 
 ## Why the gap at 128 requests stays
 
