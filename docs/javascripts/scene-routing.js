@@ -1,4 +1,4 @@
-/* The opening picture of the discover and design chapter: an accounting desk and a cabinet for the approved. The
+/* The picture in section 8.2 of the discover and design chapter: an accounting desk and a cabinet for the approved. The
    receipts a person has to read lie on the desk, the rest move to the cabinet, past the two checks, where nobody
    reads them. Each check is done by a person until it is handed to code or to a model. The row of coins is the miss
    rate the model may have, with a share sent to a second reader: the cost line of section 8.2. */
@@ -120,16 +120,16 @@ export async function mount(root) {
 
   function name() {
     const room = limit(unsure / 100), share = !both() ? `${TODAY}%` : room > 0 ? `may be ${(100 * room).toFixed(1)}%` : "none pays";
-    world.say("desk", `Accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 1.85, -1.1]);
-    world.say("done", handled() < N ? `Approved<br><small>${N - handled()} unread</small>` : "", [CABINET[0], 1.35, CABINET[2] - 0.3]);
+    world.say("desk", `accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 2.3, -1.1]);  // clear of the heads that join the desk
+    world.say("done", handled() < N ? `approved<br><small>${N - handled()} unread</small>` : "", [CABINET[0], 1.35, CABINET[2] - 0.3]);
     // The two checks are named at one height on the screen, clear of the taller screen.
     const level = world.spot([CHECKS[0].at[0], 2, CHECKS[0].at[2]])[1];
     CHECKS.forEach((c, i) => {
       const low = world.spot([c.at[0], 2, c.at[2]])[1], high = world.spot([c.at[0], 3, c.at[2]])[1];
-      world.say(c.key, `${i ? "Travel" : "Rules"}<br><small>${handed[i] ? (i ? "model" : "code") : "person"}</small>`, [c.at[0], 2 + (low - level) / (low - high), c.at[2]]);
+      world.say(c.key, `${i ? "travel" : "rules"}<br><small>${handed[i] ? (i ? "model" : "code") : "person"}</small>`, [c.at[0], 2 + (low - level) / (low - high), c.at[2]]);
     });
-    world.say("coins", `Missed audits<br><small>${share}</small>`, [-0.4 + (COINS - 1) * 0.18, 0, 1.8], "toy__hot toy__below");
-    world.say("lever", `Unsure<br><small>${unsure}%</small>`, [3.5, 0, 1.8], "toy__below");
+    world.say("coins", `missed audits<br><small>${share}</small>`, [-0.4 + (COINS - 1) * 0.18, 0, 1.8], "toy__hot toy__below");
+    world.say("lever", `unsure<br><small>${unsure}%</small>`, [3.5, 0, 1.8], "toy__below");
   }
 
   const words = () => {

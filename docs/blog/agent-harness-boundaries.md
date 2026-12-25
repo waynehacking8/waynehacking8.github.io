@@ -1,9 +1,9 @@
 ---
 description: "Following one long task, a comparison of how three agent runtimes arrange control flow, state and permissions: Prime's persistent Python, Hermes's personal agent service, and OpenClaw's Gateway control plane."
 date: "2026-09-15"
-updated: "2026-12-15"
+updated: "2026-12-25"
 language: "en"
-hero: boundaries
+hero: halfway
 image: "https://wayne.is-a.dev/assets/blog/agent-runtime/cover-hermes.jpg"
 tags:
   - Architecture
@@ -13,22 +13,24 @@ tags:
 
 # Prime, Hermes, OpenClaw: Architecture Choices in Three Agent Runtimes
 
-A long agent task is a chain of handoffs, and the runtime boundary forms at each one. The model proposes an action, an external program runs it, and the result has to come back as context the next model call can use. If the task stops halfway, the system must also know what already ran. Three agent runtimes arrange this differently: Prime Agent, Hermes Agent and OpenClaw. Each puts the handoffs in different components, with different owners for the loop, the state and the permission checks.
+A long agent task is a chain of handoffs. The model proposes an action, an external program runs it, and the result feeds the next model call. If the task stops halfway, the system must know what already ran, or it may repeat a change or lose one. The program that manages these handoffs is called an agent harness, and Prime Agent, Hermes Agent and OpenClaw each arrange its work differently. They put the loop, the saved state and the permission checks in different components, so choosing one also chooses who owns each of those.
 
-This post follows one program-repair task through the three. It compares where control lives, how state survives, where tool permission ends and which work can run in parallel. It then gives a four-line deployment review, and exercises apply that review.
+This post follows one program-repair task through the three. It compares where control lives, how state survives, where tool permission ends and which work can run in parallel. It ends with a four-line deployment review and exercises that apply it.
+
+Others split the same job in other ways. Anthropic's [Managed Agents](https://www.anthropic.com/research/managed-agents) separates the session log, the loop that calls the model and the sandbox that runs code, so that each can be swapped. [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence) saves checkpoints so that a run can resume after a failure. The [OpenHands Software Agent SDK](https://arxiv.org/abs/2511.03690) is designed to move the same agent from local to remote execution. [Codex](https://learn.chatgpt.com/docs/agent-approvals-security) combines an operating system sandbox with a policy for when the agent must ask before it acts. The model and the servers that run it sit below all of these, and the person who assigns and reviews the work sits above.
 
 <figure id="agent-runtime-overview" class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agent-runtime/fig_overview.svg" alt="Runtime architecture comparison of Prime Agent, Hermes Agent and OpenClaw 2.0" loading="lazy" decoding="async">
+  <img src="/assets/blog/agent-runtime/fig_overview.svg" alt="Runtime architecture comparison of Prime Agent, Hermes Agent and OpenClaw" loading="lazy" decoding="async">
   <figcaption><strong>Figure 1.</strong> How the three runtimes take work proposed by the model, execute tools and keep the state needed later.<span class="pb-cap-src">Compiled from <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/packages/coding-agent/docs/rlm.md">Prime RLM</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a> and <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway</a>.</span></figcaption>
 </figure>
 
 ## The agent harness and its runtime
 
-Take a program repair task. The user hands an agent a repository, a failing test and a change request. The model first decides which files to read, proposes a change once the tool returns their contents, then runs the tests. When the test results come back, the model may keep fixing or may stop.
+Take a program repair task, where the user hands an agent a repository, a failing test and a change request. The model decides which files to read, proposes a change once it sees them, and runs the tests. Their results tell it whether to stop.
 
-On each turn the model proposes the next piece of text or an action. External programs read files, write files and run tests. Their results have to be organized into context the next turn can use. If the task is interrupted, the system also has to know which tools have finished and which files have already changed. It must also know where to pick up next time.
+On each turn the model only proposes text or an action. External programs read, write and test, then turn the results into context for the next turn. If the task is interrupted, the system also has to know which tools have finished, which files have changed and where to pick up.
 
-The program that connects model calls, tool execution, result handoff, session persistence, error recovery and permission checks is called an agent harness. It owns the execution environment for the whole piece of work.
+The harness connects model calls, tools, results, saved sessions, error recovery and permission checks, so it owns the execution environment for the whole piece of work.
 
 Here, runtime means the execution organization of a harness. For a long task, you trace:
 
@@ -40,15 +42,15 @@ Here, runtime means the execution organization of a harness. For a long task, yo
 
 ## Where the three projects start from
 
-Prime Agent is developed by Prime Intellect. Its README puts coding, research and general long-running work under one positioning. It organizes work around two abstractions. RLM (recursive language model) treats context as variables that Python can operate on. Continual Harness keeps the prompt, memory, skill descriptions (documents the agent loads on demand) and reusable subagent specifications as durable state.[^prime-readme]
+Prime Agent is developed by Prime Intellect, and its README covers coding, research and general long-running work under one positioning. It organizes that work around two ideas. RLM (recursive language model) treats context as variables that Python can operate on. Continual Harness keeps as durable state the prompt, memory, skill descriptions (documents the agent loads on demand) and reusable subagent specifications.[^prime-readme]
 
-Hermes Agent is developed by Nous Research. It starts from how a personal agent is used. It connects the CLI and a messaging gateway to the same agent. It puts the provider, session search, memory, skills, cron and terminal backends into one self-deployable service.[^hermes-readme]
+Hermes Agent is developed by Nous Research and starts from how a personal agent is used. It connects the CLI and a messaging gateway to the same agent. It puts the provider, session search, memory, skills, cron and terminal backends into one self-deployable service.[^hermes-readme]
 
-OpenClaw comes from the OpenClaw project and its community. The <code>v2026.8.1</code> README places the assistant next to the devices and chat channels the user already has. The Gateway connects models, tools, messaging channels and companion apps. The docs also separate the Gateway, the built-in agent runtime and the plugin harness into different layers.[^openclaw-readme] [^openclaw-runtime]
+OpenClaw comes from the OpenClaw project and its community. Its README places the assistant next to the devices and chat channels the user already has. A central server, the Gateway, connects models, tools, messaging channels and companion apps. The docs keep it apart from the built-in agent runtime and the plugin harness.[^openclaw-readme] [^openclaw-runtime]
 
 So the three projects deal with different units of work. Prime keeps one coding/research session running. Hermes keeps up an agent service that one person uses repeatedly every day. OpenClaw keeps up a Gateway system that may span channels, devices, plugins and automation.
 
-The versions are pinned to Prime Agent commit <code>1fc1adb6</code>, Hermes Agent commit <code>afe06f2</code> and the OpenClaw <code>v2026.8.1</code> release. This comparison calls that pinned release OpenClaw 2.0, and current main is outside its scope.[^openclaw-release]
+The versions are pinned to Prime Agent commit <code>1fc1adb6</code>, Hermes Agent commit <code>afe06f2</code> and the OpenClaw <code>v2026.8.1</code> release, so current main is outside this comparison.[^openclaw-release]
 
 ## The execution steps of one agent task
 
@@ -64,9 +66,9 @@ request
   -> model call
 ~~~
 
-Every tool execution adds a handoff point. A tool may return a few lines of test output. It may also modify files, start a long-running process or hand work to another agent. The context the next turn needs may live in memory, the session transcript, workspace files or a database.
+Every tool execution adds a handoff point. A tool may return test output, modify files, start a long-running process or hand work to another agent. The context the next turn needs may therefore live in memory, the session transcript, workspace files or a database.
 
-If a test runs for ten seconds, the task's context and tool state still have to be kept while the model waits. If a tool fails halfway, the system has to tell where the failure happened. The candidates are the model call, the tool itself, the result write and the assembly of the next turn's context. The runtime boundary forms at these handoff points.
+If a test runs for ten seconds, the task's context and tool state have to be kept while the model waits. If a tool fails halfway, the system has to locate the failure: model call, tool, result write or assembly of the next context. The runtime boundary forms at these handoff points.
 
 The comparison below always follows four questions:
 
@@ -77,13 +79,13 @@ The comparison below always follows four questions:
 | execution | In which process, container or remote worker does the action finally run? |
 | admission | Which policy or approval can let an action through, and which only records identity? |
 
-## Control surface: which layer owns the loop
+## Where the loop lives: which layer owns it
 
-The control surface is the programming interface the model uses to organize its next step of work. The UI the user sees is not part of this definition. The three runtimes put this interface in different places:
+Each runtime gives the model a different way to organize its next step of work, and that choice decides which layer owns the loop. The UI the user sees is not part of this comparison.
 
-| Aspect | Prime Agent | Hermes Agent | OpenClaw 2.0 |
+| Aspect | Prime Agent | Hermes Agent | OpenClaw |
 | --- | --- | --- | --- |
-| model-facing surface | persistent Python REPL / RLM | AIAgent conversation loop | OpenClaw embedded runtime |
+| what the model works in | persistent Python REPL / RLM | AIAgent conversation loop | OpenClaw embedded runtime |
 | main owner of the loop | Python kernel plus TypeScript host | AIAgent and gateway service | Gateway plus embedded agent runner |
 | how work extends | Python state, skills, <code>rlm.spawn(...)</code> | tools, skills, delegation, background task | native tools, plugins, nodes (companion devices exposing commands), automation |
 | main benefit | long tasks can keep their workflow as code | provider, entry points and daily service in one place | routing, session, tool and policy share an owner |
@@ -126,7 +128,7 @@ This arrangement suits using the same assistant from different entry points ever
 OpenClaw puts the Gateway between the entry points and the agent runtime. The Gateway is the control plane for sessions, tools, events and channel connections. The built-in agent runtime lives in <code>src/agents/</code> and <code>@openclaw/agent-core</code>, and owns the attempt loop, model/provider wiring, compaction (summarizing older messages), transcript and session wiring. Plugins can register other harnesses. That extends runtime selection and does not change the Gateway's position as the owner of entry and coordination.[^openclaw-readme] [^openclaw-runtime] [^openclaw-runtimes]
 
 <figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agent-runtime/fig_openclaw.svg" alt="Architecture of OpenClaw 2.0's Gateway, session routing, policy, plugins, automation and workspace" loading="lazy" decoding="async">
+  <img src="/assets/blog/agent-runtime/fig_openclaw.svg" alt="Architecture of OpenClaw's Gateway, session routing, policy, plugins, automation and workspace" loading="lazy" decoding="async">
   <figcaption><strong>Figure 5.</strong> OpenClaw connects channels, the CLI, nodes, plugins and automation to the Gateway, and the embedded runtime then handles the agent turn.<span class="pb-cap-src">Sources: <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">Gateway docs</a> and <a href="https://github.com/openclaw/openclaw/blob/v2026.8.1/docs/agent-runtime-architecture.md">agent runtime architecture</a>.</span></figcaption>
 </figure>
 
@@ -149,11 +151,11 @@ Agent state comes in at least three kinds. The first is the context the next mod
   <figcaption><strong>Figure 6.</strong> The state each runtime keeps: Prime centers on the Python namespace, session artifacts and Continual Harness. Hermes centers on the session database, Markdown memory and skills. OpenClaw centers on the transcript, workspace, memory index and Gateway-owned state.<span class="pb-cap-src">Sources: <a href="https://arxiv.org/abs/2605.09998">Continual Harness</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a>, <a href="https://github.com/openclaw/openclaw/blob/v2026.8.1/docs/concepts/memory-architecture.md">OpenClaw memory architecture</a>.</span></figcaption>
 </figure>
 
-| State type | Prime Agent | Hermes Agent | OpenClaw 2.0 |
+| State type | Prime Agent | Hermes Agent | OpenClaw |
 | --- | --- | --- | --- |
 | turn / session | Python kernel, session artifact, daemon-backed session | AIAgent session, gateway transcript, SQLite session store | Gateway session, transcript, embedded runner state |
 | working context | Python variables, parsed results, task handles | conversation context, loaded skills, tool results | assembled context, compaction state, workspace files |
-| long-term data | Continual Harness prompt, memory, skills and subagent specifications | <code>MEMORY.md</code>, <code>USER.md</code>, skills, FTS5 session search | <code>MEMORY.md</code>, <code>USER.md</code>, daily notes, SQLite memory index |
+| long-term data | Continual Harness supplemental prompts, memories, skills and subagent specifications (local to the session by default) | <code>MEMORY.md</code>, <code>USER.md</code>, skills, FTS5 session search | <code>MEMORY.md</code>, <code>USER.md</code>, daily notes, SQLite memory index |
 | background work | retained child, heartbeat, schedule, persistent goal | delegation, background task, cron | automation, standing intent, node / plugin run |
 | what to confirm on resume | kernel state, child registry, file side effects | session write, index, memory scope, terminal backend | session routing, transcript, memory provenance, plugin state |
 
@@ -182,11 +184,13 @@ An action passes three different checkpoints:
 2. Policy, approval or pairing decides whether the action can enter the execution path.
 3. Some process, container or remote worker actually executes the action.
 
-These three steps may be handled by different components. An approval records "this action is allowed", and process isolation has to be verified separately. Pairing confirms "this device or sender is recognized", and command scope still has to be checked separately.
+These three steps may be handled by different components. An approval records "this action is allowed", and process isolation has to be verified separately. Pairing confirms "this device or sender is recognized", and command scope still has to be checked separately. In the picture below, pick a runtime, break the loop where you like and turn the sandbox on.
+
+<!-- scene: boundaries -->
 
 <figure class="pb-article-hero pb-article-contain">
   <table>
-    <thead><tr><th>Control</th><th>Prime Agent</th><th>Hermes Agent</th><th>OpenClaw 2.0</th></tr></thead>
+    <thead><tr><th>Control</th><th>Prime Agent</th><th>Hermes Agent</th><th>OpenClaw</th></tr></thead>
     <tbody>
       <tr><td>Execution</td><td>user OS permissions, no built-in sandbox</td><td>local terminal by default, remote or container optional</td><td>sandbox off by default, host exec can be full</td></tr>
       <tr><td>Approval and admission</td><td>extension-level gate, not proven default</td><td>pattern-based approval, sender auth is separate</td><td>pairing and exec policy, not per-user auth</td></tr>
@@ -196,13 +200,13 @@ These three steps may be handled by different components. An approval records "t
   <figcaption><strong>Figure 7.</strong> Execution, approval / admission and the child / plugin boundary are checked separately. Lifecycle isolation, an OS / container sandbox and identity authorization each answer a different question.<span class="pb-cap-src">Sources: <a href="https://github.com/PrimeIntellect-ai/prime-agent/blob/1fc1adb6e8062bf871a9b59705c1d15468e589f0/README.md">Prime Agent README</a>, the <a href="https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/README.md">Hermes README</a>, <a href="https://github.com/openclaw/openclaw/tree/v2026.8.1/docs/gateway">OpenClaw Gateway docs</a>.</span></figcaption>
 </figure>
 
-Prime's Python kernel runs model-generated Python and project commands with the worker's operating-system permissions. Prime's worker, kernel and daemon let a session persist and recover. The RLM doc explicitly calls them a durable control environment and not a security sandbox. When reviewing a Prime deployment, trace files, network and credentials along the kernel, shell bridge, host process and user environment.
+Prime's Python kernel runs model-generated Python and project commands with the worker's operating-system permissions. Prime's worker, kernel and daemon let a session persist and recover. The RLM doc calls the Python kernel a durable control environment and says that it gives no security boundary. When reviewing a Prime deployment, trace files, network and credentials along the kernel, shell bridge, host process and user environment.
 
-Hermes puts the terminal backend at the end of the tool path. The README lists local, Docker, SSH, Singularity, Modal, Daytona and Vercel Sandbox, and the security doc lists command approval, DM pairing (code-based sender approval) and container isolation separately. Hermes's execution scope depends on the backend currently selected, the mounted secrets, the working directory and the approval mode. AIAgent's approval request covers only one segment of that.[^hermes-security]
+Hermes puts the terminal backend at the end of the tool path. The README lists local, Docker, SSH, Singularity, Modal, Daytona and Vercel Sandbox, and the security doc lists command approval, DM pairing (code-based sender approval) and container isolation separately. Hermes's execution scope depends on the backend currently selected, the mounted secrets and the working directory. On Docker without host mounts, Hermes skips dangerous-command approval. The hardline blocklist and your deny rules still apply.[^hermes-security]
 
-OpenClaw splits session permission mode, tool policy, exec approval, sandbox and node pairing into several control planes. The Gateway docs say that tools in the main session can run on the host by default, and the sandbox has to be configured separately. Node pairing only controls the device handshake and the declared capability surface, and node commands still have to pass the normal command policy. When reviewing OpenClaw, confirm Gateway auth, channel identity, node capability, plugin process and sandbox workspace separately.[^openclaw-security] [^openclaw-pairing]
+OpenClaw splits session permission mode, tool policy, exec approval, sandbox and node pairing into several control planes. The [README](https://github.com/openclaw/openclaw/blob/v2026.8.1/README.md) says that tools in the main session run on the host unless you configure sandboxing. Node pairing only controls the device handshake and the declared capability surface, and node commands still have to pass the normal command policy. When reviewing OpenClaw, confirm Gateway auth, channel identity, node capability, plugin process and sandbox workspace separately.[^openclaw-security] [^openclaw-pairing]
 
-| Check layer | Prime Agent | Hermes Agent | OpenClaw 2.0 |
+| Check layer | Prime Agent | Hermes Agent | OpenClaw |
 | --- | --- | --- | --- |
 | execution | Python kernel, shell bridge, host process | the selected terminal backend | Gateway host, sandbox or node backend |
 | admission | host safety policy, extension / skill path | command approval, tool policy, sender pairing | permission mode, exec policy, channel / node pairing |
@@ -211,7 +215,7 @@ OpenClaw splits session permission mode, tool policy, exec approval, sandbox and
 
 ## Parallelism: which work can run at the same time
 
-Parallelism happens at the task level and does not remove the token dependency inside a single answer. Take a research task. Reading three independent batches of documents can go to three children or workers. Each child's own model call still generates tokens along the autoregressive path.
+Parallelism is not a fifth question. It multiplies the other four, because each child has its own loop, state and permissions. It also works only between tasks. Three batches of documents can go to three children, yet each child still generates its tokens one after another.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/agent-runtime/fig_parallelism.svg" alt="Comparison of agent task-level parallelism and the autoregressive decoder dependency" loading="lazy" decoding="async">
@@ -220,27 +224,17 @@ Parallelism happens at the task level and does not remove the token dependency i
 
 Prime uses <code>rlm.spawn(...)</code> to create child sessions in the Python workspace. Hermes uses delegation and background tasks. OpenClaw can start other work from automation, plugins or nodes. These interfaces handle dispatching several jobs, while the tokens of a single answer are still generated along the autoregressive path.
 
-With <code>n</code> independent subtasks, the serial execution time can be written as:
-
-$$
-T_{\text{serial}} = \sum_{i=1}^{n} T_i
-$$
-
-Only when resources are sufficient, the subtasks are truly independent and the cost of merging results is acceptable can the parallel execution time approach:
-
-$$
-T_{\text{parallel}} \approx \max_i(T_i) + T_{\text{dispatch}} + T_{\text{merge}}
-$$
+Run one after another, the subtasks take the sum of their times. Run at once, they take about as long as the slowest one, plus the time to dispatch and merge. That holds only when resources are sufficient, the subtasks are truly independent and merging costs little enough.
 
 Prime's dispatch cost shows up in child admission, context splitting and result messages. Hermes has to maintain background scope, session ownership and the terminal environment. OpenClaw also has to fit plugins, nodes, channels and Gateway policy into the same lifecycle. Parallelism shortens the critical path and also adds state and trust surface to track.
 
 ## Design tradeoffs and where each fits
 
-| Runtime | workload shape | control surface | state owner | execution boundary | fitting deployment | cost to take on |
+| Runtime | workload shape | where the loop lives | state owner | execution boundary | fitting deployment | cost to take on |
 | --- | --- | --- | --- | --- | --- | --- |
 | Prime Agent | long-running coding, research, repeated data processing | persistent Python / RLM | Python namespace, session artifact, Continual Harness | worker, kernel, shell bridge and host | need to write the workflow as code and keep intermediate results | Python state recovery, child lifecycle, host permission |
 | Hermes Agent | long-term personal use, daily work across the CLI and messaging | AIAgent service | session DB, FTS5, Markdown memory, skills | local, container or remote terminal backend | need provider, memory, skills, cron and multiple entry points managed in one place | service scope, memory retrieval, terminal backend |
-| OpenClaw 2.0 | many channels, devices, plugins, automation | Gateway plus embedded runtime | transcript, workspace, memory index, Gateway state | host, sandbox, plugins and nodes | need one control plane to unify routing, session and policy | Gateway trust boundary, channel scope, plugin / node policy |
+| OpenClaw | many channels, devices, plugins, automation | Gateway plus embedded runtime | transcript, workspace, memory index, Gateway state | host, sandbox, plugins and nodes | need one control plane to unify routing, session and policy | Gateway trust boundary, channel scope, plugin / node policy |
 
 Choosing Prime mainly gets you a programming surface the model can keep operating. It suits coding or research with many intermediate results and many subtasks, where the workflow needs to be preserved. The deployer has to put Python, shell, skills and host permissions into an environment that is recoverable and reviewable.
 
@@ -262,14 +256,14 @@ These four lines map to the failures most likely in the three runtimes. They are
 ## Exercises
 
 1. The test process dies after the tool returns and before the result is written. For each runtime, what do you confirm before you resume?
-2. Three independent subtasks take 40, 60 and 30 seconds. Dispatch costs 5 seconds and merging costs 10 seconds. Estimate $T_{\text{serial}}$ and $T_{\text{parallel}}$ with the two formulas above. How large can dispatch plus merge get before parallel execution stops paying?
+2. Three independent subtasks take 40, 60 and 30 seconds. Dispatch costs 5 seconds and merging costs 10 seconds. Estimate the time when they run one after another and when they run at once. How large can dispatch plus merge get before parallel execution stops paying?
 3. A reviewer writes that Hermes runs on the Docker backend, so tool execution is isolated. What does that leave unchecked?
 4. A node is paired with an OpenClaw Gateway. What does the pairing settle, and what is still open?
 
 ??? success "Answers"
     1. The last row of the state table lists it. Prime: kernel state, child registry and file side effects. Hermes: session write, index, memory scope and terminal backend. OpenClaw: session routing, transcript, memory provenance and plugin state.
-    2. $T_{\text{serial}}=40+60+30=130$ s. $T_{\text{parallel}}\approx60+5+10=75$ s, since the longest subtask sets the critical path. Parallel execution stops paying when dispatch plus merge reaches $130-60=70$ s.
-    3. The backend is one choice among local, Docker, SSH and others. Isolation depends on the backend selected, the mounted secrets, the working directory and the approval mode. Command approval is a separate checkpoint.
+    2. One after another takes 40 + 60 + 30 = 130 s. At once takes about 60 + 5 + 10 = 75 s, since the longest subtask sets the critical path. Parallel execution stops paying when dispatch plus merge reaches 130 - 60 = 70 s.
+    3. The backend is one choice among local, Docker, SSH and others. Isolation depends on the backend selected, the mounted secrets, the working directory and the approval mode. On Docker without host mounts, Hermes skips dangerous-command approval. The hardline blocklist and your deny rules still apply.
     4. Pairing only controls the device handshake and the declared capability surface. Node commands still have to pass the normal command policy. Tools in the main session run on the host by default unless a sandbox is configured separately.
 
 ## Citation
@@ -285,7 +279,7 @@ These four lines map to the failures most likely in the three runtimes. They are
 [^hermes-loop]: [Hermes conversation loop at commit afe06f2](https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/agent/conversation_loop.py). Used for AIAgent's multi-turn tool-call loop and tool result handoff.
 [^hermes-security]: [Hermes security guide at commit afe06f2](https://github.com/NousResearch/hermes-agent/blob/afe06f21f45f476c25034c4529818d9a2f9fdf1c/website/docs/user-guide/security.md). Used for command approval, pairing, container isolation and terminal security scope.
 [^openclaw-readme]: [OpenClaw README at v2026.8.1](https://github.com/openclaw/openclaw/blob/v2026.8.1/README.md). Used for the project scope of devices, chat channels, Gateway, models, tools, nodes and plugins.
-[^openclaw-release]: [OpenClaw v2026.8.1](https://github.com/openclaw/openclaw/tree/v2026.8.1). This comparison calls this pinned release OpenClaw 2.0.
+[^openclaw-release]: [OpenClaw v2026.8.1](https://github.com/openclaw/openclaw/tree/v2026.8.1). The pinned release this comparison reads.
 [^openclaw-runtime]: [OpenClaw agent runtime architecture at v2026.8.1](https://github.com/openclaw/openclaw/blob/v2026.8.1/docs/agent-runtime-architecture.md). Used for the embedded runner, agent core, session wiring, tool definitions, harness registry and runtime selection.
 [^openclaw-runtimes]: [OpenClaw agent runtimes at v2026.8.1](https://github.com/openclaw/openclaw/blob/v2026.8.1/docs/concepts/agent-runtimes.md). Used for the layering of provider, model, agent runtime, harness and Gateway ownership.
 [^openclaw-memory]: [OpenClaw memory architecture at v2026.8.1](https://github.com/openclaw/openclaw/blob/v2026.8.1/docs/concepts/memory-architecture.md). Used for Markdown memory, SQLite index, provenance, recall and memory admission.

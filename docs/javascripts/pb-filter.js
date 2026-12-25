@@ -23,22 +23,6 @@
       });
   }
 
-  /* DOMParser documents do not inherit the destination page's base URL.
-     Resolve media before insertion so a relative `assets/...` URL cannot be
-     requested under the page being left during a soft navigation. */
-  function normalizeMediaUrls(root, url) {
-    root.querySelectorAll("[src]").forEach(function (node) {
-      var value = node.getAttribute("src");
-      if (!value || /^(?:data:|blob:|javascript:)/i.test(value)) return;
-      node.setAttribute("src", new URL(value, url).href);
-    });
-    root.querySelectorAll("video[poster]").forEach(function (node) {
-      var value = node.getAttribute("poster");
-      if (!value || /^(?:data:|blob:|javascript:)/i.test(value)) return;
-      node.setAttribute("poster", new URL(value, url).href);
-    });
-  }
-
   /* A soft navigation swaps only .pb-main, so the MathJax <script> tags in the
      destination's <head> never run when the page we left had no formulas.
      Load them from the fetched document once; MathJax typesets the page itself
@@ -67,15 +51,17 @@
     });
   }
 
+  // Mermaid diagrams render only on a full page load (Material runs them on its own
+  // document$ stream, which a .pb-main swap never triggers), so those pages load fully.
+  function canSwap(doc) {
+    var newMain = doc.querySelector(".pb-main");
+    return newMain && document.querySelector(".pb-main") && !newMain.querySelector("pre.mermaid");
+  }
+
   function updateDocument(doc, url) {
     var newMain = doc.querySelector(".pb-main");
     var curMain = document.querySelector(".pb-main");
-    if (!newMain || !curMain) return false;
-    // Mermaid diagrams render only on a full page load (Material runs them on its own
-    // document$ stream, which a .pb-main swap never triggers), so load those pages fully.
-    if (newMain.querySelector("pre.mermaid")) return false;
     if (leavePage) leavePage.abort();
-    normalizeMediaUrls(newMain, url);
     if (window.MathJax && typeof window.MathJax.typesetClear === "function") {
       window.MathJax.typesetClear([curMain]);
     }
@@ -90,7 +76,6 @@
     var target = hashId && document.getElementById(hashId);
     if (target) target.scrollIntoView({ block: "start" });
     else window.scrollTo(0, 0);
-    return true;
   }
 
   function navigate(url, pushState) {
@@ -100,9 +85,11 @@
     document.body.classList.add("pb-is-navigating");
     return getPage(url, controller.signal).then(function (html) {
       var doc = new DOMParser().parseFromString(html, "text/html");
+      if (!canSwap(doc)) { location.href = url.href; return; }
       var swap = function () {
-        if (!updateDocument(doc, url)) { location.href = url.href; return; }
+        // The address first: relative addresses in the new content (src, srcset, poster) resolve against it.
         if (pushState) history.pushState({}, "", url.href);
+        updateDocument(doc, url);
         loadMath(doc);
       };
       var transition;
@@ -270,12 +257,21 @@
   }
 
   function initScene() {
-    var figure = document.querySelector("[data-scene]");
-    if (!figure) return;
-    figure.classList.add("is-live");
-    import(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
-      console.warn(error);
-      figure.classList.remove("is-live");
+    /* A picture further down is loaded when the reader is a screen away from it. */
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var figure = entry.target;
+        if (!entry.isIntersecting) return;
+        near.unobserve(figure);
+        import(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
+          console.warn(error);
+          figure.classList.remove("is-live");
+        });
+      });
+    }, { rootMargin: "100% 0px" });
+    document.querySelectorAll("[data-scene]").forEach(function (figure) {
+      figure.classList.add("is-live");
+      near.observe(figure);
     });
   }
 

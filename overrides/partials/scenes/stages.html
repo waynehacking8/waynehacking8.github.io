@@ -1,0 +1,22 @@
+{# Opening picture of the post on TEPD (`hero: stages`), drawn by javascripts/scene-stages.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-stages.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="Requests ride a belt through four machines: tokenize, encode, prefill and decode. A request with a page occupies the encoder, and text requests stand behind it until the encoder gets a lane of its own."></div>
+    <div class="scene__try">
+      <label>Pages in the request <b>1</b><input type="range" min="1" max="4" step="1" value="1"></label>
+      <button type="button" data-own="0" aria-pressed="true">One machine</button>
+      <button type="button" data-own="1" aria-pressed="false">Own encoder</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">What does an image hold up?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">One request, four stages</p><p>Text becomes tokens and the page 496 vectors. Prefill reads both, and decode writes the answer.</p></li>
+      <li><p class="scene__title">A page holds up the text</p><p>Three text requests (light) follow. They need no encoder, but on one machine they wait until it is done.</p></li>
+      <li><p class="scene__title">The encoder moves out</p><p>The page takes its own lane and joins again before prefill. The text requests pass it.</p></li>
+      <li><p class="scene__title">More pages, text passes</p><p>Four pages keep the encoder busy for longer. The text requests do not notice.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Image places</dt><dd></dd></div><div><dt>Prompt</dt><dd></dd></div><div><dt>Text behind</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Choose the pages and where the encoder runs. One page of 1024 × 768 pixels takes 496 places in DeepSeek-V4.1-Flash, and the text has 2,000 tokens. The speeds are chosen to be seen and are not measurements.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

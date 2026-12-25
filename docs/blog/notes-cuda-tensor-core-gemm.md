@@ -1,10 +1,10 @@
 ---
-description: "From naive GEMM to shared-memory tiling and WMMA and comparisons against cuBLAS on the same GPU."
+description: "From naive GEMM to shared-memory tiling and WMMA: how data moves in each kernel, where it stalls, and how to compare it with cuBLAS."
 date: "2026-05-31"
-updated: "2026-07-21"
+updated: "2026-12-25"
 language: "en"
 hero: gemm
-image: "https://wayne.is-a.dev/assets/blog/wmma-tile.webp"
+image: "https://wayne.is-a.dev/assets/blog/cuda/cover-cutlass.png"
 tags:
   - CUDA
   - Tensor Cores
@@ -13,77 +13,105 @@ tags:
 
 # From Naive GEMM to WMMA: Where Each CUDA Kernel Stalls
 
-A GEMM (general matrix multiply) kernel can be correct and still run far below the GPU's peak, and the limit changes with each optimization step. GEMM sits underneath the linear layers and attention projections in an LLM, so the limit matters. This post follows one GEMM through three implementations: one output element per thread, shared-memory tiling, and WMMA at the level of a warp (32 threads executing together). It names where each version stalls and says how to compare each with cuBLAS (NVIDIA's GPU matrix library) on the same GPU.
+Matrix multiplication, called GEMM (general matrix multiply), sits underneath the linear layers and attention projections of an LLM. A GEMM kernel can give correct results and still run far below what the GPU can do, because its arithmetic units wait for data. This post follows one GEMM through three kernels, which are functions that run on the GPU. The last one uses Tensor Cores, units built for small matrix products. Each step moves the bottleneck, and I expect faster arithmetic alone to leave the kernel waiting on memory.
 
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> WMMA warp-level tile structure. One warp's tile splits into several A, B and accumulator fragments (the 4×2 grid on the right), and each matrix-multiply-accumulate works on one set of fragments.<span class="pb-cap-src">Source: <a href="https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/">NVIDIA Developer</a>.</span></figcaption>
-</figure>
+## The path the data takes
 
-## GEMM in a transformer forward pass
+If CUDA is new to you, read the [CUDA guide on this site](pp-intro.md) first. A kernel runs as many threads, which are grouped into thread blocks, and all the blocks of one launch form the grid.
 
-A transformer forward pass contains a stack of matrix multiplications. GEMM performance determines much of the cost of linear projections. The kernel’s memory traffic, tile shape, and precision decide how closely it approaches the GPU’s compute throughput. The three versions below expose those constraints one at a time.
+The two input matrices, A and B, start in **global memory**, which is large, slow and far from the arithmetic. A thread block can first copy a **tile** (a small square of a matrix) into **shared memory** on the chip. Threads then load from there into their **registers**, where either ordinary CUDA cores or Tensor Cores multiply and add. The threads do this in groups of 32 called **warps**.
+
+A kernel runs only as fast as the slowest step on that path. The naive version does little arithmetic for each byte it loads, a ratio called **arithmetic intensity**. It fetches the same values from global memory again and again, so tiling fixes that by reusing each tile. WMMA then speeds up the arithmetic by handing it to Tensor Cores, and the three sections below follow that order.
+
+## Who else builds this path
+
+You rarely have to write it yourself. [cuBLAS](https://docs.nvidia.com/cuda/cublas/) is NVIDIA's ready-made matrix library, and [CUTLASS](https://github.com/NVIDIA/cutlass) offers open templates that build a tiled kernel [level by level](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/). [Triton](https://triton-lang.org/main/index.html) lets you write such a kernel in Python, one block of data at a time. On CPUs, [BLIS](https://github.com/flame/blis) follows the same idea of tiles that feed a small inner kernel.
 
 ## Naive GEMM: memory-bound by construction
 
-The textbook kernel assigns one thread per output element `C[i][j]` and loops over `k`:
+The first kernel uses no stop on the way, so each thread goes to global memory for everything it needs. It gives one thread to each element `C[i][j]` of the result, and that thread walks along `k`:
 
 ```
-C[i][j] = Σ_k A[i][k] * B[k][j]
+for (k = 0; k < K; k++)
+    C[i][j] += A[i][k] * B[k][j];
 ```
 
-It is correct and slow. Every thread re-reads entire rows of `A` and columns of `B` from global memory, so the same values are fetched from DRAM hundreds of times. The arithmetic units wait on loads because arithmetic intensity (FLOPs per byte) is too low to approach peak compute.
+The result is correct and slow, because every thread reads a whole row of `A` and a whole column of `B` by itself. If `C` has 1,024 columns, the threads of one row request each element of that row of `A` 1,024 times. Caches absorb some of those requests, but the kernel still does little arithmetic for each byte it moves.
 
 ## Tiled GEMM: reuse through shared memory
 
-Shared-memory tiling changes the data path. Threads in a block cooperatively load a tile of `A` and `B` into on-chip shared memory. They reuse those values for partial sums and then advance along `k`:
+Tiling adds the stop in shared memory, so that one trip to global memory serves many threads. The threads of a block load a tile of `A` and `B` together and then repeat four steps along `k`:
 
-1. Load a `TILE × TILE` block of `A` and `B` into shared memory with coalesced accesses.
-2. Call `__syncthreads()`.
-3. Accumulate each thread’s partial product from the shared tiles.
-4. Synchronize again and load the next tile along `k`.
+1. Load a `TILE × TILE` block of `A` and `B` into shared memory.
+2. Call `__syncthreads()`, so that no thread reads before the tiles are complete.
+3. Add each thread's partial product from the shared tiles to its sum.
+4. Synchronize again and load the next tile.
 
-Tiling increases reuse before another global-memory load. Whether the kernel becomes compute-bound depends on tile size, occupancy (active warps as a share of the maximum per multiprocessor), layout, and matrix shape. Tiling alone does not guarantee that transition.
+The [CUDA guide on this site](pp-intro.md#matrix-multiplication) has this kernel in full. Each loaded value now serves a whole row or column of the output tile, which raises the arithmetic done per byte. Whether that makes arithmetic the limit depends on tile size, layout, matrix shape and occupancy. Occupancy is the share of its possible warps that a multiprocessor, a group of GPU cores, keeps active.
 
 ## Tensor Cores through WMMA
 
-Tiling can saturate CUDA cores. Tensor Cores are a separate execution unit for matrix-multiply-accumulate instructions, for example a 16×16×16 `D = A·B + C` operation per warp with half-precision inputs and FP32 accumulation. CUDA C++ exposes this path through the WMMA (Warp Matrix Multiply-Accumulate) API:
+Once data arrives fast enough, the next limit is the arithmetic, and Tensor Cores raise it. A Tensor Core multiplies small matrices in one step that all 32 threads of a warp take together, and CUDA C++ reaches it through the WMMA (Warp Matrix Multiply-Accumulate) API. In the kernel below one warp computes one 16×16 tile of `C`, with half-precision (FP16) inputs and FP32 running sums.
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/cuda/fig_warp_tile.svg" alt="Matrices A, B and C drawn as squares, each a tile of 16 by 16 values. For one tile of C, the warp goes through one row of tiles in A and one column of tiles in B. In each step it loads one tile of each, multiplies them and adds the product to its sum. The next step moves one tile to the right in A and one tile down in B. After the last step the sum is stored in C" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 1.</strong> What one warp does in the kernel below.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
+</figure>
+
+A **fragment** holds such a tile in pieces spread over the registers of the warp's 32 threads. Because the API does not say which thread holds which element, you load, multiply and store fragments as a whole.
 
 ```cpp
+#include <cuda_fp16.h>
+#include <mma.h>
 using namespace nvcuda::wmma;
-fragment<matrix_a, 16,16,16, half, row_major> a_frag;
-fragment<matrix_b, 16,16,16, half, col_major> b_frag;
-fragment<accumulator, 16,16,16, float>        c_frag;
 
-fill_fragment(c_frag, 0.0f);
-for (int k = 0; k < K; k += 16) {
-    load_matrix_sync(a_frag, A + ..., lda);
-    load_matrix_sync(b_frag, B + ..., ldb);
-    mma_sync(c_frag, a_frag, b_frag, c_frag);   // Tensor Core MMA
+// C = A * B. A is M x K, row major. B is K x N, column major.
+// C is M x N, row major. M, N and K are multiples of 16.
+// Launch: grid (M / 16, N / 16), 32 threads per block (one warp).
+__global__ void wmmaGemm(const __half* A, const __half* B, float* C,
+                         int M, int N, int K)
+{
+    int i0 = blockIdx.x * 16;  // first row of this tile
+    int j0 = blockIdx.y * 16;  // first column of this tile
+
+    fragment<matrix_a, 16, 16, 16, __half, row_major> a_frag;
+    fragment<matrix_b, 16, 16, 16, __half, col_major> b_frag;
+    fragment<accumulator, 16, 16, 16, float>          c_frag;
+
+    fill_fragment(c_frag, 0.0f);
+    for (int k0 = 0; k0 < K; k0 += 16) {
+        load_matrix_sync(a_frag, A + i0 * K + k0, K);
+        load_matrix_sync(b_frag, B + j0 * K + k0, K);
+        mma_sync(c_frag, a_frag, b_frag, c_frag);  // Tensor Core MMA
+    }
+    store_matrix_sync(C + i0 * N + j0, c_frag, N, mem_row_major);
 }
-store_matrix_sync(C + ..., c_frag, ldc, mem_row_major);
 ```
 
-Supported fragment shapes, layouts, and precision combinations depend on the GPU architecture. This kernel is shortened. The [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#warp-matrix-functions) defines the exact requirements.
+This compiles with CUDA 13.5 for compute capability 8.0, but I did not run it on a GPU. To stay short it loads straight from global memory, so its only reuse is inside one 16×16 tile. A production kernel would keep the shared memory stop from the version above and feed the Tensor Cores from there.
 
-WMMA assigns each fragment to a warp. The API exposes fragment load, MMA, and store operations. It gives no stable per-thread element mapping. Inputs may use FP16 or BF16 (and FP8 or FP4 on newer architectures), while accumulation commonly uses FP32.
+WMMA also limits which data types you can use. The [programming guide](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html#warp-matrix-functions) lists FP16, BF16, TF32 and FP64 as floating-point inputs, plus integer types. It lists neither FP8 nor FP4. For those, use CUDA's newer [tile programming](https://docs.nvidia.com/cuda/cuda-tile-cpp-api-reference/matrix_multiplication.html), a library such as cuBLAS, or PTX, NVIDIA's intermediate assembly.
 
 ## Comparing against cuBLAS on the same shape
 
-cuBLAS is the production baseline. It uses register tiling, double buffering, swizzled layouts, and architecture-specific tuning. Even so, a specialized hand-written kernel can exceed a selected cuBLAS path on some shapes. Report both the absolute throughput and the ratio to cuBLAS under matched conditions.
+cuBLAS is the baseline to compare against, because a production system would call it. NVIDIA does not publish its kernels. CUTLASS shows what a fast GEMM does, such as [tiles at block, warp and thread level, and double buffering](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/). A ratio to cuBLAS only means something under matched conditions, and it needs the absolute throughput beside it.
 
-| Kernel| Typical regime|
+I measured none of these kernels, so the table shows where I expect each one to stall, judging from how it moves data:
+
+| Kernel | Where it stalls first |
 | --- | --- |
-| Naive | A few percent of peak; memory-bound|
-| Tiled (shared memory)| Higher reuse; often still CUDA-core bound|
-| WMMA (Tensor Core)| A meaningful fraction of the matched cuBLAS result|
-| cuBLAS | Production baseline for the selected shape and algorithm (100%)|
+| Naive | Global memory loads |
+| Tiled (shared memory) | Global memory or the CUDA cores, depending on tile size |
+| WMMA as written above | Global memory, since the Tensor Cores now wait for data |
+| cuBLAS | The baseline for the selected shape and algorithm |
 
-A reproducible result needs the GPU, matrix shape, precision, warm-up, timing method, cuBLAS algorithm, and measured TFLOP/s (trillions of floating-point operations per second). Put the cuBLAS ratio beside those values. Keep results for different GPU generations separate. Nsight Compute (NVIDIA's kernel profiler) can then identify whether the remaining limit is memory throughput, Tensor Core utilization, or occupancy.
+To make a result reproducible, state the GPU, matrix shape, precision, warm-up, timing method and cuBLAS algorithm. Give the throughput in TFLOP/s (trillions of floating-point operations per second) and keep different GPU generations apart. [Nsight Compute](https://docs.nvidia.com/nsight-compute/), NVIDIA's kernel profiler, then shows whether the limit is memory throughput, Tensor Core use or occupancy.
 
 ## From WMMA to Blackwell `tcgen05`
 
-Each GPU generation changes the precision and tile shapes accepted by the MMA unit. Hopper added FP8. Blackwell adds FP4 and a new Tensor Core instruction generation, `tcgen05`. The warp-level WMMA path remains useful background, but Blackwell kernels use different data movement and instruction interfaces, as the [NVIDIA Blackwell Architecture Technical Brief](https://resources.nvidia.com/en-us-blackwell-architecture) summarizes.
+Tensor Core code does not carry over freely between GPU generations, because the instructions change. Hopper (compute capability 9.0, NVIDIA's version number for what a GPU can do) added the `wgmma` instructions, which work across a group of four warps. Datacenter Blackwell (`sm_100`) then added a new family, `tcgen05`, whose `tcgen05.mma` is [listed for the `sm_100` and `sm_110` families](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#tcgen05-instructions).
+
+The [RTX PRO and GeForce Blackwell cards](https://developer.nvidia.com/cuda/gpus) are a separate compile target and do not get `tcgen05`. There the `mma` instruction gains block-scaled FP8 and FP4 forms instead, so code for one path does not run on the other.
 
 ## Exercises
 
@@ -100,6 +128,6 @@ Each GPU generation changes the precision and tile shapes accepted by the MMA un
 
 ## References
 
-1. NVIDIA. [CUDA C++ Programming Guide: Warp Matrix Functions](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#warp-matrix-functions). The specification for WMMA fragments, layouts, and synchronization requirements.
-2. NVIDIA. [NVIDIA Blackwell Architecture Technical Brief](https://resources.nvidia.com/en-us-blackwell-architecture). Used for the generation-level Tensor Core and low-precision capability summary.
-3. NVIDIA Developer. [CUTLASS: Fast Linear Algebra in CUDA C++](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/). Source of Figure 1.
+1. NVIDIA. [CUDA C++ Programming Guide: Warp Matrix Functions](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html#warp-matrix-functions). The specification for WMMA fragments, layouts and supported types.
+2. NVIDIA. [Parallel Thread Execution ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html). Which targets get `wgmma`, `tcgen05` and block-scaled `mma`.
+3. NVIDIA Developer. [CUTLASS: Fast Linear Algebra in CUDA C++](https://developer.nvidia.com/blog/cutlass-linear-algebra-cuda/). Tiles at block, warp and thread level.

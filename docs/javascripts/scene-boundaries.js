@@ -1,4 +1,4 @@
-/* The opening picture of the three-runtimes post: one repair task walks the same loop through a workshop, and each part
+/* The picture in section "Execution boundaries" of the three-runtimes post: one repair task walks the same loop through a workshop, and each part
    is named after what owns it. The reader breaks the loop with a cone and puts a fence, the sandbox, around the tool. */
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
@@ -21,7 +21,7 @@ const RESTS = [0, 90, 180, 240];
 const STOPS = [
   { cone: 180, out: 1.55, stop: 135, name: "model call", files: "unchanged", record: "no result" },
   { cone: 20, out: 1.2, stop: 320, name: "tool", files: "half done?", record: "no result" },
-  { cone: 50, out: 1.3, stop: 345, name: "result", files: "changed", record: "not written" },
+  { cone: 38, out: 1.5, stop: 345, name: "result", files: "changed", record: "not written" },
   { cone: 166, out: 1.7, stop: 116, name: "next context", files: "changed", record: "written" },
 ];
 const PARK = [-2.95, 0, 0.95], ARM = [1.84, 0, 0], GATE = [MID - 0.1, 0, 0.02];

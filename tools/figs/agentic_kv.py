@@ -13,24 +13,24 @@ def wrap(s, w, size=NOTE):
 
 
 STACK = [
-    ("Application and API", "Who knows what will be reused?", "which KV gets T",
+    ("Application and API", "Who knows what will be reused?", "which KV gets retention",
      [("Stable prefixes", "append-only context"), ("Priced retention", "Anthropic, OpenAI, Gemini"),
       ("Retention hints", "vLLM retention leases")]),
-    ("Routing", "Does the turn land where its KV is?", "h (local hits)",
+    ("Routing", "Does the turn land where its KV is?", "local hit rate",
      [("Session affinity", "llm-d, vLLM AgentX"), ("Shared KV pool", "Mooncake, 3FS, HiCache L3")]),
-    ("Inference engine", "Can the load hide, and is the state whole?", "load time, h",
+    ("Inference engine", "Can the load hide, and is the state whole?", "load time, hit rate",
      [("Asynchronous load", "vLLM KV connector API"), ("Layer-wise load", "DeepInfer"),
       ("State checkpoints", "hybrid KV cache manager"), ("Bounded replay", "DeepSeek-V4.1-Flash")]),
-    ("KV store", "Which KV survives, at what write cost?", "C, R, h",
+    ("KV store", "Which KV survives, at what write cost?", "capacity, write rate, hit rate",
      [("Write buffer", "UMBP"), ("Log segments", "append-only files"), ("Touch", "hit reports to the pool"),
       ("Write admission", "drop superseded state")]),
-    ("Model", "How many bytes does a token cost?", "b, so R",
+    ("Model", "How many bytes does a token cost?", "bytes per token, so write rate",
      [("Compressed KV", "MLA"), ("Fixed-size state", "KDA, linear attention"),
       ("Short windows", "sliding window attention"), ("FP8 KV cache", "8-bit K and V")]),
     ("Data path", "Is loading faster than recomputing?", "load time",
      [("Direct I/O", "io_uring"), ("GPUDirect", "GDS, GPUDirect RDMA"), ("RDMA transfer", "Mooncake, NIXL, MoRI-IO"),
       ("Admit by length", "py-kvcache")]),
-    ("Hardware", "What does an hour of retention cost?", "the price of C and R",
+    ("Hardware", "What does an hour of retention cost?", "the price of capacity and writes",
      [("Host DRAM", "about $42 per GB"), ("Local NVMe", "about $666 per TB"), ("Flash tier", "NVIDIA CMX")]),
 ]
 
@@ -38,7 +38,7 @@ STACK = [
 def stack(f):
     f.title("Agent KV on SSD, layer by layer")
     f.key([("code", "layer of the stack"), ("sand", "a request runs down it")])
-    y, step = (100, 118) if f.phone else (108, 96)
+    y, step = (100, 118) if f.phone else (108, 116)
     f.band([(15, y), (15, y + step * (len(STACK) - 1))], "sand")
     for row, (name, question, moves, techniques) in enumerate(STACK):
         f.mark(15, y, "code")
@@ -48,11 +48,11 @@ def stack(f):
             names = [t if not i or t[1].isupper() else t[0].lower() + t[1:] for i, (t, _) in enumerate(techniques)]
             used = wrap(", ".join(names), 300)
             f.text(46, y + 46, used, color=INK)
-            f.text(46, y + 46 + 18.6 * len(used), "Moves " + moves, color=RUST)
+            f.text(46, y + 46 + 18.6 * len(used), wrap("Moves " + moves, 300), color=RUST)
         else:
             rows = wrap(question, 190)
             f.text(46, y + 26, rows)
-            f.text(46, y + 26 + 18.6 * len(rows), "Moves " + moves, color=RUST)
+            f.text(46, y + 26 + 18.6 * len(rows), wrap("Moves " + moves, 190), color=RUST)
             for k, (technique, example) in enumerate(techniques):
                 x = (250, 412, 600, 776)[k]
                 f.text(x, y + 6, technique, color=INK, bold=True)
@@ -71,10 +71,10 @@ TURNS = [
     ("Another session", "2 found, 1 computed", ["sys", "tools", "task2"], 2),
     ("Turn 3, history compacted", "2 found, the rest computed", ["sys", "tools", "summary", "next"], 2),
 ]
-BLOCK = {"sys": ("System prompt", "k1", 118), "tools": ("Tool definitions", "k2 = H(k1, …)", 124), "task": ("User task", "k3 = H(k2, …)", 112),
-         "reply": ("Reply, tool call", "k4 = H(k3, …)", 124), "result": ("Tool result", "k5 = H(k4, …)", 112),
-         "task2": ("A different task", "H(k2, …): new", 124), "summary": ("Summary of turns 1 and 2", "H(k2, …): new", 188),
-         "next": ("New request", "new parent: new", 118)}
+BLOCK = {"sys": ("System prompt", "name 1", 118), "tools": ("Tool definitions", "name 2, from 1", 124), "task": ("User task", "name 3, from 2", 112),
+         "reply": ("Reply, tool call", "name 4, from 3", 124), "result": ("Tool result", "name 5, from 4", 112),
+         "task2": ("A different task", "new name, from 2", 124), "summary": ("Summary of turns 1 and 2", "new name, from 2", 188),
+         "next": ("New request", "new name", 118)}
 
 
 def prefix_blocks(f):
@@ -102,13 +102,13 @@ def prefix_blocks(f):
                 f.text(x + w / 2, y + 36, key, 13.5, anchor="middle")
                 x += w + 3
         y += 34 if f.phone else 86
-    foot = "k = H(parent's name, the block's own tokens). A lookup walks the chain from the first block and stops at the first name it does not know."
+    foot = "Each name is a hash of the name before it and the block's own tokens. A lookup walks the chain from the first block and stops at the first name it does not know."
     f.text(0, y - (6 if f.phone else 12), wrap(foot, f.w - 10), italic=True)
 
 
 def reuse_gap(f):
     p = f.phone
-    f.title("A block survives about T = C / R")
+    f.title("A block survives about capacity ÷ write rate", "It survives capacity ÷ write rate")
     f.head(0, 58, "A. A full LRU pool is a conveyor")
     x1, x2, y = (17, 333, 150) if p else (180, 740, 150)
     f.band([(x1, y), (x2, y)], "sand", 34)
@@ -119,15 +119,15 @@ def reuse_gap(f):
     mid = x1 + (x2 - x1) * 0.62
     f.line((mid, y - 18), (mid, y - 48), (x1 + 6, y - 48), (x1 + 6, y - 18), s="a hit puts it back at the newest end", r=16)
     if p:
-        f.text(0, y + 38, ["Newest", "enters at rate R"], color=INK)
+        f.text(0, y + 38, ["Newest", "enters at the", "write rate"], color=INK)
         f.text(350, y + 38, ["Oldest", "evicted"], color=INK, anchor="end")
-        f.text(175, y + 84, "about C / R from one end to the other", anchor="middle")
+        f.text(175, y + 100, "capacity ÷ write rate, from end to end", anchor="middle")
     else:
-        f.text(x1 - 34, y - 4, ["Newest", "enters at rate R"], color=INK, anchor="end")
+        f.text(x1 - 34, y - 4, ["Newest", "enters at the", "write rate"], color=INK, anchor="end")
         f.text(x2 + 34, y - 4, ["Oldest", "evicted"], color=INK)
-        f.text((x1 + x2) / 2, y + 42, "a block nobody uses again reaches the oldest end after about C / R", anchor="middle")
+        f.text((x1 + x2) / 2, y + 42, "a block nobody uses again reaches the oldest end after about capacity ÷ write rate", anchor="middle")
     top = 284 if p else 252
-    f.head(0, top, "B. Three sessions, T = 10 minutes")
+    f.head(0, top, "B. Three sessions, 10 minutes of retention")
     f.key([("model", "a turn"), ("sand", "its KV is still in the pool")], y=top + 28)
     x0, px = (13, 5.4) if p else (110, 13)
     y = top + 88
@@ -373,10 +373,10 @@ def chain_loop(f):
         f.line((30, 140), (86, 140), (86, 530), (30, 530), r=28, closed=True, arrow=False)
         f.run((30, 140), (86, 140), (86, 530), (30, 530), r=28, closed=True, dur=9)
         f.chevron((30, 530), (30, 140))
-        nodes = [("Hit rate h", ["throughput rises with it", "set by app, routing, engine"], ""),
-                 ("Prefill work n", ["the misses, N (1 − h) an hour"], "misses"),
-                 ("Write rate R", ["about n × b, plus saved state", "the model sets b"], ""),
-                 ("Retention T", ["about C / R", "hardware and KV store set C"], "")]
+        nodes = [("Hit rate", ["throughput rises with it", "set by app, routing, engine"], ""),
+                 ("Prefill work", ["missed prompt tokens an hour"], "misses"),
+                 ("Write rate", ["computed tokens ×", "bytes per token, plus saved state"], ""),
+                 ("Retention", ["about capacity ÷ write rate", "hardware, KV store set capacity"], "")]
         for i, (name, notes, _) in enumerate(nodes):
             y = 185 + i * 100
             f.mark(86, y, "code")
@@ -384,7 +384,6 @@ def chain_loop(f):
             if i:
                 f.chevron((86, y - 100), (86, y))
         f.text(0, 588, ["Under load the loop feeds itself: fewer hits,", "more writes, shorter retention. Misses also", "lengthen the queue, which stretches the gaps."], color=RUST)
-        f.text(0, 656, ["N: prompt tokens an hour. b: KV bytes a token.", "C: pool capacity."], italic=True)
         return
     x1, x2, y1, y2 = 284, 696, 190, 410
     f.band([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], "clay", closed=True)
@@ -395,26 +394,24 @@ def chain_loop(f):
     f.chevron((x1, y1), (x2, y1))
     f.text((x1 + x2) / 2, y1 - 24, "misses", color=INK, anchor="middle")
     f.chevron((x2, y1), (x2, y2))
-    f.text(x2 + 24, (y1 + y2) / 2 + 5, "× b", color=INK)
+    f.text(x2 + 24, (y1 + y2) / 2 + 5, "× bytes per token", color=INK)
     f.chevron((x2, y2), (x1, y2))
-    f.text((x1 + x2) / 2, y2 + 34, "C / R", color=INK, anchor="middle")
+    f.text((x1 + x2) / 2, y2 + 34, "capacity ÷ write rate", color=INK, anchor="middle")
     f.chevron((x1, y2), (x1, y1))
-    f.text(x1 - 24, (y1 + y2) / 2 + 5, "miss curve m(T)", color=INK, anchor="end")
-    f.node("h", x1 + 95, y1, "code", "Hit rate h", "of prompt tokens")
-    f.node("n", x2 - 95, y1, "code", "Prefill work n", "N (1 − h) an hour")
-    f.node("r", x2 - 95, y2, "code", "Write rate R", "KV bytes an hour", "above", 28)
-    f.node("t", x1 + 95, y2, "code", "Retention T", "time a block lives", "above", 28)
-    f.node("up", x1 + 95, 104, "key", "Throughput", "per GPU, rises with h", "right")
+    f.node("h", x1 + 95, y1, "code", "Hit rate", "of prompt tokens")
+    f.node("n", x2 - 95, y1, "code", "Prefill work", ["missed prompt", "tokens an hour"])
+    f.node("r", x2 - 95, y2, "code", "Write rate", "KV bytes an hour", "above", 28)
+    f.node("t", x1 + 95, y2, "code", "Retention", "time a block lives", "above", 28)
+    f.node("up", x1 + 95, 104, "key", "Throughput", "per GPU, rises with hit rate", "right")
     f.line("h", "up")
     f.node("app", 130, y1, "out", "Application, routing, engine", ["which KV is kept,", "and where"])
     f.line("app", "h", t=0.4)
-    f.node("cap", 130, y2, "out", "Hardware, KV store", ["capacity C, price,", "cleaning"])
+    f.node("cap", 130, y2, "out", "Hardware, KV store", ["capacity, price,", "cleaning"])
     f.line("cap", "t", t=0.4)
-    f.node("mod", 866, y2, "out", "Model", "b")
+    f.node("mod", 866, y2, "out", "Model", "bytes per token")
     f.line("mod", "r", t=0.4)
-    f.text((x1 + x2) / 2, y1 + 92, ["Under load the loop feeds itself:", "fewer hits, more writes,", "shorter retention."], color=RUST, anchor="middle")
+    f.text((x1 + x2) / 2, y1 + 106, ["Under load the loop feeds itself:", "fewer hits, more writes,", "shorter retention."], color=RUST, anchor="middle")
     f.text(756, y1 - 4, ["Misses also lengthen", "the queue, which", "stretches the gaps."], color=RUST)
-    f.text(0, y2 + 100, "N: prompt tokens an hour. b: KV bytes a token. C: pool capacity.", italic=True)
 
 
 FIGURES = {"stack": stack, "prefix_blocks": prefix_blocks, "reuse_gap": reuse_gap, "timeline": timeline, "hybrid_resume": hybrid_resume,

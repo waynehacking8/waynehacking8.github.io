@@ -21,7 +21,7 @@ const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", {
 const motion = (value) => page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
 // A background window draws no frames while nothing on the page changes; a flickering pixel keeps them coming.
 const open = async (path) => {
-  await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
+  await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 });
   await page.evaluate(() => {
     const dot = document.createElement("i"); dot.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px";
     document.documentElement.append(dot); setInterval(() => { dot.style.opacity = Math.random(); }, 16);

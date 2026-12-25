@@ -1,10 +1,13 @@
-{# Opening picture of FDE chapter 5 (front matter `hero: sampling`), drawn by javascripts/scene-sampling.js. #}
-<figure class="scene scene--sampling" data-scene="/javascripts/scene-sampling.js">
+{# Picture in section 3.3 of FDE chapter 5, drawn by javascripts/scene-sampling.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-sampling.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 300" font-size="15" role="img" aria-label="Receipts pass under a reading glass that opens to read every one after a bad one and narrows to one in ten after fifty good ones. A curve shows how many wrong receipts get through at each error rate of the system."></svg>
+    <div class="toy" role="img" aria-label="Receipts come out of a machine on a conveyor belt past a reviewer. The reviewer reads every one, or one in ten after fifty good ones. Wrong receipts that are caught go into a hopper, the others leave on the belt, and a stack shows how many of 1,000 get out."></div>
     <div class="scene__try">
-      <label>The system gets wrong <b data-p></b><input data-wrong type="range" min="0" max="7" step="1" value="2"></label>
-      <label>Reviewers catch <b data-c></b><input data-catch type="range" min="50" max="100" step="10" value="100"></label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem">
+        <label>Error rate <b data-p>2%</b><input data-wrong type="range" min="0" max="7" step="1" value="2"></label>
+        <label>Catch rate <b data-c>100%</b><input data-catch type="range" min="50" max="100" step="10" value="100"></label>
+      </div>
+      <dl style="display: grid; grid-template-columns: repeat(3, max-content); align-items: end; column-gap: 1.4rem; margin: 0.2rem 0; flex-basis: 100%"><div><dt>People read</dt><dd data-read>23.4%</dd></div><div><dt>Get out</dt><dd data-out>1.53%</dd></div><div><dt>Limit</dt><dd data-limit>2.16%</dd></div></dl>
     </div>
   </div>
   <div class="scene__text">
@@ -16,10 +19,5 @@
       <li><p class="scene__title">The limit needs sharp reviewers</p><p>If they catch 7 errors in 10, a system that is 14% wrong lets about 4.7% through. Measure the catch rate.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
-  <figcaption>Set how often the system is wrong and how many errors the reviewers catch. The rule is Dodge's CSP-1 with 50 good in a row and one in ten, and the long-run shares come from the formulas of section 3.3, with errors independent of each other. For reviewers who catch 70% the chapter prints simulated values, within 0.02 points of the ones here. The audit case is hypothetical and the moving strip is schematic: a cross marks a wrong receipt the reviewers found, and a filled one with a tick is one they missed.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Set how often the system is wrong and how many errors the reviewers catch, with the sliders or by tapping the machine and the reviewer. The flag is as tall as the worst case with perfect reviewers. The rule is Dodge's CSP-1 with 50 good in a row and one in ten, and the long-run shares come from the formulas of section 3.3, with errors independent of each other. For reviewers who catch 70% the chapter prints simulated values, within 0.02 points of the ones here. The audit case is hypothetical and the moving belt is schematic: rust receipts are wrong, a person has read the darker ones, and the stack is the long-run number that get out of every 1,000.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

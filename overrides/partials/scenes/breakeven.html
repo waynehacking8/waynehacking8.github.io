@@ -1,0 +1,20 @@
+{# Picture inside the post on TEPD (the line `scene: breakeven` in its text), drawn by javascripts/scene-breakeven.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-breakeven.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="A plank on a pivot. Its left end carries what one of 8 GPUs yields without encoders, its right end what one of 12 GPUs yields with 4 encoders. At low load it leans left, at high load right."></div>
+    <div class="scene__try">
+      <label>Requests at once <b>16</b><input type="range" min="0" max="3" step="1" value="0"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">When do four extra GPUs earn their place?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">16 requests: too early</p><p>Half as many GPUs again raise the total by only 25%. Each of the 12 yields 16% less than each of the 8.</p></li>
+      <li><p class="scene__title">32 requests: even</p><p>Both designs give the same number of tokens for each GPU.</p></li>
+      <li><p class="scene__title">64 requests: it pays</p><p>Each of the 12 GPUs now yields 10% more than each of the 8. This is the best of the four measured loads.</p></li>
+      <li><p class="scene__title">128 requests: still ahead</p><p>The lead is 7%. The first token also comes sooner, but there are four more GPUs to help with that.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Without</dt><dd></dd></div><div><dt>With</dt><dd></dd></div><div><dt>Change</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Move the load through the four runs of the vLLM project. A box is 1,000 tokens a second for one GPU, the last one in part, and the plank leans by the difference in percent. Yellow GPUs run the encoders, and each small light box is a request.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

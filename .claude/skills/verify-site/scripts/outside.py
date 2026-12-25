@@ -24,6 +24,7 @@ ROOT = {
     "build.json": "the deploy check and tools/state.sh",
     "cv.pdf": "readers",
     "ed35ceef199c70020ad5979ea2317c70.txt": "IndexNow, the key",
+    "feed.xml": "feed readers",
     "favicon.ico": "browsers and search engines that do not read the page",
     "googlef29bf360a35798d8.html": "Google Search Console, proof of ownership",
     "llms.txt": "language models",
@@ -132,6 +133,17 @@ def check(target):
         answers = dict(zip(links, pool.map(lambda u: (read(u) or b"")[:64].lstrip(), links)))
     versions = {urlsplit(href).query for h in heads.values() for r in ICONS for href in h.link.get(r, [])}
     want(len(versions) == 1 and "" not in versions, f"the icon links carry {sorted(versions)}: all of them come from hooks/icons.py, with one ?v=")
+    posts = [u for u in pages if u.startswith(HOME + "blog/") and u != HOME + "blog/"]
+    llms, feed = ((read(HOME + name) or b"").decode() for name in ("llms.txt", "feed.xml"))
+    want("<!--" not in llms, "/llms.txt still holds a mark that the build should have filled")
+    entries = re.findall(r"<id>([^<]+)</id>", feed.partition("<entry>")[2])
+    want(sorted(entries) == sorted(posts), f"the feed and the posts differ: {sorted(set(entries) ^ set(posts))}")
+    with ThreadPoolExecutor(8) as pool:
+        copies = dict(zip(posts, pool.map(lambda u: (read(u + "index.md") or b"").decode(), posts)))
+    for url, text in copies.items():
+        want(f"]({url}index.md)" in llms, f"{url}: not in llms.txt")
+        want(text.startswith("# ") and url in text, f"{url}: index.md, its Markdown copy, is missing or is not one")
+        want(url + "index.md" in heads[url].link.get("alternate", []), f"{url}: the head does not name its Markdown copy")
     titles = {}
     for url, h in heads.items():
         for rel in ICONS:
@@ -139,6 +151,7 @@ def check(target):
                 want(href.startswith("/") and answers.get(urljoin(HOME, href)), f"{url}: rel={rel} is {href or 'missing'}, it must be an address from the root that answers")
         if url.endswith("404.html"):
             continue
+        want("/feed.xml" in h.link.get("alternate", []), f"{url}: the head does not name the feed")
         for m in ("description", "og:title", "og:description", "og:image", "twitter:card", "twitter:title", "twitter:image"):
             want(h.meta.get(m), f"{url}: no {m}")
         for m in ("og:image", "twitter:image"):

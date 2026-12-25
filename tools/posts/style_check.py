@@ -4,8 +4,9 @@ Usage: python3 tools/posts/style_check.py POST.md [--max-words 25] [--strict]
 
 Errors (exit 1): semicolons in prose, contrast templates ("X, not Y"), stock emphasis or
 conclusions, and filler verbs that AGENTS.md bans. Warnings (exit 0, or 1 with --strict):
-sentences longer than --max-words, question marks outside an Exercises section, and
-paragraphs of more than six sentences. Quoted source words, code, math, links, figures,
+sentences longer than --max-words, question marks outside an Exercises section,
+paragraphs of more than six sentences, and formulas: one stays only where the field itself
+writes it that way, any other relation is a sentence with its numbers. Quoted source words, code, math, links, figures,
 tables, headings and everything from "## Citation" on are skipped.
 
 The Chinese bans from AGENTS.md are checked too, so a vault note's 中譯 can be run through it
@@ -123,9 +124,20 @@ def sentences(para):
     return [s for s in out if s.strip()]
 
 
+FORMULA = re.compile(r"\$\$.+?\$\$|\\\(.+?\\\)|\\\[.+?\\\]|`[A-Za-z]\w{0,2} = [^`\n]*[/*×·+][^`\n]*`", re.S)
+
+
+def formulas(text):
+    """Yield (line, formula) for math and for one-letter equations set as code; fenced code is skipped."""
+    text = re.sub(r"```.*?```", blank, text, flags=re.S)
+    for m in FORMULA.finditer(text):
+        yield text.count("\n", 0, m.start()) + 1, m.group(0)
+
+
 def check(text, max_words=25):
     """Return (errors, warnings), each a list of (line, rule, snippet)."""
-    errors, warnings = [], []
+    errors = []
+    warnings = [(line, "formula", f[:90]) for line, f in formulas(text)]
     for line, para, in_ex in paragraphs(prose(text)):
         if ";" in para:
             errors.append((line, "semicolon", para[max(0, para.index(";") - 40):para.index(";") + 20]))

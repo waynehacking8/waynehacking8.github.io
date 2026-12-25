@@ -4,6 +4,12 @@ worker people kits/people worker=character-worker:3.2>1.2,1.2>13.3@idle,holding-
 kv factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 belt-end=conveyor-long-sides-part-end:1.3>3.3 machine-window arrow=arrow-basic-rounded:11.1>7.1 box=box-small box-checked=box-small:11.2>9.2,15.2>3.1
 nccl factory kits/factory gpu=machine-window:9.3>15.3 barrier=structure-yellow-short:13.3>9.3 lever=lever-single lamp=box-small:11.2>9.3,15.2>9.3 byte=box-small blank=box-small:11.2>9.2,15.2>9.2
 train factory kits/train loco=train-diesel-a wagon=train-carriage-container-red rail=track-single
+mflashkv factory kits/factory layer=machine-window:9.3>15.3 post=structure-medium box=box-small
+mflashkv-path suburb kits/suburb path=path-stones-long
+mflashkv-gpu people kits/people gpu=character-robot@idle,walk,holding-both,emote-no
+mflashkv-runner people kits/people runner=character-male-b:1.1>5.1,13.2>9.2,15.2>9.2@idle,walk,holding-both
+cuda factory kits/factory used=piston-round:9.3>3.1,1.3>3.1 waste=piston-round:9.3>7.1,1.3>7.1 tray=button-floor-square-small:13.3>11.2,1.3>11.2 seat=button-floor-round-small knob=button-floor-round memory=machine-window:9.3>13.2
+gemm factory kits/factory blank=box-small:11.2>9.2,15.2>9.2~0.2 once=box-small~0.2 read=box-small:11.2>13.2,15.2>13.2~0.2 lit=box-small:11.2>3.1,15.2>3.1~0.2 knob=button-floor-round
 roads-town suburb kits/suburb house-a=building-type-a house-q=building-type-q:1.1>2.1 house-o=building-type-o hq=building-type-k stones=path-stones-long tree=tree-small
 roads-street streets kits/streets road=road-straight road-end=road-end-round
 roads-days factory kits/factory day=box-small day-setup=box-small:11.2>9.2,15.2>3.1 day-build=box-small:11.2>7.1,15.2>6.1
@@ -27,7 +33,30 @@ expert-h people kits/people expert-h=character-male-d:1.1>5.1,13.2>9.2,15.2>9.2@
 idle-talk people kits/people luggage=item-luggage-upright:1.1>7.1
 experts factory kits/factory gpu=button-floor-square:13.3>3.1 host=button-floor-square:13.3>11.1 gone=button-floor-square:13.3>7.1 wall=warning-orange:7.1>15.1 cog=cog-a grip=arrow-basic-rounded:11.1>7.1 kvbox=box-small token=box-small:11.2>9.2,15.2>9.2
 inkling factory kits/factory beam=button-floor-square:13.3>5.1
+kimi factory kits/factory mark=box-small:11.2>7.1,15.2>7.1 slab=box-small:11.2>11.1,15.2>11.1 plate=box-small:11.2>3.1,15.2>3.1
+engines factory kits/factory cog=cog-a:1.3>5.1,5.3>5.1 cog-off=cog-a:1.3>11.1,5.3>11.1 cog-hot=cog-a:1.3>7.1,5.3>7.1 cog-drive=cog-a:1.3>3.3,5.3>3.3
+engines-machines factory kits/furniture laptop=top-laptop screen=top-computerScreen keys=top-computerKeyboard unit=top-kitchenCabinetDrawer spark=top-kitchenCabinetDrawer:11.1>5.1
+trtllm cars kits/cars car=truck-flat lorry=delivery-flat
+trtllm-road streets kits/streets road=road-straight
 sample-yard factory kits/minigolf ball-in=ball-green:3.2>1.1~0.25 ball-out=ball-red:9.2>7.1~0.25 flag=flag-red:9.3>5.1,9.2>5.1 board=open:2.2>6.2,11.3>7.2 lawn=open:2.2>2.1,11.3>3.1!half
-sample-slips factory kits/furniture slip=top-rugRectangle slip-alt=top-rugRectangle:9.2>14.2 ink=top-rugDoormat:9.2>3.2
+sample-slips factory kits/furniture slip=top-rugRectangle slip-alt=top-rugRectangle:9.2>14.2 ink=top-rugDoormat:9.2>3.2 slip-wrong=top-rugRectangle:9.2>7.1
 sample-fence suburb kits/suburb rail=fence~0.35
 layers factory kits/factory belt=conveyor-long-sides-part-middle:1.3>3.3 belt-end=conveyor-long-sides-part-end:1.3>3.3 door=scanner-low scan=scanner-high:9.3>13.3,13.3>5.3 test=machine-window:9.3>11.3 arm=robot-arm-a:5.3>13.2 piston=piston-thin-round:9.3>13.3 hinge=piston-thin-round:9.3>5.3 boom=warning-orange:7.1>13.3 note=screen-small:5.3>3.3,7.3>9.2 lines=indicator-special-lines:12.3>7.3 box=box-small box-checked=box-small:11.2>9.2,15.2>3.1 box-over=box-small:11.2>9.3
+pentest factory kits/factory note=screen-small:5.3>3.3,7.3>9.2 lines=indicator-special-lines:12.3>7.3
+pentest-yard castle kits/castle yard-wall=wall-narrow yard-gate=wall-narrow-gate yard-post=wall-narrow-corner yard-stone=tower-square-base yard-port=metal-gate:7.3>3.3,5.3>3.3
+pentest-ball factory kits/minigolf ball=ball-green:3.2>5.1~0.25 ball-checked=ball-green:3.2>3.1~0.25 ball-over=ball-red:9.2>7.1~0.25
+pentest-house suburb kits/suburb house=building-type-c rail=fence~0.35 walk=path-stones-messy
+savings factory kits/factory coin-audit=button-floor-round-small:1.3>9.2,5.3>9.2,13.3>9.2 coin-miss=button-floor-round-small:1.3>9.3,5.3>9.3,13.3>9.3 coin-labor=button-floor-round-small:1.3>13.3,5.3>12.3 coin-model=button-floor-round-small:1.3>3.2,5.3>3.2,13.3>3.2 coin-run=button-floor-round-small:1.3>15.3,5.3>15.3,13.3>15.3
+metarl factory kits/factory machine=machine-window:9.3>15.3 lever=lever-single cog=cog-a paid=button-floor-round-small:5.3>12.3 miss=button-floor-round-small:13.3>9.3,5.3>8.3 hint=warning-orange state=box-small:11.2>12.3,15.2>12.3
+rag factory kits/factory wrong=box-small:11.2>9.3,15.2>9.3 sound=box-small:11.2>12.3,15.2>12.3 lever=lever-single
+rag-people people kits/people judge=character-robot@idle,interact-right judge-other=character-robot:5.3>9.2@idle,interact-right reader=character-female-a@idle,emote-yes,emote-no
+agent-waits people kits/people agent-waits=character-robot:5.3>15.2@idle
+sampling factory kits/factory source=machine-window:9.3>11.3 bin=hopper-high-round:9.3>11.3
+sampling-flag factory kits/minigolf flag=flag-red:9.3>5.1,9.2>5.1
+fed-model people kits/people model=character-robot@idle,walk
+fed-a people kits/people a=character-female-b@idle,walk
+fed-b people kits/people b=character-male-b@idle,walk
+fed-c people kits/people c=character-female-d@idle,walk
+fed-d people kits/people d=character-male-e@idle,walk
+fed-dot factory kits/factory dot=button-floor-round:5.3>13.2,13.3>13.2
+servers factory kits/furniture server=top-kitchenCabinetDrawer server-down=top-kitchenCabinetDrawer:11.1>7.1 server-extra=top-kitchenCabinetDrawer:11.1>5.1

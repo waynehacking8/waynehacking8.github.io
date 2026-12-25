@@ -82,6 +82,14 @@ class Warnings(unittest.TestCase):
         self.assertIn("question outside Exercises", rules("Why does it work?\n", 1))
         self.assertEqual(rules("## Exercises\n\n1. Why does it work?\n", 1), [])
 
+    def test_every_formula_is_listed(self):
+        for line in (r"It lasts \(C / W\) hours.", "It is:\n\n$$\nR = C / W\n$$", "It lasts `R = C / W` hours."):
+            with self.subTest(line):
+                self.assertIn("formula", rules(line + "\n", 1))
+        for line in ("It costs $5 and $6.", "Set `n = 4`.", "```\nR = C / W\n```"):
+            with self.subTest(line):
+                self.assertNotIn("formula", rules(line + "\n", 1))
+
 
 if __name__ == "__main__":
     unittest.main()

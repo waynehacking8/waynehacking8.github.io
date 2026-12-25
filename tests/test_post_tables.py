@@ -1,4 +1,4 @@
-"""Every table in a post has as many cells in each row as in its header.
+"""Every table in a post has as many cells in each row as in its header, and a header in words.
 
 A script that edits table cells can drop a column, and so can the English-only step when a column holds only
 Chinese. The build stays green in both cases. A missing English column gets its text in the vault note.
@@ -37,6 +37,16 @@ class PostTables(unittest.TestCase):
                 if cols and head and cols != ths:
                     bad.append(f"{name}:{text[:m.start()].count(chr(10)) + 1} has {cols} <col> and {ths} <th>")
         self.assertEqual(bad, [], "a column went missing:\n" + "\n".join(bad))
+
+    def test_headers_are_words(self):
+        """On a phone the header is copied into each cell as plain text, where a formula shows its source."""
+        bad = []
+        for name, text in posts():
+            lines = text.splitlines()
+            heads = [(n, above) for n, (above, rule) in enumerate(zip(lines, lines[1:]), 1) if "|" in above and "|" in rule and RULE.match(rule)]
+            heads += [(text[:m.start()].count("\n") + 1, m.group(0)) for m in re.finditer(r"<th\b.*?</th>", text, re.S)]
+            bad += [f"{name}:{n} {head}" for n, head in heads if re.search(r"\\\(|\$[^$]+\$", head)]
+        self.assertEqual(bad, [], "write these headers in words:\n" + "\n".join(bad))
 
     def test_markdown_rows_match_their_header(self):
         bad = []

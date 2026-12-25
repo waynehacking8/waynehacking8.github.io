@@ -1,4 +1,4 @@
-/* The opening picture of the foundations chapter: the receipts as a stack of paper, and one stack after each step of
+/* The picture in section 3.3 of the foundations chapter: the receipts as a stack of paper, and one stack after each step of
    the task, as high as what is left. A step the model does drops sheets; one handed to code does not. Arrivals are
    100 p^k for the k steps left to the model, the table of section 3.3. Up to ten steps stand in one row. More bend
    into two, read from the far one to the near one, between the stack set out and the stack that arrives. */
@@ -70,10 +70,10 @@ export async function mount(root) {
   /* The two ends are named at one height. The model, what it dropped and the code are named at their own bases, in the
      near row when there are two. */
   function name() {
-    const sheet = 1.1 * zoom, top = BASE * zoom + SHEETS * HIGH * sheet + 0.2;
+    const sheet = 1.1 * zoom, top = BASE * zoom + SHEETS * HIGH * sheet + 0.35;
     const [sx, sz] = spots[0], [ex, ez] = spots[n], h = left(), to = spots.map((_, k) => place(k));
-    world.say("start", `Set out<br><small>${N}</small>`, [sx, top, sz]);
-    world.say("end", `Arrive<br><small>${(100 * kept()).toFixed(1)}%</small>`, [ex, top, ez]);
+    world.say("start", `set out<br><small>${N}</small>`, [sx, top, sz]);
+    world.say("end", `arrive<br><small>${(100 * kept()).toFixed(1)}%</small>`, [ex, top, ez]);
     // The model at the left of the near row, what it dropped at the right, the code as far from both as it gets.
     const near = [...Array(n).keys()].filter((i) => n <= 10 || (to[i + 1][1] > 0));
     const models = near.filter((i) => !code.has(i)), model = models[0];
@@ -81,9 +81,9 @@ export async function mount(root) {
     const room = (i) => Math.min(...[model, dropped].map((j) => j === undefined ? 99 : Math.abs(to[i + 1][0] - to[j + 1][0])));
     const coded = near.filter((i) => code.has(i)).sort((a, b) => room(b) - room(a))[0];
     const under = (i, x = 0) => [spots[i + 1][0] + x, 0, spots[i + 1][1] + 0.3 * sheet + 0.68 * zoom];
-    world.say("model", model === undefined ? "" : "Model", model === undefined ? [0, 0, 0] : under(model, n === 1 ? -0.6 * zoom : 0), "toy__below");
-    world.say("lost", dropped === undefined ? "" : `Dropped<br><small>${N - Math.round(N * kept())} of ${N}</small>`, dropped === undefined ? [0, 0, 0] : under(dropped, aside()), "toy__hot toy__below");
-    world.say("code", coded === undefined ? "" : `Code<br><small>${code.size} of ${n}</small>`, coded === undefined ? [0, 0, 0] : under(coded), "toy__below");
+    world.say("model", model === undefined ? "" : "model", model === undefined ? [0, 0, 0] : under(model, n === 1 ? -0.6 * zoom : 0), "toy__below");
+    world.say("lost", dropped === undefined ? "" : `dropped<br><small>${N - Math.round(N * kept())} of ${N}</small>`, dropped === undefined ? [0, 0, 0] : under(dropped, aside()), "toy__hot toy__below");
+    world.say("code", coded === undefined ? "" : `code<br><small>${code.size} of ${n}</small>`, coded === undefined ? [0, 0, 0] : under(coded), "toy__below");
   }
 
   function words() {

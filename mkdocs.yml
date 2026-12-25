@@ -14,6 +14,10 @@ nav:
   - Patches: patches.md
   - Blog:
       - blog/index.md
+      - blog/learn-cuda-matmul.md
+      - blog/tepd-disaggregation.md
+      - blog/deepseek-3fs.md
+      - blog/one-engineer-many-agents.md
       - blog/vllm-b12x-fc2-input-scale.md
       - blog/agentic-kv-cache-on-ssd.md
       - FDE textbook:
@@ -117,10 +121,12 @@ plugins:
 
 hooks:
   - hooks/build.py
+  - hooks/copies.py
   - hooks/figures.py
   - hooks/icons.py
   - hooks/latest.py
   - hooks/patches.py
+  - hooks/scenes.py
   - hooks/sitemap.py
   - hooks/versions.py
 

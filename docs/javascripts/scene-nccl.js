@@ -1,10 +1,10 @@
 /* The opening picture of the NCCL post: a message is a train from GPU 0 to GPU 1. It stands at a barrier while it is
    launched, then crosses. The blocks in front split the time into launch and data. The worker is the launch from the
-   CPU, the robot the launch from a CUDA Graph; the one in charge stands at its lever. Times from equation (1). */
+   CPU, the robot the launch from a CUDA Graph; the one in charge stands at its lever. Times: the launch plus the size over the speed. */
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
-const LINK = 366e9, EAGER = 23.1, GRAPH = 13.7;  // bytes a second, microseconds
+const LINK = 243e9, EAGER = 23.1, GRAPH = 13.7;  // bytes a second, microseconds
 const PLAY = 3.2;  // seconds for the time that the transfer takes today, at any size
 const STEPS = [[13, 1, 0], [13, 2, 0], [13, 1, 1], [24, 1, 0], [30, 2, 0]];  // size as a power of 2, links, graph
 
@@ -135,7 +135,7 @@ export async function mount(root) {
     // Each launcher's measured floor stands under its name.
     world.say("gpu0", "GPU 0", [GPU0, narrow ? 1.4 : 1.7, -0.9]); world.say("gpu1", "GPU 1", [GPU1, narrow ? 1.4 : 1.7, -0.9]);
     world.say("cpu", `CPU<br><small>${time(EAGER)}</small>`, [CPU - 1.05, 0.65, P.back]);
-    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.4 : 1.25), 0.65, P.back]);
+    world.say("graph", `CUDA Graph<br><small>${time(GRAPH)}</small>`, [GRAPHAT + (narrow ? 1.5 : 1.35), 0.65, P.back]);
   }
 
   /* The end of a transfer as a still: the train on the link and every block of the time filled. */

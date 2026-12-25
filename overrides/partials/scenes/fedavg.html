@@ -1,9 +1,13 @@
-{# Opening picture of the federated learning post (front matter `hero: fedavg`), drawn by javascripts/scene-fedavg.js. #}
-<figure class="scene scene--fedavg" data-scene="/javascripts/scene-fedavg.js">
+{# Picture in the section on clients that differ of the federated learning post, drawn by javascripts/scene-fedavg.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-fedavg.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 312" font-size="14" role="img" aria-label="Four clients on a map. Each pulls the shared model toward its own place, and the server moves it to the average of the four pulls. A cross marks the point that would be best for all four together."></svg>
+    <div class="toy" role="img" aria-label="Four people stand for four clients, a robot for the shared model and a flag for the point that would be best for all four together. Each round a small copy of the robot walks toward each person, and the robot moves to the average of the four."></div>
     <div class="scene__try">
-      <label>Local steps in a round <b data-size>30</b><input type="range" min="1" max="50" step="1" value="30"></label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; flex-basis: 100%">
+        <label>Data apart <b data-f>0%</b><input data-apart type="range" min="0" max="100" step="10" value="0"></label>
+        <label>Local steps <b data-l>30</b><input data-local type="range" min="1" max="50" step="1" value="30"></label>
+      </div>
+      <dl style="display: grid; grid-template-columns: repeat(2, max-content); align-items: end; column-gap: 1.4rem; margin: 0.2rem 0; flex-basis: 100%"><div><dt>Round</dt><dd data-round>1 of 14</dd></div><div><dt>At the best point?</dt><dd data-end>Not yet</dd></div></dl>
     </div>
   </div>
   <div class="scene__text">
@@ -13,13 +17,8 @@
       <li><p class="scene__title">Different data pulls the average aside</p><p>Each client runs toward its own best point. The average of those points is a poor place for all four together. This is client drift.</p></li>
       <li><p class="scene__title">Fewer local steps, less drift</p><p>With one step a round nobody runs far, and the model heads for the right place. It needs many more rounds, and each one costs a trip over the network.</p></li>
       <li><p class="scene__title">Clip and add noise to protect the data</p><p>An update can give away what is behind it. Its length is cut to a limit and noise is added, so the path trembles.</p></li>
-      <li><p class="scene__title">Masks hide each update from the server</p><p>Every arrow the server sees is scrambled. The masks cancel in the sum, so the average is exactly the one of step 2.</p></li>
+      <li><p class="scene__title">Masks hide each update from the server</p><p>Every copy the server sees stands in a scrambled place. The masks cancel in the sum, so the average is exactly the one of step 2.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 5</output>
-  </div>
-  <figcaption>Pull the clients apart, or change the local steps. A small simulation with four quadratic losses runs in the page; it shows the mechanism and none of my MNIST results. Step 4 clips whole updates. DP-SGD does the same to every single example.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Drag a person to change that client's data, or use the sliders. A small simulation with four quadratic losses runs in the page; it shows the mechanism and none of my MNIST results. Step 4 clips whole updates. DP-SGD does the same to every single example.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

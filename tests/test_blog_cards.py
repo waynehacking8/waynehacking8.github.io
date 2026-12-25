@@ -35,6 +35,12 @@ class BlogCards(unittest.TestCase):
         posts = {os.path.basename(p)[:-3] for p in glob.glob(os.path.join(ROOT, "docs/blog/*.md"))} - {"index"}
         self.assertEqual(posts - {slug for slug, _, _ in cards()}, set())
 
+    def test_every_post_is_on_the_map(self):
+        with open(os.path.join(ROOT, "docs/blog/index.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        on_map = re.findall(r"\]\(([\w-]+)\.md\)", text[:text.index('<div class="pb-filters"')])
+        self.assertEqual(sorted(on_map), sorted(slug for slug, _, _ in cards()))
+
     def test_every_post_is_in_the_menu(self):
         with open(os.path.join(ROOT, "mkdocs.yml"), encoding="utf-8") as fh:
             menu = re.findall(r"^\s+- (?:[^:\n]+: )?(blog/\S+\.md)$", fh.read(), re.M)
@@ -53,6 +59,14 @@ class BlogCards(unittest.TestCase):
             if name.startswith("fig_") or name in own:
                 bad.append(f"{slug}: {name} is our own diagram; use a cover from the source")
         self.assertEqual(bad, [], "\n".join(bad))
+
+    def test_filter_buttons_match_the_topics(self):
+        with open(os.path.join(ROOT, "docs/blog/index.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        buttons = re.findall(r'<button type="button" data-tag="([^"]+)">', text)
+        topics = [t for tags in re.findall(r'data-tags="([^"]*)"', text) for t in tags.split(",")]
+        self.assertEqual({t for t in topics if topics.count(t) > 1} - set(buttons), set(), "topics without a button")
+        self.assertEqual(set(buttons) - set(topics), set(), "buttons without a card")
 
     def test_card_image_is_the_social_image(self):
         bad = []

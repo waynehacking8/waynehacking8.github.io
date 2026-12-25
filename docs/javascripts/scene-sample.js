@@ -1,4 +1,4 @@
-/* The opening picture of FDE chapter 3: a board of possible error rates. A marble is one chance in a hundred that the
+/* The picture in section 6.2 of FDE chapter 3: a board of possible error rates. A marble is one chance in a hundred that the
    two rates stand where it lies; the green, fenced corner is where the new system is cheaper.
    The cost model and the priors are those of sections 4.1 and 6.2; the shares are integrated, not sampled. */
 import { mix, part, steps } from "/javascripts/scene.js";
@@ -47,8 +47,8 @@ export async function mount(root) {
   // The corner of no errors, the width along the missed rate and depth along the flagged rate, the stacks of slips,
   // a slip's size and height in its stack, how many slips a stack holds, and a marble's diameter.
   const BESIDE = { x0: -1.2, z0: 1.55, w: 7, d: 5.4, stacks: [[-4.17, 1.35], [-3.45, 1.35], [-4.17, 0.25], [-3.45, 0.25], [-4.17, -0.85]], size: 0.9, sheet: 0.055, high: 20, ball: 0.27, person: [-5.2, 1.2], tall: 1.75 };
-  const BEFORE = { x0: -2.45, z0: -0.15, w: 5.4, d: 3.8, stacks: [[0.25, 1.2], [0.63, 1.2], [1.01, 1.2], [1.39, 1.2]], size: 0.6, sheet: 0.035, high: 25, ball: 0.23, person: [-2.55, 1.65], tall: 1.5 };
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 33], at: [0, 0.15, -0.35], wide: 13.2 } : { from: [0, 42], at: [0, 0.2, -0.75], wide: 7.6 },
+  const BEFORE = { x0: -2.45, z0: -0.15, w: 5.4, d: 3.8, stacks: [[0.25, 1.2], [0.63, 1.2], [1.01, 1.2], [1.39, 1.2]], size: 0.6, sheet: 0.035, high: 25, ball: 0.23, person: [-2.55, 2.1], tall: 1.45 };
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 33], at: [0, 0.15, -0.35], wide: 13.2 } : { from: [0, 42], at: [-0.12, 0.2, -0.75], wide: 8.8 },
     { cast: ["/assets/toys/sample-yard.glb", "/assets/toys/sample-fence.glb", "/assets/toys/sample-slips.glb", "/assets/toys/worker.glb"], reach: 8 });
   const place = () => world.canvas.clientWidth > 600 ? BESIDE : BEFORE;
   const board = world.put("board"), lawn = world.put("lawn");
@@ -138,10 +138,10 @@ export async function mount(root) {
     const k = part(t, 0, 0.9);
     flag.position.set(mix(flag.position.x, home[0], k), BOARD, mix(flag.position.z, home[1], k));
     person.scale.setScalar(p.tall); person.position.set(p.person[0], 0, p.person[1]); person.act("pick-up", Math.min(1, busy * 3)); person.act("idle", 1 - Math.min(1, busy * 3));
-    world.say("cheap", `cheaper<br><small>${open ? sure(s) : "fenced in"}</small>`, [(p.x0 + a[0]) / 2, 0, p.z0 + RIM + 0.08], "toy__below");
-    world.say("missed", "more missed<br><small>40%</small>", [p.x0 + p.w - (wide ? 0.5 : 0.15), 0, p.z0 + RIM + 0.08], "toy__below");
+    world.say("cheap", `cheaper<br><small>${open ? sure(s) : "fenced in"}</small>`, [(p.x0 + a[0]) / 2 + (wide ? 0 : 0.2), 0, p.z0 + RIM + 0.08], "toy__below");
+    world.say("missed", "more missed<br><small>40%</small>", [p.x0 + p.w - (wide ? 0.5 : 0.3), 0, p.z0 + RIM + 0.08], "toy__below");
     world.say("flagged", "more wrong flags<br><small>40%</small>", [p.x0 + (wide ? 1.2 : 1), 0, p.z0 - p.d - RIM - 0.1]);
-    world.say("seen", `seen<br><small>0% and ${Math.round(100 * s.wrong / s.rest)}%</small>`, wide ? [p.x0 - RIM - 0.6, 1.35, home[1]] : [p.x0 - RIM - 0.55, 0, home[1]]);
+    world.say("seen", `seen<br><small>0% and ${Math.round(100 * s.wrong / s.rest)}%</small>`, wide ? [p.x0 - RIM - 0.7, 1.35, home[1]] : [p.x0 - RIM - 0.74, 0, home[1]]);
     const columns = p.stacks.slice(0, Math.max(1, Math.ceil(sheets / p.high - 0.001))).map((q) => q[0]), middle = (Math.min(...columns) + Math.max(...columns)) / 2;
     world.say("receipts", `receipts<br><small>${s.n} checked</small>`, [middle, 0, wide ? p.z0 + RIM + 0.08 : p.stacks[0][1] + 0.4], "toy__below");
   }

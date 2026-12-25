@@ -17,7 +17,8 @@ const where = (m) => LEFT + (RIGHT - LEFT) * Math.log(m / SHORT) / Math.log(DAY 
 
 export async function mount(root) {
   const size = root.querySelector("input"), out = root.querySelector("[data-size]"), dram = root.querySelector("[data-dram]"), nvme = root.querySelector("[data-nvme]");
-  const texts = [...root.querySelectorAll("li")], written = texts.map((li) => li.innerHTML);
+  const texts = [...root.querySelectorAll("li")], parts = texts.map((li) => li.querySelectorAll("p")), written = parts.map((ps) => [...ps].map((p) => p.textContent));
+  const say = (step, ...words) => words.forEach((w, i) => { parts[step][i].textContent = w; });
   const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [12, 33], at: [0.1, 1.0, -0.1], wide: 11.2 } : { from: [24, 38], at: [0.05, 1.15, -0.1], wide: 11 }, { cast: ["/assets/toys/kv.glb", "/assets/toys/robot.glb"], reach: 7.5 });
   world.put("machine-window", [LEFT - 0.45, 0, 0]);
   const belt = world.many("belt", 20, "end"), tail = world.put("belt-end", [0, 0, 0], { tap: "end" }), boxes = world.many("box", 24), taken = world.many("box-checked", PAUSES.length);
@@ -66,12 +67,12 @@ export async function mount(root) {
     if (world.still.matches) { end = goal(); spill = []; for (const s of sessions) s.has = +(s.m <= keep); }
     world.wake();
   };
-  const go = steps(root, (step) => { texts[step].innerHTML = written[step]; keep = STEPS[step]; words(); });
+  const go = steps(root, (step) => { say(step, ...written[step]); keep = STEPS[step]; words(); });
   /* The reader's own size: the text beside the picture is about that size, until a step is chosen again. */
   const set = (minutes) => {
     keep = Math.min(DAY, Math.max(1, minutes));
     const at = keep < 10 ? 0 : keep < 900 ? 1 : 2, reached = PAUSES.filter(([m]) => m <= keep).at(-1)[2];
-    texts[at].innerHTML = `<p class="scene__title">${pool(keep)} covers ${reached}</p><p>A block stays for ${span(keep)}. ${DRAM * RATE * keep / 60 < NVME ? "A pool this small costs less in DRAM." : "From about 24 minutes on, NVMe costs less than DRAM."}</p>`;
+    say(at, `${pool(keep)} covers ${reached}`, `A block stays for ${span(keep)}. ${DRAM * RATE * keep / 60 < NVME ? "A pool this small costs less in DRAM." : "From about 24 minutes on, NVMe costs less than DRAM."}`);
     go(at, true); words();
   };
   size.oninput = () => set(DAY ** (size.value / 1000));

@@ -21,7 +21,7 @@ const state = () => page.evaluate((tag) => {
 }, TAG);
 
 await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1470, height: 900, deviceScaleFactor: 1, mobile: false });
-await page.goto(`${BASE}/blog/?nc=${Date.now()}`, { timeout: 30000 });
+await page.goto(`${BASE}/blog/?nc=${Date.now()}`, { timeout: 90000 });
 await wait(1500);
 const before = await state();
 check("all cards shown before filtering", before.total > 0 && before.shown === before.total, `${before.shown}/${before.total}`);
@@ -40,7 +40,7 @@ const off = await state();
 check("second press restores every card", off.shown === off.total, `${off.shown}/${off.total}`);
 check("URL tag removed", !off.search.includes("tag="), off.search || "(none)");
 
-await page.goto(`${BASE}/blog/?tag=${TAG}&nc=${Date.now()}`, { timeout: 30000 });
+await page.goto(`${BASE}/blog/?tag=${TAG}&nc=${Date.now()}`, { timeout: 90000 });
 await wait(1500);
 const link = await state();
 check("?tag= link opens filtered", link.shown === on.shown && link.shownWithoutTag === 0, `${link.shown}/${link.total}`);

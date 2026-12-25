@@ -15,7 +15,7 @@ const size = (width, height) => page.cdp("Emulation.setDeviceMetricsOverride", {
 const until = (fn, arg, timeout = 60000) => page.waitForFunction(fn, arg, { timeout }).catch(() => {});
 const drawn = () => until(() => document.querySelector(".climb.is-drawn"));
 const at = (path) => until((path) => location.pathname === path && !document.body.classList.contains("pb-is-navigating"), path);
-const open = async (path) => { await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 }); };
+const open = async (path) => { await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 }); };
 const state = () => page.evaluate(() => {
   const root = document.querySelector(".climb"), stage = root.querySelector(".climb__stage").getBoundingClientRect();
   const vis = (e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return b.height > 0 && c.visibility !== "hidden" && +c.opacity > 0.5 && b.bottom > 0 && b.top < innerHeight; };

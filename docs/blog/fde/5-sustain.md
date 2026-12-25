@@ -1,8 +1,9 @@
 ---
-description: "Stage five of an FDE engagement: roll the agent out, reduce human review on evidence, define rollback triggers, hand over ownership, monitor, handle incidents, upgrade models and retire. Includes sample-size formulas and a runnable lab."
+description: "Stage five of an FDE engagement: roll the agent out, reduce human review on evidence, define rollback triggers, hand over ownership, monitor, handle incidents, upgrade models and retire. Includes sample-size calculations and a runnable lab."
 date: "2026-12-23"
+updated: "2026-12-25"
 language: "en"
-hero: sampling
+hero: watched
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -10,47 +11,22 @@ tags:
 ---
 # 5. Sustain
 
-After the go-live decision is signed, the system starts to handle real cases. The FDE's work turns to keeping it correct over time. The customer must also be able to run it without the team that built it.
+After the go-live decision is signed, the system starts to handle real receipts, and the FDE's job changes from building it to keeping it right. That is hard because nobody sees the correct answer for most receipts, providers retire models, and the team that built the system moves on. This chapter shows how to widen the system's share of the work on evidence and notice when it goes wrong. It also shows how to hand it to a customer who can run it alone.
 
-This chapter covers Sustain, the fifth stage of the main framework. It contains step 12 (plan the rollout) and step 13 (maintain the agent).
+It covers Sustain, the fifth phase of Anthropic's method, which is step 12 (plan the rollout) and step 13 (maintain the agent). It starts from the decision record and rollback conditions of [4. Go live](4-go-live.md) and the eval set of [3. Build, evaluate, prove in production](3-build-evaluate.md). It ends with a rollout plan, a way back, handover documents, alerts, and procedures for incidents and model changes. The [overview](../forward-deployed-engineering.md) introduces the book.
 
-The inputs are the decision record and rollback conditions from [4. Go live](4-go-live.md), and the eval set from [3. Build, evaluate, prove in production](3-build-evaluate.md). The outputs are:
+After launch the system runs as a loop. The agent decides on receipts, while people review a random sample and every doubtful case. Their corrections show how often the agent is wrong, and alerts watch that rate. Each real error becomes a test case. A change to the prompt, model or policy must pass all the cases before it ships. It then reaches a small share of traffic first, with a way back.
 
-- a plan for rollout and for reducing review
-- a rollback procedure
-- handover documents
-- monitoring rules
-- an incident procedure
-- a model change procedure
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/fde/fig_sustain_loop.svg" alt="Operations loop from the live agent through the human review queue, evals and release, then back">
+  <figcaption><strong>Figure 1.</strong> The operations loop. See that a live error becomes a case in the fixed eval set, and every later change must pass it.</figcaption>
+</figure>
 
-The [overview](../forward-deployed-engineering.md) introduces the series.
+The sections follow that loop. Sections 2 to 5 (step 12) widen the traffic, reduce review, cut over and train users. Sections 6 to 10 (step 13) hand over, watch for errors, handle incidents, change models and retire the system. Unlike the four stages before it, this one lasts until the system is retired.
 
-## 0. Where this chapter sits in the workflow
+All simulations and intervals in this chapter come from the Lab 5 program at the end.
 
-This chapter is the last stage of the workflow. Each of the first four stages has an end point. The fifth stage lasts until the system is retired.
-
-| Level | What you can do after reading | Sections |
-| --- | --- | --- |
-| Junior | Describe the two steps, write rollback conditions, onboard reviewers, record incidents | 1,&nbsp;2,&nbsp;4,&nbsp;5&nbsp;and&nbsp;8 |
-| Mid | Compute a canary sample, design sampled review, set alerts, complete a handover | 2, 3, 6, 7 |
-| Senior | Decide when review goes down, manage model and policy changes, plan retirement | 3, 9, 10 |
-
-??? info "How to read this chapter"
-    The main framework is [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) (Abby Sticha, 2026-12-07), from Anthropic's FDE team. It describes how one vendor builds agents. It is not a standard.
-
-    Where the method gives no formula or threshold, this chapter adds them from papers, regulatory documents and engineering posts by operators.
-
-    The running case comes from the OpenAI Cookbook's [Eval Driven System Design](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection). The source states that the business scenario is hypothetical.
-
-    Three markers show where a statement comes from:
-
-    - "(my design)": a practice I designed for this chapter.
-    - "(inference)": an inference of mine.
-    - "(assumption)": a number set so that the case can be computed.
-
-    All simulations and intervals come from the Lab 5 program at the end.
-
-## 1. [Junior] The main framework
+## 1. [Junior] The method
 
 ### 1.1 What the method says
 
@@ -68,21 +44,7 @@ Step 13, Maintain the agent, requires a named owner before launch. This is usual
 
 After launch the owner has two duties: measure the agent, and keep the agent and the SOP (standard operating procedure) consistent. The [method](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) says this about measurement: "They should run sampled QA on live output and regression evals on every change, including model upgrades, and set alerts on drift and on cost per case."
 
-### 1.2 Framework items and this chapter
-
-| Step | Framework item | Section | Added beyond the framework |
-| --- | --- | --- | --- |
-| 12 | Rollout shape | 2 | Canary sample and exposure calculations |
-| 12 | Reducing review | 3 | Zero-failure sample size, continuous sampling, automation bias |
-| 12 | Cutover and rollback triggers | 4 | Version unit, trigger table |
-| 12 | Training and change management | 5 | Research on algorithm aversion and on the effect of assistance |
-| 13 | Owner, runbook, SOP sync | 6 | Handover acceptance |
-| 13 | Spot checks and drift alerts | 7 | False alarms and detection days of alert rules |
-| 13 | Feedback into the golden dataset | 8 | Incident severity and postmortems |
-| 13 | Model upgrades and release process | 9 | Deprecation timelines, revalidation |
-| Stage 5 definition | Retirement | 10 | NIST and MAS requirements |
-
-### 1.3 Terms
+### 1.2 Terms
 
 | Term | Meaning |
 | --- | --- |
@@ -96,15 +58,11 @@ After launch the owner has two duties: measure the agent, and keep the agent and
 | postmortem | A written record of an incident's impact, actions, causes and follow-ups |
 | automation bias | The human tendency to rely too much on automated systems |
 
-The case constants carry over from earlier chapters:
+The numbers come from [the running case](../forward-deployed-engineering.md#the-running-case): about 2,739 receipts a day, of which 5% need audit.
 
-- 1,000,000 receipts a year (about 2,739 a day), of which 5% should be audited.
-- An audit costs 2 USD. A missed audit loses 30 USD on average.
-- After the revision, the prototype's false positive (FP) rate is 1/12 and its false negative (FN) rate is 0/8.
+[Chapter 4](4-go-live.md) ended at HOLD. This chapter follows the branch of [its illustration](4-go-live.md#illustration-how-the-hold-could-end) in which the system passes (assumption).
 
-The decision in chapter 4 was HOLD. On the evidence available, expected cost was higher than the current process, and the sample was too small. This chapter discusses operations after the missing evidence is collected and the go-live gate is passed (assumption).
-
-## 2. [Junior] Rollout order
+## 2. [Junior] Rollout order (step 12)
 
 ### 2.1 Three rollout shapes
 
@@ -121,23 +79,17 @@ The receipt case can be split by rule (my design):
 - Amount and total rules can be rechecked by code, so open them first.
 - The travel rule needs judgment, and the handwritten X depends on image extraction. Open these two later.
 
-The reason is that the errors left after the source's revision were a missed handwritten X and an unreadable 0.35 USD fee. Both happened in the extraction step.
+Those two come later because no recheck by code can catch their errors. The source's revised prompts still missed one handwritten X, and its cheaper model misjudged the snow brush again. A 0.35 USD fee also went unread, but the sum check caught the gap and only added an audit.
 
 ### 2.2 [Mid] Canary share and sample
 
 Google's [SRE Workbook](https://sre.google/workbook/canarying-releases/) defines canarying as "a partial and time-limited deployment of a change in a service and its evaluation". The share limits exposure. In the book's example, a new version with a 20% error rate that receives 5% of traffic gives a 1% overall error rate. In general, the added overall error rate equals the traffic share times the extra error rate of the new version.
 
-Besides the share, you must decide how many cases to observe. A disagreement means that the system's decision differs from the reviewer's decision. Let $p_0$ be the baseline disagreement rate and $p_1$ the unacceptable one. Review all of $n$ cases, and stop when disagreements reach $k$. Choose the smallest $n$ such that
+The share limits the damage, but the number of reviewed cases decides whether you can reach a verdict. A disagreement is a receipt where the reviewer decides differently from the system. Suppose 8 in 100 disagree normally and 14 in 100 is too many (assumption).
 
-$$\Pr(X\ge k\mid p_0)\le 0.05,\qquad \Pr(X\ge k\mid p_1)\ge 0.80,\qquad X\sim\mathrm{Binomial}(n,p)$$
+Lab 5 looks for the smallest review that separates the two. It finds 167 canary cases, with a stop at 20 disagreements. That rule stops a healthy version less than 5% of the time and catches a bad one more than 80% of the time.
 
-The first condition limits the probability of a false stop. The second demands detection power. With $p_0=8\%$ and $p_1=14\%$ (assumption), Lab 5 computes $n=167$ and $k=20$.
-
-The number of extra errors before detection is about $(p_1-p_0)\cdot n$. It does not depend on the traffic share, because a verdict needs $n$ reviewed results. Delayed review results change this. During a delay of $L$ days the new version keeps taking traffic, and the extra errors are
-
-$$\Delta E=(p_1-p_0)\,(n+s\cdot D\cdot L)$$
-
-Here $s$ is the traffic share and $D=2{,}739$ is the daily volume.
+A bad version makes 6 extra errors per 100 cases, so about 10 by the time 167 verdicts are in. A smaller share only takes longer to collect them. Late reviews are different, because the new version keeps taking traffic while you wait. At a 25% share and a 3-day delay, it handles 2,054 more receipts after the 167. Together that is 2,221 receipts, and 6 in 100 of them is 133 extra errors.
 
 | Canary share | Days to collect 167 cases | Extra errors (immediate review) | Extra errors (review delayed 3 days) |
 | --- | --- | --- | --- |
@@ -146,25 +98,25 @@ Here $s$ is the traffic share and $D=2{,}739$ is the daily volume.
 | 25% | 0.24 | 10 | 133 |
 | 100% | 0.06 | 10 | 503 |
 
-The longer the review delay, the more a small share is worth. With only immediate automatic metrics, a larger share reaches a conclusion sooner without adding damage.
+So the longer reviews take, the more a small share is worth. When the verdict arrives at once, a larger share reaches it sooner without adding damage.
 
 Two more limits apply:
 
-- For batch-like systems, the SRE Workbook says the canary duration should at minimum span the duration of a single work unit. Separately, if receipts have a month-end job, a two-day run never sees the month-end receipt mix (inference).
+- For batch-like systems, the SRE Workbook says a canary should last at least as long as one work unit. If receipts have a month-end job, a two-day run never sees the month-end mix (inference).
 - The [book](https://sre.google/workbook/canarying-releases/) also "strongly advise running only one canary deployment at a time". With two at once, you cannot tell which one produced a signal.
 
-A direct comparison of metrics before and after launch is unreliable. The [book](https://sre.google/workbook/canarying-releases/) notes that "time is one of the biggest sources of change in observed metrics". So the old and new versions should each handle part of the traffic in the same period.
+Comparing metrics from before and after a launch is unreliable, because the [book](https://sre.google/workbook/canarying-releases/) notes that "time is one of the biggest sources of change in observed metrics". The old and new versions should therefore each handle part of the traffic in the same period.
 
 ### 2.3 What shadow mode can and cannot show
 
-Shadow mode lets the system process real cases without any effect. It is the safest way to collect labeled data, and [3. Build, evaluate, prove in production](3-build-evaluate.md) describes the method. It cannot measure two things:
+Shadow mode lets the system process real cases without any effect, which makes it the safest way to collect labeled data. [3. Build, evaluate, prove in production](3-build-evaluate.md) describes the method. Because nothing acts on the output, it cannot measure two things:
 
 1. How users behave after they see the system's output, for example whether reviewers accept it without checking.
 2. Stateful side effects, such as downstream processing after a write to the audit queue.
 
 The SRE Workbook also says that traffic teeing is not enough to identify risk in stateful systems.
 
-## 3. [Mid] Reducing human review
+## 3. [Mid] Reducing human review (step 12)
 
 ### 3.1 Stages of review
 
@@ -175,22 +127,20 @@ In her AI Engineer talk [The agent works. Does anyone trust it?](https://ai.engi
 3. Review of flagged cases plus a random sample of clean cases.
 4. Review of high-risk cases only, with periodic independent sampling.
 
-Figure 1 rewrites this order as a rollout path for the receipt case (my design). Every gate needs evidence agreed in advance.
+Figure 2 rewrites this order as a rollout path for the receipt case (my design), where every gate needs evidence agreed in advance.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/fde/fig_sustain_rollout.svg" alt="Four gated review stages, with an alarm path to a rollback trigger and the last good state">
-  <figcaption><strong>Figure 1.</strong> Review reduction and rollback. See that each cut in review passes a gate, while an alarm goes straight back to the last good state.</figcaption>
+  <figcaption><strong>Figure 2.</strong> Review reduction and rollback. See that each cut in review passes a gate, while an alarm goes straight back to the last good state.</figcaption>
 </figure>
 
-The AI Engineer write-up of that talk says: "Reviewing only the flagged set cannot reveal those omissions." Missed audits sit among the cases the system did not flag. So every stage must keep a random sample of clean cases.
+The AI Engineer write-up of that talk says: "Reviewing only the flagged set cannot reveal those omissions." Missed audits sit among the cases the system did not flag, so every stage must keep a random sample of clean cases.
 
 ### 3.2 Evidence needed to reduce review
 
-Let $p_{max}$ be the highest acceptable FN rate. Suppose the system catches all of $n$ cases that should be audited, while its true miss rate is $p_{max}$. The probability of that is $(1-p_{max})^n$. Require this probability to be at most $\alpha$:
+The question for this gate is how many receipts that need audit the system must catch before you believe it misses few of them. Suppose the highest miss rate you accept is 3%, the rate of the current manual process. A system that truly misses 3% would still catch 99 such receipts in a row only 4.9% of the time. So 99 catches with no miss show, with 95% confidence, that the miss rate is below 3%. [Chapter 1](1-prioritize.md#66-uncertainty) explains why no misses is not a miss rate of zero.
 
-$$n\ge\frac{\ln\alpha}{\ln(1-p_{max})}$$
-
-With $p_{max}=3\%$ (the FN rate of the current manual process) and $\alpha=0.05$, you need 99 should-audit cases with zero misses. The should-audit share is 5%, so this takes about 1,980 receipts reviewed one by one, under one day of traffic. Tolerating more misses needs a larger sample:
+Since 5% of receipts need audit, finding 99 of them means reviewing about 1,980 receipts one by one, under one day of traffic. A gate that tolerates some misses needs a larger sample.
 
 | Misses tolerated | Should-audit cases | Receipts | Days of traffic |
 | --- | --- | --- | --- |
@@ -199,7 +149,7 @@ With $p_{max}=3\%$ (the FN rate of the current manual process) and $\alpha=0.05$
 | 2 | 208 | 4,160 | 1.5 |
 | 5 | 348 | 6,960 | 2.5 |
 
-Reviewer time is what limits progress. One day of traffic supplies enough cases, but a person must judge and record each receipt independently.
+Reviewer time is what limits progress, because one day of traffic supplies enough cases but a person must judge and record each one independently.
 
 A zero-failure gate also blocks systems that are good enough:
 
@@ -210,21 +160,17 @@ A zero-failure gate also blocks systems that are good enough:
 | 1.5% | 22.4% |
 | 3.0% | 4.9% |
 
-A system whose true FN rate is half the limit passes with only 22.4% probability. So the agreed gate must also say what happens after a failure. One option is to resample under the 208-case plan that tolerates 2 misses. You must choose the plan before you see the data. Relaxing it afterwards makes $\alpha$ meaningless.
+A system whose true FN rate is half the limit passes only 22.4% of the time. So choose a plan with more room before you see any data, such as the 208-case plan that tolerates 2 misses. Do not run it as a retry after the zero-miss gate fails. At a 3% miss rate, the retry raises false passes from 4.9% to about 9.6%. A rule relaxed after seeing the data no longer gives 95% confidence.
 
 ### 3.3 [Senior] Continuous sampling
 
-A gate is a one-time verdict, and quality changes after launch. Continuous sampling plans from manufacturing address this problem. H. F. Dodge proposed the CSP-1 rule in 1943. I quote it from [Hryniewicz's review](https://www.wit.edu.pl/dokumenty/wydawnictwa_naukowe/zeszyty_naukowe_WITZ_04/002_Hryniewicz-WITZ-jwo.pdf):
+A gate is a one-time verdict, while quality keeps changing after launch. Manufacturing answers this with continuous sampling plans. H. F. Dodge proposed the rule called CSP-1 in 1943. I quote it from [Hryniewicz's review](https://www.wit.edu.pl/dokumenty/wydawnictwa_naukowe/zeszyty_naukowe_WITZ_04/002_Hryniewicz-WITZ-jwo.pdf):
 
-1. Inspect every item until $i$ items in a row are good.
-2. Then inspect only a random fraction $f$.
+1. Inspect every item until a set number in a row are good.
+2. Then inspect only a random fraction.
 3. When a sampled item is bad, return to step 1.
 
-Let $p$ be the probability that one item is wrong, $q=1-p$, and let items be independent. The expected number of items in the full inspection phase is $u=(1-q^i)/(pq^i)$. The sampling phase needs $1/p$ sampled items to meet one bad item. The number of items that pass meanwhile is $v=1/(fp)$. The average fraction inspected (AFI) and the average outgoing quality (AOQ, the outgoing error rate) are
-
-$$\mathrm{AFI}=\frac{u+fv}{u+v},\qquad \mathrm{AOQ}=p\,(1-\mathrm{AFI})$$
-
-The maximum of AOQ over all $p$ is called AOQL (average outgoing quality limit). It is the long-run ceiling on the outgoing error rate, however bad the system is. The results for $i=50$ and $f=10\%$ are:
+Here the rule asks for 50 clean receipts in a row and then samples 10%. The table shows the share that people end up inspecting, and the share of bad decisions that still gets through.
 
 | System error rate | Fraction inspected (formula) | Fraction inspected (simulation) | Outgoing error rate (formula) | When reviewers catch only 70% |
 | --- | --- | --- | --- | --- |
@@ -234,7 +180,11 @@ The maximum of AOQ over all $p$ is called AOQL (average outgoing quality limit).
 | 8% | 87.8% | 87.9% | 0.98% | 4.26% |
 | 14% | 99.5% | 99.4% | 0.07% | 4.67% |
 
-The rule saves effort when quality is good and returns to full inspection when quality is bad. The AOQL is 2.16% (at $p=4.08\%$), provided that reviewers catch every error. When reviewers catch only 70%, the simulated outgoing error rate at $p=14\%$ is 4.67%, and the guarantee no longer holds. So the reviewers' catch rate is an input to the sampling design, and you must measure it.
+The rule saves effort when quality is good and returns to full inspection when quality is bad. So the share that gets through has a ceiling: at most 2.16%, reached when the system errs on 4.08% of items. That assumes reviewers catch every error. When they catch only 70%, a system that errs on 14% of items lets 4.67% through. The catch rate of your reviewers is therefore an input to the design, and you must measure it.
+
+The picture below runs the rule. Change how often the system is wrong and how many errors the reviewers catch.
+
+<!-- scene: sampling -->
 
 ### 3.4 Reviewer behavior
 
@@ -255,13 +205,13 @@ The mitigating factors it lists include:
 
 These are clinical studies. Applying them to accounting review goes beyond the studies (inference).
 
-Rare targets cause another problem. The visual search experiments of [Wolfe et al. (2005)](https://doi.org/10.1038/435439a) found that observers often miss a target when they seldom meet it. Missed audits appear very rarely in the receipt review queue (inference). Section 5.9 of the MAS guidelines also asks financial institutions to consider automation bias and decision fatigue as AI use grows in speed and scale.
+Rare targets cause another problem, because the visual search experiments of [Wolfe et al. (2005)](https://doi.org/10.1038/435439a) found that observers often miss a target they seldom meet. Missed audits appear very rarely in the receipt review queue (inference). Section 5.9 of the MAS guidelines also asks financial institutions to consider automation bias and decision fatigue as AI use grows in speed and scale.
 
 To measure the catch rate, mix cases with known errors into the review queue (my design). The number planted sets the precision of the conclusion. [3. Build, evaluate, prove in production](3-build-evaluate.md) gives the catch rate intervals for 20, 50 and 100 cases.
 
 Get the review team manager's consent before planting. Planted cases must never enter the official accounting or audit records.
 
-## 4. [Junior] Cutover and rollback
+## 4. [Junior] Cutover and rollback (step 12)
 
 ### 4.1 Cases in progress at cutover
 
@@ -274,18 +224,19 @@ At the cutover moment some cases are already in the old process. The method requ
 | Uploaded after cutover | New system | Upload time is the only dividing line |
 | Returned for more documents, then resubmitted | Decide by resubmission time | The form must keep the original case number |
 
-Record which system version or which reviewer decided each receipt. Without this field, a rollback cannot find the cases that need a second check.
+Record which system version or which reviewer decided each receipt, because without that field a rollback cannot find the cases to check again.
 
 ### 4.2 Version unit and off switch
 
 The thing you roll back is a set of versions: model name and snapshot, prompt, audit rule text, extraction schema and all thresholds. Rolling back only one of them can produce a combination that was never tested (inference).
 
-The MAS guidelines and the NIST AI RMF (AI Risk Management Framework) set these expectations:
+Both regulators and standards expect this ability, and want it assigned and tested.
 
-- MAS §5.25 lists the ability to roll back to a previous version as part of change management.
-- MAS §5.23 advises considering a kill switch or override mechanism for high-risk AI.
-- MAS §5.3 says high-risk use cases should have a contingency plan (such as a manual process), and the activation procedure of any kill switch should be tested regularly.
-- [NIST AI RMF](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) MANAGE 2.4 requires a way to stop systems that stray from intended use, with responsibility assigned and communicated: "Mechanisms are in place and applied, and responsibilities are assigned and understood, to supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use."
+??? note "What MAS and NIST ask for"
+    - MAS §5.25 lists the ability to roll back to a previous version as part of change management.
+    - MAS §5.23 advises considering a kill switch or override mechanism for high-risk AI.
+    - MAS §5.3 says high-risk use cases should have a contingency plan (such as a manual process), and the activation procedure of any kill switch should be tested regularly.
+    - The [NIST AI RMF](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) (AI Risk Management Framework), MANAGE 2.4, requires a way to stop systems that stray from intended use, with responsibility assigned and communicated: "Mechanisms are in place and applied, and responsibilities are assigned and understood, to supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use."
 
 A rollback has two destinations:
 
@@ -296,16 +247,16 @@ The second destination has a precondition that is easy to miss: the manual capac
 
 ### 4.3 Rollback triggers
 
-The method requires triggers specific enough for the person on call to act without a meeting. An executable condition has a metric, a threshold, an observation window, an action and an actor. These are the conditions for the receipt case (my design, thresholds are an assumption).
+The method requires triggers specific enough for the person on call to act without a meeting. Such a condition has a metric, a threshold, an observation window, an action and an actor. These are the conditions for the receipt case (my design, thresholds are an assumption).
 
 | Metric | Trigger | Action | Coverage |
 | --- | --- | --- | --- |
 | Rules code can recheck | Any receipt with an extracted amount over 50 USD that was not flagged | Switch to the previous version, list the day's cases for rechecking | All traffic |
 | Extraction failures | Parse failures above 2% within one hour | New cases go to manual | All traffic |
 | Flag rate | Daily flag rate outside 11.0% to 14.8% | Stop expanding the share, find the cause within one working day | All traffic |
-| Spot-check disagreement | CUSUM (cumulative sum) over the threshold (section 7.2) | Switch to the previous version | Sample |
+| Spot-check disagreement | A running total of disagreements passes its limit (CUSUM, section 7.2) | Switch to the previous version | Sample |
 
-The baseline flag rate is $0.05\times1+0.95\times1/12=12.9\%$. The band is three standard deviations at 2,739 receipts a day. The metric needs no labels, but it cannot detect a small worsening in missed audits. An FN rate rising from 0 to 6% lowers the flag rate by only 0.3 percentage points, inside normal noise.
+The revised prototype flags all of the 5% that need audit and 1 in 12 of the rest, so the normal flag rate is 12.9%. The band around it is three standard deviations at 2,739 receipts a day. The flag rate needs no labels, but it cannot see a small rise in missed audits. A miss rate rising from 0 to 6% lowers it by only 0.3 percentage points, which is inside normal noise.
 
 ### [Senior] Example: OpenAI rolled back a GPT-4o update
 
@@ -323,7 +274,7 @@ Lessons for this case (my design):
 
 For an incident caused by the deployment step itself (Knight Capital), see [4. Go live](4-go-live.md).
 
-## 5. [Junior] Training users and changing the way of working
+## 5. [Junior] Training users and changing the way of working (step 12)
 
 ### 5.1 Training content
 
@@ -355,7 +306,7 @@ An assistive tool affects people of different experience differently. [Brynjolfs
 
 The study concerns customer support. It suggests separating training and outcome measurement by user group. That is also why the method asks for a message per group (inference).
 
-## 6. [Mid] Handover and owner
+## 6. [Mid] Handover and owner (step 13)
 
 ### 6.1 Owner and deliverables
 
@@ -392,7 +343,7 @@ Sandipan Bhaumik gives a field case in an AI Engineer [talk](https://www.ai.engi
 
 To prevent this kind of problem, give the rule text a single source (my design). Store the audit rules as a versioned file. Generate both the prompt and the SOP document from it. A change to the file triggers the regression evals.
 
-## 7. [Mid] Monitoring
+## 7. [Mid] Monitoring (step 13)
 
 ### 7.1 What to measure
 
@@ -412,25 +363,23 @@ Some degradation escapes a fixed eval set and needs signals from production traf
 
 Four quantities describe an alert rule. The SRE Workbook defines precision as the share of detected events that are significant. It defines recall as the share of significant events that are detected. It adds detection time and reset time.
 
-Assume 100 random spot checks a day, a normal disagreement rate of 8% and a degraded rate of 14% (assumption). The first rule fires when the disagreements of a single day exceed a fixed count. The second is CUSUM: add up the log likelihood ratio day by day, and reset to zero when it goes negative:
+Assume 100 random spot checks a day, 8 disagreements in 100 normally and 14 after a degradation (assumption). The simplest rule fires when one day's disagreements reach a fixed count. It forgets yesterday, so several slightly bad days in a row can pass unnoticed.
 
-$$s_t=\max\left(0,\;s_{t-1}+x_t\ln\frac{p_1}{p_0}+(n-x_t)\ln\frac{1-p_1}{1-p_0}\right)$$
-
-Here $x_t$ is the number of disagreements on day $t$ and $n=100$. The alert fires when $s_t>h$. CUSUM keeps the evidence of several slightly high days in a row, which a single-day threshold throws away.
+CUSUM (cumulative sum) keeps that evidence. Add up how far each day leans towards the bad rate, never below zero, and alert when the total passes a limit. With these rates, a day with 11 or more disagreements pushes the total up and a quieter day pulls it down. Lab 5 scores each day by how much better 14 in 100 explains its count than 8 in 100 does. This log likelihood ratio is the standard CUSUM score. The limits 3 and 5 are totals of that score, and a higher limit asks for more evidence.
 
 | Rule | False alarms per year | Mean days to detect after degradation |
 | --- | --- | --- |
-| Single day ≥ 13 | 20.4 | 1.5 |
-| Single day ≥ 15 | 4.9 | 2.3 |
-| Single day ≥ 17 | 0.9 | 4.3 |
-| CUSUM $h=3$ | 3.26 | 2.3 |
-| CUSUM $h=5$ | 0.44 | 3.2 |
+| Single day, 13 or more | 20.4 | 1.5 |
+| Single day, 15 or more | 4.9 | 2.3 |
+| Single day, 17 or more | 0.9 | 4.3 |
+| CUSUM, limit 3 | 3.26 | 2.3 |
+| CUSUM, limit 5 | 0.44 | 3.2 |
 
-At a similar detection time, CUSUM with $h=3$ raises fewer false alarms than the single-day threshold of 15. With $h=5$ false alarms come about once every two years, and detection is one day faster than the threshold of 17. The choice of threshold depends on the cost of handling a false alarm and the damage of each extra day.
+Both CUSUM with limit 3 and the single-day threshold of 15 detect in 2.3 days. CUSUM raises 3.3 false alarms a year against 4.9. With limit 5, false alarms come about once every two years, and detection is one day faster than with the threshold of 17. The choice of threshold depends on the cost of handling a false alarm and the damage of each extra day.
 
 ### 7.3 What random sampling cannot see
 
-With 100 random receipts a day and a 3% FN rate, you expect to see 0.15 missed audits a day, about one every 6.7 days. If the FN rate doubles to 6%, you see about one every 3.3 days. At this sample size, detecting a worsening in missed audits takes weeks. Three additions can help (my design):
+A random sample is weak at seeing rare errors. With 100 random receipts a day and a 3% miss rate, a missed audit shows up about once every 6.7 days. If the miss rate doubles to 6%, it shows up about every 3.3 days, so telling the two apart takes weeks. Three additions can help (my design):
 
 1. Recheck amount and total rules by code, covering all traffic.
 2. Sample more heavily from high-risk strata such as handwritten notes, blurry images and new suppliers. Weight by stratum share when you estimate overall rates.
@@ -448,7 +397,7 @@ Response: The company added quality evals that run continuously on the live prod
 
 For an FDE this means that fixed eval sets and offline evals cannot replace measurement on production traffic. User reports need an intake channel and an owner.
 
-## 8. [Junior] Incident handling
+## 8. [Junior] Incident handling (step 13)
 
 ### 8.1 Definitions set in advance
 
@@ -489,16 +438,11 @@ The first entry for the receipt case:
 
 The SRE Book defines a postmortem as a written record of an incident. It covers the impact, mitigation actions, root causes and follow-ups that prevent recurrence. It requires defining when one must be written before any incident happens. Reviews are blameless and assign no fault to people or teams.
 
-The method requires errors found by reviewers to enter the golden dataset, so that the next change is tested against them. Figure 2 shows this loop.
+The method requires errors found by reviewers to enter the golden dataset, so that the next change is tested against them. This is the return path of the loop in Figure 1.
 
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/fde/fig_sustain_loop.svg" alt="Operations loop from the live agent through sampled QA, evals and release, then back">
-  <figcaption><strong>Figure 2.</strong> The operations loop. See that a live error becomes a case in the fixed eval set, and every later change must pass it.</figcaption>
-</figure>
+In my design an incident closes only with at least one new test case, plus an alert or check that would catch it earlier. Without the test case, the next revision can repeat the incident unnoticed.
 
-An incident closes (my design) only with at least one new test case, plus an alert or check that would catch it earlier. An incident without a test case can recur unchanged in the next revision.
-
-## 9. [Senior] Model upgrades and change management
+## 9. [Senior] Model upgrades and change management (step 13)
 
 ### 9.1 The role of regression evals
 
@@ -506,7 +450,7 @@ Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/researc
 
 ### 9.2 Upgrading is not optional
 
-Providers retire models. Anthropic's [deprecation policy](https://platform.claude.com/docs/en/about-claude/model-deprecations) gives at least 60 days of notice for publicly released models, and requests fail after retirement. Use through Bedrock or Google Cloud follows each platform's own schedule.
+Providers retire models. Anthropic's [deprecation policy](https://platform.claude.com/docs/en/about-claude/model-deprecations) gives at least 60 days of notice for publicly released models, and requests fail after retirement. Those dates cover the platforms Anthropic operates, including its managed offering on Google Cloud. Amazon Bedrock and the Google-managed offering on Google Cloud set their own.
 
 A remote model can also change behavior while it is still available. [Chen, Zaharia and Zou](https://arxiv.org/abs/2307.09009) measured GPT-4 under the same service name on a prime number task. Accuracy fell from 84% in March 2023 to 51% in June.
 
@@ -515,7 +459,7 @@ A remote model can also change behavior while it is still available. [Chen, Zaha
 Symptom: According to OpenAI's [deprecations page](https://developers.openai.com/api/docs/deprecations) (accessed 2026-12-23):
 
 - o4-mini, used by the first prototype, was shut down on 2026-10-23.
-- gpt-4.1-mini, used after the revision, was announced as deprecated on 2026-10-14. It shuts down on 2027-01-14, 22 days from now. The suggested replacement is gpt-6-luna.
+- gpt-4.1-mini, used after the revision, was announced as deprecated on 2026-10-14. It shuts down on 2027-01-14. The suggested replacement is gpt-6-luna.
 - The Evals API and dashboard that the source used were shut down on 2026-11-30.
 
 Cause: The provider decides the lifetime of models and hosted tools, and it is shorter than the life of an enterprise process system.
@@ -542,7 +486,7 @@ The method requires changes to prompts, tools or models to go through the compan
 
 Grant's talk argues that any change to the prompt, base model or source APIs needs full revalidation before production use resumes. That is stricter than the table. Regulated customers should take the stricter of the two as their rules require. MAS §5.24 says alerts and significant changes may also trigger revalidation.
 
-## 10. [Senior] Retirement
+## 10. [Senior] Retirement (step 13)
 
 The fifth stage ends when the system is retired, and retirement needs a plan. NIST AI RMF GOVERN 1.7 requires procedures for safely decommissioning AI systems. MAS §5.26 also covers retirement.
 
@@ -554,35 +498,33 @@ The retirement checklist for the receipt case (my design):
 - Turn off schedules and alerts.
 - Leave rulings and SOP updates to the process that takes over.
 
-Write the retirement conditions at launch, for example two quarters in a row with actual annual cost above the manual process. With the source's cost formula, the revised version breaks even when $1.9f_p+1.4f_n\le0.277$. You can plug in the rates estimated by monitoring directly.
+Write the retirement conditions at launch, for example two quarters in a row with actual annual cost above the manual process. With the [yearly cost of chapter 2](2-discover-design.md#82-derive-the-threshold-from-the-yearly-cost), the revised version stays cheaper while its errors cost less than 277,000 dollars a year. Each point of good receipts wrongly flagged costs [19,000 dollars](1-prioritize.md#61-cost-function) and each point of missed audits 14,000, so the monitored rates plug in directly.
 
 ## Costs and limitations
 
 1. Reducing review depends on human labels. Reviewer time is the main cost and must be scheduled in the rollout plan.
-2. The sample size and sampling formulas assume independent cases and a stable distribution. Receipts from one employee or supplier are correlated, so the effective sample is smaller than the count.
+2. The sample size and sampling calculations assume independent cases and a stable distribution. Receipts from one employee or supplier are correlated, so the effective sample is smaller than the count.
 3. CSP-1 was designed for manufacturing inspection. Using it for review of model output is my analogy. The independence assumption fails when errors come in bursts.
 4. The alert simulation uses assumed rates of 8% and 14%. Shadow mode must measure the real baseline.
 5. Every added alert adds on-call load. Delete alerts that have no recipient.
 6. The regulatory citations cover only NIST and MAS. Check other jurisdictions and industries separately.
 
-## Chapter summary
+## Where this leaves the case
 
-The rollout plan sets the order in which the new system takes on work, and the evidence on which human review goes down. Rollback conditions must be specific enough for the person on call to act alone, and manual capacity must be kept.
-
-Handover is accepted when the new owner can actually do the tasks. The owner holds the versions, the eval set and the runbook. Monitoring has two layers: unlabeled metrics on all traffic, and sampled review. Rare errors such as missed audits need extra means. Model retirement makes upgrades inevitable. Whether an upgrade is routine depends on whether the customer holds the eval set.
+The system widens its share of receipts only as evidence comes in, and the person on call can take it back alone. The customer owns the eval set, the runbook and the versions, so a model shutdown is a planned change.
 
 ## Self-check
 
 1. If the FN limit changes to 2% at the same confidence level, how many should-audit cases with zero misses do you need?
-2. Under what conditions does the CSP-1 AOQL guarantee fail?
+2. When does the 2.16% ceiling of the sampling rule fail?
 3. The flag rate stays at 12.9%. Can you conclude that missed audits have not worsened?
 4. When does the canary share affect the damage before detection?
 
 ??? success "Answers"
-    1. $\ln0.05/\ln0.98=148.3$, so you need 149.
-    2. When reviewers cannot catch every error, or when errors are not independent. In the simulation with a 70% catch rate and a 14% error rate, the outgoing error rate is 4.67%, above 2.16%.
+    1. 149. A system that misses 2% still catches 148 in a row slightly more than 5% of the time, and 149 in a row slightly less.
+    2. When reviewers cannot catch every error, or when errors are not independent. In the simulation, reviewers who catch 70% let 4.67% through at a 14% error rate, above the 2.16% ceiling.
     3. No. An FN rate rising from 0 to 6% changes the flag rate by only 0.3 percentage points. Changes in FP and FN can also cancel out.
-    4. When the review results needed for the verdict are delayed. With immediate review, the extra errors before detection stay at about $(p_1-p_0)n$.
+    4. When the review results needed for the verdict are delayed. With immediate review, the extra errors before detection stay at about 10, which is 6 extra errors per 100 times the 167 cases reviewed.
 
 ## Lab 5: computing review reduction, alerts and canaries
 
@@ -593,19 +535,7 @@ Handover is accepted when the new owner can actually do the tasks. The owner hol
 3. Change `P1` from 0.14 to 0.11. Observe how detection days and canary sample size change, and explain the direction.
 4. Rewrite the constants for your own project. Write a one-page rollout plan: review gates, a rollback condition table, alert rules and manual fallback capacity.
 
-The core function is below.
-
-```{ .python .wrap }
-def csp1_theory(p, i, f):
-    q = 1 - p
-    u = (1 - q**i) / (p * q**i)          # items screened 100% per cycle
-    v = 1 / (f * p)                      # items passing while sampling per cycle
-    afi = (u + f * v) / (u + v)
-    return afi, p * (1 - afi)
-```
-
 ??? note "Full lab05.py"
-    The script's `csp1_theory` uses an algebraically equal one-line form of the function above.
 
     ```{ .python .wrap }
     """Lab 5: sustaining the receipt audit agent. Standard library only.
@@ -813,9 +743,20 @@ caught 80 of 100: 71% to 87%
 
 ### How to check
 
-1. The 99 in part 1 equals $\lceil\ln0.05/\ln0.97\rceil$.
+1. The 99 in part 1 is the first count at which 0.97, multiplied by itself that many times, drops below 0.05.
 2. In part 2, simulation and formula should differ by less than 1 percentage point.
 3. The random seeds are fixed, so a rerun should give identical digits.
+
+## Tools
+
+??? note "Tools that run parts of the loop"
+    Several tools run parts of this loop, and none of them decides your thresholds.
+
+    | Tool | What it does here |
+    | --- | --- |
+    | [OpenTelemetry GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai) | A shared format for traces and metrics, so the tool that reads them can be replaced |
+    | [Langfuse](https://langfuse.com/docs), [Phoenix](https://arize.com/docs/phoenix), [LangSmith](https://docs.langchain.com/langsmith/evaluation-concepts) | Record traces of live traffic and score them |
+    | [Argo Rollouts](https://argo-rollouts.readthedocs.io/en/stable/) | Canary and blue-green releases on Kubernetes, with promotion or rollback driven by metrics |
 
 ## Sources
 
@@ -844,4 +785,4 @@ caught 80 of 100: 71% to 87%
 | AI Engineer talks ([Grant](https://ai.engineer/talks/-a2oTS9J67U-agent-works-does-anyone-trust-it), [Bhaumik](https://www.ai.engineer/talks/ObTPqBGsEbA-production-ai-playbook-deploying-agents), [Ganesh](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler)) | Practitioner experience |
 | [Cohere, Forward deployed engineers and capability building](https://cohere.com/blog/forward-deployed-engineers-capability-building) | Handover |
 
-Further reading in this series: [3. Build, evaluate, prove in production](3-build-evaluate.md) explains eval sets and shadow mode. [4. Go live](4-go-live.md) explains gates and sign-off. [Appendix. Product feedback and mentoring](appendix.md) discusses how field experience can reach beyond one customer.
+Further reading in this book: [3. Build, evaluate, prove in production](3-build-evaluate.md) explains eval sets and shadow mode. [4. Go live](4-go-live.md) explains gates and sign-off. [Appendix. Product feedback and mentoring](appendix.md) discusses how field experience can reach beyond one customer.

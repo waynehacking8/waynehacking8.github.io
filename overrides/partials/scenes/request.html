@@ -1,0 +1,19 @@
+{# Picture of the whole path in the post on 3FS (the line `scene: request` in its text), drawn by javascripts/scene-request.js. #}
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-request.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="A chat is read line by line, and its notes fly to storage servers. The chat comes back with one new line and goes to another GPU server. The notes for the old lines are loaded, only the new line is read, and a third server writes the answer."></div>
+  </div>
+  <div class="scene__text">
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">The model reads a chat</p><p>It works through every line and makes notes, from which it writes the answer. Gold is what it has read.</p></li>
+      <li><p class="scene__title">The notes are put away</p><p>The GPU server turns to somebody else. DeepSeek lets the notes wait in separate storage servers.</p></li>
+      <li><p class="scene__title">The chat comes back</p><p>It has one new line, and the model needs notes for all four. Three of them are in the store.</p></li>
+      <li><p class="scene__title">Any free server will do</p><p>All GPU servers can reach the notes. The one from last time may stay busy.</p></li>
+      <li><p class="scene__title">Load the notes</p><p>They lie on different storage servers, so all of them can load at the same time.</p></li>
+      <li><p class="scene__title">Read only what is new</p><p>One line in place of four, so the answer can start sooner.</p></li>
+      <li><p class="scene__title">Another server writes the answer</p><p>At DeepSeek one group of GPU servers reads and another writes. The notes move along, and the new ones go to the store for next time.</p></li>
+      <li><p class="scene__title">Where others keep the notes</p><p>These are three systems for the same job. They differ in the place where the notes wait.</p></li>
+    </ol>
+  </div>
+  <figcaption>The notes are the KV cache. The real system cuts the chat into blocks of 128 tokens, and here a block is one line. The comparison of times assumes that every line takes the same time, and leaves out the time to load. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

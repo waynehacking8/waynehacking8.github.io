@@ -17,7 +17,13 @@ CELLS = {"wood": (15, 2), "woodDark": (11, 2)}  # column, row of the strip; ever
 OTHER = (9, 2)
 # file: width, height, depth
 SIZES = {"desk": (3.3, 0.55, 1.6), "sideTableDrawers": (1.8, 0.55, 1.6), "rugRectangle": (0.68, 0.045, 0.9), "rugDoormat": (0.46, 0.012, 0.07),
-         "rugSquare": (0.32, 0.055, 0.42), "rugRounded": (0.32, 0.08, 0.66)}
+         "rugSquare": (0.32, 0.055, 0.42), "rugRounded": (0.32, 0.08, 0.66),
+         "laptop": (2.2, 1.35, 2.0), "computerScreen": (1.6, 1.2, 0.45), "computerKeyboard": (1.6, 0.16, 0.66),
+         "kitchenCabinetDrawer": (1.9, 0.5, 1.3)}
+# A computer wants a dark screen and a body that stands out from the floor.
+COMPUTER = {"metal": (11, 1), "metalDark": (1, 2), "metalMedium": (13, 1)}
+UNIT = {"wood": (11, 1), "woodDark": (13, 1), "metal": (1, 2)}
+OWN = {"laptop": COMPUTER, "computerScreen": COMPUTER, "computerKeyboard": COMPUTER, "kitchenCabinetDrawer": UNIT}
 src, out = map(pathlib.Path, sys.argv[1:3]); out.mkdir(parents=True, exist_ok=True)
 def paint(o, cells):
     o.data = o.data.copy()  # two drawers share one mesh
@@ -53,7 +59,7 @@ for file in (src / f"{name}.glb" for name in SIZES):
     bpy.ops.import_scene.gltf(filepath=str(file))
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in meshes:
-        paint(o, CELLS)
+        paint(o, OWN.get(file.stem, CELLS))
     for o in bpy.data.objects: o.select_set(o.type == "MESH")
     bpy.context.view_layer.objects.active = meshes[0]
     if len(meshes) > 1: bpy.ops.object.join()

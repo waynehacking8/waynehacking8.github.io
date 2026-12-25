@@ -1,20 +1,25 @@
 {# Opening picture of the RAG post (front matter `hero: rag`), drawn by javascripts/scene-rag.js. #}
-<figure class="scene scene--rag" data-scene="/javascripts/scene-rag.js">
-  <div class="scene__stage"><svg viewBox="0 0 400 424" font-size="13.5" role="group" aria-label="200 answers fall through five gates that can be switched on and off. Each gate stops some of the made-up answers and some of the sound ones."></svg></div>
+<figure class="scene scene--toy" data-scene="/javascripts/scene-rag.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="200 answers lie before the reader as boxes, the made-up ones in rust. Five judges stand behind, each with a switch. Each judge that is on pulls the answers it blocks onto its own pile."></div>
+    <div class="scene__try">
+      <button type="button" data-gate="0" aria-pressed="false">Same<br>family</button>
+      <button type="button" data-gate="1" aria-pressed="false">Other<br>family</button>
+      <button type="button" data-gate="2" aria-pressed="false">Mini<br>Check</button>
+      <button type="button" data-gate="3" aria-pressed="false">Same,<br>thinking</button>
+      <button type="button" data-gate="4" aria-pressed="false">Other,<br>thinking</button>
+      <dl><div><dt>Made-up answers that get through</dt><dd data-through>96 of 96</dd></div><div><dt>Sound answers stopped</dt><dd data-stopped>0 of 104</dd></div></dl>
+    </div>
+  </div>
   <div class="scene__text">
     <p class="scene__ask">How many made-up answers get through?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">200 real answers, 96 made up</p><p>Each dot is one answer from my test. With no gate, all of them reach the reader.</p></li>
-      <li><p class="scene__title">A model misses its own mistakes</p><p>The same model family judges the answers and stops 26 of the 96. What fooled it while writing fools it again while checking.</p></li>
+      <li class="is-on"><p class="scene__title">200 real answers, 96 made up</p><p>Each box is one answer from my test. With no gate, all of them reach the reader.</p></li>
+      <li><p class="scene__title">A model misses its own mistakes</p><p>The same model family judges the answers and stops 26 of the 96. What fooled it while writing probably fools it again.</p></li>
       <li><p class="scene__title">A second family sees other things</p><p>It stops 17 more. 53 made-up answers fool both judges.</p></li>
       <li><p class="scene__title">The smallest checker finds 12 of those</p><p>MiniCheck has a tenth of the size. It only compares the answer with the source text, so it has fewer opinions of its own.</p></li>
       <li><p class="scene__title">All five on, and 29 still get through</p><p>The price is on the same screen: 43 sound answers are stopped as well.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 5</output>
-  </div>
-  <figcaption>Tap a gate to switch it on or off. The dots are the 200 unguarded SQuAD 2.0 answers and the recorded verdict of each gate, from <a href="https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad_rows.json">the rows of the run</a>. An answer rests at the first gate that blocks it.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Tap a judge or its switch to turn a gate on or off; "thinking" means it reasons step by step first. Rust boxes are made up and gold ones are sound, one for each of the 200 unguarded SQuAD 2.0 answers, with the recorded verdict of each gate from <a href="https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad_rows.json">the rows of the run</a>. An answer goes to the first gate that blocks it.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

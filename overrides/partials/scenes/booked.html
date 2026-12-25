@@ -1,0 +1,18 @@
+{# Opening picture of the harness interview post (front matter `hero: booked`), drawn by javascripts/scene-booked.js. #}
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-booked.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="You ask an AI agent for a flight to Tokyo. It worked if there is one ticket, under 500 dollars. The agent sends the request, the airline lists the booking and a reply comes back. When the reply is lost, the agent asks again and there are two tickets. A sentence in the instructions prevents that in 8 of 10 tries. A key on the request prevents it every time, also with a weaker model. At the end five numbered cards show the frame, and a ticket for 780 dollars goes from the tests back to the failures."></div>
+  </div>
+  <div class="scene__text">
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Say what success is</p><p>You ask an agent to book a flight. Before you build anything, write down how you will know that it worked.</p></li>
+      <li><p class="scene__title">Walk through the parts</p><p>The agent sends a request. The airline puts the booking on its list and sends a reply. Then you compare: one ticket, under $500.</p></li>
+      <li><p class="scene__title">Ask what can go wrong</p><p>Now the reply gets lost. The agent does not know that the booking worked, so it asks again.</p></li>
+      <li><p class="scene__title">A sentence is not enough</p><p>The first control is a sentence. Lose the reply in ten tries. When the agent forgets the sentence, nothing stops it, and you get two tickets (red).</p></li>
+      <li><p class="scene__title">Let code hold the line</p><p>The second control is a key, a number that belongs to this one booking. When the same key comes again, the airline adds nothing.</p></li>
+      <li><p class="scene__title">Try a weaker model</p><p>Change only the model and test both controls again, ten tries each: first the sentence, then the key.</p></li>
+      <li><p class="scene__title">Five steps for any question</p><p>You just used all five on one flight. When a test finds a new failure, such as a price over your limit, go back to step 3 and add a control.</p></li>
+    </ol>
+  </div>
+  <figcaption>The flight is the running example of this post. The prices and the counts of ten tries are made up to show the idea, and nobody measured them. The key works only if the service that takes the booking supports it. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

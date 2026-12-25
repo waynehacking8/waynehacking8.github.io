@@ -34,7 +34,7 @@ script only converts Obsidian syntax that MkDocs cannot render:
    unit, and keeps the English as it is. The vault note keeps its 中譯.
 
 Every other line is copied byte for byte. Usage:
-  python3 tools/posts/vault_to_post.py NOTE.md SLUG --vault VAULT --description TEXT --image /assets/... \
+  python3 tools/posts/vault_to_post.py NOTE.md SLUG --vault VAULT --date DAY [--updated DAY] --description TEXT --image /assets/... \
       --tag Agents --tag Evals [--link "Other note=other-slug" ...] [--url "raw/x/=https://..."] \
       [--drop-section "Heading"] [--drop-block TEXT] [--drop-line TEXT] [--replace "OLD=>NEW"] \
       [--diagram "fig_name=alt text"]
@@ -324,6 +324,7 @@ def main():
     ap.add_argument("--vault", required=True)
     ap.add_argument("--description", required=True)
     ap.add_argument("--date", required=True)
+    ap.add_argument("--updated", help="date of the last change of substance, shown beside the date")
     ap.add_argument("--image", required=True, help="site path of the card and social image, /assets/...")
     ap.add_argument("--tag", action="append", default=[])
     ap.add_argument("--hero", help="opening scene of the post, overrides/partials/NAME.html")
@@ -425,7 +426,8 @@ def main():
 
     tags = "".join(f"  - {t}\n" for t in a.tag)
     desc = a.description.replace('"', '\\"')
-    front = (f'---\ndescription: "{desc}"\ndate: "{a.date}"\nlanguage: "en"\n'
+    front = (f'---\ndescription: "{desc}"\ndate: "{a.date}"\n'
+             + (f'updated: "{a.updated}"\n' if a.updated else "") + 'language: "en"\n'
              f'image: "https://wayne.is-a.dev{a.image}"\ntags:\n{tags}'
              + (f"hero: {a.hero}\n" if a.hero else "") + "---\n")
     out = os.path.join(ROOT, "docs/blog", a.slug + ".md")
