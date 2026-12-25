@@ -33,7 +33,7 @@ Papers often write EPD or E/PD. The slash marks a split, so E/PD means separate 
 
 When all stages share a machine, they disturb each other in three ways:
 
-1. **Waiting.** A long prompt can occupy the only tokenizer process, and the GPU has nothing to do until it finishes. An image being encoded delays the text requests behind it.
+1. **Waiting.** A long prompt can occupy the only tokenizer process, and the GPU can run out of work in the meantime. An image being encoded delays the text requests behind it.
 2. **Memory.** The vision model, its intermediate results and its stored embeddings take GPU memory that the KV cache could use.
 3. **Failure.** A crash in the vision model can take the language model down with it. Cloudflare writes that a prefill server can need [several minutes](https://blog.cloudflare.com/tepd-disaggregation/) to come back.
 
@@ -87,7 +87,7 @@ It is tempting to say that embeddings are small and the KV cache is large. The e
 | Embeddings, encoder to prefill | 5.08 MB | 496 places × 5,120 values, the width of this model, × 2 bytes |
 | KV cache, prefill to decode | 0.44 MB | 496 × 890 bytes |
 
-Here the embeddings are more than 11 times as large. V4.1-Flash compresses its cache to about [890 bytes per token](https://arxiv.org/abs/2609.19969), with 4-bit numbers. (The table assumes 2 bytes per embedding value. It leaves out a second cache of fixed size for the most recent tokens, which I estimate at a few MB per request.)
+Per image place, the embeddings are more than 11 times as large. V4.1-Flash compresses its cache to about [890 bytes per token](https://arxiv.org/abs/2609.19969), with 4-bit numbers. (The table assumes 2 bytes per embedding value. It leaves out a second cache of fixed size for the most recent tokens, which I estimate at a few MB per request.) The decode server needs the cache of the whole prompt, text included. For 2,496 tokens that is 2.2 MB plus the second cache, so the two transfers end up close in size.
 
 For Qwen2.5-VL-7B the ratio turns around. One token needs 7,168 bytes of embeddings and 57,344 bytes of KV cache, 8 times as much. Both numbers follow from the model's configuration, with 2 bytes per value.
 
@@ -97,7 +97,7 @@ Cloudflare saw this when prefill servers loaded stored KV cache from a shared po
 
 ## Reading the headline number
 
-Cloudflare compared its older design, with only prefill and decode separated, to TEPD on DeepSeek-V4.1-Flash. The test asked 512 questions about scanned documents of four to six pages, and each answer had only 8 tokens. At 32 simultaneous requests, TEPD completed [4.2 times as many requests per second](https://blog.cloudflare.com/tepd-disaggregation/). Two details matter before anyone plans with that number.
+Cloudflare compared its older design, with only prefill and decode separated, to TEPD on DeepSeek-V4.1-Flash. The test asked 512 questions about scanned documents of four to six pages, and each answer had only 8 tokens. The cache was warm: both designs reused 99.36% of the prompt tokens. At 32 simultaneous requests, TEPD completed [4.2 times as many requests per second](https://blog.cloudflare.com/tepd-disaggregation/). Two more details matter before anyone plans with that number.
 
 First, TEPD used more hardware, 16 GPUs against 12. Per GPU the gain is 3.1 times at that load, as Cloudflare states. From the values in its chart I get 1.8 times at 4 simultaneous requests.
 
@@ -122,13 +122,15 @@ The vLLM project tested the split with [DeepSeek-V4.1-Flash and scanned document
 
 At low load, the four new GPUs probably wait most of the time. Each GPU then yields less than before. At 32 requests the split breaks even, and above that it wins by up to 10%. The wait for the first token is shorter at every load, but 4 more GPUs also help with that. The authors conclude that the benefit "depends on load and resource allocation, rather than separation alone".
 
-The reason is the encoder's small share of the work. Suppose 20 images per second really need encoding, at 12 ms each. That is 0.24 seconds of work per second, so a dedicated GPU would stand idle three quarters of the time. Every skipped image makes it worse. Skipping and dedicated encoders compete with each other.
+These thresholds may not carry over to Cloudflare's design. In vLLM, an encoder can start before the prefill server finds that its cache already covers the image. Preventing that is [still under discussion](https://github.com/vllm-project/vllm/issues/55639).
+
+A likely reason is the encoder's small share of the work. Suppose 20 images per second really need encoding, at 12 ms each. That is 0.24 seconds of work per second, so a dedicated GPU would stand idle three quarters of the time. Every skipped image makes it worse. Skipping and dedicated encoders compete with each other.
 
 NVIDIA therefore recommends another arrangement when all GPUs are of one type. The encoder runs as a separate process on the same GPU as the language model. Its engineers write that dedicated encoders on identical GPUs [always do worse](https://developer.nvidia.com/blog/when-to-use-encode-prefill-decode-disaggregation-to-accelerate-multimodal-model-serving/) than this. They do not show the data. This does not contradict the vLLM table, which has no run with encoders in a process of their own on the same GPU. In NVIDIA's tests, dedicated encoders paid off on cheaper GPUs.
 
 ## An order of decisions
 
-1. **Route by cache first.** The router needs the token IDs for this, from any tokenizer it can call. It needs no new GPUs. In a test by the llm-d team on 16 GPUs, many requests shared their beginnings. Compared with sending requests to the servers in turn, cache-aware routing raised throughput [by 44% at the highest load](https://llm-d.ai/blog/serving-multimodal-at-scale-in-llm-d). Up to 25 requests per second it changed throughput by less than 5%.
+1. **Route by cache first.** Exact matching needs the token IDs, from any tokenizer the router can call. It needs no new GPUs. In a test by the llm-d team on 16 GPUs, many requests shared their beginnings. Compared with sending requests to the servers in turn, cache-aware routing raised throughput [by 44% at the highest load](https://llm-d.ai/blog/serving-multimodal-at-scale-in-llm-d). Up to 25 requests per second it changed throughput by less than 5%. The wait for the first token was shorter at every rate.
 2. **Skip what the cache covers.** Count the images that still need encoding afterwards. Only those justify encoders.
 3. **Measure the encoder's share of the wait.** Many images, short answers and a small language model make it large. With long answers, the first token still comes sooner, but the time to the full answer gains little.
 4. **Try a separate process on the same GPU.** It separates the queues and needs no new GPU. The two still compete for that GPU, and in one of NVIDIA's tests, with a 27B model, it did worse than no split at all.

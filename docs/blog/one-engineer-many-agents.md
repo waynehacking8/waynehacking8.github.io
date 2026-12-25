@@ -12,13 +12,13 @@ hero: attention
 
 An engineer who runs one coding agent spends much of the time waiting for it. The usual answer is to run several at once, and for a while the output grows with each one. Then it stops. The agents finish, ask a question or hold a diff, and wait for the same person. Starting another agent costs a few seconds, so nothing on the screen shows that the limit has been reached. This post works out where the limit lies, what moves it, and which risks come with moving it.
 
-The occasion is [a thread of December 23, 2026](https://x.com/bcherny/status/2135821781680509089) by Boris Cherny, who created Claude Code, with twelve habits from their daily work. The thread lists the habits. The model below is my way of explaining why they work together. Eleven of them change one of its two times, and the twelfth has a section of its own.
+The occasion is [a thread of December 23, 2026](https://x.com/bcherny/status/2135821781680509089) by Boris Cherny, who created Claude Code, with twelve habits from their daily work. The thread lists the habits. The model below is my way of explaining why they work together. Eleven of them save attention or let agents work alone for longer. The twelfth spends attention to buy understanding, and it has a section of its own.
 
 ## Attention as a single server
 
 A person who looks after several agents is a queue with one server. Two times describe it:
 
-- \(W\) is how long an agent works alone between two moments when it needs the person.
+- \(W\) is how many minutes an agent works alone for each finished change, added up over all stretches between visits.
 - \(a\) is how many minutes of the person each finished change takes. It includes the brief, the approvals, the answers, the check of the result, and the effort of switching back to the task.
 
 While the person serves one agent, the others can work alone. The person is fully busy when the number of agents \(N\) reaches
@@ -33,7 +33,7 @@ $$
 \text{changes per hour} = \min\left(\frac{60\,N}{W + a},\ \frac{60}{a}\right)
 $$
 
-The formula also assumes that one finished change needs one visit, and that the person does nothing else.
+The formula also assumes that the person does nothing else. A change may need several visits, as long as both times are totals per change.
 
 Take an invented engineer whose agents work 30 minutes alone. Each change takes 10 minutes of the engineer: 2 for the brief, 3 for approving commands, and 5 for checking the result. The limit is \(40 / 10 = 4\) agents.
 
@@ -46,9 +46,9 @@ Take an invented engineer whose agents work 30 minutes alone. Each change takes 
 
 Four more agents add nothing except waiting. At eight, an agent spends half of its 80-minute cycle in the queue.
 
-Robotics measured the same limit two decades ago. Olsen and Wood ([2004](https://doi.org/10.1145/985692.985722)) call it fan-out: the number of robots that one person can keep active. They estimate it as the time a robot stays active after a command, divided by the time the person needs to give the next one. In the example that is 30 / 10 = 3 active agents. The limit of four also counts the agent being served.
+Robotics measured the same limit two decades ago. Olsen and Wood ([2004](https://doi.org/10.1145/985692.985722)) call it fan-out: the number of robots that one person can keep active. Their equation divides the time a robot stays active after a command by the time the person spends interacting with it. The second time could not be measured directly, so they worked it out from the average number of active robots. In the example that is 30 / 10 = 3 active agents. The limit of four also counts the agent being served.
 
-The result depends on how much a robot can do alone. In their test with sparse obstacles, a robot that planned its own path around obstacles reached a fan-out of about 9. One that only drove straight toward its target reached about 2. The equation described many of the effects they saw, but it became unreliable at very low fan-out.
+The result depends on how much a robot can do alone. The robots were simulated. In the test with sparse obstacles, one that planned its own path around obstacles reached a fan-out of about 9. One that only drove straight toward its target reached about 2. The equation described many of the effects they saw, but it became unreliable at very low fan-out.
 
 Two of their observations carry over to coding agents. With several robots, giving the command was in their experience a minor part of the interaction time. They suppose that the rest goes into watching the robots, choosing the next one, getting back into its situation and solving its problem. Past the limit, more robots "may in some situations cause a decrease", namely if the extra ones still ask for attention.
 
@@ -69,7 +69,7 @@ Keep the averages at 30 and 10 minutes, and let both times vary at random with a
 
 <!-- scene: irregular -->
 
-At the computed limit of four, irregular agents deliver about a fifth less, and each change waits 10 minutes. Eight agents recover almost all of the output, and the wait grows to 41 minutes. The exponential distribution varies a great deal, so I expect real work to lie between the two columns.
+At the computed limit of four, irregular agents deliver about a fifth less, and each change waits 10 minutes. Eight agents recover almost all of the output, and the wait grows to 41 minutes. The exponential distribution varies a great deal. If real work varies less, it lies between the two columns.
 
 This gives a choice. Running a few agents more than the limit keeps the person busy, at the price of older questions and staler branches. Running fewer keeps the answers quick. The ceiling is the same in both cases: 60 minutes divided by \(a\).
 
@@ -91,9 +91,9 @@ Suppose the invented engineer now needs no time for approvals and checks evidenc
 
 ## Longer work alone
 
-The second group of habits makes \(W\) longer, because fewer things stop an agent before it is done. Boris [runs everything in the cloud](https://x.com/bcherny/status/2135821785723757018), so that a closed laptop stops nothing. [Scheduled routines](https://x.com/bcherny/status/2135821792099041602) start maintenance work without a person: deleting dead code, fixing flaky tests, keeping the docs up to date. A [target that can be measured](https://x.com/bcherny/status/2135821801209184764), such as a page load under 500 ms, lets the agent decide for itself whether to continue.
+The second group of habits lets agents run without the person, so that fewer things stop them before they are done. Boris [runs everything in the cloud](https://x.com/bcherny/status/2135821785723757018), so that a closed laptop stops nothing. [Scheduled routines](https://x.com/bcherny/status/2135821792099041602) start maintenance work without a person: deleting dead code, fixing flaky tests, keeping the docs up to date. A [target that can be measured](https://x.com/bcherny/status/2135821801209184764), such as a page load under 500 ms, lets the agent decide for itself whether to continue.
 
-A longer \(W\) raises the number of agents a person can hold. It leaves the ceiling \(60/a\) where it was. Let each task take 60 minutes and still need 4 minutes of attention. The limit moves from 8.5 agents to 16, and the ceiling stays at 15 changes an hour.
+A longer \(W\) raises the number of agents a person can hold. It leaves the ceiling \(60/a\) where it was. Let each task take 60 minutes and still need 4 minutes of attention. The limit moves from 8.5 agents to 16, and the ceiling stays at 15 changes an hour. Anyone who stays at eight agents finishes fewer changes, 7.5 an hour where it was 14.1.
 
 It pays when each change is worth more. The last tip of the thread is to [ask for a bigger version of the task](https://x.com/bcherny/status/2135821804933611812). Where one used to ask for one fixed test, the request becomes to fix all of them and keep them fixed. If the model cannot do it yet, the advice is to try again in a month or two.
 
@@ -117,13 +117,17 @@ Agents can also keep each other busy. The same team describes one pull request t
 
 ## Evidence from companies
 
-Chen and Stratton ([2026](https://fion.ac/jellyfish.pdf)) followed 720,542 workers at 655 firms. After the firms adopted coding agents, pull requests opened per worker rose by 35.7%. Resolved Jira issues rose by 13.7%, an increase that just misses statistical significance. The time from submitting a change to merging it grew by 56.1%. The authors name code review as the bottleneck. A review tool alone did not remove it: 79.1% of the firms had one, and most still kept a person in the loop.
+Chen and Stratton ([2026](https://fion.ac/jellyfish.pdf)) followed 720,542 workers at 655 firms. After the firms adopted coding agents, pull requests opened per worker rose by 35.7%, and merged ones by 26.0%. Resolved Jira issues rose by 13.7%, an increase that just misses statistical significance. The time from submitting a change to merging it grew by 56.1%.
 
-Anthropic loosened the approval rule itself, step by step. [Changes to its web, desktop, mobile and command-line code](https://claude.dev/blog/our-prs-doubled-every-45-days/) grew from 13,362 merged in June to 100,788 in October. Reverts per 1,000 changes fell from 4.9 to 1.6. That count leaves out problems that were repaired with a further change. By early November, about a third of the changes merged with no human review. These figures cover the whole period, so they do not show what the looser rule did by itself.
+The authors name code review as the bottleneck. Active review took 58.5% longer, and each pull request drew 38.6% more comments. A review tool alone did not remove it: 79.1% of the firms had one, and most still kept a person in the loop.
+
+Anthropic loosened the approval rule itself, step by step. [Changes to its web, desktop, mobile and command-line code](https://claude.dev/blog/our-prs-doubled-every-45-days/) grew from 13,362 merged in June to 100,788 in October. Reverts per 1,000 changes fell from 4.9 to 1.6. By my arithmetic, their number still rose, from about 65 a month to about 161.
+
+The count of reverts leaves out problems that were repaired with a further change. By early November, about a third of the changes merged with no human review. These figures cover the whole period, so they do not show what the looser rule did by itself.
 
 The rules rest on preparation. The team collected a year of incidents, reverts and regressions, and tested its automatic reviewer and its risk classifier on them. Billing, user data, security and login keep a human approval. Every day, new incidents and reverts are used to adjust the rules. These are a vendor's figures about its own product, without a control group. They also count merged changes, and a merged change is not yet a finished piece of work.
 
-I found no controlled study of how many agents one engineer should run. The public reports are personal. Rémy Duthu of Mergify [stopped at two agents in March 2026](https://mergify.com/blog/how-agents-work-with-parallel-agents) and ran up to a dozen eleven weeks later. Review was the constraint in March already, and it became tighter.
+I found no controlled study of how many agents one engineer should run. The public reports are personal. Rémy Duthu of Mergify [stopped at two agents in March 2026](https://mergify.com/blog/how-agents-work-with-parallel-agents) and ran up to a dozen eleven weeks later. For Duthu, the agent count "stopped being the limit". Review was the constraint in March already, and it became tighter.
 
 ## Understanding
 
@@ -138,13 +142,13 @@ The model also leaves out fatigue. Osmani repeats an observation of Simon Willis
 Four numbers from one ordinary day are enough:
 
 1. **Minutes per change.** Note the time spent on each of ten finished changes, with the brief, the approvals, the answers and the switching included. The average is \(a\).
-2. **Minutes alone.** Note how long the agents worked between two visits. The average is \(W\).
+2. **Minutes alone.** For the same ten changes, add up how long the agent worked without you. The average per change is \(W\).
 3. **Changes that came back.** Count how many of the ten needed another visit after they were called done.
 4. **Where the minutes went.** Mark each one as brief, approval, answer, check or switching.
 
 Compare the number of agents you run with \((W + a)/a\). Below it, another agent helps. Near it, one or two more still add some output, at the price of longer waits. Above it, look at the largest part of \(a\) and change that one first.
 
-Without such numbers, I would begin with the check that the agent runs on its own work. It is the one habit here that can lower both the time for review and the rework.
+Without such numbers, I would begin with the check that the agent runs on its own work. It can lower both the time for review and the rework.
 
 ## Exercises
 
