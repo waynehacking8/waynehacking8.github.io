@@ -210,7 +210,7 @@ const tab = (page) => {
       for (const tag of ["d0", "d2", "d3", "d4", "a"]) await pull(tag, 0, 0);
       s = await state(); check("pentest: every way in replayed, it is fixed", s.words.includes("Findingfixed") && s.words.includes("reads it"), s.words);
     } },
-    { post: "fde/1-prioritize", steps: 7, story: [["a person", "20 cents"], ["1 cent"], ["$2", "$30"], ["$38"], ["$44", "$33"], ["$26", "$16"], ["$37", "$11"]] },
+    { post: "fde/1-prioritize", steps: 8, story: [["a person", "20 cents"], ["1 cent"], ["$2", "$30"], ["$38"], ["$44", "$33"], ["$26", "$16", "30¢"], ["$46"], ["$38", "$12"]] },
     { post: "fde/1-prioritize", scene: "savings", steps: 4, has: [["Costs USD 81,333 more", "461,333"], ["Saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
       const said = async () => (await state()).words;
       await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("Saves USD 118,667"), s);
@@ -230,7 +230,8 @@ const tab = (page) => {
       await page.click(".is-checked [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
       check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0%") && s.includes("5 of 20"), s);
     } },
-    { post: "fde/2-discover-design", steps: 4, has: [["100 of 100", "3%"], ["13 of 100", "8.5%"], ["43 of 100", "4.2%"], ["73 of 100", "none pays"]], async own() {
+    { post: "fde/2-discover-design", steps: 7, story: [["a person", "100 of 100"], ["the policy says", "the expert"], ["a model", "code"], ["approved", "over $50"], ["100", "23"], ["$38", "60 of 100 unsure"], ["accounting", "internal audit"]] },
+    { post: "fde/2-discover-design", scene: "routing", steps: 4, has: [["100 of 100", "3%"], ["13 of 100", "8.5%"], ["43 of 100", "4.2%"], ["73 of 100", "none pays"]], async own() {
       const said = async () => (await state()).words;
       const table = [];
       for (const q of [0, 10, 30, 60]) { await slide(q); const m = (await said()).match(/([\d.]+)%|none pays/); table.push(m?.[1] ?? m?.[0]); }

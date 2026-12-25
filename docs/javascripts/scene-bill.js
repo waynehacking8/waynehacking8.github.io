@@ -1,17 +1,17 @@
 /* The opening picture of the prioritize chapter: what it costs to check 100 receipts, by people and by a model. One piece
    is a dollar. BILLS holds the three bills of the overview's yearly cost table divided by 10,000, with the pieces
-   rounded. White: an audit that is needed. Gold: people's work. Brown: the model's fee. Rust: mistakes. */
+   rounded. White: an audit that is needed. Gold: people's work. Grey: the model's fee. Rust: mistakes. */
 import { story, track } from "/javascripts/story.js";
 import { stage } from "/javascripts/toys.js";
 
 const WHITE = "#fffdf5";
-const SECONDS = [5.5, 7, 9, 9, 10.5, 8, 12], STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, FEE, WRONG, TODAY, FIRST, BETTER, PAID] = STARTS;
-const AUDITS = 10, BILLS = { today: { work: 20, wrong: 8 }, first: { work: 1, wrong: 33 }, better: { work: 0.3, wrong: 16 } }, BACK_IN = 20, SAVED = 9;
+const SECONDS = [5.5, 7, 9, 9, 10.5, 8, 7.5, 8], STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, FEE, WRONG, TODAY, FIRST, BETTER, PAID, EVEN] = STARTS;
+const AUDITS = 10, BILLS = { today: { work: 20, wrong: 8 }, first: { work: 1, wrong: 33 }, better: { work: 0.3, wrong: 16 } }, BACK_IN = 20, SAVED = 8.13;
 const LEFT = -2.1, RIGHT = 2.1, SIDE = 2.5, PITCH = 0.54, FRONT = 2.9, BACK = -3.1, COIN = 2.2, OUT = 0.4;
 
 const VIEWS = {
-  wide: [[50, LEFT, 0, -0.35, 8.6], [50, 0, 0, 0.1, 9.6], [50, 0, 0, 0.35, 11], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6]],
-  tall: [[54, LEFT, 0, -0.1, 7.8], [54, 0, 0, 0.1, 9.2], [54, 0, 0, 0.35, 10.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4]],
+  wide: [[50, LEFT, 0, -0.35, 8.6], [50, 0, 0, 0.1, 9.6], [50, 0, 0, 0.35, 11], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6], [52, 0, 0, -0.1, 12.6]],
+  tall: [[54, LEFT, 0, -0.1, 7.8], [54, 0, 0, 0.1, 9.2], [54, 0, 0, 0.35, 10.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4], [54, 0, 0, 0, 12.4]],
 };
 
 export async function mount(root) {
@@ -47,7 +47,7 @@ export async function mount(root) {
     const busy = [during(t, 0.6, FEE, 0.3), during(t, FEE + 1, WRONG, 0.3), 0];
     [person, model, paid].forEach((o, i) => { o.act("interact-right", busy[i]); o.act("idle", 1 - busy[i]); });
     receipts.forEach(({ x: at, card: o }, i) => { const k = ramp(t, i ? FEE + 0.8 : 0.2, 0.5) * alone; size(o, 1, k, [at, 0, 0.55]); });
-    kinds.forEach(({ x: at, card: o }, i) => size(o, 1, during(t, WRONG + OUT + i * 2.4, TODAY + OUT), [at, 0, -1.9]));
+    kinds.forEach(({ x: at, card: o }, i) => size(o, 1, during(t, WRONG + OUT, TODAY + OUT), [at, 0, -1.9]));
 
     Object.values(coins).forEach((c) => { c.used = 0; });
     const leave = 1 - ramp(t, TODAY, OUT);
@@ -57,7 +57,7 @@ export async function mount(root) {
     const { today, first, better } = BILLS, change = ramp(t, BETTER + 1, 2.6);
     const count = (from, n, pace) => n * ramp(t, from, n / pace), old = { audit: count(TODAY + 1, AUDITS, 12), work: count(TODAY + 2.6, today.work, 12), wrong: count(TODAY + 5, today.wrong, 8) };
     const fresh = { audit: count(FIRST + 1, AUDITS, 12), work: ramp(t, FIRST + 2.6, 0.4) * (first.work + (better.work - first.work) * change), wrong: count(FIRST + 3.8, first.wrong, 11) + (better.wrong - first.wrong) * change };
-    const people = BACK_IN * ramp(t, PAID + 1.4, 1.8) - SAVED * ramp(t, PAID + 6.6, 1.8);
+    const people = BACK_IN * ramp(t, PAID + 1.4, 1.8) - SAVED * ramp(t, EVEN + 1.2, 2);
     lay("audit", LEFT, 0, old.audit); lay("labor", LEFT, 10, old.work); lay("miss", LEFT, 30, old.wrong);
     lay("audit", RIGHT, 0, fresh.audit); lay("model", RIGHT, 10, fresh.work); lay("miss", RIGHT, 11, fresh.wrong); lay("labor", RIGHT, 27, people);
     Object.values(coins).forEach((c) => c.all.forEach((o, i) => { o.visible = i < c.used; }));
@@ -69,7 +69,7 @@ export async function mount(root) {
     say("both", t > PAID + 0.9 ? "model and people" : "", [RIGHT, 2.15, BACK - 0.4]);
     say("price1", on(1.6, WRONG) ? two("20 cents", "of work time") : "", [LEFT, 0, 1.35], "toy__below");
     say("price2", on(FEE + 2, WRONG) ? two("1 cent", "for the model") : "", [RIGHT, 0, 1.35], "toy__below");
-    say("cost1", on(WRONG + 1.6, TODAY) ? two("flagged: $2", "an audit for nothing") : "", [LEFT, 0, -2.6]);
+    say("cost1", on(WRONG + 0.9, TODAY) ? two("flagged: $2", "an audit for nothing") : "", [LEFT, 0, -2.6]);
     say("cost2", on(WRONG + 4, TODAY) ? two("missed: $30", "paid out by mistake") : "", [RIGHT, 0, -2.6]);
     say("bill1", t > TODAY + 1.2 ? two(`$${sum(old)}`, "100 receipts") : "", [LEFT, 0, FRONT + 0.45], "toy__below");
     say("bill2", t > FIRST + 1.2 ? two(`$${Math.round(sum(fresh) + people)}`, "100 receipts") : "", [RIGHT, 0, FRONT + 0.45], "toy__below");
@@ -78,6 +78,7 @@ export async function mount(root) {
     say("wrong1", t > TODAY + 5.8 ? two("mistakes", "$8") : "", [LEFT - SIDE, 0, row(6.5)]);
     say("audit2", t > FIRST + 1.8 ? two("audits", "$10") : "", [RIGHT + SIDE, 0, row(0.5)]);
     say("wrong2", t > FIRST + 5 ? two("mistakes", `$${Math.round(fresh.wrong)}`) : "", [RIGHT + SIDE, 0, row(3.7)]);
+    say("fee", t > FIRST + 3.2 ? two("fee", t > BETTER + 3 ? "30¢" : "$1") : "", [0.05, 0, row(2.2)]);
     say("work2", t > PAID + 2.4 ? two("work", `$${Math.round(people)}`) : "", [RIGHT + SIDE, 0, row(6.8)]);
   }
   let before = 0;

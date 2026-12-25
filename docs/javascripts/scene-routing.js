@@ -1,4 +1,4 @@
-/* The opening picture of the discover and design chapter: an accounting desk and a cabinet for the approved. The
+/* The picture in section 8.2 of the discover and design chapter: an accounting desk and a cabinet for the approved. The
    receipts a person has to read lie on the desk, the rest move to the cabinet, past the two checks, where nobody
    reads them. Each check is done by a person until it is handed to code or to a model. The row of coins is the miss
    rate the model may have, with a share sent to a second reader: the cost line of section 8.2. */

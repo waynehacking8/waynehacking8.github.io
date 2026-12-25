@@ -3,7 +3,7 @@ description: "FDE book chapter 2: run discovery, measure the baseline, write the
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: routing
+hero: path
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -424,6 +424,8 @@ Every 10% sent to human review takes $20,000 out of the room for errors. In the 
 | 60% | 157,000 | 8.3% | No solution |
 
 The escalation path is not a free safety net. The higher the share sent to human review, the more accurate the model must be for the system to pay off.
+
+<!-- scene: routing -->
 
 ### 8.3 Grade the critical errors
 
