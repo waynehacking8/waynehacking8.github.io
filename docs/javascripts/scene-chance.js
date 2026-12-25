@@ -34,6 +34,13 @@ export async function mount(root) {
       o.position.set(x + (n % 5 - 2) * PITCH, (1 - k) * 0.6, 2.4 - Math.floor(n / 5) * PITCH); o.scale.setScalar(COIN * (0.6 + 0.4 * k));
     }
   };
+  // One of the twenty: it lands in its pile, and hops when the system reads it.
+  const receipt = (t, i, shown) => {
+    const bad = i < BAD, n = bad ? i : i - BAD, across = bad ? 2 : 3, rows = 4, k = ramp(t, 0.4 + i * 0.16, 0.35) * shown;
+    if (k <= 0.01) return;
+    const read = TEST + 1 + i * 0.22, hop = Math.sin(ramp(t, read, 0.4) * Math.PI) * 0.35;
+    slip(!bad && n === FLAGGED && t > read + 0.2, (bad ? -2.7 : 2.1) + (n % across - (across - 1) / 2) * BIG, hop + (1 - k) * 0.4, 0.45 + (Math.floor(n / across) - (rows - 1) / 2) * 0.84, 0.8 * (0.7 + 0.3 * k));
+  };
   // The receipts missed are spread over the hundred.
   const order = Array.from({ length: HUNDRED }, (_, i) => (i * 37 + 11) % HUNDRED);
   const hundred = (cx, cz, k, count, missed) => { if (k > 0.01) for (let i = 0; i < Math.floor(count); i++) slip(order[i] < missed, cx + (i % 10 - 4.5) * SMALL, 0, cz + (Math.floor(i / 10) - 4.5) * SMALL, 0.42 * k); };
@@ -53,10 +60,7 @@ export async function mount(root) {
 
     [slips, wrong].forEach((m) => m.begin());
     // Twenty receipts, sorted by the expert; then the system reads them one after the other.
-    if (scene < 2 && both > 0.01) for (let i = 0; i < BAD + GOOD; i++) {
-      const bad = i < BAD, n = bad ? i : i - BAD, across = bad ? 2 : 3, rows = 4, k = ramp(t, 0.4 + i * 0.16, 0.35) * both, when = TEST + 1 + i * 0.22, hop = Math.sin(ramp(t, when, 0.4) * Math.PI) * 0.35;
-      if (k > 0.01) slip(!bad && n === FLAGGED && t > when + 0.2, (bad ? -2.7 : 2.1) + (n % across - (across - 1) / 2) * BIG, hop + (1 - k) * 0.4, 0.45 + (Math.floor(n / across) - (rows - 1) / 2) * 0.84, 0.8 * (0.7 + 0.3 * k));
-    }
+    if (scene < 2 && both > 0.01) for (let i = 0; i < BAD + GOOD; i++) receipt(t, i, both);
     if (scene === 3) hundred(1.3, 0.3, here[3], HUNDRED * ramp(t, WORSE + OUT, 2.4), MISSED);
     if (lucky) TRIES.forEach((misses, n) => {
       for (let i = 0; i < BAD; i++) {
