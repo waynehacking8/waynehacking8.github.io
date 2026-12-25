@@ -206,7 +206,8 @@ const tab = (page) => {
       await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /waiting for you\d\d/.test(s.words), s.words);
       await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
     } },
-    { post: "pentest-intro", steps: 5, has: [["exposed?", "not proven", "not in scope"], ["gets in", "proven"], ["403", "not retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
+    { post: "pentest-intro", steps: 7, story: [["each opens its own", "company A"], ["shown to B"], ["not B’s to see"], ["the permission", "made-up invoice"], ["proven", "logged in as B"], ["blocked", "partially fixed"], ["fixed", "whose is it?"]] },
+    { post: "pentest-intro", scene: "pentest", steps: 5, has: [["exposed?", "not proven", "not in scope"], ["gets in", "proven"], ["403", "not retested"], ["gets in", "partially fixed"], ["403", "reads it", "fixed", "owner check"]], async own() {
       await settled();  // the camera has another view at each width
       await pull("block", 0, 0); let s = await state(); check("pentest: a tap on the loose bars blocks the one request", s.on[0] === 2 && s.words.includes("403"), s.words);
       await pull("d1", 0, 0); s = await state(); check("pentest: a neighbor gets past a narrow fix", s.on[0] === 3 && s.words.includes("partially fixed"), s.words);
