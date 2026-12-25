@@ -98,7 +98,8 @@ const audit = async (page, width, left) => {
 
       // 5. Line too long to read, 6. line-height too tight, 7. wall of text.
       for (const el of root.querySelectorAll("article p, article li")) {
-        if (el.closest("td, th, nav, .pb-post-card") || el.querySelector("img, pre, table") || !visible(el)) continue;
+        // The paragraphs in a list item are measured themselves, and a closed step of a picture hides its own.
+        if (el.closest("td, th, nav, .pb-post-card") || (el.tagName === "LI" && el.querySelector("p")) || el.querySelector("img, pre, table") || !visible(el)) continue;
         const s = getComputedStyle(el);
         const fs = parseFloat(s.fontSize);
         const lh = parseFloat(s.lineHeight) || fs * 1.2;
@@ -106,8 +107,8 @@ const audit = async (page, width, left) => {
         if (!text) continue;
         const lines = linesOf(el);
         if (lines < 2) continue;
-        // Display text (24 px and up) is set like a heading and needs less.
-        if (lh / fs < (fs >= 24 ? 1.2 : 1.4) && Number(s.fontWeight) < 600) add("tightLineHeight", `${(lh / fs).toFixed(2)} ${snip(text)}`);
+        // Display text (24 px and up, or in the font of the headings) needs less.
+        if (lh / fs < (fs >= 24 || s.fontFamily.includes("Marcellus") ? 1.2 : 1.4) && Number(s.fontWeight) < 600) add("tightLineHeight", `${(lh / fs).toFixed(2)} ${snip(text)}`);
         const latin = (text.match(/[\x20-\x7e]/g) || []).length / text.length > 0.8;
         const perLine = text.length / lines;
         if (latin && perLine > 95) add("lineTooLong", `${Math.round(perLine)} chars/line ${snip(text)}`);

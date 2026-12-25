@@ -1003,7 +1003,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 @media (max-width: 759px) { .scene--story .toy { aspect-ratio: auto; max-height: none; height: min(92vw, 44svh); } }
 
 /* Two hours as a time line, a row for the person and one for each agent (scene-lanes.js). */
-.lanes, .lanes__key { color: var(--pb-ink); font: 400 var(--pb-label)/1.3 var(--md-text-font); }
+.lanes, .lanes__key { color: var(--pb-ink); font: 400 var(--pb-label)/1.4 var(--md-text-font); }
 .lanes { min-height: 14.8rem; }  /* eight agents: the page below stays where it is */
 .lanes__row { display: grid; grid-template-columns: 4rem 1fr; align-items: center; height: 1.35rem; }
 .lanes__row b { font-weight: 400; }
