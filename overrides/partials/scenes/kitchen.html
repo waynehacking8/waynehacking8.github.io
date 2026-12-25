@@ -1,17 +1,17 @@
 {# Opening picture of the post on one engineer with many agents (front matter `hero: kitchen`), drawn by javascripts/scene-kitchen.js. #}
 <figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-kitchen.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="A kitchen seen from above, with a stove and a shelf for the finished plates. Each pan is an agent, the one hand with a spoon is you, and a plate is a finished change. A pan cooks 30 minutes alone and then needs the hand for 10. Four pans keep the hand busy and fill 6 plates in an hour. With eight, flames go out while pans wait 40 minutes, and there are still 6 plates. When a second model approves commands and the agent shows its test result, a change needs 4 of your minutes instead of 10. Then eight pans fill 14 plates an hour. If 3 of 12 come back, a quarter of that is lost."></div>
+    <div class="toy" role="img" aria-label="A kitchen seen from above, with a stove and a shelf for the finished plates. Each pan is an agent, the one hand with a spoon is you, and a plate is a finished change. A pan cooks 30 minutes alone and then needs the hand for 10. Four pans keep the hand busy and fill 6 plates in an hour. With eight, flames go out while pans wait 40 minutes, and there are still 6 plates. When a second model approves commands and the agent shows its test result, a change needs 4 of your minutes instead of 10. Then eight pans fill 14 plates an hour. If 3 of the 14 come back, 11 are left."></div>
   </div>
   <div class="scene__text">
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">One pan leaves you idle</p><p>Say each pan is an agent, and the one hand is you. The agent works alone for a while, then it needs you. After that you wait again.</p></li>
+      <li class="is-on"><p class="scene__title">One pan leaves you idle</p><p>Say each pan is an agent, and the one hand is you. Each mark round the pan is a minute: yellow when the agent works alone, green when it needs you.</p></li>
       <li><p class="scene__title">Four pans fill your time</p><p>While you are at one pan, the other three cook alone. Your hand goes from one to the next without a break.</p></li>
       <li><p class="scene__title">Eight pans only wait longer</p><p>There is still one hand. A pan that is ready turns red and its flame goes out until you come, so no more work gets done.</p></li>
       <li><p class="scene__title">Look at your ten minutes</p><p>Each green mark is one minute of yours. You say what you want, you say yes to its commands, and you check what it made.</p></li>
-      <li><p class="scene__title">Give some of them away</p><p>Others can do the yellow ones. You keep 4 minutes of the 10 for each change.</p></li>
+      <li><p class="scene__title">Give some of them away</p><p>A second AI model can judge the commands (the ladle), and the agent can test its own work (the thermometer). You keep 4 minutes of the 10.</p></li>
       <li><p class="scene__title">Now eight pans fit</p><p>Each needs you for only 4 minutes, so no flame goes out. The agents are as fast as before.</p></li>
-      <li><p class="scene__title">But the check must hold</p><p>Say 3 of 12 changes come back, because a quick look missed a mistake. They take your time again, and part of the gain is lost.</p></li>
+      <li><p class="scene__title">But the check must hold</p><p>Say 3 of the 14 changes come back, because a quick look missed a mistake. They take your time again, and part of the gain is lost.</p></li>
     </ol>
   </div>
   <figcaption>The minutes are an example, and every agent takes the same time. Real ones finish at random moments, which the picture below shows. The way of counting follows Olsen and Wood (CHI 2004), who asked how many robots one person can keep busy. <span class="pb-cap-src">Image source: drawn by me.</span></figcaption>

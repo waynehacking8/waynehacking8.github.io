@@ -104,7 +104,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-uneven='1']", { label: "irregular times" }); await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
       const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min") && s.on[0] === 3, s.words);
     } },
-    { post: "one-engineer-many-agents", steps: 7, story: [["a change"], ["4 agents", "6 changes"], ["8 agents", "40 minutes waiting", "6 changes"], ["the brief", "approvals", "the check"], ["a second model", "now 2 minutes"], ["nobody waits", "14 changes"], ["9 are done", "3 come back"]] },
+    { post: "one-engineer-many-agents", steps: 7, story: [["a change"], ["4 agents", "6 changes"], ["8 agents", "40 minutes waiting", "6 changes"], ["the brief", "approvals", "the check"], ["a second model", "now 2 minutes"], ["nobody waits", "14 changes"], ["11 are done", "3 come back"]] },
     { post: "one-engineer-many-agents", scene: "attention", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
     } },
@@ -200,7 +200,7 @@ const tab = (page) => {
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }
     } },
-    { post: "poteto-software-factory", steps: 7, story: [["you", "an AI agent", "your app"], ["a trigger", "27 wait for you"], ["14 of 27"], ["checks"], ["10 of 10"], ["30 done", "0 wait for you"], ["checks", "a person", "test scenarios"]] },
+    { post: "poteto-software-factory", steps: 7, story: [["a shirt"], ["a trigger", "27 wait for you"], ["14 of 27"], ["checks"], ["10 of 10"], ["30 done", "0 wait for you"], ["Lauren Tan", "Stripe", "StrongDM"]] },
     { post: "poteto-software-factory", scene: "factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
       const own = ".scene__try button", merged = (s) => +s.words.match(/merged(\d+)/)[1];
       await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /waiting for you\d\d/.test(s.words), s.words);

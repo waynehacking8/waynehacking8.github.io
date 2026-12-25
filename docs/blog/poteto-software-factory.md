@@ -8,7 +8,7 @@ tags:
   - Agents
   - Architecture
   - Evals
-hero: trigger
+hero: printshop
 ---
 # poteto on software factories: fix the loop before you automate it
 

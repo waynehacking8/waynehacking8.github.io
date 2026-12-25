@@ -75,7 +75,7 @@ python3 tools/posts/vault_to_post.py "$NOTE" poteto-software-factory \
   --description "My notes on Lauren Tan's (poteto) take on software factories, from her stream of 9 December 2026 and her posts: fix the loop before you automate it, why prose and review cost the most, and where engineers move next." \
   --image "/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" \
   --tag Agents --tag Architecture --tag Evals \
-  --hero trigger \
+  --hero printshop \
   --replace "The trigger is only the last step, [[poteto方法論_pstack與名詞解釋#Run work while you sleep|run work while you sleep]].=>The trigger is only the last step, [[poteto方法論_pstack與名詞解釋#Run work while you sleep|run work while you sleep]].
 
 In the picture below you set how often the trigger fires and who checks, and watch what waits for you.

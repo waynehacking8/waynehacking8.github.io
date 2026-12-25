@@ -34,7 +34,7 @@ CC0 asks for no credit. The caption of each picture names Kenney all the same.
 - `tools/figs/toys/casts` has one line for each GLB: its name, its color strip, its kit, and its parts with recolored faces and kept movements.
 - `strip.py` writes the site's colors as the strip the kits read, `cast.py` joins the parts of one line in Blender.
 - `shapes.py` is for own models: turned, carved and bent parts with soft edges, saved as one GLB with one small colour texture.
-  A set of own models is one file on it, such as `kitchen.py` for `kitchen.glb`. In Blender z is up, on the stage y is.
+  A set of own models is one file on it, such as `kitchen.py` for `kitchen.glb` or `printshop.py` for `printshop.glb`. In Blender z is up, on the stage y is.
 - `src/stage.js` is the engine: camera, light, shadows, labels, and what is under the finger. It is built into `docs/javascripts/toys.js`.
 - `build.sh WORK [NAME ...]` runs all of it. Never edit `toys.js` or a GLB by hand.
 

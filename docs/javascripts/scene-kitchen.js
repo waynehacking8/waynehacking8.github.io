@@ -8,7 +8,7 @@ const SECONDS = [11, 10, 11, 9, 11, 11, 11], STARTS = SECONDS.map((_, i) => SECO
 const OUT = 0.4, ALONE = 30, HOUR = 60, PITCH = 2.25, ROW = 2.3, TOP = 0.42, NEAR = 4;
 // the pans of each step in the order of the spoon, and the person's minutes in each change
 const SETS = [[[4], 10], [[4, 5, 6, 7], 10], [[0, 1, 2, 3, 7, 6, 5, 4], 10], , , [[0, 1, 2, 3, 7, 6, 5, 4], 4]];
-const PARTS = [2, 3, 5], SENT = [[3, 1], [6, 6], [10, 4]];  // which of twelve plates come back, and to which pan
+const PARTS = [2, 3, 5], SENT = [[3, 1], [6, 6], [10, 4]];  // which of fourteen plates come back, and to which pan
 const SHELF = 0.36, REST = [-6.1, 0.3, 0.5], FRONT = [-0.6, 3.6], BACK = [0.75, -5.45];  // paper in front of the worktop and behind the wall
 // height of the camera, middle, units across: the whole kitchen, one pan, and along the pans that wait
 const VIEWS = { wide: { all: [54, 0, -0.75, 14.8], low: [33, 0, -0.2, 11.4], pan: [54, -3.95, 1.45, 8], close: [58, -3.2, 1.95, 7] }, tall: { all: [54, 0, -0.75, 14], low: [33, 0, -0.2, 11], pan: [54, -4, 1.75, 7.6], close: [58, -3.3, 1.95, 6.7] } };
@@ -29,7 +29,10 @@ export async function mount(root) {
   const mark = (kind, [x, , z], n, all) => { const a = 2 * Math.PI * (n + 0.5) / all; pools[kind].add([x + Math.sin(a), TOP - 0.05, z - Math.cos(a)], -a); };
   const dish = (kind, at, big = 1) => big > 0.02 && pools[`dish-${kind % 4}`].add(at, kind * 0.7, big);
   const burn = ([x, , z], i, t) => pools.flame.add([x, TOP - 0.02, z], 0, 1 + 0.035 * Math.sin(t * 17 + i * 2) + 0.025 * Math.sin(t * 29 + i));
-  const served = (kind, n) => dish(kind, above(n), 0.88);
+  const served = (kind, n, big = 1) => dish(kind, above(n), 0.88 * big);
+  /* The dishes on the shelf at the minute `now`: the spoon's nth visit fills the nth plate. */
+  const kindOf = (order, n) => order[n % order.length] + Math.floor(n / order.length) + 39;
+  const shelved = ([order, mine], now, first, big) => { const many = order.length, gap = Math.max(ALONE + mine, many * mine) / many; for (let n = 0; first + n * gap < HOUR; n++) if (now >= first + n * gap + mine * 0.9) served(kindOf(order, n), n, big); };
 
   /* The kitchen at the minute `now`. The visits go round, so that every pan has the spoon once in a round. `down` is how far
      a pan has been put on its burner. Returns where the spoon is. */
@@ -46,8 +49,8 @@ export async function mount(root) {
       if (!visit || leaves > 0.5) dish(kind, food, visit ? (leaves - 0.5) * 2 : 1);
       if (visit && leaves < 1) { if (begins + lap * round < HOUR && lap >= 0) dish(kind - 1, hop(food, above(nth(lap)), leaves, 1.3), 1 - 0.12 * leaves); else dish(kind - 1, food, 1 - leaves); }
       if (visit) hand = [i, since / mine, at];
-      for (let l = 0; begins + l * round < HOUR; l++) if (now >= begins + l * round + mine * 0.9) served(i + l + 39, nth(l));
     });
+    shelved([order, mine], now, first);
     return hand;
   }
 
@@ -58,6 +61,9 @@ export async function mount(root) {
     const [up, x, z, wide] = track(t, LOOKS.map(([s, v]) => [s, views[v]])); world.look({ from: [0, up], at: [x, 0, z], wide: wide * (toy.clientWidth > 480 && toy.clientWidth < 700 ? 1.07 : 1) });
     Object.values(pools).forEach((p) => p.begin()); ladle.visible = probe.visible = false;
     if (scene < 6) for (let n = 0; n < 14; n++) pools.plate.add(slot(n));
+
+    // A new hour starts with an empty shelf.
+    if (scene > 0 && scene < 4) { const last = scene === 3 ? 2 : scene - 1, big = 1 - ramp(since, OUT, 0.7); if (big > 0) shelved(SETS[last], last ? HOUR - 0.01 : 52, last ? 0 : 30, big); }
 
     if (scene === 0) {
       const now = track(since, [[0.8, 0], [4.8, 30], [5.6, 30.01], [8.8, 40], [10.6, 52]]), hand = cook(SETS[0], now, t, 30);
@@ -78,18 +84,18 @@ export async function mount(root) {
       const hand = cook(SETS[scene], Math.min(now, HOUR - 0.01), t, 0, (i) => (here.includes(i) ? 1 : ramp(since, 0.45 + (i % 4) * 0.12, 0.45)));
       if (hand) { const [i, share, at] = hand, last = order[(order.indexOf(i) + order.length - 1) % order.length], go = Math.min(1, share / 0.3), from = now > 0 ? stir(spot(last), t) : scene === 1 ? REST : stir(home, t); spoon.position.set(...hop(from, stir(at, t), go * go * (3 - 2 * go), 0.7)); }
     } else {
-      const looks = Math.min(11.99, Math.max(0, (since - 1.4) / 0.28)), back = (j) => ramp(since, 5.8 + j * 0.35, 1);
+      const looks = Math.min(13.99, Math.max(0, (since - 1.4) / 0.28)), back = (j) => ramp(since, 5.8 + j * 0.35, 1);
       for (let i = 0; i < 8; i++) {
         const at = spot(i), j = SENT.findIndex(([, p]) => p === i), again = j >= 0 && back(j) > 0.98; pools.pan.add([at[0], TOP, at[2]]);
-        if (j < 0) { burn(at, i, t); dish(i, [at[0], TOP + 0.04, at[2]]); }
-        for (let n = 0; n < 34; n++) mark(again ? "tick-wait" : j < 0 && n < 6 + i * 2 ? "tick-cook" : "tick", at, n, 34);
+        if (!again) burn(at, i, t); dish(i, [at[0], TOP + 0.04, at[2]], j < 0 ? 1 : 1 - ramp(since, 5.8 + j * 0.35, 0.6));
+        for (let n = 0; n < 34; n++) mark(again ? "tick-wait" : n < 6 + i * 2 ? "tick-cook" : "tick", at, n, 34);
       }
       for (let n = 0; n < 14; n++) {
         const j = SENT.findIndex(([p]) => p === n), here = slot(n), found = j >= 0 && since > 1.6 + n * 0.28; pools.plate.add(here);
-        if (n > 11) continue; if (j < 0) { served(n, n); continue; }
-        const pan = spot(SENT[j][1]), k = back(j); dish(n, hop([here[0], here[1] + (found ? 0.35 : 0.05), here[2]], [pan[0], TOP + 0.04, pan[2]], k, 1.6), 0.88 + 0.12 * k);
+        const kind = kindOf(SETS[5][0], n); if (j < 0) { served(kind, n); continue; }
+        const pan = spot(SENT[j][1]), k = back(j); dish(kind, hop([here[0], here[1] + (found ? 0.35 : 0.05), here[2]], [pan[0], TOP + 0.04, pan[2]], k, 1.6), 0.88 + 0.12 * k);
       }
-      const a = slot(Math.floor(looks)), b = slot(Math.min(11, Math.floor(looks) + 1)), over = hop(a, b, looks % 1, 0.15); over[1] += 0.3;
+      const a = slot(Math.floor(looks)), b = slot(Math.min(13, Math.floor(looks) + 1)), over = hop(a, b, looks % 1, 0.15); over[1] += 0.3;
       spoon.position.set(...hop(hop(stir(home, t), over, ramp(since, 0.5, 0.8), 0.6), stir(spot(SENT[0][1]), t), ramp(since, 7.4, 0.9), 0.8));
     }
     Object.values(pools).forEach((p) => p.end());
@@ -97,7 +103,7 @@ export async function mount(root) {
     const on = (from, to = SECONDS[scene] + OUT) => since > from && since < to, two = (a, b) => `${a}<br><small>${b}</small>`, low = "toy__below", late = "toy__late";
     const words = {}, front = (key, when, text, x, kind = low) => { if (when) words[key] = [text, [x, ...FRONT], kind]; }, behind = (key, when, text, x, kind) => { if (when) words[key] = [text, [x, ...BACK], kind]; };
     if (scene === 0) {
-      front("agent", on(1.2, 4.9), two("an agent", "works 30 minutes alone"), home[0]); front("with", on(5.8, 7.8), two("the agent", "needs 10 of your minutes"), home[0]);
+      front("agent", on(1.2, 4.9), two("an agent", "30 minutes alone"), home[0]); front("with", on(5.8, 7.8), two("the agent", "needs 10 of your minutes"), home[0]);
       front("you", on(0.6, 4.8), two("you", "nothing to do"), -5.7); behind("done", on(9.3), two("a change", "finished"), -4.6);
     }
     if (scene === 1 || scene === 2 || scene === 5) {
@@ -106,9 +112,9 @@ export async function mount(root) {
     }
     if (scene === 3 || scene === 4) {
       const less = scene === 4, x = (by) => home[0] + by;
-      front("brief", on(less ? 0.6 : 1.8), two("the brief", "2 minutes"), x(-2)); front("yes", on(less ? 2.4 : 3.4), two(less ? "a second model" : "approvals", less ? "says yes for you" : "3 minutes"), x(less ? 0.1 : 0)); front("check", on(less ? 5.4 : 5.9), two("the check", less ? "now 2 minutes" : "5 minutes"), x(2.1));
+      front("brief", on(less ? 0.6 : 1.8), two("the brief", "2 minutes"), x(-2)); front("yes", on(less ? 2.4 : 3.4), two(less ? "a second model" : "approvals", less ? "says yes for you" : "of commands, 3 minutes"), x(less ? 0.1 : 0)); front("check", on(less ? 5.4 : 5.9), two("the check", less ? "now 2 minutes" : "5 minutes"), x(2.1));
     }
-    if (scene === 6) { behind("done", on(1.4, 5.6), two("12 changes", "you check them"), 0); behind("left", on(8.4), two("9 are done", "of the 12"), 0); front("back", on(8.4), two("3 come back", "and need you again"), 0, `${low} ${late}`); }
+    if (scene === 6) { behind("done", on(1.4, 5.6), two("14 changes", "you check them"), 0); behind("left", on(8.4), two("11 are done", "of the 14"), 0); front("back", on(8.4), two("3 come back", "and need you again"), 0, `${low} ${late}`); }
     for (const key of ["agent", "with", "you", "done", "many", "wait", "rate", "brief", "yes", "check", "left", "back"]) world.say(key, ...(words[key] ?? ["", [0, 0, 0]]));
   }
   story(root, world, SECONDS, draw);
