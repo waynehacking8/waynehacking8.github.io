@@ -5,21 +5,21 @@
 import { story, track } from "/javascripts/story.js";
 import { stage } from "/javascripts/toys.js";
 
-const WHITE = "#fffdf5", GOLD = "#f2b452", RUST = "#d98a62", GREEN = "#b7cb9d", W = 6.3, LINE = 0.68;
+const WHITE = "#fffdf5", GOLD = "#f2b452", RUST = "#d98a62", GREEN = "#b7cb9d", W = 7.2, LINE = 0.68;
 const GROUPS = [{ wrong: 1, stop: 1, n: 53 }, { wrong: 1, stop: 0, n: 43 }, { wrong: 0, stop: 1, n: 31 }, { wrong: 0, stop: 0, n: 73 }];
 const PAIR = [{ x: -5.4, wrong: 86 }, { x: -1, wrong: 50 }];
 const SECONDS = [5.2, 6.4, 6.4, 6.2, 7, 9.4, 7.4, 8], STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, FIND, ANSWER, SELF, OTHER, ALL, RULE, BOTH] = STARTS;
 const SHELF = -7.4, WRITER = -1.6, SECOND = 5.6, SMALL = 8, BACK = -1.1, FRONT = 0.55, PITCH = 0.33;
 
 const near = [50, WRITER, 0, 1.15, 12.8], over = [46, -3, 0, 1.2, 14.4], judge = [50, SECOND, 0, 1.15, 12.8], crowd = [50, 6, 0, 1.5, 14], ruled = [50, WRITER, 0, 1.55, 13.4], both = [50, WRITER, 0, 1.6, 12];
-const VIEWS = { wide: [near, over, near, near, judge, crowd, ruled, both], tall: [[54, WRITER, 0, 0.95, 10.4], [52, -3.2, 0, 1.2, 12.4], [54, WRITER, 0, 0.95, 10.4], [54, WRITER, 0, 0.95, 10.4], [54, SECOND, 0, 0.95, 10.4], [54, 6, 0, 1.7, 13], [54, WRITER, 0, 1.4, 10.6], [54, WRITER, 0, 1.6, 9.6]] };
+const VIEWS = { wide: [[50, WRITER, 0, 0.35, 10.4], over, near, near, judge, crowd, ruled, both], tall: [[54, WRITER, 0, 0.4, 8.6], [52, -3.2, 0, 1.2, 13], [54, WRITER, 0, 0.95, 10.4], [54, WRITER, 0, 0.95, 10.4], [54, SECOND, 0, 0.95, 10.4], [54, 6, 0, 1.7, 13], [54, WRITER, 0, 1.4, 10.6], [54, WRITER, 0, 1.6, 9.6]] };
 
 export async function mount(root) {
   const world = await stage(root.querySelector(".toy"), () => ({ from: [0, 47], at: [WRITER, 0, 0.7], wide: 9 }), { cast: ["/assets/toys/servers.glb", "/assets/toys/rag.glb", "/assets/toys/rag-people.glb"], reach: 12 });
   await document.fonts.load("600 20px Mulish");
   const shelf = [[-0.75, -1.9], [0.75, -1.9], [-0.75, -0.7], [0.75, -0.7]].map(([x, z]) => world.put("server", [SHELF + x, 0, z], { scale: 0.72 }));
   const writer = world.actor("judge", [WRITER, 0, BACK], { scale: 2.1 }), second = world.actor("judge-other", [SECOND, 0, BACK], { scale: 2.1 }), small = world.actor("judge-other", [SMALL, 0, BACK + 0.2], { scale: 1.1 });
-  const card = (words, who = "") => world.card(words, { w: W, who });
+  const card = (words, who = "") => world.card(words, { w: W, who, size: 0.33 });
   const asked = [card("When did the Black Eagle", "asked"), card("Brewery change its name?", " ")], text = [card("The Old Truman Brewery, then", "found"), card("known as the Black Eagle Brewery,", " "), card("was founded in 1724.", " ")], answer = card("It changed its name in 1724.", "answer");
   const refusal = card("I don't know.", "answer"); refusal.paint({ tone: WHITE });
   const rule = card("Not there? Say you don't know.", "added"); rule.paint({ tone: GREEN });
