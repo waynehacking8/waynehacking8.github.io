@@ -36,6 +36,7 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 - A new picture needs a row in `SCENES` of the script, with the numbers its post states; `tests/test_wiki.py` asks for the row, and for a picture on every post.
   The row of a picture inside a post also has `scene: "NAME"` right after `post`.
 - With less motion only the end of a step is drawn, so the end picture has to say something by itself.
+- All steps lie in one cell and start at its top, so the heading stays where the eye is.
 - `.scene__text` has a fixed smallest height, so the buttons stay under the thumb from step to step.
   A longer text in the partial may need more of it at phone width; the check on the buttons says so.
 - The poteto post is made by `tools/posts/refresh_vault_posts.sh`: `--hero layers` sets the front matter, and

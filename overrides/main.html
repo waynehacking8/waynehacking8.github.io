@@ -199,6 +199,12 @@
   <a class="pb-series__prev" rel="prev" href="/{{ series[at - 1].url }}"><span>Previous chapter</span><b>{{ series[at - 1].title }}</b><i aria-hidden="true">←</i></a>
   {% endif %}
 </nav>
+{% elif is_post and read_next %}
+<nav class="pb-series" aria-label="Read next">
+  {% for post in read_next %}
+  <a {% if loop.first %}class="pb-series__next" {% endif %}href="/{{ post.url }}"><span>{{ "Read next" if loop.first else "Also" }}</span><b>{{ post.title }}</b><i aria-hidden="true">→</i></a>
+  {% endfor %}
+</nav>
 {% endif %}
 {% if is_post %}
 <dl class="pb-post-meta">

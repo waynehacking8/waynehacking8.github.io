@@ -45,7 +45,8 @@ const tab = (page) => {
     words.forEach((p, i) => words.slice(i + 1).forEach((q) => {
       if (Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 5) over.push(`${p.words} / ${q.words}`);
     }));
-    return { on: [...root.querySelectorAll("li")].flatMap((li, i) => getComputedStyle(li).visibility !== "hidden" ? [i] : []), count: root.querySelector("output").value,
+    const shown = [...root.querySelectorAll("li")].find((li) => getComputedStyle(li).visibility !== "hidden");
+    return { head: shown && Math.round(shown.getBoundingClientRect().top - box.top), on: [...root.querySelectorAll("li")].flatMap((li, i) => getComputedStyle(li).visibility !== "hidden" ? [i] : []), count: root.querySelector("output").value,
       picture: parts(), own, labels: labels(), words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
       out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
       drawing: Math.round(box.height), steps: Math.round(steps.top - box.top), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
@@ -294,6 +295,7 @@ const still = async ({ page, size, shot, open, drawn, settled, next, state }, { 
     check(`${at}: one text a step`, seen.every((s, i) => s.on.length === 1 && s.on[0] === i && s.count === `${i + 1} of ${steps}`), seen.map((s) => s.count));
     check(`${at}: every step has its own picture`, new Set(seen.map((s) => s.picture)).size === steps, `${new Set(seen.map((s) => s.picture)).size} of ${steps}`);
     check(`${at}: the buttons stay in place`, new Set(seen.map((s) => s.steps)).size === 1, seen.map((s) => s.steps));
+    check(`${at}: the step's text starts at the same height`, new Set(seen.map((s) => s.head)).size === 1, seen.map((s) => s.head));
     check(`${at}: drawing, text and buttons fit one screen`, seen.every((s) => s.drawing > 200 && s.foot <= h), seen.map((s) => [s.drawing, s.foot]));
     if (seen[0].labels) {
       const all = seen.flatMap((s) => s.labels), by = (key) => new Set(all.map((l) => l[key]).filter(Boolean)).size;

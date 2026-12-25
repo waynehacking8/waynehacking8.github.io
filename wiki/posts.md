@@ -43,6 +43,7 @@ What is only in Chinese in a note vanishes from its post; `--replace` lines in t
 
 1. Front matter like the other posts, with `hero: NAME` for its [opening picture](scenes.md).
 2. A nav line in `mkdocs.yml` and a card in `docs/blog/index.md`. The home page takes its three newest from there.
+   "Read next" at the end of a post outside a series comes from the cards too: the two that share most topics, newest first.
 3. A cover from the source, credited, never one of our diagrams, on paper (`tools/figs/paper.py`), as large as the card
    shows it. Our own drawings: [figures](figures.md).
 

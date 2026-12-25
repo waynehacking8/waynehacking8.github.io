@@ -3,7 +3,7 @@
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
-const PAGES = 5, STEPS = [0, 20, 24, 50], WIDE = 1.9, LEFT = -PAGES * WIDE / 2, ROW = 1.35, BACK = -2, EACH = 1.5, TRIP = 2.6;  // tenths of a page, seconds
+const PAGES = 5, STEPS = [0, 20, 24, 50], WIDE = 1.9, LEFT = -PAGES * WIDE / 2, ROW = 1.5, BACK = -2, EACH = 1.5, TRIP = 2.6;  // tenths of a page, seconds
 const mid = (i) => LEFT + (i + 0.5) * WIDE;
 
 export async function mount(root) {
@@ -37,7 +37,7 @@ export async function mount(root) {
     machine.scale.setScalar(1 + (works && !world.still.matches ? 0.025 * Math.sin(t * 18) : 0));
     world.say("encoder", `encoder<br><small>${todo.length ? `${todo.length} ${todo.length > 1 ? "pages" : "page"}` : "no work"}</small>`, [0, 1.45, BACK - 0.7]);
     for (let i = 0; i < PAGES; i++) world.say(`p${i}`, `page ${i + 1}<br><small>${i < full() ? "skipped" : "encoded"}</small>`, [mid(i), 0.15, ROW - 1.1]);
-    world.say("end", tenths ? "stored up to here" : "nothing stored", [Math.max(LEFT + 1, Math.min(-LEFT - 1, LEFT + long)), 0, ROW + 1.55], "toy__below");
+    world.say("end", tenths ? `stored up to here<br><small>${handOut.textContent}</small>` : "nothing stored", [Math.max(LEFT + 1, Math.min(-LEFT - 1, LEFT + long)), 0, ROW + 1.55], "toy__below");
   }
 
   const words = () => {

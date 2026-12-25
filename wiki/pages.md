@@ -44,8 +44,10 @@ wider than its column, a scene that did not start and a button too small for a f
 4.5:1, skipped heading levels, table cells, shrunk images, blurred covers, the contents bar. Findings that were looked at
 and stay are in `ACCEPTED` in the script. A new kind of defect becomes a check there. After a change, also look at each table, figure and box at phone width.
 
+- The first screen of a post holds title, summary, picture and its buttons at 1470x830 and 1024x700: from 1024px on, title and
+  summary stand beside each other in the columns of the picture.
 - Phone tables: `labelTables` in pb-filter.js puts the column header into each cell and marks tables that are heavy with
-  text, too wide or squeeze a cell under 5em `data-pb-stack`; under 40em those show one card per row.
+  text, too wide or squeeze a cell under 5em `data-pb-stack`; under 40em those show one card per row, headed by its first cell.
 - Windows has 17px scrollbars and short windows: 1280x585 is a laptop at 150% scaling.
 
 ## The look
