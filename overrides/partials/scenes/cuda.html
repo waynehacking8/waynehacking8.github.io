@@ -1,21 +1,17 @@
 {# Opening picture of the CUDA guide (front matter `hero: cuda`), drawn by javascripts/scene-cuda.js. #}
-<figure class="scene scene--toy" data-scene="/javascripts/scene-cuda.js">
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-cuda.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="A memory machine hands out trays of eight cups, one float a cup, to a counter with 32 seats for the 32 threads of a warp. The wanted cups go to the seats; each tray then goes on a pile with the rust cups nobody asked for."></div>
-    <div class="scene__try">
-      <dl><div><dt>One read</dt> <dd data-loads>4 loads</dd></div> <div><dt>Bytes used</dt> <dd data-used>128 of 128</dd></div></dl>
-      <label>Distance between two reads <b data-size>1 float</b><input type="range" min="1" max="8" step="1" value="1"></label>
-      <button type="button" aria-pressed="false">Start one float late</button>
-    </div>
+    <div class="toy" role="img" aria-label="A stadium card show. One call from the CPU goes to 7,680 seats, every seat turns the card of its own number, and a whale appears. The cards come from a faraway store in boxes of eight. A row of 32 seats turns when its last card is there: after four boxes for neighbors, after 32 boxes for scattered cards."></div>
   </div>
   <div class="scene__text">
-    <p class="scene__ask">How many loads does one read take?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Neighbors share a load</p><p>A warp is 32 threads that run together. When they read neighboring floats, four loads of 32 bytes serve all of them.</p></li>
-      <li><p class="scene__title">One float late, one load more</p><p>The array starts beside the 32-byte line. The last thread now needs a fifth load, and seven of its eight floats are not used.</p></li>
-      <li><p class="scene__title">Skipped floats come along anyway</p><p>A load is always 32 bytes. At stride 2 half of every load is moved for nothing, and the warp needs eight of them.</p></li>
-      <li><p class="scene__title">At stride 8 every thread loads alone</p><p>32 loads for the same 32 floats, and the whole warp waits for the last one. What helps is another data layout.</p></li>
+      <li class="is-on"><p class="scene__title">One call, thousands of seats</p><p>The CPU calls one function to the whole stand. That is launching a kernel, a function that many threads of the GPU run at once. A seat is a thread, and it turns one card.</p></li>
+      <li><p class="scene__title">Every seat knows its card</p><p>Nobody hands out orders. A section is a block of 256 threads, run by one Streaming Multiprocessor (SM) of the GPU. A seat's number is its block times 256 plus its place there, and it says which card is its own.</p></li>
+      <li><p class="scene__title">The cards are far away</p><p>They lie in global memory, large and slow. It sends them in boxes of eight: 32 bytes, eight numbers of 4 bytes. A row of 32 threads is a warp, and four full boxes serve it.</p></li>
+      <li><p class="scene__title">Neighbors or scattered</p><p>On the right each seat wants a card from another box. Seven of every eight come for nothing. A warp runs one instruction at a time, so the next step that uses the cards waits for the last one.</p></li>
+      <li><p class="scene__title">A small shelf close by</p><p>Shared memory is a shelf of the block, on the chip. It does not fill itself: the author of the kernel puts the cards there. It pays off when several threads need the same ones.</p></li>
+      <li><p class="scene__title">The whole stand waits for its boxes</p><p>The kernel is the same and the whale is right either way. How its cards lie in memory sets the pace. Pull the gold bar to change how many boxes a row needs.</p></li>
     </ol>
   </div>
-  <figcaption>Drag the stride button in front of the counter, or use the slider; tap the memory to start one float late. The loads are counted with NVIDIA's rule for compute capability 6.0 and later, for 4-byte floats and without a cache hit. The time between loads is only for the eye.<span class="pb-cap-src">Image source: drawn by me from the <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/">CUDA C++ Best Practices Guide</a>, section 10.2.1, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>30 blocks of 256 threads, 7,680 seats; the whale is an example. Simplified: the boxes come one by one, and the store's distance and the pace of the stand are not to scale. <span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
 </figure>

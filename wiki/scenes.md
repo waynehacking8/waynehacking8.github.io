@@ -72,6 +72,8 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 - A story row with `clear: true` also fails when a label comes near the edge, a part lies over a card, a card is cut off, a word is shown as read before it
   is in, or the open step's text pushes a title of the list below the picture. The picture finds the two about cards and the one about words itself
   (`root.story.covered()`, as in `scene-kimi.js`), so a picture without it cannot set the flag.
+- Words on boards that stand in a 3D world are no labels: the row lists them for each step in `boards`, and the check asks that they are whole, 12 px or more and uncovered.
+- A story stops drawing at its end. A `draw` that returns `true` goes on, for a run the reader sets off with a handle; the row names it in `hand`.
 - With less motion only the end of a step is drawn, so the end picture has to say something by itself.
 - On a phone all steps lie in one cell, so the longest text sets the height and the picture stays in place.
 - The poteto post is made by `tools/posts/refresh_vault_posts.sh`: `--hero layers` sets the front matter, and

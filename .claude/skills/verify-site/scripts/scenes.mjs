@@ -163,11 +163,8 @@ const tab = (page) => {
       const goal = async () => String(await page.evaluate(() => document.querySelector(".is-checked").toy.state().best)), before = await goal();
       await pull("c", 60, -30); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
     } },
-    { post: "mflashkv-ssd-sparse-kv", steps: 5, has: [["GPU waits 600 µs"], ["guess 20", "fix reads", "GPU waits for the fix"], ["GPU waits never", "Window 812 µs"], ["polls", "GPU waits 600 µs"], ["GPU waits 288 µs"]], async own() {
-      await slide(1100); let s = await state(); check("mflashkv: a long read shows as waiting", s.words.includes("GPU waits 1100 µs"), s.words);
-      await page.click(".is-checked [data-lead='2']", { label: "pick two layers early" }); await settled(); s = await state(); check("mflashkv: two layers early hides one layer of it", s.words.includes("GPU waits 288 µs") && s.on[0] === 4, s.words);
-      await pull("read", 260, 0); s = await state(); check("mflashkv: dragging the shelf nearer ends the wait", s.words.includes("GPU waits never") && s.on[0] === 2, s.words);
-    } },
+    { post: "mflashkv-ssd-sparse-kv", steps: 6, clear: true, story: [["passes its stations"], ["another machine", "down the rope"], ["the GPU waits"], ["the same trip, run both ways", "two layers early"], ["picks again at the layer", "the only one"], ["LMCache and HiCache", "HiSparse", "Drag the gold lantern"]],
+      boards: [["layer 15", "layer 16"], ["the whole chat", "layer 18", "layer 19"], ["on arrival", "layer 19", "layer 20"], ["on arrival", "two ahead", "layer 19", "layer 20"], ["MFlashKV", "layer 19", "layer 20"], ["MFlashKV", "layer 19", "layer 20", "layer 21"]], hand: ["lantern", -260, 0] },
     { post: "inkling-975b-architecture", steps: 5, has: [["Seen, global", "100%"], ["Seen in 4 hops", "10%"], ["Out of sight", "10%"], ["Seen, global", "25%"], ["17.5%"]], async own() {
       const tap = async (i) => { const at = await page.evaluate((i) => { const root = document.querySelector(".is-checked"); root.querySelector(".toy").scrollIntoView({ block: "center" }); const { world } = root.toy, o = world.scene.children.find((o) => o.userData.tap === `layer${i}`), a = world.spot([o.position.x, 0.2, o.position.z]), c = world.canvas.getBoundingClientRect(); return [c.x + a[0] * c.width, c.y + a[1] * c.height]; }, i); await page.mouse.click(...at); await settled(); };
       await next(); await next();
@@ -176,9 +173,7 @@ const tab = (page) => {
       await tap(2);
       await pull("fact", 150, 0); s = await state(); check("inkling: pulling the fact closer brings it into reach", /Seen in [1-6] hops/.test(s.words), s.words);
     } },
-    { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
-      await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
-    } },
+    { post: "pp-intro", steps: 6, clear: true, story: [["the CPU calls once"], [], ["32 cards, four boxes"], ["neighbors: 4 boxes", "scattered: 32 boxes"], ["one box for 24 seats"], ["4 boxes for a row"]], hand: ["bar", 0, 60] },
     { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["6 boxes to read"], ["never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "taken out"], ["a copy without", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
@@ -314,7 +309,7 @@ const tab = (page) => {
     } },
   ];
 
-  return { page, mark, SCENES, size, until, motion, shot, open, drawn, settled, next, state };
+  return { page, mark, SCENES, size, until, motion, shot, open, drawn, settled, next, state, pull };
 };
 
 const still = async ({ page, size, shot, open, drawn, settled, next, state }, { post, scene, steps, has, own }) => {
@@ -383,13 +378,13 @@ const moving = async ({ page, until, open, drawn }, { post, scene }) => {
 };
 
 // A story plays by itself (javascripts/story.js): any moment can be asked for, so every quarter second is read.
-const film = async ({ page, size, until, motion, shot, open, settled }, { post, scene, steps, story, clear }) => {
+const film = async ({ page, size, until, motion, shot, open, settled, pull }, { post, scene, steps, story, clear, boards, hand }) => {
   const name = scene ? `${post}-${scene}` : post, ready = () => until(() => document.querySelector(".is-checked").story), run = () => page.evaluate(() => document.querySelector(".is-checked").story.state());
   for (const [w, h] of [[1470, 830], [1024, 700], [390, 664]]) {
     await size(w, h); await open(post, scene); await ready(); await page.evaluate(() => document.fonts.ready); await settled();
     const at = `${name} ${w}px`, rest = await run();
     check(`${at}: less motion shows the end and plays nothing`, !rest.playing && rest.time > rest.length - 0.1, rest);
-    await page.evaluate((clear) => {
+    await page.evaluate(([clear, boards]) => {
       const root = document.querySelector(".is-checked"), { story } = root, box = (e) => e.getBoundingClientRect(), faults = new Set(), ends = [], on = {};
       // A row with `clear` also keeps its labels off the edge, where the canvas fades out.
       const edge = clear ? 8 : -1;
@@ -404,10 +399,10 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
         // Nor may the open step's text push a title of the list out below the picture.
         if (clear) for (const h of root.querySelectorAll(".scene__title")) if (box(h).bottom > s.bottom + 1) faults.add(`title below the picture: ${h.textContent}`);
         // A row with `clear` asks its picture what lies over a label or a card, which only the picture knows.
-        if (clear) for (const fault of story.covered()) faults.add(`${fault} at ${t.toFixed(2)}`);
+        if (clear && !boards) for (const fault of story.covered()) faults.add(`${fault} at ${t.toFixed(2)}`);
         return [root.querySelector("li.is-on").textContent, ...labels.map((p) => p.words)].join(" | ");
       } };
-    }, !!clear);
+    }, [!!clear, !!boards]);
     // One call in the page may take 14 seconds, and a slow machine reads a few moments a second.
     for (let from = 0; from < rest.length; from += 2) await page.evaluate(([from, to]) => { for (let t = from; t < to; t += 0.25) window.__film.read(t); }, [from, Math.min(from + 2, rest.length)]);
     for (let i = 0; i < rest.starts.length; i++) await page.evaluate((t) => { window.__film.ends.push(window.__film.read(t)); }, (rest.starts[i + 1] ?? rest.length) - 0.05);
@@ -422,6 +417,21 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
     check(`${at}: the drawing and its steps fit one screen`, seen.height > 200 && seen.height <= h - 48 && seen.wide <= 0, [seen.height, seen.wide]);
     check(`${at}: the text stands clear of the drawing`, seen.apart);
     check(`${at}: every step shows its own things`, seen.ends.length === steps && story.every((words, i) => words.every((x) => seen.ends[i].includes(x))), seen.ends);
+    // Boards that stand in the world as things are no labels: the stage measures them (boards() in tools/figs/toys/src/stage.js), at the end of each step.
+    if (boards) {
+      const wrong = [];
+      for (const [i, words] of boards.entries()) {
+        const shown = await page.evaluate((t) => { const { story } = document.querySelector(".is-checked"); story.seek(t); return story.boards(); }, (rest.starts[i + 1] ?? rest.length) - 0.05);
+        for (const word of words) {
+          const o = shown.find((o) => o.words === word), say = (what) => wrong.push(`${word} ${what} at the end of step ${i + 1}`);
+          if (!o) { say("is missing"); continue; }
+          if (o.corners.flat().some((v) => v < 0.005 || v > 0.995)) say("is cut off");
+          if (o.letters < 12) say(`has letters of ${o.letters.toFixed(1)} px`);
+          if (o.hidden > 0.1) say(`is ${Math.round(o.hidden * 100)}% covered`);
+        }
+      }
+      check(`${at}: the boards are in the picture, 12 px or more, and not covered`, !wrong.length, wrong);
+    }
     await shot(`${name}-${w}`);
   }
   await size(1470, 830); await motion(""); await open(post, scene); await ready(); await page.evaluate(() => document.querySelector(".is-checked").story.plain(true));
@@ -433,6 +443,12 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
   check(`${name}: pause holds the picture`, !after.playing && after.time === halt, [halt, after.time]);
   await page.evaluate(() => document.querySelector(".is-checked li.is-on button").focus()); await page.keyboard.press("ArrowRight");
   check(`${name}: the arrow keys change the step`, (await run()).step === 2, await run());
+  // What the reader sets off with the handle of the last step runs on after the hand lets go, and comes to rest by itself.
+  if (hand) {
+    await page.evaluate(() => { const { story } = document.querySelector(".is-checked"); story.plain(true); story.seek(story.state().length); }); await pull(...hand);
+    const moves = (await run()).moves; await until(() => !document.querySelector(".is-checked").story.state().moves);
+    check(`${name}: the handle sets off a run that ends by itself`, moves && !(await run()).moves, [moves, (await run()).moves]);
+  }
 };
 
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);

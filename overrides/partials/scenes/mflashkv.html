@@ -1,25 +1,17 @@
 {# Opening picture of the MFlashKV post (front matter `hero: mflashkv`), drawn by javascripts/scene-mflashkv.js. #}
-<figure class="scene scene--toy" data-scene="/javascripts/scene-mflashkv.js">
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-mflashkv.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="A GPU walks through three layers. On the footpath in front, a courier brings KV blocks along a footpath from an SSD pool to the third layer, at the same speed, so the path's length is the time the read takes. The layer where the pick is made is named under that layer's name."></div>
-    <div class="scene__try">
-      <dl><div><dt>GPU waits</dt> <dd data-waits>600 µs</dd></div> <div><dt data-span>One layer</dt> <dd>812 µs</dd></div></dl>
-      <label>The read takes <b data-size>600 µs</b><input type="range" min="50" max="1100" step="10" value="600"></label>
-      <button type="button" data-lead="0" aria-pressed="true">Pick at 20</button>
-      <button type="button" data-lead="1" aria-pressed="false">At 19</button>
-      <button type="button" data-lead="2" aria-pressed="false">At 18</button>
-      <button type="button" data-poll aria-pressed="false">Polling</button>
-    </div>
+    <div class="toy toy--outdoors" role="img" aria-label="A train rolls along a line of stations, and a far depot sends parcels to them on ropes. The train catches a parcel without stopping when it was ordered two stations earlier. When a parcel is ordered on arrival, the train stands and waits. A lantern ahead of the train can be dragged to choose how early it orders."></div>
   </div>
   <div class="scene__text">
-    <p class="scene__ask">When must the SSD read start?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Pick late and the GPU waits</p><p>Layer 20 picks its KV blocks, then reads them from a remote SSD pool. Attention cannot start until the last one lands.</p></li>
-      <li><p class="scene__title">One layer early is a guess</p><p>Janus guesses at layer 19, then picks again at layer 20 and fetches what it missed: 12.4% of the true picks in the median layer.</p></li>
-      <li><p class="scene__title">Two layers early, trained for it</p><p>MFlashKV picks from layer 18 and keeps that pick. The read hides behind layer 19, about 812&nbsp;µs of work that runs anyway.</p></li>
-      <li><p class="scene__title">The GPU has to walk away</p><p>A thread that polls until its read lands holds the GPU all along. MFlashKV sends in one kernel and collects in another, just before attention.</p></li>
-      <li><p class="scene__title">Hidden until it outgrows a layer</p><p>16 remote reads in a row take 802.1&nbsp;µs, 64 in one batch 137.0&nbsp;µs. Past one layer the GPU waits again.</p></li>
+      <li class="is-on"><p class="scene__title">A train passes its stations</p><p>The train is a language model working out its next word on a GPU, the chip that runs it. The stations are its layers, the steps it passes in order.</p></li>
+      <li><p class="scene__title">Every station needs a parcel</p><p>The far depot is the SSDs, the drives, of another machine. They keep what the model worked out for the whole chat, in small pieces. A layer orders the few it needs, and they come down the rope.</p></li>
+      <li><p class="scene__title">Ordered on arrival, the train stands</p><p>Usually a layer learns which pieces it needs only when its turn comes. The order goes out then, and the GPU waits for the pieces.</p></li>
+      <li><p class="scene__title">Ordered two stations ahead, it rolls</p><p>This is the same trip, run both ways. MFlashKV, a system from the company MiniMax, picks a layer's pieces two layers early. They travel while the GPU works on the layers before, and hang ready when it comes.</p></li>
+      <li><p class="scene__title">A guess can order the wrong parcel</p><p>Janus, another system, guesses the pieces early and picks again at the layer. What the guess missed is fetched then, and the GPU waits. MiniMax trains the model, so that the early choice is the only one.</p></li>
+      <li><p class="scene__title">How others answer it</p><p>LMCache and HiCache bring back the whole chat before the work starts. HiSparse keeps it in main memory, close but too small for every chat, and fetches once the layer has picked. Drag the gold lantern to choose how far ahead the train orders.</p></li>
     </ol>
   </div>
-  <figcaption>Drag the SSD pool to set the read time, tap a layer to pick there, tap the GPU to make it poll. A layer takes 812&nbsp;µs. The pick, the second pick and the fix reads are drawn at schematic lengths.<span class="pb-cap-src">Image source: drawn by me after Figures 2 and 8 of the MFlashKV paper, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>A parcel stands for the hundreds of pieces a layer needs, and a piece is 16 tokens of the chat. A real model has dozens of layers. Left out: the cache in GPU memory, and the GPU sending its own reads to the SSDs. <span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

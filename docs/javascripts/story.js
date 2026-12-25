@@ -11,15 +11,15 @@ export function track(t, keys) {
   return Array.isArray(a) ? a.map((v, j) => mix(v, next[1][j], k)) : mix(a, next[1], k);
 }
 
-/* seconds: the length of each step. draw(time, step) shows a moment. */
+/* seconds: the length of each step. draw(time, step) shows a moment, and returns true while something the reader set off still moves. */
 export function story(root, world, seconds, draw) {
   const still = world.still;
   const starts = seconds.map((_, i) => seconds.slice(0, i).reduce((a, b) => a + b, 0)), length = seconds.reduce((a, b) => a + b, 0), end = (i) => (starts[i + 1] ?? length) - 0.01;
-  let time = 0, playing = false, begun = false, now = -1;
+  let time = 0, playing = false, begun = false, now = -1, moves = false;
   function paint() {
     const step = starts.findLastIndex((s) => time >= s);
-    draw(time, step);
-    now = step; mark(step, Math.min(1, (time - starts[step]) / seconds[step]));
+    moves = draw(time, step) === true && !still.matches;
+    now = step; mark(step, Math.min(1, (time - starts[step]) / seconds[step])); return moves;
   }
   const label = () => { root.dataset.state = playing ? "playing" : "paused"; };
   const run = (on) => { playing = on && !still.matches; label(); world.wake(); };
@@ -31,8 +31,8 @@ export function story(root, world, seconds, draw) {
   root.querySelector(".toy").onclick = toggle;
 
   /* Says whether there is more to draw. */
-  const frame = (dt) => { if (playing) { time = Math.min(length - 0.01, time + dt); if (time >= length - 0.02) { playing = false; label(); } } paint(); return playing; };
+  const frame = (dt) => { if (playing) { time = Math.min(length - 0.01, time + dt); if (time >= length - 0.02) { playing = false; label(); } } return paint() || playing; };
   seek(still.matches ? length : 0);
   world.play(frame);
-  root.story = { plain: world.plain, seek: (t) => { run(false); seek(t); world.draw(); }, show, state: () => ({ time, step: now, playing, length, starts }) };
+  root.story = { plain: world.plain, seek: (t) => { run(false); seek(t); world.draw(); }, show, state: () => ({ time, step: now, playing, moves, length, starts }) };
 }

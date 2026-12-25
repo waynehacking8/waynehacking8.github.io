@@ -1061,6 +1061,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .toy { position: relative; aspect-ratio: 16 / 7.7; }
 @media (min-width: 760px) { .md-content .md-typeset .pb-main--post > .scene--toy.is-live { margin-inline: calc(50% - 50vw + max(1.6rem, 50vw - 31rem)); } }
 .toy canvas { position: absolute; inset: 0; width: 100%; height: 100%; mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent) intersect, linear-gradient(transparent 2%, #000 5%); }  /* a shadow fades out at the edge, and the ambient occlusion leaves specks on the top one */
+.toy--outdoors canvas { mask: none; border-radius: 0.35rem; }  /* a world that fills its frame up to the edges */
 .toy__notes { position: absolute; inset: 0; pointer-events: none; }
 .toy__notes span { position: absolute; transform: translate(-50%, -100%); color: var(--pb-ink); font: 600 var(--pb-label)/1.25 var(--md-text-font); text-align: center; white-space: nowrap; }
 .toy__notes .toy__below { transform: translate(-50%, 0); }
