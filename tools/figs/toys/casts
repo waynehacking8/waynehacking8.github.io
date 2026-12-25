@@ -50,6 +50,7 @@ savings factory kits/factory coin-audit=button-floor-round-small:1.3>9.2,5.3>9.2
 metarl factory kits/factory machine=machine-window:9.3>15.3 lever=lever-single cog=cog-a paid=button-floor-round-small:5.3>12.3 miss=button-floor-round-small:13.3>9.3,5.3>8.3 hint=warning-orange state=box-small:11.2>12.3,15.2>12.3
 rag factory kits/factory wrong=box-small:11.2>9.3,15.2>9.3 sound=box-small:11.2>12.3,15.2>12.3 lever=lever-single
 rag-people people kits/people judge=character-robot@idle,interact-right judge-other=character-robot:5.3>9.2@idle,interact-right reader=character-female-a@idle,emote-yes,emote-no
+agent-waits people kits/people agent-waits=character-robot:5.3>15.2@idle
 sampling factory kits/factory source=machine-window:9.3>11.3 bin=hopper-high-round:9.3>11.3
 sampling-flag factory kits/minigolf flag=flag-red:9.3>5.1,9.2>5.1
 fed-model people kits/people model=character-robot@idle,walk

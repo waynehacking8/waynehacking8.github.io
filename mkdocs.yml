@@ -123,6 +123,7 @@ hooks:
   - hooks/icons.py
   - hooks/latest.py
   - hooks/patches.py
+  - hooks/scenes.py
   - hooks/sitemap.py
   - hooks/versions.py
 

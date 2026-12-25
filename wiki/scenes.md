@@ -3,17 +3,21 @@ covers:
   - overrides/partials/scenes/*
   - docs/javascripts/scene.js
   - docs/javascripts/scene-*.js
+  - hooks/scenes.py
 checks:
   - .claude/skills/verify-site/scripts/scenes.mjs
   - tests/test_wiki.py
 ---
 
-# The opening pictures of the posts
+# The pictures of the posts
 
 A post with `hero: NAME` opens with one picture that shows its own idea with its own mechanism.
 `overrides/partials/scenes/NAME.html` holds the words, `docs/javascripts/scene-NAME.js` the drawing, and
 `docs/javascripts/scene.js` what they share: the steps and the easing between states. The pictures stand on the stage of
 [toys](toys.md). (`hero: climb` is its own feature, and so is a [film](film.md), a picture that is an animation of its own.)
+
+The line `<!-- scene: NAME -->` in a post puts a further picture there: `hooks/scenes.py` fills in the same kind of
+partial. Such a picture shows another mechanism than the opening one, and is loaded when the reader is a screen away.
 
 ## Sub-features
 
@@ -30,6 +34,7 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 
 - Each picture plays its own mechanism. The same motion in every step or post is what Wayne rejected.
 - A new picture needs a row in `SCENES` of the script, with the numbers its post states; `tests/test_wiki.py` asks for the row, and for a picture on every post.
+  The row of a picture inside a post also has `scene: "NAME"` right after `post`.
 - With less motion only the end of a step is drawn, so the end picture has to say something by itself.
 - `.scene__text` has a fixed smallest height, so the buttons stay under the thumb from step to step.
   A longer text in the partial may need more of it at phone width; the check on the buttons says so.

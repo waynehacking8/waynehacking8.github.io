@@ -270,12 +270,21 @@
   }
 
   function initScene() {
-    var figure = document.querySelector("[data-scene]");
-    if (!figure) return;
-    figure.classList.add("is-live");
-    import(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
-      console.warn(error);
-      figure.classList.remove("is-live");
+    /* A picture further down is loaded when the reader is a screen away from it. */
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var figure = entry.target;
+        if (!entry.isIntersecting) return;
+        near.unobserve(figure);
+        import(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
+          console.warn(error);
+          figure.classList.remove("is-live");
+        });
+      });
+    }, { rootMargin: "100% 0px" });
+    document.querySelectorAll("[data-scene]").forEach(function (figure) {
+      figure.classList.add("is-live");
+      near.observe(figure);
     });
   }
 
