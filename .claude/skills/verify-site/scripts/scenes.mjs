@@ -144,7 +144,7 @@ const tab = (page) => {
     { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
-    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["reads 5 boxes"], ["never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "all comes too"], ["saved copy", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
+    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["6 boxes to read"], ["other words", "never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "all comes too"], ["kept near", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
       await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
@@ -351,6 +351,8 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
           if (p.b.left < s.left + edge || p.b.right > s.right - edge || p.b.top < s.top + Math.max(edge, 0) || p.b.bottom > s.bottom - Math.max(edge, 0)) faults.add(`off the picture: ${p.words}`);
           for (const q of labels) if (p !== q && Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 4) faults.add(`${p.words} / ${q.words} at ${t.toFixed(2)}`);
         }
+        // Nor may the open step's text push a title of the list out below the picture.
+        if (clear) for (const h of root.querySelectorAll(".scene__title")) if (box(h).bottom > s.bottom + 1) faults.add(`title below the picture: ${h.textContent}`);
         // A row with `clear` asks its picture what lies over a label or a card, which only the picture knows.
         if (clear) for (const fault of story.covered()) faults.add(`${fault} at ${t.toFixed(2)}`);
         return [root.querySelector("li.is-on").textContent, ...labels.map((p) => p.words)].join(" | ");

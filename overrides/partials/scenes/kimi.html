@@ -6,13 +6,13 @@
   <div class="scene__text">
     <ol aria-live="polite">
       <li class="is-on"><p class="scene__title">Most models look back at every word</p><p>They keep a note of each, shown as a box, and read all of them to write the next word. So the walk keeps getting longer.</p></li>
-      <li><p class="scene__title">Kimi K3 mostly keeps a fixed memory</p><p>It is a table of fixed size, its channels drawn as four columns. Each new word goes in and fades what is there, fast or slowly. Rust is the name, Miso.</p></li>
-      <li><p class="scene__title">The work per word stops growing</p><p>With boxes, each new word means reading more of them. With the memory, it is the same small step every time.</p></li>
+      <li><p class="scene__title">Kimi K3 mostly keeps a fixed memory</p><p>Four columns that never grow. Each new word fades what is there. Rust is the name, Miso; tan, the other words.</p></li>
+      <li><p class="scene__title">The work per word stops growing</p><p>Boxes mean more reading for every new word. The memory is one small step every time.</p></li>
       <li><p class="scene__title">But a fixed memory drops details</p><p>Each new word fades what is there, so the rust gets smaller. After enough words, the cat's name is lost.</p></li>
       <li><p class="scene__title">So every fourth layer keeps every word</p><p>A model is a stack of layers, and a question passes down through them. In K3, three use the memory, the next has every box.</p></li>
-      <li><p class="scene__title">The price shows up on the server</p><p>A request is one message to the model, say in a second chat that starts like the first. Boxes that differ can be dropped. Every word overwrites the memory, so it cannot go back to an earlier one.</p></li>
-      <li><p class="scene__title">So the server saves copies</p><p>A copy is large, so vLLM, a program that serves models, saves only a few. It puts one back and reads on from there.</p></li>
-      <li><p class="scene__title">How others handle long text</p><p>Each gets the same question: what was the cat's name? The company MiniMax built models with a fixed memory, then went back to keeping every word.</p></li>
+      <li><p class="scene__title">The price shows up on the server</p><p>A second chat starts like the first, then differs. Extra boxes are dropped. The overwritten memory cannot go back.</p></li>
+      <li><p class="scene__title">So the server saves copies</p><p>Copies are large, so vLLM, which serves models, saves few: one near each chat's end, for the next turn.</p></li>
+      <li><p class="scene__title">How others handle long text</p><p>Models save room in four ways: smaller boxes, recent words only, picked words, or a fixed memory like Kimi's.</p></li>
     </ol>
   </div>
   <figcaption>Words stand for tokens, boxes for the KV cache. The sentence, the four columns and their rates are made up, and the memory's way to correct an entry is left out. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
