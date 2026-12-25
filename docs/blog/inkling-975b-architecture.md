@@ -26,13 +26,13 @@ The saving covers attention and leaves the rest of the bill in place. Inkling ha
 
 ## The path of a token through the model
 
-Text, images and audio all enter Inkling as a sequence of tokens, and the same 66 layers process them together. Each layer has two halves. The attention half lets a token collect information from earlier tokens. The second half then transforms each token by itself, and in Inkling it is a mixture of experts: a large set of small networks, of which only a few run for each token.
+Text, images and audio all enter Inkling as a sequence of tokens, and the same 66 layers process them together. Each layer has two halves. The attention half lets a token collect information from earlier tokens. The second half then transforms each token by itself, and in all but the first two layers of Inkling it is a mixture of experts: a large set of small networks, of which only a few run for each token.
 
 The two halves drive different costs. Attention grows with the length of the text, so it decides what a long conversation costs. The experts hold most of the parameters, so they decide how much memory the model needs before the first token arrives. Inkling changes both halves, and its larger departure from common practice is in attention.
 
 ## Three ways to make long contexts cheaper
 
-Other open models face the same cost, and they reduce it in one of three ways.
+Other open models face the same cost, and three ways to reduce it are common.
 
 1. **Store less per token.** A model keeps two vectors, a key and a value, for every past token, and this store is the KV cache. DeepSeek-V2 compresses it into a smaller latent vector, which its authors say cuts the cache by [93.3%](https://arxiv.org/abs/2405.04434). Each layer still looks at every token.
 2. **Look at selected tokens.** [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) uses sparse attention, in which a layer computes attention for only part of the past tokens.
@@ -66,9 +66,9 @@ Beyond that distance, the global layer has to fetch it. It is the only one of th
 
 ## Position as a distance
 
-Attention by itself does not know the order of the tokens, so a model has to add it. Most current open models use rotary embeddings (RoPE), which rotate the vectors of a token by an angle that depends on its position. Inkling instead learns a value for each distance between two tokens and takes it into account when it compares them. The lab reports that this [performs better than RoPE and extrapolates better](https://thinkingmachines.ai/news/introducing-inkling/) to longer sequences.
+Attention by itself does not know the order of the tokens, so a model has to add it. Most current open models use rotary embeddings (RoPE), which rotate the vectors of a token by an angle that depends on its position. In Inkling, each token instead works out a bonus or a penalty for every distance, and this is added when it is compared with the token at that distance. The lab reports that this [performs better than RoPE and extrapolates better](https://thinkingmachines.ai/news/introducing-inkling/) to longer sequences.
 
-The learned values cover a limited range. They stop at a distance of 1,024 tokens, and beyond it a global layer [gets no position signal from them](https://www.lmsys.org/blog/2026-07-15-inkling-day0-support). A local layer never looks that far, so its whole window is covered. I read this as a sign that the exact distance matters mostly between neighbors, but the lab does not give its reason.
+These values cover a limited range. They stop at a distance of 1,024 tokens, and beyond it a global layer [gets no position signal from them](https://www.lmsys.org/blog/2026-07-15-inkling-day0-support). A local layer never looks that far, so its whole window is covered. I read this as a sign that the exact distance matters mostly between neighbors, but the lab does not give its reason.
 
 Neighbors also get a path of their own. Inkling runs a short convolution, a small filter over the current token and the three before it, at two places in each layer. One is on the keys and values inside attention. The other is at the end of the attention half and of the experts half, before the result is added back to the token.
 
@@ -84,10 +84,12 @@ Running eight experts per token keeps the arithmetic small, at 41 billion active
 
 | Weights stored as | Size of the weights | Memory the lab asks for |
 | --- | --- | --- |
-| 16-bit (BF16) | 1,950 GB | at least 2,000 GB |
-| 4-bit (NVFP4) | 487.5 GB | at least 600 GB |
+| 16-bit (BF16) | 1,905 GB | at least 2,000 GB |
+| 4-bit (NVFP4) | 592 GB | at least 600 GB |
 
-The sizes are 975 billion times 2 bytes and half a byte, and the requirements come from the [model card](https://thinkingmachines.ai/model-card/inkling/). The 4-bit row leaves 112.5 GB for everything else, such as the scales of the number format, the KV cache and working memory. The KV cache of one full-length text takes 47 GB, so that space holds two such texts at most, even before the other uses are counted.
+The sizes are those of the published files, in [16 bits](https://huggingface.co/thinkingmachines/Inkling/blob/main/model.safetensors.index.json) and in [4 bits](https://huggingface.co/thinkingmachines/Inkling-NVFP4/blob/main/model.safetensors.index.json), and the requirements come from the [model card](https://thinkingmachines.ai/model-card/inkling/). At half a byte each, 975 billion parameters would need only 487.5 GB. The 4-bit file is larger because it also holds the scales of the number format and keeps some layers in 16 bits.
+
+Of the 600 GB that the lab asks for, the 4-bit weights leave only 8 GB free. The KV cache of one full-length text takes 47 GB, so whoever wants to use the full million tokens needs more memory than that minimum.
 
 ## Training and input
 

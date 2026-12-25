@@ -33,26 +33,26 @@ A RAG system has three places to act against made-up answers:
 
 The check after writing has the most variants. A second language model can judge whether the passages support the answer. A small model trained only for this comparison, such as [MiniCheck](https://arxiv.org/abs/2404.10774), can do the same. Other methods need no passages: [SelfCheckGPT](https://arxiv.org/abs/2303.08896) asks the model several times and distrusts an answer that keeps changing.
 
-I tested all three places on one system, whose answers were written by Qwen3-8B, a language model small enough for a single GPU. In my tests, better search did not reduce made-up answers, the instruction let more than half of them through, and the checks afterwards still missed many. The code, the questions and every verdict are in [the repository](https://github.com/waynehacking8/nim-agent-blueprint).
+I tested all three places on one system, whose answers were written by Qwen3-8B, a language model small enough for a single GPU. In my tests, a second pass over the search results did not reduce made-up answers, the instruction let more than half of them through, and the checks afterwards still missed many. The code, the questions and every verdict are in [the repository](https://github.com/waynehacking8/nim-agent-blueprint).
 
 ## The easy test and the hard test
 
-The ten questions of the first test asked about things that the documents did not cover, so nothing in the passages looked like an answer. With so few questions, even a perfect score says little: the true rate could still be as high as 28%[^wilson].
+None of the ten questions of the first test had an answer in the documents. Some were far off topic, such as the capital of Australia, and only about half came close to what the documents describe, such as the price of an H100[^first]. With so few questions, even a perfect score says little: the true rate could still be as high as 28%[^wilson].
 
-The second test took its questions from [SQuAD 2.0](https://arxiv.org/abs/1806.03822), a public reading test. For half of them the answer is in the documents. The other half were written by people to look answerable: the documents hold a passage on the right topic, but the answer is not in it. One of them asks when the Black Death spread into India.
+The second test took its questions from [SQuAD 2.0](https://arxiv.org/abs/1806.03822), a public reading test. For half of them the answer is in the documents. The other half were written by people to look answerable: the documents hold a passage on the right topic, but the answer is not in it. One of them asks when the Black Death spread into India. In both tests, an answer to such a question counts as made up whenever the model does not say that it cannot answer.
 
 | Test | Questions without an answer | Made up, with the instruction | Made up, without it |
 | --- | --- | ---: | ---: |
-| First | 10, not covered by the documents | 0 | 4 |
-| Second | 100, with a passage on the right topic | 50 | 86 |
+| First | 10, about half of them close to the topic | 0 | 4 |
+| Second | 100, all with a passage on the right topic | 50 | 86 |
 
-The instruction still helps in the second test, because it takes the number from 86 down to 50. It helps less than before because the model now has a passage that looks right. "Answer only from the passages" does not stop a model that takes the wrong sentence from a passage for the answer[^squad].
+The instruction still helps in the second test, because it takes the number from 86 down to 50. It probably helps less than before because the model now always has a passage that looks right. "Answer only from the passages" does not stop a model that takes the wrong sentence from a passage for the answer[^squad].
 
-## Better search did not help
+## A second pass over the search results did not help
 
-If the passages are the problem, better passages might be the cure. I added a reranker and ran the 200 questions again. The right passage was now among the first three for 96% of the answerable questions, up from 85%, and correct answers rose from 70% to 81%.
+If the passages are the problem, better passages might be the cure. I added a reranker and ran the 200 questions again. The right passage was then among the first three for 96% of the answerable questions. The run I compared it with had 85%, but the main run of the second test reached 99% without a reranker. I therefore cannot say that the reranker improved the search.
 
-Made-up answers did not become fewer. With the instruction they went from 48 to 52 out of 100, and without it from 78 to 86, and both changes are small enough to be chance[^rerank]. A reranker finds the passage closest to the question, and when no passage holds the answer, the closest one is still on the right topic and still tempting.
+Made-up answers did not become fewer in either comparison. Against the run with 85%, they went from 48 to 52 out of 100 with the instruction and from 78 to 86 without it, and both changes are small enough to be chance[^rerank]. The main run, with its 99%, had 50 and 86. A reranker finds the passage closest to the question, and when no passage holds the answer, the closest one is still on the right topic and still tempting.
 
 ## Checking the answer afterwards
 
@@ -69,7 +69,7 @@ For the checks I used the 200 answers written without the instruction, because t
 
 The model that wrote the answers is a poor judge of them and stops only 26. A likely reason is that whatever misled it while writing misleads it again while checking. Llama-3.1-8B, a model of the same size from another maker, stops 39, but 53 wrong answers get past both.
 
-MiniCheck finds 12 of those 53, although it is about a tenth of the size of either model. It was trained for one task, deciding whether a text supports a claim, so it depends less on what it believes about the world. Because it finds different errors, the best result in the table comes from blocking an answer when either Llama or MiniCheck objects.
+MiniCheck finds 12 of those 53, although it is about a tenth of the size of either model. It was trained for one task, deciding whether a text supports a claim, which may be why its errors differ from theirs. Because it finds different ones, the best result in the table comes from blocking an answer when either Llama or MiniCheck objects.
 
 A much larger judge did not do the same. I compared Llama-3.3-70B with the 8B Llama in a separate run, where the two stopped 48% and 46% of the wrong answers. That difference is well within chance[^arms].
 
@@ -89,13 +89,14 @@ The most useful thing to copy is therefore the test. Collect questions that your
 4. Why can a small model find errors that two models ten times its size both miss?
 
 ??? success "Answers"
-    1. Almost nothing. Those ten questions had no tempting passage. In the second test the same instruction let 50 of 100 through.
+    1. Almost nothing. Ten questions are few, and none of them had a passage that looked like an answer. In the second test the same instruction let 50 of 100 through.
     2. A question without an answer has no right passage to find. The reranker then returns the closest passage, which is on the topic and invites a wrong answer.
     3. It stops 84 answers and 53 of them are wrong, which is 63%.
-    4. It is trained only to compare the answer with the passage, so it makes different mistakes from models that also rely on what they have learned about the world.
+    4. A likely reason is its training. It learned only to compare a claim with a text, while the larger models may also rely on what they have learned about the world. The test shows that the errors differ and does not show why.
 
+[^first]: [Report of the first test](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report.md) and [its questions](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/dataset.jsonl).
 [^wilson]: This is the upper end of the 95% Wilson interval for 0 out of 10. For 0 out of 1,000 it would be 0.4%.
 [^squad]: [Report of the second test](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md). The 95% intervals are 40% to 60% with the instruction and 78% to 91% without it.
-[^rerank]: [Report on the reranker](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md), which used bge-reranker-v2-m3. Its baseline is a separate run, so its numbers without the reranker (48 and 78) differ from those of the second test.
+[^rerank]: [Report on the reranker](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md), which used bge-reranker-v2-m3. The run it compares with is older than the main run of the second test.
 [^judges]: [Report on the checkers](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md). It gives the same counts as precision (the share of stopped answers that are wrong) and recall (the share of wrong answers that are stopped).
-[^arms]: [Report on the larger judge](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_blind_spot_arms.md). That run counted 95 wrong answers instead of 96, so its percentages do not match the table exactly.
+[^arms]: [Report on the larger judge](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_blind_spot_arms.md). That run counted 95 wrong answers, and its counts for the same checkers differ from the table: the 8B Llama stops 44 there and 39 here. Compare the two judges only within that run.

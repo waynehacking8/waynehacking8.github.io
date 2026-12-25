@@ -102,7 +102,7 @@ What you can do on the new task decides most of the choice. This is my own order
 ??? success "Answers"
     1. The paying lever is found at pull 1, 2, 3 or 4 with equal chance, which earns 10, 9, 8 or 7. If the first three fail, the agent could go straight to the fourth, which is pull 4 as well. The average is 8.5. An agent that ignores its rewards earns 2.5.
     2. It is problem 2. Ask for the score of each pull. An adapting agent earns 0.5 on the first pull and 1 on every later one, so the average hides the price of the first pull.
-    3. The task leaks through the length of the episode. Give all games the same length, or swap the lengths, and see whether the score drops.
+    3. The task leaks through the length of the episode. Give all games the same length, or swap the lengths, and see whether the reward per pull drops. A shorter game lowers the total by itself.
     4. MAML. The outer loop has to differentiate through the gradient steps of the inner loop, and both loops work with noisy estimates.
 
 ## Citation
