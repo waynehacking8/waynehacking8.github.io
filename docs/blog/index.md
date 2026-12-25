@@ -18,7 +18,7 @@ peak_from: northeast
 
 <div class="pb-posts">
 <a class="pb-post-card" href="one-engineer-many-agents/" data-tags="Agents,Architecture">
-<span class="pb-post-image"><img src="/assets/blog/one-engineer-many-agents/cover-claude-dev.png" alt="The cover of Anthropic's article How the Claude Code team does code review" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
+<span class="pb-post-image"><img src="/assets/blog/one-engineer-many-agents/cover-claude-dev.png" alt="Anthropic's diagram: instead of reading every changed line, an engineer asks Claude to explain one part of the code" width="2000" height="1125" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">How Many Agents One Engineer Can Run</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
