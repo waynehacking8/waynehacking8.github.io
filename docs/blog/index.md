@@ -29,7 +29,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 
 <div class="pb-posts">
 <a class="pb-post-card" href="learn-cuda-matmul/" data-tags="CUDA">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/learn-cuda-matmul/cover-pipeline.png" alt="NVIDIA's figure of a pipelined kernel: loads into shared memory, loads into registers and the math all overlap in time" width="1280" height="445" loading="eager" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/learn-cuda-matmul/cover-pipeline.png" alt="NVIDIA's figure of a pipelined kernel: loads into shared memory, loads into registers and the math all overlap in time" width="1800" height="626" loading="eager" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Learn CUDA: Why a Correct Kernel Runs at 8% of the Library</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">CUDA</span></span>
