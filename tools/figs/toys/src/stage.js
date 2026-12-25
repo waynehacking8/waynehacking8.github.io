@@ -87,22 +87,22 @@ export async function stage(root, view, { cast, reach = 7 }) {
   }
 
   /* A flat card w by d with words on it, that moves like any part. paint({ tone, fill, over, share }) sets its color, a
-     second color over its first `over` part, and how much of the words is written. */
-  function card(words, { w = 3, d = 0.62, h = 0.12, who = "" } = {}) {
+     second color over its first `over` part, and how much of the words is written. The words are `size` high, and `who`, the name in front of them, follows. */
+  function card(words, { w = 3, d = 0.62, h = 0.12, who = "", size = 0.245 } = {}) {
     const paper = document.createElement("canvas"), pen = paper.getContext("2d"), font = getComputedStyle(document.body).getPropertyValue("--md-text-font") || "sans-serif", k = 340; paper.width = w * k; paper.height = d * k;
     const map = new CanvasTexture(paper); map.colorSpace = SRGBColorSpace; map.anisotropy = 16;
     const shape = new RoundedBoxGeometry(w, h, d, 4, Math.min(h / 2, 0.05)), at = shape.attributes.position, uv = shape.attributes.uv;
     for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / w + 0.5, 0.5 - at.getZ(i) / d);
     const o = new Group(), m = new Mesh(shape, new MeshStandardMaterial({ map, roughness: 0.85 })); m.position.y = h / 2; m.castShadow = m.receiveShadow = true; o.add(m); scene.add(o);
-    const room = (w - 0.32 - (who ? 0.82 : 0)) * k; pen.font = `600 ${0.245 * k}px ${font}`;
+    const column = who ? size * 3.35 : 0, room = (w - 0.32 - column) * k; pen.font = `600 ${size * k}px ${font}`;
     if (pen.measureText(words).width > room) throw new Error("the card is too narrow for: " + words);
     let last = "";
     o.paint = ({ tone, fill = tone, over = 0, ink = "#2b2118", share = 1 }) => {
       const now = [tone, fill, over.toFixed(3), ink, Math.round(share * words.length)].join(); if (now === last) return; last = now;
       const [W, H] = [paper.width, paper.height]; pen.fillStyle = tone; pen.fillRect(0, 0, W, H); pen.fillStyle = fill; pen.fillRect(0, 0, W * over, H);
       pen.fillStyle = ink; pen.textBaseline = "middle"; let x = 0.16 * k;
-      if (who) { pen.globalAlpha = 0.6; pen.font = `600 ${0.2 * k}px ${font}`; pen.fillText(who, x, H * 0.53); pen.globalAlpha = 1; x += 0.82 * k; }
-      pen.font = `600 ${0.245 * k}px ${font}`; pen.fillText(words.slice(0, Math.round(share * words.length)), x, H * 0.53); map.needsUpdate = true;
+      if (who) { pen.globalAlpha = 0.8; pen.font = `600 ${size * 0.82 * k}px ${font}`; pen.fillText(who, x, H * 0.53); pen.globalAlpha = 1; x += column * k; }
+      pen.font = `600 ${size * k}px ${font}`; pen.fillText(words.slice(0, Math.round(share * words.length)), x, H * 0.53); map.needsUpdate = true;
     };
     return o;
   }

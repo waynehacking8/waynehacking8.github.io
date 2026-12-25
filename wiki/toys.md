@@ -51,7 +51,7 @@ WORK is a folder outside the repo:
 
 ## Gotchas
 
-- `world.card(words, { w, who })` is a flat part with words on it, `paint()` colours it, and it throws when the words do not fit.
+- `world.card(words, { w, who, size })` is a flat part with words on it (`size` 0.33 is read on a phone in a wide view), `paint()` colours it, and it throws when the words do not fit.
 - `world.look({ from, at, wide })` moves the camera. Without it the camera stays at the `view` given to `stage`.
 - `world.say(key, words, at, kind)` names a part, in the pattern of the KV cache picture: a name of one to three words, in lower
   case, in clear space over the part, `<small>` with its number under the name, `toy__late` or `toy__hot` (rust) for what goes wrong, and the
