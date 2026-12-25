@@ -20,7 +20,7 @@ This adding up is called an **all-reduce**: every GPU puts in its partial result
 
 The data travels over NVLink, NVIDIA's fast connection between GPUs, and NCCL, NVIDIA's communication library, runs the exchange. The number people quote for both is bandwidth, the amount of data moved per second. When I measured them on a server with eight H100 GPUs, bandwidth hardly mattered for writing tokens. The messages are so small that nearly all the time goes into **starting** each all-reduce, which takes about 23 microseconds[^repo]. For 160 of them that adds up to 3.7 milliseconds per token, however much the link can carry.
 
-Launching many operations with one call cut that start by about 40%. Shorter data paths, which NVIDIA advertises for small messages, did not.
+Launching many operations with one call cut that start by about 40%. Letting the GPUs read each other's memory directly, which NVIDIA advertises for small messages, did not.
 
 <figure class="pb-article-hero">
   <img src="/assets/blog/nccl-cube.webp" alt="NVIDIA NCCL communication stack visualization" loading="lazy" decoding="async">
@@ -45,7 +45,7 @@ The all-reduce itself can also be done in several ways. In a **ring**, the GPUs 
 
 ## With large messages, the link does its job
 
-NVIDIA's test program, `nccl-tests`[^nccl-tests], sends messages of growing size and reports the speed of each. NVIDIA rates the links of one H100 at [450 GB/s in each direction](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/). With four GPUs and NCCL 2.18.3, large messages used about four fifths of that.
+NVIDIA's test program, `nccl-tests`[^nccl-tests], sends messages of growing size and reports the speed of each. NVIDIA rates the links of one H100 at [450 GB/s in each direction](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/). With four GPUs and NCCL 2.18.3, large messages used about four fifths of that. The table gives **bus bandwidth**, the program's estimate of the traffic on the links.
 
 | Operation | What it does | Best bus bandwidth | Share of 450 GB/s | Time for a tiny message |
 | --- | --- | ---: | ---: | ---: |
@@ -55,11 +55,11 @@ NVIDIA's test program, `nccl-tests`[^nccl-tests], sends messages of growing size
 
 (The reports in the repository divide by 478 GB/s, the slightly higher link speed that `nvidia-smi` shows, so their shares are lower.)
 
-For decode, the last column counts. However small the message gets, the time does not fall below about 17 to 23 microseconds.
+For decode, the last column counts. However small the message gets, the time does not fall below about 17 to 23 microseconds when the CPU launches each operation on its own, as it did here.
 
 ## With small messages, the start is everything
 
-The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the speed at which whole messages get done. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The 366 in the table is higher because it counts the traffic on the links, and in a ring every byte travels more than once.
+The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the **algorithm bandwidth**, the speed at which whole messages get finished. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The bus bandwidth of 366 is higher because in a ring every byte travels over more than one link.
 
 Take a message of 64 KB, larger than any of the decode messages above. At 243 GB/s its transfer takes 0.27 microseconds, while the start takes 23.1, more than eighty times as long. The two only become equal at about 5.6 MB.
 
@@ -90,7 +90,9 @@ NCCL 2.29.2 can let GPUs read each other's memory directly, without a copy in be
 | NCCL 2.29.2, CUDA Graph | 16.3 μs | 238 GB/s |
 | NCCL 2.29.2, CUDA Graph, symmetric memory | 19.7 μs | 300 GB/s |
 
-Large messages became 33% faster, from 247 to 329 GB/s, but the start stayed between 23 and 25 microseconds. Leaving out a copy shortens the transfer, which was never the slow part. The rows for 2.29.2 were measured in one session and compare well with each other. The first row comes from another session, and the CUDA Graph rows use another test program than the 13.7 microseconds above.
+Large messages became 33% faster, from 247 to 329 GB/s, but the start stayed between 23 and 25 microseconds. Leaving out a copy shortens the transfer, which was never the slow part. The speeds are lower than the 366 GB/s above because a message of 16 MB is still too small to reach the peak.
+
+The four rows for 2.29.2 come from one session and can be compared with each other. The 16.3 microseconds cannot be compared with the 13.7 above, because a different test program measured them.
 
 ## One trap in the reported speed
 

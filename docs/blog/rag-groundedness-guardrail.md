@@ -33,7 +33,7 @@ A RAG system has three places to act against made-up answers:
 
 The check after writing has the most variants. A second language model can judge whether the passages support the answer. A small model trained only for this comparison, such as [MiniCheck](https://arxiv.org/abs/2404.10774), can do the same. Other methods need no passages: [SelfCheckGPT](https://arxiv.org/abs/2303.08896) asks the model several times and distrusts an answer that keeps changing.
 
-I tested all three places on one system, whose answers were written by Qwen3-8B, a language model small enough for a single GPU. In my tests, better search did not reduce made-up answers, the instruction stopped fewer than half of them, and the checks afterwards still missed many. The code, the questions and every verdict are in [the repository](https://github.com/waynehacking8/nim-agent-blueprint).
+I tested all three places on one system, whose answers were written by Qwen3-8B, a language model small enough for a single GPU. In my tests, better search did not reduce made-up answers, the instruction let more than half of them through, and the checks afterwards still missed many. The code, the questions and every verdict are in [the repository](https://github.com/waynehacking8/nim-agent-blueprint).
 
 ## The easy test and the hard test
 
@@ -61,21 +61,21 @@ For the checks I used the 200 answers written without the instruction, because t
 | Checker | Wrong answers stopped, of 96 | Sound answers stopped, of 104 |
 | --- | ---: | ---: |
 | The model that wrote the answers | 26 | 7 |
-| Llama-3.1-8B, from another maker | 39 | 14 |
-| The first model, reasoning step by step | 38 | 9 |
-| The second model, reasoning step by step | 47 | 29 |
+| Llama-3.1-8B | 39 | 14 |
+| The model that wrote the answers, reasoning step by step | 38 | 9 |
+| Llama-3.1-8B, reasoning step by step | 47 | 29 |
 | MiniCheck | 35 | 18 |
 | Llama-3.1-8B or MiniCheck | 53 | 31 |
 
-The model that wrote the answers is a poor judge of them and stops only 26. A likely reason is that whatever misled it while writing misleads it again while checking. A model of the same size from another maker stops 39, but 53 wrong answers get past both.
+The model that wrote the answers is a poor judge of them and stops only 26. A likely reason is that whatever misled it while writing misleads it again while checking. Llama-3.1-8B, a model of the same size from another maker, stops 39, but 53 wrong answers get past both.
 
 MiniCheck finds 12 of those 53, although it is about a tenth of the size of either model. It was trained for one task, deciding whether a text supports a claim, so it depends less on what it believes about the world. Because it finds different errors, the best result in the table comes from blocking an answer when either Llama or MiniCheck objects.
 
-A much larger judge did not do the same. In a separate run, Llama-3.3-70B stopped 48% of the wrong answers and the 8B Llama 46%, a difference well within chance[^arms].
+A much larger judge did not do the same. I compared Llama-3.3-70B with the 8B Llama in a separate run, where the two stopped 48% and 46% of the wrong answers. That difference is well within chance[^arms].
 
 ## What I would run
 
-I would keep the instruction, since it costs almost nothing, and put the last checker of the table behind it. That pair stops 53 of the 96 wrong answers, a little over half, and it also blocks 31 of 104 sound ones. Whether that price is acceptable depends on the use: a medical assistant can afford to say "I don't know" too often, while a shopping assistant probably cannot.
+I would keep the instruction, since it costs almost nothing, and have both Llama-3.1-8B and MiniCheck look at every answer afterwards. Together the two checkers stop 53 of the 96 wrong answers, a little over half, and they also block 31 of 104 sound ones. Whether that price is acceptable depends on the use: a medical assistant can afford to say "I don't know" too often, while a shopping assistant probably cannot.
 
 29 of the 96 wrong answers got past every checker in the table. I also have not measured the instruction and the checkers together, so I cannot say how many of the 50 that pass the instruction a checker would stop. All of this comes from one model, one set of questions and passages from Wikipedia, and other documents will give other numbers.
 

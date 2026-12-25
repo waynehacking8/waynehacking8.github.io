@@ -66,17 +66,17 @@ Beyond that distance, the global layer has to fetch it. It is the only one of th
 
 ## Position as a distance
 
-Attention by itself does not know the order of the tokens, so a model has to add it. Most current open models use rotary embeddings (RoPE), which rotate the vectors of a token by an angle that depends on its position. Inkling adds a learned value for the distance between two tokens. The lab reports that this [performs better than RoPE and extrapolates better](https://thinkingmachines.ai/news/introducing-inkling/) to longer sequences.
+Attention by itself does not know the order of the tokens, so a model has to add it. Most current open models use rotary embeddings (RoPE), which rotate the vectors of a token by an angle that depends on its position. Inkling instead learns a value for each distance between two tokens and takes it into account when it compares them. The lab reports that this [performs better than RoPE and extrapolates better](https://thinkingmachines.ai/news/introducing-inkling/) to longer sequences.
 
 The learned values cover a limited range. They stop at a distance of 1,024 tokens, and beyond it a global layer [gets no position signal from them](https://www.lmsys.org/blog/2026-07-15-inkling-day0-support). A local layer never looks that far, so its whole window is covered. I read this as a sign that the exact distance matters mostly between neighbors, but the lab does not give its reason.
 
-Neighbors also get a path of their own. Inkling runs a short convolution, a small filter over the current token and the three before it, at two places in each layer. One is on the keys and values inside attention. The other is on the output of each half, before it is added back to the token.
+Neighbors also get a path of their own. Inkling runs a short convolution, a small filter over the current token and the three before it, at two places in each layer. One is on the keys and values inside attention. The other is at the end of the attention half and of the experts half, before the result is added back to the token.
 
 ## Six experts out of 256
 
 The second half of a layer largely follows [DeepSeek-V3](https://arxiv.org/abs/2412.19437). A small router scores 256 experts for each token and picks six. Two more experts are shared, which means they run for every token.
 
-Inkling differs in how it weighs the two groups. The usual design adds the shared experts on top at full strength, whatever the router says. Inkling scores them together with the six chosen experts and divides one budget among all eight. When a routed expert is a very good match, the shared ones count for less. The [article by the SGLang team and the lab](https://www.lmsys.org/blog/2026-07-15-inkling-day0-support) calls this a shared-expert sink.
+Inkling differs in how it weighs the two groups. The usual design adds the shared experts on top at full strength, whatever the router says. Inkling scores them together with the six chosen experts and shares out one total weight among all eight. When a routed expert is a very good match, the shared ones therefore count for less. The [article by the SGLang team and the lab](https://www.lmsys.org/blog/2026-07-15-inkling-day0-support) calls this a shared-expert sink.
 
 ## All 975 billion parameters stay in memory
 
@@ -87,11 +87,11 @@ Running eight experts per token keeps the arithmetic small, at 41 billion active
 | 16-bit (BF16) | 1,950 GB | at least 2,000 GB |
 | 4-bit (NVFP4) | 487.5 GB | at least 600 GB |
 
-The sizes are 975 billion times 2 bytes and half a byte, and the requirements come from the [model card](https://thinkingmachines.ai/model-card/inkling/). The 4-bit row leaves 112.5 GB for everything else, such as the scales of the number format, the KV cache and working memory. At 47 GB for a full-length text, only two of them would fit in that space, even before the other uses are counted.
+The sizes are 975 billion times 2 bytes and half a byte, and the requirements come from the [model card](https://thinkingmachines.ai/model-card/inkling/). The 4-bit row leaves 112.5 GB for everything else, such as the scales of the number format, the KV cache and working memory. The KV cache of one full-length text takes 47 GB, so that space holds two such texts at most, even before the other uses are counted.
 
 ## Training and input
 
-Inkling was pretrained on 45 trillion tokens of text, images, audio and video. The large weight matrices were trained with the Muon optimizer and the remaining parameters with Adam. The lab tied the strength of weight decay to the square of the learning rate, which it says kept the size of the weights stable over training runs of different lengths.
+Inkling was pretrained on 45 trillion tokens of text, images, audio and video. The large weight matrices were trained with Muon and the remaining parameters with Adam, two rules for turning gradients into weight updates. Training also pulls the weights slightly towards zero at each step, which is called weight decay. The lab tied its strength to the square of the learning rate, which it says kept the size of the weights stable over training runs of different lengths.
 
 Many multimodal models put a separate, pretrained network in front for images or sound. Inkling has only light preprocessing there. An image is cut into patches of 40 by 40 pixels that pass through four small layers, and audio enters as a spectrogram in discrete steps. The main model learns the rest.
 
@@ -118,7 +118,7 @@ Its comparison tables mix sources. Scores of other models are self-reported wher
 
 ## Citation
 
-> Chiu, Wayne. (Jul 2026, updated Dec 2026). Inkling 975B: How 5:1 hybrid attention reallocates compute. wayne.is-a.dev. https://wayne.is-a.dev/blog/inkling-975b-architecture/
+> Chiu, Wayne. (Jul 2026, updated Dec 2026). Inkling 975B: How It Reads a Million Tokens. wayne.is-a.dev. https://wayne.is-a.dev/blog/inkling-975b-architecture/
 
 ## References
 

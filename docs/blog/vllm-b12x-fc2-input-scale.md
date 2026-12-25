@@ -16,7 +16,7 @@ vLLM is a server for large language models. Before it takes the first request, i
 
 With one of these choices, the server started normally and then wrote nonsense. I ran the model Qwen3-30B-A3B on a Blackwell workstation with the kernel called b12x and asked it 200 school math questions. It got none of them right. With the default kernel, the same model got 182 right.
 
-The cause was a single number per layer. The b12x kernel divides its input by that number, which has to be 1.0. During startup, a check meant for a different library, DeepGEMM, wrote the old value back. In the first layer that value is 351, and dividing by it makes most small inputs so small that they are rounded to zero. My fix, [PR #68082](https://github.com/vllm-project/vllm/pull/68082), gives the kernel a number of its own that the check cannot reach. It was still open on December 24, 2026.
+The cause was a single number per layer. The b12x kernel divides its input by that number, which has to be 1.0. vLLM sets it to 1.0 at startup, but a later check, meant for a different library called DeepGEMM, overwrites it with a scale from the checkpoint. In the first layer that scale is 351, and dividing by it makes most small inputs so small that they are rounded to zero. My fix, [PR #68082](https://github.com/vllm-project/vllm/pull/68082), gives the kernel a number of its own that the check cannot reach. It was still open on December 24, 2026.
 
 ## Where the fault sits in vLLM
 
@@ -25,7 +25,7 @@ Qwen3-30B-A3B is a mixture of experts model. Each of its layers holds 128 small 
 | Setting | Where the kernel comes from | Result with this model |
 |---|---|---|
 | `flashinfer_cutlass`, the default | FlashInfer, built on NVIDIA's matrix library CUTLASS | correct |
-| `flashinfer_b12x` | FlashInfer, for Blackwell cards with compute capability 12.x, such as the GB10 | nonsense |
+| `flashinfer_b12x` | FlashInfer, for Blackwell cards whose hardware version, the compute capability, is 12.x, such as the GB10 | nonsense |
 | `cutlass` | vLLM itself, also built on CUTLASS | correct |
 
 Choosing b12x is not enough to meet the fault at startup. The checkpoint must also be in NVFP4, a 4-bit number format, with input scales that were fixed in advance. DeepGEMM must be usable on the machine, and its warmup must be on, which is the default.
@@ -42,9 +42,9 @@ At layer 0 of this checkpoint, `a2_gscale` is 351.09, so the largest input seen 
 
 fc1 has a scale of the same kind. The b12x kernel never receives it, so the fault concerns only fc2.
 
-The default backend multiplies by `a2_gscale`. The 8-bit scale of a block is the largest absolute value of the block, times `a2_gscale`, divided by 6, so the largest value from calibration gets the largest scale, 448. A block whose largest value is 1.56 gets the scale 91.3, which E4M3 rounds to 88.
+The default backend multiplies by `a2_gscale`. The 8-bit scale of a block is the largest absolute value of the block, times `a2_gscale`, divided by 6, so the largest value from calibration gets the largest scale, 448. A block whose largest value is 1.56 gets the scale 91.3, which E4M3 rounds to 88. The value 1.56 itself is stored as 6, the largest 4-bit value.
 
-After the matrix multiplication, a [separate factor](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/layers/fused_moe/experts/flashinfer_cutlass_moe.py#L166-L169) takes `a2_gscale` out again. It is calculated from the checkpoint while the weights load and kept in a different tensor. In the example, 1.56 comes back as 1.50.
+After the matrix multiplication, a [separate factor](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/layers/fused_moe/experts/flashinfer_cutlass_moe.py#L166-L169) takes `a2_gscale` out again. It is calculated from the checkpoint while the weights load and kept in a different tensor. In the example, 6 times 88 divided by 351.09 is 1.50, so 1.56 comes back as 1.50.
 
 ## How b12x scales the input of fc2
 
@@ -65,7 +65,9 @@ The second line copies no data. It gives one tensor two names. The block whose l
 
 vLLM compiles the DeepGEMM kernels that a model needs at startup, so that the first requests do not wait for the compiler. To find them, the warmup asks of every mixture of experts layer whether it may use DeepGEMM. It asks this for a b12x model too.
 
-[The check](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/warmup/deep_gemm_warmup.py#L146-L154) needs the layer's data type, which stands in the layer's quantization config, the object that collects the scales of a layer for its kernels. The check gets it by calling `get_fused_moe_quant_config`, which builds the config again from the weights, `a2_gscale` included. The answer for an NVFP4 layer is no, and the warmup moves on. By then the rebuild has computed `a2_gscale` once more from the checkpoint.
+[The check](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/warmup/deep_gemm_warmup.py#L146-L154) only needs to know the layer's data type. That is written in the layer's quantization config, an object that also holds the scales for the kernels. To get the config, the check calls `get_fused_moe_quant_config`, and this function does not look the config up. It builds it again from the weights, so `a2_gscale` is computed once more from the checkpoint.
+
+For an NVFP4 layer the answer is no, and the warmup moves on. The new value of `a2_gscale` stays behind.
 
 Where that new value goes changed in November 2026. Earlier, each build made a new tensor, and b12x kept the old one with its 1.0. Since [PR #64692](https://github.com/vllm-project/vllm/pull/64692), a rebuild [refills the existing tensor](https://github.com/vllm-project/vllm/blob/d37c76fd5a26204da5f548b0aef0864d617c374d/vllm/model_executor/utils.py#L316-L331) in place. This keeps the memory address the same, which CUDA graphs depend on. A CUDA graph is a recorded sequence of GPU work that vLLM replays with the recorded addresses. The refill puts 351.09 into the tensor that b12x also calls `_fc2_input_scale`.
 
@@ -107,9 +109,9 @@ self._fc2_input_scale = torch.ones(
 
 The lines that wrote 1.0 into `a2_gscale` are gone. The warmup check still rebuilds the config and still refills `a2_gscale` with 351.09. The kernel reads `_fc2_input_scale`, which no rebuild touches.
 
-The change could also have gone into the warmup, which could reuse the config that already exists. That would remove this one trigger. The experts would still write into a tensor that belongs to the quantization config, and any later rebuild would undo it. With the PR, the experts own the 1.0.
+The change could also have gone into the warmup, which could reuse the config that already exists. That would remove this one trigger. The experts would still write into a tensor that belongs to the quantization config, so any later rebuild that is not followed by the b12x setup would undo it. With the PR, the experts own the 1.0.
 
-Existing tests did not show the fault, because the b12x tests are skipped on GPUs without compute capability 12.x, and the CI steps that collected them ran on such GPUs. The PR adds three tests and puts their file into the optional CI step for the DGX Spark, which runs when a maintainer starts it.
+Existing tests did not show the fault, because the b12x tests are skipped on GPUs without compute capability 12.x, and the CI steps that collected them ran on GPUs that skip them. The PR adds three tests and puts their file into the optional CI step for the DGX Spark, which runs when a maintainer starts it.
 
 Two of the tests rebuild the config of a layer and compare every tensor the kernel reads before and after. The third loads the real checkpoint, rebuilds the configs and asks for the capital of France. All three fail on main. They cover different mistakes: when I handed `a2_gscale` to the kernel again and left the new tensor in place, only the third test failed. The other two look at the tensors the experts hold and do not run the kernel.
 

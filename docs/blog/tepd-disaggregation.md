@@ -19,7 +19,7 @@ The remedy has the name TEPD: tokenize, encode, prefill and decode each get thei
 
 The name comes from a [Cloudflare post](https://blog.cloudflare.com/tepd-disaggregation/) of December 23, 2026, which describes the design in production and prompted this one. The split itself is older. The earliest paper I found that separates encode, prefill and decode is [from December 2024](https://arxiv.org/abs/2501.05460). All measurements below belong to the teams named beside them. I have run none of them.
 
-Here is the whole system in one pass. A router receives each request and asks a tokenizer for the token IDs. It sends the images that need reading to encoder GPUs, which turn them into numbers. A prefill GPU reads the prompt and builds its KV cache, taking stored parts from a shared KV store when it can. Cloudflare uses [Mooncake](https://blog.cloudflare.com/tepd-disaggregation/) as that store. The cache then moves to a decode GPU, which writes the answer.
+Here is the whole system in one pass. A router receives each request and asks a tokenizer for the token IDs. It sends the images that need reading to encoder GPUs, which turn them into numbers. A prefill GPU reads the prompt and builds its KV cache, the model's working memory of the prompt, taking stored parts from a shared KV store when it can. Cloudflare uses [Mooncake](https://blog.cloudflare.com/tepd-disaggregation/) as that store. The cache then moves to a decode GPU, which writes the answer.
 
 Others split the same way. SGLang, served through NVIDIA Dynamo, has [flows with separate encode workers](https://docs.nvidia.com/dynamo/latest/knowledge-base/modular-components/backends/multimodal). The research system [HydraInfer](https://arxiv.org/abs/2505.12658) places encode, prefill and decode on separate instances and reallocates them.
 
@@ -32,7 +32,7 @@ Others split the same way. SGLang, served through NVIDIA Dynamo, has [flows with
 | Prefill (P) | Reads the whole prompt and builds its KV cache | GPU compute |
 | Decode (D) | Writes the answer, one token after another | GPU memory and its bandwidth |
 
-The KV cache is the language model's working memory of the prompt. If two prompts start in the same way, the second can reuse that part. [An earlier post](agentic-kv-cache-on-ssd.md) explains the cache and the reasons for separating prefill from decode.
+If two prompts start in the same way, the second can reuse that part of the KV cache. [An earlier post](agentic-kv-cache-on-ssd.md) explains the cache and the reasons for separating prefill from decode.
 
 Papers often write EPD or E/PD. The slash marks a split, so E/PD means separate encoders in front of machines that do prefill and decode together.
 
@@ -92,13 +92,15 @@ It is tempting to say that embeddings are small and the KV cache is large. The e
 | Embeddings, encoder to prefill | 5.08 MB | 496 places × 5,120 values, the width of this model, × 2 bytes |
 | KV cache, prefill to decode | 0.44 MB | 496 × 890 bytes |
 
-Per image place, the embeddings are more than 11 times as large. V4.1-Flash compresses its cache to about [890 bytes per token](https://arxiv.org/abs/2609.19969), with 4-bit numbers. (The table assumes 2 bytes per embedding value. It leaves out a second cache of fixed size for the most recent tokens, which I estimate at a few MB per request.) The decode server needs the cache of the whole prompt, text included. For 2,496 tokens that is 2.2 MB plus the second cache, so the two transfers end up close in size.
+Per image place, the embeddings are more than 11 times as large. V4.1-Flash compresses its cache to about [890 bytes per token](https://arxiv.org/abs/2609.19969), with 4-bit numbers.
+
+The real gap is smaller, because the decode server needs the cache of the whole prompt, text included. For 2,496 tokens that is 2.2 MB. The model also keeps a second cache of fixed size for the most recent tokens, which I estimate at a few MB per request. With it, the cache that goes to decode ends up close in size to the embeddings that go to prefill.
 
 For Qwen2.5-VL-7B the ratio turns around. One token needs 7,168 bytes of embeddings and 57,344 bytes of KV cache, 8 times as much. Both numbers follow from the model's configuration, with 2 bytes per value.
 
-Neither transfer is slow on a fast network. The 5.08 MB need about 0.1 ms on a 400 Gbps link. The time goes elsewhere.
+Neither transfer is slow on a fast network. The 5.08 MB need about 0.1 ms on a 400 Gbps link. What costs time is waiting for the software around a transfer.
 
-Cloudflare saw this when prefill servers loaded stored KV cache from a shared pool. The read itself took [8 ms at the median](https://blog.cloudflare.com/tepd-disaggregation/). Yet the requests that needed one waited a median of 486 ms before they were scheduled. With the cache already on the GPU, it was 11 ms. The engine started a read only with its next batch of work and noticed the end of it in a later batch. The team has since changed that.
+Cloudflare measured this on a third transfer, when prefill servers loaded stored KV cache from a shared pool. The read itself took [8 ms at the median](https://blog.cloudflare.com/tepd-disaggregation/). Yet the requests that needed one waited a median of 486 ms before they were scheduled. With the cache already on the GPU, it was 11 ms. The engine started a read only with its next batch of work and noticed the end of it in a later batch. The team has since changed that.
 
 ## Reading the headline number
 
@@ -129,7 +131,7 @@ At low load, the four new GPUs probably wait most of the time. Each GPU then yie
 
 These thresholds may not carry over to Cloudflare's design. In vLLM, an encoder can start before the prefill server finds that its cache already covers the image. Preventing that is [still under discussion](https://github.com/vllm-project/vllm/issues/55639).
 
-A likely reason is the encoder's small share of the work. Suppose 20 images per second really need encoding, at 12 ms each. That is 0.24 seconds of work per second, so a dedicated GPU would stand idle three quarters of the time. Every skipped image makes it worse. Skipping and dedicated encoders compete with each other.
+Splitting gains so little at low load probably because encoding is a small share of the work. Take an example with round numbers: 20 images per second really need encoding, at 12 ms each. That is 0.24 seconds of work per second, so a dedicated GPU would stand idle three quarters of the time. Every skipped image makes it worse. Skipping and dedicated encoders compete with each other.
 
 NVIDIA therefore recommends another arrangement when all GPUs are of one type. The encoder runs as a separate process on the same GPU as the language model. Its engineers write that dedicated encoders on identical GPUs [always do worse](https://developer.nvidia.com/blog/when-to-use-encode-prefill-decode-disaggregation-to-accelerate-multimodal-model-serving/) than this. They do not show the data. This does not contradict the vLLM table, which has no run with encoders in a process of their own on the same GPU. In NVIDIA's tests, dedicated encoders paid off on cheaper GPUs.
 

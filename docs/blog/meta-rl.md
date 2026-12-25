@@ -42,7 +42,7 @@ The agent has to keep what it finds out about the task somewhere. The main famil
 
 | Method | What changes during a new task | What it does well | Where it struggles |
 | --- | --- | --- | --- |
-| MAML | The weights of the network | The update rule is known and works with many models | Training is expensive, and its gradients are noisy |
+| MAML | The weights of the network | It adapts by ordinary gradient descent, which works with many models | Training is expensive, and its gradients are noisy |
 | RL² | The memory of a recurrent network | No weight update is needed on the new task | It is hard to see what the memory holds |
 | PEARL and VariBAD | An explicit guess about the task | The agent knows how unsure it is | The guess fails on data unlike its training data |
 
@@ -50,7 +50,7 @@ The agent has to keep what it finds out about the task somewhere. The main famil
 
 MAML, short for model-agnostic meta-learning, looks for starting weights that are easy to fine-tune. On a new task the agent collects some tries and takes a few ordinary gradient steps. The outer loop moves the starting weights so that the result after those steps is good on all training tasks.[^maml]
 
-This makes training expensive, because the outer loop has to differentiate through the gradient steps of the inner loop. Reinforcement learning adds noise, since both loops estimate their gradients from a limited number of tries. Two cheaper variants, first-order MAML and [Reptile](https://arxiv.org/abs/1803.02999), leave out the second derivatives.
+This makes training expensive, because the outer loop has to work out how a change of the starting weights would have changed every step that followed. Reinforcement learning adds noise, since both loops estimate their gradients from a limited number of tries. Two cheaper variants, first-order MAML and [Reptile](https://arxiv.org/abs/1803.02999), leave that calculation out and accept a rougher direction.
 
 ### RL² adapts its memory
 
@@ -62,17 +62,17 @@ More recent work uses the same idea with a transformer, whose context takes the 
 
 ### PEARL and VariBAD keep a guess about the task
 
-The third family gives the agent an explicit guess about which task it is in. A second network reads the tries so far and turns them into this guess, and the policy takes it as an extra input. With the levers, the guess starts at 50/50 and settles after one pull.
+The third family gives the agent an explicit guess about which task it is in. A second network reads the tries so far and turns them into this guess, and the policy, the network that chooses the actions, takes it as an extra input. With the levers, the guess starts at 50/50 and settles after one pull.
 
 PEARL draws one possible task from its guess, acts as if that were the true one, and corrects the guess with what happens.[^pearl] VariBAD gives the policy the whole guess, including how uncertain it is, so the agent can weigh trying something new against using what it knows.[^varibad]
 
-Both depend on the network that makes the guess. If it was trained on data recorded by an older policy, a new policy may bring it situations it has never seen, and its guess is then unreliable.
+Both depend on the network that makes the guess. If that network learned from recorded tries and the agent later behaves differently, it meets situations that the recordings do not contain, and its guess is then unreliable.
 
 ## Exploring to identify the task
 
 An agent usually explores to find a better reward. In a new task it also has a second reason, which is to find out which task it is in. Two actions can pay the same now, while one of them reveals much more about the task. The more revealing one leads to better choices later.
 
-The first pull of a lever is such an action. It answers the only open question, one bit of information, and no later pull adds anything. In larger tasks, a single random action rarely tells the agent much. MAESN therefore draws its randomness once per episode, so that the agent follows one consistent idea from start to end.[^maesn]
+The first pull of a lever is such an action. It answers the only open question, one bit of information, and no later pull adds anything. In larger tasks, a single random action rarely tells the agent much. A method called MAESN therefore makes one random choice at the start of an attempt and keeps to it, so that the agent follows one consistent idea from start to end.[^maesn]
 
 ## Four ways an evaluation can mislead
 
@@ -87,7 +87,7 @@ A report that avoids them says how the test tasks were chosen and how many tries
 
 What you can do on the new task decides most of the choice. This is my own order of trying things, and I have not benchmarked it.
 
-1. If a few weight updates per task are acceptable, start with first-order MAML, because its update rule is known.
+1. If a few weight updates per task are acceptable, start with first-order MAML, because it adapts by ordinary gradient descent.
 2. If weights have to stay fixed after deployment, use a recurrent network or a transformer, and test hard for leaks.
 3. If the agent has to know how unsure it is, use an explicit guess as in PEARL or VariBAD. Check that its confidence matches how often it is right.
 4. If all you have is recorded data, look at what the recordings cover first. No method can learn to identify a task from situations that were never recorded.
@@ -107,7 +107,7 @@ What you can do on the new task decides most of the choice. This is my own order
 
 ## Citation
 
-> Chiu, Wayne. (Jan 2025, updated Dec 2026). Meta-RL: Teaching a policy to update itself within an episode. wayne.is-a.dev. https://wayne.is-a.dev/blog/meta-rl/
+> Chiu, Wayne. (Jan 2025, updated Dec 2026). Meta-RL: Training an Agent to Adapt in a Few Tries. wayne.is-a.dev. https://wayne.is-a.dev/blog/meta-rl/
 
 ## References
 
