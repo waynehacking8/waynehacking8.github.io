@@ -394,7 +394,7 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
   check(`${name}: plays by itself in view`, (await run()).playing, await run());
   await page.click(".is-checked li:nth-child(2) button", { label: "choose the third step" }); const chosen = await run();
   check(`${name}: a chosen step starts and plays on`, chosen.step === 1 && chosen.playing, chosen);
-  await page.click(".is-checked .toy", { label: "pause" }); const halt = (await run()).time; await settled(); const after = await run();
+  await page.click(".is-checked .toy", { label: "pause" }); await until(() => !document.querySelector(".is-checked").story.state().playing); const halt = (await run()).time; await settled(); const after = await run();
   check(`${name}: pause holds the picture`, !after.playing && after.time === halt, [halt, after.time]);
   await page.evaluate(() => document.querySelector(".is-checked li.is-on button").focus()); await page.keyboard.press("ArrowRight");
   check(`${name}: the arrow keys change the step`, (await run()).step === 2, await run());

@@ -10,11 +10,11 @@ const LINES = [["Spray ×2", "28.28"], ["Lint roller", "6.67"], ["Scrubber ×2",
 const SECONDS = [5, 8, 7.6, 8, 8.4, 11, 9], STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, READ, SECOND, CODE, PERSON, RACE, SPLIT] = STARTS;
 const NAME = 2.75, PRICE = 1.35, PAPER = -2.35, COPY = 2.35, BACK = -1.5, PITCH = 0.66, SUM = 4.75, OUT = 0.4;
 const PATHS = [{ x: -3.1, code: () => false }, { x: 3.1, code: (i) => i % 4 !== 3 }], GRID = 0.44;
-const PARTS = [{ x: -3.1, tone: GOLD, who: "a model", cards: ["read the photo", "is it travel?"] }, { x: 0, tone: GREEN, who: "code", cards: ["does it add up?", "over $50?"] }, { x: 3.1, tone: WHITE, who: "a person", cards: ["the odd ones", "a few others"] }];
+const PARTS = [{ x: -3.1, tone: GOLD, who: "a model", job: "reads photos" }, { x: 0, tone: GREEN, who: "code", job: "does the sums" }, { x: 3.1, tone: WHITE, who: "a person", job: "looks closer" }];
 
 const VIEWS = {
-  wide: [[50, PAPER, 0, 0.95, 10.6], [50, 0, 0, 0.95, 11.4], [50, COPY, 0, 1.1, 12], [50, COPY, 0, 1.1, 12], [50, 0, 0, 0.85, 11.8], [50, 0, 0, 1.35, 12.6], [48, 0, 0, -0.3, 10.6]],
-  tall: [[54, PAPER, 0, 0.8, 9.4], [54, 0, 0, 0.8, 10], [54, COPY, 0, 0.75, 11.2], [54, COPY, 0, 0.75, 11.2], [54, 0, 0, 0.5, 10.4], [54, 0, 0, 1.4, 12.2], [54, 0, 0, -0.3, 9.8]],
+  wide: [[50, PAPER, 0, 0.95, 10.6], [50, 0, 0, 0.95, 11.4], [50, COPY, 0, 1.1, 12], [50, COPY, 0, 1.1, 12], [50, 0, 0, 0.85, 11.8], [50, 0, 0, 1.35, 12.6], [48, 0, 0, -0.7, 10.2]],
+  tall: [[54, PAPER, 0, 0.8, 9.4], [54, 0, 0, 0.8, 10], [54, COPY, 0, 0.75, 11.2], [54, COPY, 0, 0.75, 11.2], [54, 0, 0, 0.5, 10.4], [54, 0, 0, 1.4, 12.2], [54, 0, 0, -0.7, 9.8]],
 };
 
 export async function mount(root) {
@@ -26,13 +26,13 @@ export async function mount(root) {
   const pair = (name, price) => ({ name: card(name, NAME, WHITE), price: card(price, PRICE, WHITE) });
   const paper = LINES.map(([name, price]) => pair(name, price)), copy = LINES.map(([name, price, wrote]) => pair(name, wrote ?? price));
   const passed = pair("Subtotal + tax", "54.96"), caught = pair("Items + tax", "52.61");
-  const roles = PARTS.map(({ cards, tone }) => cards.map((words) => card(words, 2.95, tone)));
+  const roles = PARTS.map(({ job, tone }) => card(job, 2.95, tone));
   const people = { employee: world.actor("reader", [PAPER, 0, BACK]), model: world.actor("judge", [COPY, 0, BACK]), other: world.actor("judge", [COPY, 0, BACK]), person: world.actor("accountant", [0, 0, BACK]) };
   const screen = world.put("code", [COPY, 0, BACK], { turn: Math.PI });
   const slips = world.many("slip", 200), lost = world.many("slip-wrong", 200), tiles = [world.many("base-model", 40), world.many("base-code", 40)];
 
-  const place = (o, at, size = 1) => { o.visible = size > 0.01; o.position.set(...at); o.scale.setScalar(size > 0.01 ? 0.5 + size / 2 : 0.01); };
-  const lay = (row, x, y, z, k) => { const wide = 0.5 + k / 2; place(row.name, [x - PRICE / 2 * wide, y, z], k); place(row.price, [x + NAME / 2 * wide, y, z], k); };
+  const place = (o, at, size = 1) => { o.visible = size > 0.01; o.position.set(...at); o.scale.setScalar(size > 0.01 ? 0.85 + size * 0.15 : 0.01); };
+  const lay = (row, x, y, z, k) => { const wide = 0.85 + k * 0.15; place(row.name, [x - PRICE / 2 * wide, y, z], k); place(row.price, [x + NAME / 2 * wide, y, z], k); };
   const ramp = (t, from, long) => track(t, [[from, 0], [from + long, 1]]), during = (t, from, to, soft = 0.5) => ramp(t, from, soft) * (1 - ramp(t, to - soft, soft)), hop = (t, from) => Math.sin(ramp(t, from, 0.9) * Math.PI) * 0.22;
   const left = (k) => Math.round(100 * 0.95 ** k), order = Array.from({ length: 100 }, (_, i) => i);
   for (let i = 99, seed = 7; i > 0; i--) { seed = seed * 48271 % 2147483647; const j = seed % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
@@ -49,8 +49,7 @@ export async function mount(root) {
       const looks = wrote ? hop(t, PERSON + 2.4 + (i - 2) * 1.1) : 0, lifts = (i >= 4 ? hop(t, SECOND + 2 + (i - 4) * 0.6) : 0) + (i < 4 ? hop(t, CODE + 1.8 + i * 0.4) : i === 5 ? hop(t, CODE + 3.4) : 0) + looks;
       lay(paper[i], PAPER, (1 - ramp(t, 0.3 + i * 0.12, 0.5)) * 0.6 + looks + hop(t, from - 0.3), 1.6 + line * shown, k);
       lay(copy[i], COPY, (1 - f) * 0.3 + lifts, z, f * gone);
-      const clash = i === 6 ? ramp(t, CODE + 5, 0.4) * (1 - ramp(t, PERSON, 0.4)) : 0;
-      copy[i].price.paint({ tone: WHITE, fill: RUST, over: wrote ? found : clash });
+      copy[i].price.paint({ tone: WHITE, fill: RUST, over: wrote ? found : 0 });
     });
     lay(passed, COPY, 0, SUM, ramp(t, SECOND + 3.8, 0.4) * (1 - ramp(t, CODE, 0.4))); passed.price.paint({ tone: WHITE });
     lay(caught, COPY, 0, SUM, ramp(t, CODE + 4.2, 0.4) * (1 - ramp(t, PERSON, 0.4))); caught.price.paint({ tone: WHITE, fill: RUST, over: ramp(t, CODE + 5, 0.4) });
@@ -79,7 +78,7 @@ export async function mount(root) {
     });
     [slips, lost, ...tiles].forEach((m) => m.end());
 
-    roles.forEach((cards, n) => cards.forEach((o, i) => { const k = ramp(t, SPLIT + 1 + n * 1.5 + i * 0.35, 0.5); place(o, [PARTS[n].x, (1 - k) * 0.7, i * 0.78], k); }));
+    roles.forEach((o, n) => { const k = ramp(t, SPLIT + 1 + n * 1.5, 0.5); place(o, [PARTS[n].x, (1 - k) * 0.7, 0.1], k); });
 
     const say = (key, words, at, kind) => world.say(key, words, at, kind), on = (from, to) => t > from && t < to;
     say("paper", on(0.8, SECOND) || on(PERSON + 0.8, RACE) ? "the receipt" : "", [PAPER, 0, 4.2], "toy__below");
@@ -89,7 +88,7 @@ export async function mount(root) {
     say("other", on(SECOND + 0.6, CODE) ? `a second model<br><small>${t > SECOND + 4.6 ? "says the math is right" : "checks the math"}</small>` : "", [COPY, 1.85, BACK - 0.4]);
     say("code", on(CODE + 0.6, PERSON) ? `code<br><small>${t > CODE + 5.2 ? "52.61 is not 54.96" : "adds up every line"}</small>` : "", [COPY, 2, BACK - 0.4]);
     say("person", on(PERSON + 0.6, RACE) ? `a person<br><small>${t > PERSON + 4.6 ? "finds two misread prices" : "compares"}</small>` : "", [0, 1.85, BACK - 0.4]);
-    PATHS.forEach(({ x: at }, n) => { say("path" + n, on(RACE + 0.8, SPLIT) ? (n ? "code does 15 of 20 steps" : "a model does all 20 steps") : "", [at, 0, -2]); say("left" + n, on(RACE + 0.8, SPLIT) ? `${counts[n]} of 100<br><small>receipts still right</small>` : "", [at, 0, 4.7], "toy__below"); });
+    PATHS.forEach(({ x: at }, n) => { say("path" + n, on(RACE + 0.8, SPLIT + 0.2) ? (n ? "a model and code<br><small>code does 15 of 20 steps</small>" : "a model alone<br><small>does all 20 steps</small>") : "", [at, 0, -2]); say("left" + n, on(RACE + 0.8, SPLIT + 0.2) ? `${counts[n]} of 100<br><small>receipts still right</small>` : "", [at, 0, 4.7], "toy__below"); });
     PARTS.forEach(({ x: at, who }, n) => say("part" + n, t > SPLIT + 0.8 ? who : "", [at, n === 1 ? 2 : 1.85, BACK - 0.4]));
   }
   let before = 0;
