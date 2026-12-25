@@ -6,7 +6,7 @@ from shapes import Part, arc, save
 
 IRON, INK, STEEL, ENAMEL, EDGE = "#3a3531", "#2b2723", "#b9b9ae", "#5d7c80", "#4b686c"
 WOOD, DARK, CREAM = "#cf9d63", "#a87343", "#fbf4e2"
-GREEN, RUST = "#8d9a68", "#b5512f"
+GREEN, RUST, GLOVE = "#8d9a68", "#b5512f", "#7fa04e"
 PITCH, ROW = 2.25, 2.3  # burner to burner
 
 
@@ -29,7 +29,7 @@ def flame():
     f = Part("flame")
     for k in range(18):
         a = 2 * math.pi * k / 18
-        f.turned([(0, 0), (0.05, 0.02), (0.062, 0.07), (0.045, 0.14), (0.018, 0.2), (0, 0.24)], "#5fa3c4" if k % 2 else "#8cc4d8", at=(0.72 * math.cos(a), 0.72 * math.sin(a), 0), turn=a, roll=1.0, sides=8)
+        f.turned([(0, 0), (0.05, 0.02), (0.062, 0.07), (0.045, 0.14), (0.018, 0.2), (0, 0.24)], "#5fa3c4" if k % 2 else "#8cc4d8", at=(0.66 * math.cos(a), 0.66 * math.sin(a), 0), turn=a, roll=1.0, sides=8)
     return f
 
 
@@ -65,21 +65,54 @@ def mushrooms():
     return m
 
 
-def spoon(name, handle, bowl):
+def spoon(name, handle, bowl, reach=6):
     """Stands with its bowl at the origin, and the handle leans to the front and right."""
     s = Part(name).turned([(0, -0.03), (0.13, 0.0), (0.2, 0.06), (0.215, 0.1), (0.195, 0.1), (0.12, 0.045), (0, 0.02)], bowl, scale=(1, 1.3, 1), turn=-0.5, tilt=0.35, sides=36)
-    return s.rod([(0.07, -0.18, 0.1, 0.05), (0.2, -0.46, 0.3, 0.042), (0.5, -1.1, 0.75, 0.05), (0.78, -1.7, 1.17, 0.066), (0.84, -1.83, 1.26, 0.06), (0.87, -1.89, 1.3, 0.03)], handle)
+    return s.rod([(0.07, -0.18, 0.1, 0.05), (0.2, -0.46, 0.3, 0.042), (0.5, -1.1, 0.75, 0.05), (0.78, -1.7, 1.17, 0.066), (0.84, -1.83, 1.26, 0.06), (0.87, -1.89, 1.3, 0.03)][:reach], handle)
 
 
 def plate(name, rim):
     return (Part(name).turned([(0, 0), (0.3, 0), (0.34, 0.02), (0.52, 0.07), (0.54, 0.085), (0.52, 0.095), (0.44, 0.075)], rim)
-            .turned([(0.44, 0.075), (0.36, 0.045), (0.32, 0.038), (0, 0.038)], "#dbe5e0" if rim != RUST else CREAM))
+            .turned([(0.44, 0.075), (0.36, 0.045), (0.32, 0.038), (0, 0.038)], "#dbe5e0"))
 
 
-def board():
-    b = Part("board").slab(6.7, 2.05, 0.16, WOOD, corner=0.22, soft=0.04)
-    for k in range(5): b.slab(6.2 - 0.5 * (k % 2), 0.018, 0.012, DARK, corner=0.009, at=(0.1 * (k % 3), -0.8 + 0.4 * k, 0.153), soft=0)
-    return b
+def counter():
+    """The worktop from edge to edge, its top at 0, with a low tiled wall and a shelf for the plates at the back."""
+    c = Part("counter").slab(26, 8.7, 0.12, "#d6a970", corner=0.05, at=(0, 0.95, -0.12), soft=0.03).slab(26, 8.4, 0.5, "#8d9a68", corner=0.02, at=(0, 1.0, -0.62), soft=0)
+    for k in range(13): c.slab(1.86, 0.05, 0.34, "#9dab76", corner=0.02, at=(-12 + 2 * k, -3.22, -0.55), soft=0.02).slab(0.5, 0.06, 0.05, CREAM, corner=0.02, at=(-12 + 2 * k, -3.28, -0.34), soft=0.01)
+    for k in range(6): c.slab(25.9, 0.02, 0.006, "#c1935b", corner=0.005, at=(0, -2.75 + 1.5 * k, 0), soft=0)
+    c.slab(26, 0.2, 0.52, "#dccfae", corner=0.02, at=(0, 5.32, 0), soft=0)
+    for k in range(30): c.slab(0.82, 0.06, 0.46, "#f3ead5" if k % 4 else "#a9bcb4", corner=0.02, at=(-12.6 + 0.87 * k, 5.21, 0.03), soft=0.02)
+    return c.slab(26, 0.28, 0.07, "#b98450", corner=0.03, at=(0, 5.28, 0.52), soft=0.02)
+
+
+def shelf():
+    """Two steps for seven plates each."""
+    s = Part("shelf").slab(9.3, 1.1, 0.12, "#a9713f", corner=0.08, at=(0, 0, 0.24), soft=0.03).slab(9.3, 1.1, 0.12, "#a9713f", corner=0.08, at=(0, 1.08, 0.64), soft=0.03)
+    for x in (-4.3, 0, 4.3): s.slab(0.16, 0.9, 0.24, "#8a5a31", corner=0.04, at=(x, 0, 0), soft=0.02).slab(0.16, 0.9, 0.64, "#8a5a31", corner=0.04, at=(x, 1.08, 0), soft=0.02)
+    return s
+
+
+def hand():
+    """The cook's spoon with an oven glove round its handle, drawn flat because the camera looks down on it."""
+    h, lean = spoon("spoon", WOOD, WOOD, reach=3), math.radians(25)
+    def glove(points, thick, color, x, y, z, soft):
+        c, s = math.cos(lean), math.sin(lean); h.carved(points, thick, color, at=(0.62 + x * c - y * s, -1.34 + x * s + y * c, z), turn=lean, soft=soft)
+    oval = lambda wide, long, power, turn=0: [(x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn)) for x, y in ((wide * math.copysign(abs(math.cos(t)) ** power, math.cos(t)), long * math.copysign(abs(math.sin(t)) ** power, math.sin(t))) for t in (2 * math.pi * (i + 0.5) / 48 for i in range(48)))]
+    glove(oval(0.36, 0.52, 0.75), 0.34, GLOVE, 0, 0, 0.6, 0.12); glove(oval(0.135, 0.33, 0.9, 0.6), 0.26, GLOVE, -0.36, 0.02, 0.64, 0.1)
+    glove(oval(0.4, 0.15, 0.4), 0.4, CREAM, 0, -0.56, 0.57, 0.07)
+    return h
+
+
+def herbs():
+    h = Part("herbs").turned([(0, 0), (0.34, 0), (0.44, 0.62), (0.5, 0.64), (0.5, 0.76), (0.42, 0.76), (0.4, 0.68), (0, 0.68)], RUST).turned([(0.4, 0.69), (0, 0.72)], "#5a4030")
+    for k in range(26):
+        a, r = k * 2.4, 0.09 * math.sqrt(k); h.ball(0.15, ("#6f8a4a", "#86a05a", "#5f7a40")[k % 3], at=(r * math.cos(a), r * math.sin(a), 1.12 - 0.55 * r + 0.05 * (k % 3)))
+    return h
+
+
+def mill():
+    return Part("mill").turned([(0, 0), (0.24, 0), (0.25, 0.1), (0.16, 0.34), (0.2, 0.62), (0.22, 0.7), (0.15, 0.76), (0.2, 0.9), (0.17, 1.04), (0.06, 1.08), (0.07, 1.16), (0, 1.2)], "#7a4a2a")
 
 
 def probe():
@@ -90,8 +123,8 @@ def probe():
     return p
 
 
-def tick(name, color): return Part(name).slab(0.055, 0.17, 0.03, color, corner=0.025, soft=0.008)
+def tick(name, color): return Part(name).slab(0.085, 0.24, 0.035, color, corner=0.025, soft=0.008)
 
 
-save([stove("stove-1", 1, 1), stove("stove-4", 4, 1), stove("stove-8", 4, 2), flame(), pan(), egg(), pancakes(), soup(), mushrooms(), spoon("spoon", WOOD, WOOD), spoon("ladle", STEEL, STEEL), plate("plate", "#c6d5d1"), plate("plate-back", RUST), board(), probe(),
+save([stove("stove", 4, 2), flame(), pan(), egg(), pancakes(), soup(), mushrooms(), hand(), spoon("ladle", STEEL, STEEL), plate("plate", "#c6d5d1"), counter(), shelf(), herbs(), mill(), probe(),
       tick("tick", "#7e9b9e"), tick("tick-cook", "#ecc067"), tick("tick-you", "#cfe3a6"), tick("tick-wait", "#d8603a")], sys.argv[1])
