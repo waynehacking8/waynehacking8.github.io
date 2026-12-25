@@ -949,6 +949,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-content .md-typeset .scene--toy dl > div { margin: 0; }
 .md-content .md-typeset .scene--toy dt { color: var(--pb-muted); font-weight: 400; font-size: 0.8rem; }
 .md-content .md-typeset .scene--toy dd { margin: 0; white-space: nowrap; font: 400 1.35rem/1.3 var(--pb-head-font); }
+.md-content .md-typeset .scene--toy dd.is-hot { color: var(--pb-link); }
 .toy__notes small { color: var(--pb-muted); font-size: var(--pb-label-small); font-weight: 400; }
 @media (max-width: 759px) {
   .toy { aspect-ratio: auto; height: min(86vw, 39svh); margin: 0 -0.6rem; }

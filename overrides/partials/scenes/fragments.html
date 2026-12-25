@@ -1,0 +1,27 @@
+{# Opening picture of the post on 3FS (`hero: fragments`), drawn by javascripts/scene-fragments.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-fragments.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="Twelve servers stand around one block of the KV cache. The block is cut into ten pieces and two pieces of parity, one for each server. A read brings pieces back until the block is whole again."></div>
+    <div class="scene__try">
+      <button type="button">Fail a server</button>
+      <button type="button">Repair all</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">How many servers can a cached block lose?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">One block, twelve pieces</p><p>A block holds the cache of 128 tokens. It is cut into 10 pieces of data, and 2 pieces of parity (light) are computed from them.</p></li>
+      <li><p class="scene__title">Every piece on its own server</p><p>No server holds the whole block. Together the 12 pieces take 1.2 times its size, where a second copy would take 2 times.</p></li>
+      <li><p class="scene__title">The slowest answer is not needed</p><p>A read asks 11 servers and rebuilds the block from the first 10 answers. Parity fills the place of a piece that is late.</p></li>
+      <li><p class="scene__title">Two servers down, nothing lost</p><p>Exactly 10 pieces are left, and any 10 are enough. The read now has to wait for every one of them.</p></li>
+      <li><p class="scene__title">The third loss breaks the block</p><p>Nine pieces cannot rebuild it. The GPU computes this part of the prompt again.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Servers up</dt><dd></dd></div><div><dt>Asked</dt><dd></dd></div><div><dt>Block</dt><dd></dd></div></dl>
+  </div>
+  <div class="scene__steps">
+    <button type="button" data-back disabled>Back</button>
+    <button type="button" data-next>Next</button>
+    <output>1 of 5</output>
+  </div>
+  <figcaption>Tap a server to switch it off or on. The client first reads a small record that says how the block is stored, which the picture leaves out.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

@@ -48,7 +48,7 @@ const tab = (page) => {
     return { on: [...root.querySelectorAll("li")].flatMap((li, i) => getComputedStyle(li).visibility !== "hidden" ? [i] : []), count: root.querySelector("output").value,
       picture: parts(), own, labels: labels(), words: words.map((w) => w.words).join(" | "), over, // A total below the picture ends where the text column does.
       out: words.filter(({ b }) => b.left < 0 || b.right > innerWidth).map((w) => w.words).concat([...root.querySelectorAll("dl > div")].filter((d) => d.getBoundingClientRect().right > root.getBoundingClientRect().right + 1).map((d) => `past the column: ${d.textContent}`)),
-      drawing: Math.round(box.height), steps: Math.round(steps.top + scrollY), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
+      drawing: Math.round(box.height), steps: Math.round(steps.top - box.top), foot: Math.round(steps.bottom - box.top), wide: document.documentElement.scrollWidth - innerWidth };
   });
   const slide = async (value) => { await page.evaluate((v) => { const i = document.querySelector(".is-checked input"); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, value); await settled(); };
   // Pulls a part of the picture by so many pixels, the way a hand does.
@@ -65,6 +65,27 @@ const tab = (page) => {
 
   // What each step has to say, and what the reader's own hand does. `has` is one list of words for each step.
   const SCENES = [
+    { post: "deepseek-3fs", steps: 5, has: [["12 of 12", "one block440 KiB", "parity2 pieces"], ["each piece44 KiB"], ["Asked11", "block again"], ["10 of 12", "Asked10", "Blocksafe"], ["9 of 12", "Blocklost", "pieces left9 of 10"]], async own() {
+      const fail = () => page.click(".is-checked .scene__try button:first-child", { label: "fail a server" });
+      await pull("server4", 0, 0); let s = await state(); check("fragments: a tap switches a server off", s.words.includes("11 of 12") && s.words.includes("Blocksafe"), s.words);
+      await fail(); await fail(); await settled(); s = await state(); check("fragments: the third failure loses the block", s.words.includes("Blocklost") && s.on[0] === 4, s.words);
+      await pull("server4", 0, 0); s = await state(); check("fragments: a repaired server brings it back", s.words.includes("10 of 12") && s.words.includes("Blocksafe"), s.words);
+    } },
+    { post: "deepseek-3fs", scene: "spread", steps: 4, has: [["Busiest1.0×", "Gno data"], ["Busiest1.5×", "Helpers2", "Chains hit1"], ["Busiest1.0×", "G1.0×"], ["Busiest1.17×", "Helpers6", "Chains hit3"]], async own() {
+      await pull("server6", 0, 0); let s = await state(); check("spread: G holds nothing in fixed groups", s.words.includes("Helpersnone"), s.words);
+      await page.click(".is-checked .scene__try button:nth-child(2)", { label: "balanced table" }); await settled(); s = await state(); check("spread: in the table six help G", s.words.includes("Helpers6") && s.words.includes("1.17×"), s.words);
+    } },
+    { post: "tepd-disaggregation", steps: 4, has: [["496", "2,496", "one machine"], ["Text behindwaits"], ["Text behindpasses", "language model"], ["1,984", "3,984", "Text behindpasses"]], async own() {
+      await slide(3); let s = await state(); check("stages: three pages take 1,488 places", s.words.includes("1,488") && s.words.includes("3,488"), s.words);
+      await page.click(".is-checked [data-own='1']", { label: "own encoder" }); await settled(); s = await state(); check("stages: an encoder of its own lets the text pass", s.words.includes("Text behindpasses"), s.words);
+    } },
+    { post: "tepd-disaggregation", scene: "skip", steps: 4, has: [["Covered0 of 5", "Encoded5"], ["2 of 5", "Encoded3", "40%"], ["2.4 pages", "2 of 5", "Encoded3"], ["5 of 5", "Encoded0", "100%", "no work"]], async own() {
+      await slide(39); let s = await state(); check("skip: 3.9 pages cover three", s.words.includes("3 of 5") && s.words.includes("Encoded2"), s.words);
+      await pull("end", 90, 0); s = await state(); check("skip: pulling the end covers more", /[45] of 5/.test(s.words), s.words);
+    } },
+    { post: "tepd-disaggregation", scene: "breakeven", steps: 4, has: [["4,896", "4,095", "−16%"], ["6,773", "6,776", "Change0%"], ["7,565", "8,287", "+10%"], ["7,823", "8,342", "+7%"]], async own() {
+      await slide(2); const s = await state(); check("breakeven: the slider moves the load", s.words.includes("+10%") && s.on[0] === 2, s.words);
+    } },
     { post: "one-engineer-many-agents", scene: "irregular", steps: 4, has: [["Changes an hour6", "waits0 min", "idle0%"], ["4.76", "10.4 min", "21%"], ["2.82", "2.5 min", "53%"], ["5.95", "40.7 min", "1%"]], async own() {
       await page.click(".is-checked [data-uneven='1']", { label: "irregular times" }); await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
       const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min"), s.words);

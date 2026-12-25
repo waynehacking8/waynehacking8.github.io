@@ -59,3 +59,4 @@ fed-b people kits/people b=character-male-b@idle,walk
 fed-c people kits/people c=character-female-d@idle,walk
 fed-d people kits/people d=character-male-e@idle,walk
 fed-dot factory kits/factory dot=button-floor-round:5.3>13.2,13.3>13.2
+servers factory kits/furniture server=top-kitchenCabinetDrawer server-down=top-kitchenCabinetDrawer:11.1>7.1 server-extra=top-kitchenCabinetDrawer:11.1>5.1
