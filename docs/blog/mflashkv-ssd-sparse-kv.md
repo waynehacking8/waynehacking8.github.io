@@ -114,25 +114,25 @@ A pick early enough to hide a remote read is inaccurate, and an accurate pick co
 
 Janus guesses because it treats the model as a fixed black box. MiniMax trains its own model, so it changed the rule that layer 20 picks from layer 20's input.
 
-The hidden state two layers back is already close to a layer's input. After the target layer's normalization, the paper measured a cosine similarity of 0.85 to above 0.90. So in M4, layer ℓ's indexer reads layer ℓ−2's hidden state from just before its MoE (mixture of experts) block, and its pick is final. There is no second pass and nothing to fix.
+The hidden state two layers back is already close to a layer's input. After the target layer's normalization, the paper measured a cosine similarity of 0.85 to above 0.90. So in M4, layer 20's indexer reads the hidden state of layer 18, from just before that layer's MoE (mixture of experts) block. Its pick is final. There is no second pass and nothing to fix.
 
 The 11.6-point drop in the previous section came from a model that had never seen this input. MiniMax continued training an intermediate M4 checkpoint on it. A training-only KL term keeps the early pick close to what attention wants.[^paper][^msa2]
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/mflashkv/lookahead.png" width="1329" height="626" alt="Two-layer lookahead: layer l's index branch takes layer l-2's detached pre-MoE residual through a stop gradient, normalization and projection, scores blocks over FP4 pooled keys in HBM, and passes top-k IDs to sparse attention in the main branch; a KL term is used only in training" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 6.</strong> Layer ℓ's index branch reads layer ℓ−2's hidden state through a stop gradient. Its top-k goes straight to attention.<span class="pb-cap-src">Source: MFlashKV paper, Figure 7.</span></figcaption>
+  <figcaption><strong>Figure 6.</strong> Layer 20's index branch reads layer 18's hidden state through a stop gradient. Its top-k goes straight to attention. The paper writes ℓ for layer 20.<span class="pb-cap-src">Source: MFlashKV paper, Figure 7.</span></figcaption>
 </figure>
 
-Each layer has an attention part and an MoE part. When layer ℓ−2 finishes attention, layer ℓ's indexer starts on a side stream, next to ℓ−2's MoE block. With experts spread over many GPUs, that block spends much of its time in all-to-all communication, so compute units are mostly idle. The reads start as soon as the pick is done and overlap all of layer ℓ−1. So the read set is known about a layer and a half before attention needs it.
+Each layer has an attention part and an MoE part. When layer 18 finishes attention, layer 20's indexer starts on a side stream, next to layer 18's MoE block. With experts spread over many GPUs, that block spends much of its time in all-to-all communication, so compute units are mostly idle. The reads start as soon as the pick is done and overlap all of layer 19. So the read set is known about a layer and a half before attention needs it.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/mflashkv/schedule.png" width="1329" height="331" alt="Schedule of an offloaded layer: indexer l runs on layer l-2's pre-MoE state beside the MoE block, the KV fetch issues after it and finishes just before layer l's attention, covering layer l-1" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 7.</strong> The indexer for layer ℓ runs beside layer ℓ−2's MoE, and the fetch spans layer ℓ−1.<span class="pb-cap-src">Source: MFlashKV paper, Figure 8.</span></figcaption>
+  <figcaption><strong>Figure 7.</strong> The indexer for layer 20 runs beside layer 18's MoE, and the fetch spans layer 19. The paper writes them as ℓ, ℓ−2 and ℓ−1.<span class="pb-cap-src">Source: MFlashKV paper, Figure 8.</span></figcaption>
 </figure>
 
 ## A fast, small index
 
-The pick must now finish inside layer ℓ−2's MoE block. But the indexer still scores every position in the history, so its cost grows with context while the MoE time stays fixed. Its index keys also take a large share of each request's HBM.[^paper]
+The pick must now finish inside layer 18's MoE block. But the indexer still scores every position in the history, so its cost grows with context while the MoE time stays fixed. Its index keys also take a large share of each request's HBM.[^paper]
 
 The fix is a smaller index. Merge every four adjacent index keys into one, and the indexer scores a quarter as many positions. A plain average fails. A key token next to three filler tokens keeps only a quarter of its weight.
 
@@ -212,8 +212,8 @@ MFlashKV removes the CPU from each read. A kernel module on the storage node tak
 
 A GPU kernel has no interrupt to sleep on. In earlier GPU-driven storage such as BaM (which lets GPU threads issue NVMe reads), each thread submits a read and polls the completion queue. The thread holds compute for the whole read. MFlashKV splits a read into two kernels instead:
 
-1. The issue kernel writes the commands, rings the doorbell and returns. The GPU continues with layer ℓ−1.
-2. Just before layer ℓ's attention, the finish kernel checks the completion queue and moves the pages into their reserved HBM slots.
+1. The issue kernel writes the commands, rings the doorbell and returns. The GPU continues with layer 19.
+2. Just before layer 20's attention, the finish kernel checks the completion queue and moves the pages into their reserved HBM slots.
 
 Between the two kernels, the SSD reads and the GPU computes. Batching matters too. Sixteen remote reads completed one by one take 802.1 µs, and sixty-four reads submitted as one batch take 137.0 µs. The miss list and the request count live in GPU memory, so the whole sequence fits in a CUDA graph (many GPU operations, one launch).[^paper]
 

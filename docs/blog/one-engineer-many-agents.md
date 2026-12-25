@@ -18,24 +18,16 @@ The occasion is [a thread of December 23, 2026](https://x.com/bcherny/status/213
 
 A person who looks after several agents is a queue with one server. Two times describe it:
 
-- \(W\) is how many minutes an agent works alone for each finished change, added up over all stretches between visits.
-- \(a\) is how many minutes of the person each finished change takes. It includes the brief, the approvals, the answers, the check of the result, and the effort of switching back to the task.
+- **Agent time** is how many minutes an agent works alone for each finished change, added up over all stretches between visits.
+- **Attention** is how many minutes of the person each finished change takes. It includes the brief, the approvals, the answers, the check of the result, and the effort of switching back to the task.
 
-While the person serves one agent, the others can work alone. The person is fully busy when the number of agents \(N\) reaches
+While the person serves one agent, the others can work alone. One change occupies an agent for its agent time plus the attention it gets. Divide that total by the attention, and you have the number of agents that keeps the person fully busy. This is the limit.
 
-$$
-N^{*} = \frac{W + a}{a}
-$$
+Below the limit, each agent adds its own output. Above it, the person sets the pace, and the ceiling is 60 minutes divided by the attention per change.
 
-Below that number, each agent adds its own output. Above it, the person sets the pace. For steady agents, which all take the same time:
+This holds for steady agents, which all take the same time. It also assumes that the person does nothing else. A change may need several visits, as long as both times are totals per change.
 
-$$
-\text{changes per hour} = \min\left(\frac{60\,N}{W + a},\ \frac{60}{a}\right)
-$$
-
-The formula also assumes that the person does nothing else. A change may need several visits, as long as both times are totals per change.
-
-Take an invented engineer whose agents work 30 minutes alone. Each change takes 10 minutes of the engineer: 2 for the brief, 3 for approving commands, and 5 for checking the result. The limit is \(40 / 10 = 4\) agents.
+Take an invented engineer whose agents work 30 minutes alone. Each change takes 10 minutes of the engineer: 2 for the brief, 3 for approving commands, and 5 for checking the result. One change occupies an agent for 40 minutes, so the limit is 40 / 10 = 4 agents. The ceiling is 60 / 10 = 6 changes an hour.
 
 | Agents | Changes per hour | Wait of each agent per change |
 | --- | --- | --- |
@@ -71,11 +63,11 @@ Keep the averages at 30 and 10 minutes, and let both times vary at random with a
 
 At the computed limit of four, irregular agents deliver about a fifth less, and each change waits 10 minutes. Eight agents recover almost all of the output, and the wait grows to 41 minutes. The exponential distribution varies a great deal. If real work varies less, it lies between the two columns.
 
-This gives a choice. Running a few agents more than the limit keeps the person busy, at the price of older questions and staler branches. Running fewer keeps the answers quick. The ceiling is the same in both cases: 60 minutes divided by \(a\).
+This gives a choice. Running a few agents more than the limit keeps the person busy, at the price of older questions and staler branches. Running fewer keeps the answers quick. The ceiling is the same in both cases: 60 minutes divided by the attention per change.
 
 ## Fewer minutes per change
 
-The ceiling \(60/a\) has no \(N\) in it and no \(W\). A person who is already busy all the time can raise output only by spending less attention on each change. Most of the thread's habits do this, and each works on a different part of \(a\).
+The ceiling depends on attention alone. More agents do not move it, and neither does longer agent time. A person who is already busy all the time can raise output only by spending less attention on each change. Most of the thread's habits do this, and each works on a different part of that attention.
 
 **The brief.** Boris [states the goal](https://x.com/bcherny/status/2135821793848156191) and leaves the steps open, the way one would with a coworker. The example prompt for flaky tests names the result, the source of the data and how often to repeat it. The rest of the brief moves into places that are written once. Claude gets [the tools the team uses](https://x.com/bcherny/status/2135821795576156378), such as GitHub, Datadog and Slack. As a newer experiment, the repository holds [product principles, design principles and threat models](https://x.com/bcherny/status/2135821797371326959) as files. The cost is upkeep, because an outdated principle misleads every agent that reads it.
 
@@ -87,31 +79,27 @@ Commands that cannot be undone belong behind a fixed rule or in a sandbox, where
 
 **The switching.** Boris used to cycle through terminal tabs and says of it: "it fragments your attention, and you spend all your time switching between tabs rather than doing the work." Now [95% of that work happens in Projects](https://x.com/bcherny/status/2135821783450460597), where one coordinating session splits a large task among worker sessions and comes back when it needs help. Several small interruptions become one conversation. The price is distance: the coordinator [sees what the workers report](https://code.claude.com/docs/en/claude-projects), and does not see each step.
 
-Suppose the invented engineer now needs no time for approvals and checks evidence in 2 minutes. With 2 minutes for the brief, \(a\) falls from 10 to 4. The limit rises from 4 agents to 8.5, and the ceiling from 6 changes an hour to 15. With eight agents, steady work gives 14.1 changes an hour and irregular work 11.9.
+Suppose the invented engineer now needs no time for approvals and checks evidence in 2 minutes. With 2 minutes for the brief, attention falls from 10 minutes to 4. The limit rises from 4 agents to 8.5, and the ceiling from 6 changes an hour to 15. With eight agents, steady work gives 14.1 changes an hour and irregular work 11.9.
 
 ## Longer work alone
 
 The second group of habits lets agents run without the person, so that fewer things stop them before they are done. Boris [runs everything in the cloud](https://x.com/bcherny/status/2135821785723757018), so that a closed laptop stops nothing. [Scheduled routines](https://x.com/bcherny/status/2135821792099041602) start maintenance work without a person: deleting dead code, fixing flaky tests, keeping the docs up to date. A [target that can be measured](https://x.com/bcherny/status/2135821801209184764), such as a page load under 500 ms, lets the agent decide for itself whether to continue.
 
-A longer \(W\) raises the number of agents a person can hold. It leaves the ceiling \(60/a\) where it was. Let each task take 60 minutes and still need 4 minutes of attention. The limit moves from 8.5 agents to 16, and the ceiling stays at 15 changes an hour. Anyone who stays at eight agents finishes fewer changes, 7.5 an hour where it was 14.1.
+Longer agent time raises the number of agents a person can hold. It leaves the ceiling where it was. Let each task take 60 minutes and still need 4 minutes of attention. The limit moves from 8.5 agents to 16, and the ceiling stays at 15 changes an hour. Anyone who stays at eight agents finishes fewer changes, 7.5 an hour where it was 14.1.
 
 It pays when each change is worth more. The last tip of the thread is to [ask for a bigger version of the task](https://x.com/bcherny/status/2135821804933611812). Where one used to ask for one fixed test, the request becomes to fix all of them and keep them fixed. If the model cannot do it yet, the advice is to try again in a month or two.
 
-If the check of the larger result takes the same few minutes, every minute of attention buys more. If the larger result needs a larger check, \(a\) grows with it and the gain is gone. A big task is therefore only as good as the evidence it brings back.
+If the check of the larger result takes the same few minutes, every minute of attention buys more. If the larger result needs a larger check, attention grows with it and the gain is gone. A big task is therefore only as good as the evidence it brings back.
 
 The end of an unattended run also says little. For scheduled tasks, the documentation says that a [status of "Succeeded"](https://code.claude.com/docs/en/routines) means the session ended without a reported failure. Work that could not be completed appears only in the transcript. A routine needs a check of its result as much as a person's task does.
 
 ## Rework
 
-So far every change was good. If a share \(p\) of them comes back, each good change costs more visits:
+So far every change was good. If some of them come back, each good change costs more visits. Divide the attention per change by the share that is good, and you have the attention per good change.
 
-$$
-a_{\text{good}} = \frac{a}{1 - p}
-$$
+This assumes that a repair takes the same attention and the same agent time as the first attempt, and that it can fail again. Take 4 minutes of attention and one change in four coming back. A good change costs 4 / 0.75, about 5.3 minutes. Eight steady agents then deliver 10.6 good changes an hour, down from 14.1. If 60% come back, a good change costs 10 minutes. That is as much as before the shorter check, if nothing came back then.
 
-This assumes that a repair takes the same attention and the same agent time as the first attempt, and that it can fail again. With \(a = 4\) and one change in four coming back, a good change costs 5.3 minutes. Eight steady agents then deliver 10.6 good changes an hour, down from 14.1. If 60% come back, a good change costs 10 minutes. That is as much as before the shorter check, if nothing came back then.
-
-Skipping the check therefore makes \(a\) look small on the day it is measured. The time returns later as an incident, a revert or a second repair. The Claude Code team counts [both sides](https://claude.dev/blog/solving-code-review-at-anthropic/): the time people spend reviewing, "and the time they spend fixing what bad code breaks". Its goal is at most one human in the loop for most pull requests, with no increase in reverts or incidents.
+Skipping the check therefore makes the attention look small on the day it is measured. The time returns later as an incident, a revert or a second repair. The Claude Code team counts [both sides](https://claude.dev/blog/solving-code-review-at-anthropic/): the time people spend reviewing, "and the time they spend fixing what bad code breaks". Its goal is at most one human in the loop for most pull requests, with no increase in reverts or incidents.
 
 Agents can also keep each other busy. The same team describes one pull request that went through more than fifty rounds of automated review and fixes in one night. About 59% of the code that the reviewer kept flagging had been there since its first pass. The team now asks the author to reconsider the approach after three rounds.
 
@@ -131,9 +119,9 @@ I found no controlled study of how many agents one engineer should run. The publ
 
 ## Understanding
 
-One cost does not show up in \(a\). A person can approve good evidence for a change without knowing how the system now works. Addy Osmani [puts it this way](https://addyosmani.com/blog/cognitive-parallel-agents/): "What scales is your throughput of supervision, not your throughput of understanding." The debt shows when an incident needs somebody who can explain the design.
+One cost does not show up in these minutes. A person can approve good evidence for a change without knowing how the system now works. Addy Osmani [puts it this way](https://addyosmani.com/blog/cognitive-parallel-agents/): "What scales is your throughput of supervision, not your throughput of understanding." The debt shows when an incident needs somebody who can explain the design.
 
-The remaining habit in the thread addresses this. Boris asks for [interactive artifacts and videos](https://x.com/bcherny/status/2135821803000156538) that explain a new codebase or a complex system, asks follow-up questions, and often adds them to code reviews. This raises \(a\) and lowers the hourly count. I would spend it on the changes that alter a design, and leave it out for a dependency update.
+The remaining habit in the thread addresses this. Boris asks for [interactive artifacts and videos](https://x.com/bcherny/status/2135821803000156538) that explain a new codebase or a complex system, asks follow-up questions, and often adds them to code reviews. This takes more attention and lowers the hourly count. I would spend it on the changes that alter a design, and leave it out for a dependency update.
 
 The model also leaves out fatigue. Osmani repeats an observation of Simon Willison: with four agents in parallel, one is worn out by 11 a.m. A limit computed from minutes says how many agents fit into an hour. How many such hours a day holds is a separate limit, and it can be the lower one.
 
@@ -141,27 +129,27 @@ The model also leaves out fatigue. Osmani repeats an observation of Simon Willis
 
 Four numbers from one ordinary day are enough:
 
-1. **Minutes per change.** Note the time spent on each of ten finished changes, with the brief, the approvals, the answers and the switching included. The average is \(a\).
-2. **Minutes alone.** For the same ten changes, add up how long the agent worked without you. The average per change is \(W\).
+1. **Minutes per change.** Note the time spent on each of ten finished changes, with the brief, the approvals, the answers and the switching included. The average is your attention per change.
+2. **Minutes alone.** For the same ten changes, add up how long the agent worked without you. The average is your agent time.
 3. **Changes that came back.** Count how many of the ten needed another visit after they were called done.
 4. **Where the minutes went.** Mark each one as brief, approval, answer, check or switching.
 
-Compare the number of agents you run with \((W + a)/a\). Below it, another agent helps. Near it, one or two more still add some output, at the price of longer waits. Above it, look at the largest part of \(a\) and change that one first.
+Add the two averages and divide by the first. That is your limit. Compare it with the number of agents you run. Below it, another agent helps. Near it, one or two more still add some output, at the price of longer waits. Above it, look at the largest part of the attention and change that one first.
 
 Without such numbers, I would begin with the check that the agent runs on its own work. It can lower both the time for review and the rework.
 
 ## Exercises
 
 1. Your agents work 45 minutes alone, and each change takes 9 minutes of you. How many steady agents keep you fully busy, and what is the ceiling per hour?
-2. You can either double \(W\) to 90 minutes or cut \(a\) to 6 minutes. You already run six agents. Which one raises the number of changes per hour?
-3. A colleague drops the final check and brings \(a\) from 9 to 5 minutes. Half of the changes now come back, and before none did. Has the colleague gained anything?
+2. You can either double the agent time to 90 minutes or cut the attention to 6 minutes. You already run six agents. Which one raises the number of changes per hour?
+3. A colleague drops the final check and brings the attention from 9 to 5 minutes. Half of the changes now come back, and before none did. Has the colleague gained anything?
 4. You run exactly the number of agents from exercise 1, and you notice both idle minutes and waiting agents in the same hour. Explain why.
 
 ??? note "Answers"
 
-    1. \((45 + 9)/9 = 6\) agents, and \(60/9 \approx 6.7\) changes per hour.
-    2. Cutting \(a\). With \(W = 90\), six agents give \(360/99 \approx 3.6\) changes per hour, fewer than before, because each task takes longer. With \(a = 6\), they give \(360/51 \approx 7.1\). Doubling \(W\) pays only if each change is worth more.
-    3. No. A good change costs \(5/(1 - 0.5) = 10\) minutes, one more than before.
+    1. (45 + 9) / 9 = 6 agents, and 60 / 9 is about 6.7 changes per hour.
+    2. Cutting the attention. With 90 minutes of agent time, each change occupies an agent for 99 minutes. Six agents then give 360 / 99, about 3.6 changes per hour, fewer than before. With 6 minutes of attention it is 51 minutes, and they give 360 / 51, about 7.1. Doubling the agent time pays only if each change is worth more.
+    3. No. A good change costs 5 / 0.5 = 10 minutes, one more than before.
     4. The agents finish at irregular moments. When several finish together, some wait. When none finishes, you are idle, and that time cannot be used later.
 
 ## Citation
