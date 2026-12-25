@@ -5,6 +5,16 @@ peak_from: northeast
 
 # Blog
 
+Most posts follow one request on its way down. An engineer gives an agent a task, the agent calls a model, and servers run that model on GPUs.
+
+1. **The engineer.** [Running many agents](one-engineer-many-agents.md), [software factories](poteto-software-factory.md), [the engineer at the customer](forward-deployed-engineering.md).
+2. **The harness**, the program around the model. [Three agent runtimes](agent-harness-boundaries.md), [seven layers of rules](poteto-seven-layers.md), [a frame for design questions](agent-harness-design-frame.md).
+3. **Serving**, which answers the model calls. Cache: [agents and SSDs](agentic-kv-cache-on-ssd.md), [3FS](deepseek-3fs.md), [MFlashKV](mflashkv-ssd-sparse-kv.md). Engines: [which ones people talk about](inference-engines-talked-about.md), [what they teach](inference-engine-lessons.md), [TensorRT-LLM and vLLM](notes-trtllm-triton-serving.md). Images: [TEPD](tepd-disaggregation.md).
+4. **The model.** [Kimi K3](kimi-k3-architecture.md), [Inkling](inkling-975b-architecture.md).
+5. **The GPU.** [CUDA](pp-intro.md), [matrix multiplication](notes-cuda-tensor-core-gemm.md), [NVLink](nccl-nvlink-bandwidth.md), [a kernel bug in vLLM](vllm-b12x-fc2-input-scale.md).
+
+Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated learning](notes-federated-learning-dp.md), [meta-RL](meta-rl.md), [penetration tests](pentest-intro.md).
+
 <div class="pb-filters" aria-label="Filter blog posts by tag">
 <button type="button" data-tag="Architecture">Architecture</button>
 <button type="button" data-tag="Agents">Agents</button>
@@ -149,7 +159,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">Kimi K3 2.8T: KDA, AttnRes and a 16-of-896 MoE</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-blue">Linear Attention</span><span class="pb-tag pb-tag-green">Agents</span></span>
-<span class="pb-post-excerpt">KDA, Attention Residuals and a 16-of-896 Stable LatentMoE, and the difference between the API being live and the weights still unreleased.</span>
+<span class="pb-post-excerpt">The whole 93-layer stack, what other labs do about long context, and why a memory of fixed size makes a cached prompt harder to reuse.</span>
 <span class="pb-post-date">2026-07-20</span>
 </span>
 </a>
@@ -185,7 +195,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">FedAvg Under Non-IID Data: What DP-SGD and Secure Aggregation Protect</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-red">Privacy</span><span class="pb-tag pb-tag-blue">FL</span></span>
-<span class="pb-post-excerpt">From client drift to privacy bounds: measured limits of FedAvg, FedProx, SCAFFOLD, DP-SGD and secure aggregation.</span>
+<span class="pb-post-excerpt">One loop between a server and many clients, the three things that go wrong in it, and what a small lab measured about each repair.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>

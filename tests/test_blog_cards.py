@@ -35,6 +35,12 @@ class BlogCards(unittest.TestCase):
         posts = {os.path.basename(p)[:-3] for p in glob.glob(os.path.join(ROOT, "docs/blog/*.md"))} - {"index"}
         self.assertEqual(posts - {slug for slug, _, _ in cards()}, set())
 
+    def test_every_post_is_on_the_map(self):
+        with open(os.path.join(ROOT, "docs/blog/index.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        on_map = re.findall(r"\]\(([\w-]+)\.md\)", text[:text.index('<div class="pb-filters"')])
+        self.assertEqual(sorted(on_map), sorted(slug for slug, _, _ in cards()))
+
     def test_every_post_is_in_the_menu(self):
         with open(os.path.join(ROOT, "mkdocs.yml"), encoding="utf-8") as fh:
             menu = re.findall(r"^\s+- (?:[^:\n]+: )?(blog/\S+\.md)$", fh.read(), re.M)
