@@ -3,7 +3,7 @@ description: "How a forward deployed engineer decides whether an AI system may t
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: lock
+hero: ready
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -108,6 +108,10 @@ A run of clean tests does not show that the failure rate is zero. With no failur
 | 0.1% | 2,995 |
 
 The prototype missed none of the 8 receipts that needed audit (FN 0/8). The 95% upper bound is 31.2%. [Chapter 3](3-build-evaluate.md) gives 32.4% for the same count, from a two-sided interval by another method. The current manual process has an FN of 3%. These 8 receipts cannot tell whether the new system is better than that or ten times worse.
+
+The picture below puts this line beside the others. Slide to run more tests, and tap a gate to do its work.
+
+<!-- scene: lock -->
 
 The bound holds only if the trials are independent and come from the same population as production. A targeted test set does not, above all for malicious input, because an attacker picks wording the set lacks. So "all 120 injection strings were blocked" speaks only for those 120.
 

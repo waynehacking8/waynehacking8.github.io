@@ -1,4 +1,4 @@
-/* The opening picture of FDE chapter 4: four gates on one path, one for each class of criterion in section 3.2. A gate
+/* The picture in section 3.3 of FDE chapter 4: four gates on one path, one for each class of criterion in section 3.2. A gate
    opens when its line passes and stays shut until then, and the release walks only as far as the open gates let it. */
 import { mix, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";

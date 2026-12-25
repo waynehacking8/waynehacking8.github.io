@@ -264,7 +264,8 @@ const tab = (page) => {
       const [x, y] = await page.evaluate(() => { const { world } = document.querySelector(".is-checked").toy; world.canvas.scrollIntoView({ block: "center" }); const at = world.spot([-4.17, 0.15, 1.35]), c = world.canvas.getBoundingClientRect(); return [c.x + at[0] * c.width, c.y + at[1] * c.height]; });
       await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); await settled(); s = await state(); check("sample: a tap on the slips checks the next receipts", s.words.includes("80 checked"), s.words);
     } },
-    { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO, every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
+    { post: "fde/4-go-live", steps: 7, story: [["cheaper", "tricks", "access", "signed"], ["over $50", "written by hand", "still audited"], ["120 tricks", "5 of 200"], ["299 tricks", "2 of 200"], ["HOLD", "120 failed", "2 of 6"], ["GO", "299 failed", "6 of 6"], ["HOLD", "model B", "0 of 6"]] },
+    { post: "fde/4-go-live", scene: "lock", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO, every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
       await slide(1); let s = await state(); check("lock: 8 clean tests leave up to 31.2%", s.words.includes("up to 31.2%"), s.words);
       await slide(2); s = await state(); check("lock: 59 clean tests leave up to 5.0%", s.words.includes("up to 5.0%"), s.words);
       await slide(8); s = await state(); check("lock: 2,995 clean tests reach 0.1%", s.words.includes("under 0.1%") && s.on[0] === 1, s.words);
