@@ -75,7 +75,7 @@ const tab = (page) => {
       await pull("server6", 0, 0); let s = await state(); check("spread: G fails and has no helpers in fixed groups", s.words.includes("Goff") && s.words.includes("Helpersnone"), s.words);
       await page.click(".is-checked .scene__try button:nth-child(2)", { label: "balanced table" }); await settled(); s = await state(); check("spread: in the table six help G", s.words.includes("Helpers6") && s.words.includes("1.17×"), s.words);
     } },
-    { post: "deepseek-3fs", scene: "request", steps: 7, story: [["A chat comes back"], ["storage servers", "found", "new"], ["busy", "free"], ["Load the notes", "storage servers"], ["Read only"], ["writes the answer"], ["Mooncake", "NVIDIA CMX", "DeepSeek 3FS"]] },
+    { post: "deepseek-3fs", scene: "request", steps: 8, story: [["reads a chat"], ["storage servers", "GPU servers"], ["found", "new"], ["busy", "free"], ["Load the notes", "storage servers"], ["without notes", "with notes"], ["writes the answer"], ["Mooncake", "NVIDIA CMX", "DeepSeek 3FS"]] },
     { post: "tepd-disaggregation", steps: 4, has: [["496", "2,496", "one machine"], ["Text behindwaits"], ["Text behindpasses", "language model"], ["1,984", "3,984", "Text behindpasses"]], async own() {
       await slide(3); let s = await state(); check("stages: three pages take 1,488 places", s.words.includes("1,488") && s.words.includes("3,488"), s.words);
       await page.click(".is-checked [data-own='1']", { label: "own encoder" }); await settled(); s = await state(); check("stages: an encoder of its own lets the text pass", s.words.includes("Text behindpasses"), s.words);

@@ -1,18 +1,19 @@
 {# Picture of the whole path in the post on 3FS (the line `scene: request` in its text), drawn by javascripts/scene-request.js. #}
 <figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-request.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="Four lines of a chat travel as cards to a free GPU server. Three of them are known, and their notes come from three storage servers. The fourth is read, and another server writes the answer."></div>
+    <div class="toy" role="img" aria-label="A chat is read line by line, and its notes fly to storage servers. The chat comes back with one new line and goes to another GPU server. The notes for the old lines are loaded, only the new line is read, and a third server writes the answer."></div>
   </div>
   <div class="scene__text">
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">A chat comes back</p><p>The model gets the whole chat again. Only the last line is new.</p></li>
-      <li><p class="scene__title">Look up the old lines</p><p>When the model read them, it made notes. Storage servers kept them: the gold cards.</p></li>
-      <li><p class="scene__title">Pick any free server</p><p>All GPU servers can reach the notes, so none has to be the one from last time.</p></li>
-      <li><p class="scene__title">Load the notes</p><p>They come from many servers at the same time. The old lines are not read again.</p></li>
-      <li><p class="scene__title">Read only what is new</p><p>The GPU works on one line in place of four.</p></li>
-      <li><p class="scene__title">Answer, and keep the notes</p><p>A second server writes the answer. The new notes go to the store for next time.</p></li>
-      <li><p class="scene__title">Where others keep the notes</p><p>The idea is the same. What differs is whose machines hold them.</p></li>
+      <li class="is-on"><p class="scene__title">The model reads a chat</p><p>It works through every line and makes notes, from which it writes the answer. Gold is what it has read.</p></li>
+      <li><p class="scene__title">The notes are put away</p><p>The GPU server turns to somebody else. The notes wait in storage servers.</p></li>
+      <li><p class="scene__title">The chat comes back</p><p>It has one new line, and the model needs all four. The notes for three of them are there.</p></li>
+      <li><p class="scene__title">Any free server will do</p><p>All GPU servers can reach the notes. The one from last time may stay busy.</p></li>
+      <li><p class="scene__title">Load the notes</p><p>Each comes from another storage server, all at the same time.</p></li>
+      <li><p class="scene__title">Read only what is new</p><p>One line in place of four, so the answer can start sooner.</p></li>
+      <li><p class="scene__title">Another server writes the answer</p><p>DeepSeek reads and writes on separate GPU servers. The new notes go to the store for next time.</p></li>
+      <li><p class="scene__title">Where others keep the notes</p><p>These are three systems for the same job. They differ in the place where the notes wait.</p></li>
     </ol>
   </div>
-  <figcaption>The notes are the KV cache. The real system cuts the chat into blocks of 128 tokens, and here a block is one line. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>The notes are the KV cache. The real system cuts the chat into blocks of 128 tokens, and here a block is one line. The race assumes that every line takes the same time, and leaves out the time to load. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>
