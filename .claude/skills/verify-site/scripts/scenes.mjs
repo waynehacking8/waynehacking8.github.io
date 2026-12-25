@@ -39,7 +39,12 @@ const tab = (page) => {
     document.documentElement.append(dot); setInterval(() => { dot.style.opacity = Math.random(); }, 16);
   });
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await flicker(); await mark(scene); };
-  const drawn = () => until(() => { const root = document.querySelector(".is-checked.is-live"); return root?.toy || root?.querySelector(".lanes__row"); });
+  // Four pages start their pictures at once and share the processor of the machine, so this wait is a longer one.
+  const drawn = async () => {
+    const there = () => { const root = document.querySelector(".is-checked.is-live"); return !!(root?.toy || root?.querySelector(".lanes__row")); };
+    await until(there, null, 240000);
+    if (!await page.evaluate(there)) throw new Error(`the picture did not start in 240 seconds: ${await page.evaluate(() => `${location.pathname}, ${document.querySelector(".is-checked").className}`)}`);
+  };
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => {
     // A weight that is used for the first time loads only when it is drawn, so each one in the picture is asked for.
     const used = new Set([...document.querySelectorAll(".is-checked, .is-checked *")].map((e) => { const c = getComputedStyle(e); return `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; }));
