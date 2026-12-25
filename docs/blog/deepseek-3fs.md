@@ -12,7 +12,7 @@ tags:
 
 # How DeepSeek 3FS Serves a Cached Prompt
 
-A long prompt often returns hours after it was first computed, and by then the GPU that computed it is busy with something else. If its KV cache is still stored somewhere, the server can load it and skip most of the work. A cache that every server can read raises the chance of that. It also creates a new risk. Hundreds of machines now depend on the same drives. One busy drive, one dead server or one flooded network card can hold many of them up.
+The beginning of a long prompt usually returns soon. In DeepSeek's measurements, half of all reused blocks came back [within 8 to 66 seconds](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf#page=3), depending on the model and the traffic. A few came back a day later. By then the GPU that computed them is busy with something else. If its KV cache is still stored somewhere, the server can load it and skip most of the work. A cache that every server can read raises the chance of that. It also creates a new risk. Hundreds of machines now depend on the same drives. One busy drive, one dead server or one flooded network card can hold many of them up.
 
 This post follows one cached prompt through 3FS, the distributed file system in which DeepSeek keeps its KV cache. One idea explains most of the design. A shared cache is fast only while no single part is asked for more than its share. 3FS applies this to finding a block, reading it, surviving a failure and receiving the data. It pays with latency, and that price decides which workloads fit.
 
@@ -39,13 +39,9 @@ V4 also keeps a second kind of state for its most recent tokens. The example lea
 
 Each inference server could keep its cache on its own drives. That copy helps only if the next request reaches the same server. The router would then have to choose between the server that holds the cache and the server that is free. The cache would also shrink whenever the fleet does.
 
-DeepSeek argues for one large pool with the last few percent of the hit rate. For its chatbot, 1% of block reuses come [more than 12 hours](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf) after the previous use. A small cache loses exactly these, and they are worth more than they seem. Let a cached input token cost 2% of an uncached one, which is the price ratio for the newer model V4.1-Flash. The input cost relative to no cache is then:
+DeepSeek argues for one large pool with the last few percent of the hit rate. A cached input token of the newer model V4.1 costs [2% of an uncached one](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf#page=2). Take 100 input tokens. With 95 of them cached, the bill equals 6.9 uncached tokens, and 5 of those come from the misses. With 99 cached, it equals 3.0. That is [about 57% less](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf#page=3) for the same input. The answer is billed as well, so the whole bill falls by less.
 
-$$
-c(h) = 0.02\,h + (1 - h)
-$$
-
-Here \(h\) is the share of input tokens that hit the cache. At 95% the cost is 0.069, and at 99% it is 0.030. That is [about 57% less](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf) for the same input. The formula covers input tokens only, so the whole bill falls by less.
+Some of those last hits need long storage. For the chatbot, 1% of block reuses come [more than 12 hours](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf#page=3) after the previous use. Keeping blocks for days catches them, but they are only a part of the step from 95% to 99%.
 
 The pool holds about 100 PiB on 300 servers. When a server is full, it evicts the blocks that were used least recently. No timer deletes them. Over the measured week, blocks stayed for [at least 2.7 days](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/README.md) for the API and 7.7 days for the chatbot after their last use.
 
@@ -95,7 +91,7 @@ The even spread has a cost that the 3FS paper does not discuss. When many server
 
 A lost block costs only computation. It would seem natural to store the cache once, without any protection. The length of a prompt argues against that.
 
-Suppose each of the 781 blocks were stored once, on a server chosen at random. The chance that at least one block sits on a given server is \(1 - (299/300)^{781}\), which is 93%. A single server that goes down would then cut into almost every prefix of this length. A prefix is usable only up to its first missing block, so the hit rate would fall far more than 1/300.
+Suppose each of the 781 blocks were stored once, on a server chosen at random. The chance that at least one block sits on a given server is about 93%. A single server that goes down would then cut into almost every prefix of this length. A prefix is usable only up to its first missing block, so the hit rate would fall far more than 1/300.
 
 That is my arithmetic. The paper gives [the same reason](https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/3fs_paper.pdf) without a number.
 
