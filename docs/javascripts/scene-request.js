@@ -4,7 +4,7 @@ import { story, track } from "/javascripts/story.js";
 import { stage } from "/javascripts/toys.js";
 
 const WHITE = "#fffdf5", GOLD = "#f2b452", LINES = [["system", "You are a helpful assistant."], ["user", "Why does the sea rise and fall?"], ["model", "The moon pulls on the water."], ["user", "Say it to a child."]], ANSWER = "The moon tugs at the sea.";
-const SECONDS = [6.2, 5.2, 5.4, 4.6, 5, 8, 6, 7.4], OLD = 3, STORE = 8, UNITS = [-4.3, 0, 4.3], W = 3.9;
+const SECONDS = [6.2, 5.2, 5.4, 4.6, 5, 8, 6, 8.6], OLD = 3, STORE = 8, UNITS = [-4.3, 0, 4.3], W = 3.9;
 const STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, KEEP, BACK, PICK, LOAD, READ, WRITE, OTHERS] = STARTS;
 const shelf = (i) => [(i - (STORE - 1) / 2) * 1.32, 0.42, -4.1], home = [1, 6, 3, 4, 0];  // the server that keeps each line, the answer last
 const chat = (i) => [0, 0, 2.75 + i * 0.72], tray = (n, i) => [UNITS[n], 0, 0.75 + i * 0.72];
@@ -31,7 +31,7 @@ export async function mount(root) {
     const [up, x, y, z, wide] = track(t, views.flatMap((v, i) => (i ? [[STARTS[i] - 0.1, views[i - 1]], [STARTS[i] + 1.2, v]] : [[0, v]])));
     world.look({ from: [0, up], at: [x, y, z], wide });
 
-    const mine = OTHERS + 0.9, pool = OTHERS + 2.7, own = OTHERS + 4.5, last = t >= OTHERS;
+    const mine = OTHERS + 0.9, pool = OTHERS + 2.7, own = OTHERS + 4.5, all = OTHERS + 6.4, last = t >= OTHERS;
     const gone = 1 - ramp(t, OTHERS, 0.6), stored = last ? ramp(t, own, 0.5) : 1, race = READ + 1.5, LINE = 1.2;
     LINES.forEach((_, i) => {
       const old = i < OLD, back = BACK + 0.2 + i * 0.3, go = PICK + 1.3 + i * 0.12, on = WRITE + 0.5 + i * 0.1;
@@ -72,8 +72,8 @@ export async function mount(root) {
     });
     const busy = ramp(t, KEEP + 3, 0.6) * (1 - ramp(t, READ - 0.2, 0.4)); other.forEach((o, i) => place(o, tray(0, i), busy));
 
-    // Three systems, one after the other, each with the notes in its own place.
-    const shown = (from, to) => 0.36 * ramp(t, from, 0.5) * (1 - ramp(t, to, 0.4));
+    // Three systems, one after the other, each with the notes in its own place, and then all of them.
+    const shown = (from, to) => 0.36 * Math.max(ramp(t, from, 0.5) * (1 - ramp(t, to, 0.4)), ramp(t, all, 0.5));
     UNITS.forEach((u, i) => place(spare[i], [u, 0.86, -1], shown(mine, pool - 0.4))); place(spare[3], [-7.6, 0.8, -1], shown(pool, own - 0.4));
     shared.visible = t > pool - 0.6; shared.scale.setScalar(1.1 * Math.max(0.01, ramp(t, pool - 0.6, 0.6)));
     world.say("store", last ? (t > own ? "DeepSeek 3FS<br><small>in storage servers</small>" : "") : t > KEEP + 1.3 && (t < READ || t > WRITE + 1.2) ? "storage servers" : "", [0, 0.9, -4.8], t > own ? "toy__late" : "");
