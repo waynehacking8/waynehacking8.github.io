@@ -33,7 +33,12 @@ const tab = (page) => {
       }));
     };
     const f = document.querySelector(scene ? `[data-scene*="/scene-${scene}.js"]` : ".scene"); f.classList.add("is-checked"); if (scene) f.scrollIntoView(); }, scene ?? null);
-  const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await mark(scene); };
+  // A picture at rest draws nothing, and a background window without a new frame has no capture to give: one pixel keeps them coming.
+  const flicker = () => page.evaluate(() => {
+    const dot = document.createElement("i"); dot.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;background:#a98";
+    document.documentElement.append(dot); setInterval(() => { dot.style.opacity = Math.random(); }, 16);
+  });
+  const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await flicker(); await mark(scene); };
   const drawn = () => until(() => { const root = document.querySelector(".is-checked.is-live"); return root?.toy || root?.querySelector(".lanes__row"); });
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   const next = async () => { await page.evaluate(() => { const all = [...document.querySelectorAll(".is-checked li")]; all[(all.findIndex((li) => li.classList.contains("is-on")) + 1) % all.length].querySelector("button").click(); }); await settled(); };
@@ -165,7 +170,7 @@ const tab = (page) => {
     { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
-    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["6 boxes to read"], ["other words", "never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "all comes too"], ["kept near", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
+    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["6 boxes to read"], ["other words", "never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "taken out"], ["a copy without", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
       await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
@@ -267,7 +272,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-control]:nth-child(3)", { label: "take the key out" }); await settled();
       s = await state(); check("frame: with no control the retry books twice", s.words.includes("fails: 2 rows") && s.on[0] === 1, s.words);
     } },
-    { post: "fde/3-build-evaluate", steps: 7, story: [["the expert", "8 bad", "12 good"], ["0 of 8", "1 of 12"], ["$38", "$26"], ["$47", "15 of 100"], ["the worse system", "0 of 8", "2 of 8"], ["0 of 100", "15 of 100"], ["30% to 54%", "98% to 99%"]] },
+    { post: "fde/3-build-evaluate", steps: 7, story: [["the expert", "8 bad", "12 good"], ["0 of 8", "1 of 12"], ["$38", "$26"], ["$47", "15 of 100"], ["the worse system", "0 of 8", "2 of 8"], ["0 of 100", "15 of 100"], ["30% or 54%", "98% or 99%"]] },
     { post: "fde/3-build-evaluate", scene: "sample", steps: 5, has: [["$261,333", "$380k", "0/8", "1/12"], ["30% to 54%"], ["63% to 78%", "0/24", "3/36"], ["84% to 91%"], ["98% to 99%", "0/100", "12/150"]], async own() {
       await slide(11); let s = await state(); check("sample: 500 receipts leave no doubt", s.words.includes("over 99%") && !s.words.includes("100% to") && s.on[0] === 4, s.words);
       await slide(5); s = await state(); check("sample: 120 receipts are 84% to 91%", s.words.includes("84% to 91%") && s.on[0] === 3, s.words);
@@ -379,6 +384,7 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
       const root = document.querySelector(".is-checked"), { story } = root, box = (e) => e.getBoundingClientRect(), faults = new Set(), ends = [], on = {};
       // A row with `clear` also keeps its labels off the edge, where the canvas fades out.
       const edge = clear ? 8 : -1;
+      story.plain(true);
       window.__film = { faults, ends, on, read(t) {
         story.seek(t); const s = box(root.querySelector(".toy")), labels = [...root.querySelectorAll(".toy__notes > *")].filter((e) => e.textContent.trim()).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { words: e.textContent, b: r.getBoundingClientRect(), covers: window.__covered(root.querySelector(".toy canvas"), e) }; });
         for (const p of labels) {
@@ -398,6 +404,7 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
     for (let i = 0; i < rest.starts.length; i++) await page.evaluate((t) => { window.__film.ends.push(window.__film.read(t)); }, (rest.starts[i + 1] ?? rest.length) - 0.05);
     const seen = await page.evaluate(() => {
       const root = document.querySelector(".is-checked"), box = (e) => e.getBoundingClientRect(), { faults, ends, on } = window.__film;
+      root.story.plain(false); root.story.seek(root.story.state().time);
       const stage = box(root.querySelector(".toy")), text = box(root.querySelector(".scene__text"));
       return { faults: [...faults], ends, on: Object.entries(on).map(([words, at]) => [words, at.length, at[0][0], at.at(-1)[0], Math.max(...at.map((x) => x[1]))]), height: Math.round(Math.max(stage.bottom, text.bottom) - Math.min(stage.top, text.top)), wide: document.documentElement.scrollWidth - innerWidth, apart: text.left >= stage.right || text.bottom <= stage.top };
     });

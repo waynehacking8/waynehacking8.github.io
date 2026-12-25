@@ -68,7 +68,7 @@ export async function mount(root) {
       const asks = 13;
       size(tester, 1.8, near, [LEFT - 0.5, 0, -1]); size(app, 0.95, near, [APP + 0.3, 0, -0.3]); size(gate, 2, near, [DOOR, 0, -0.4]);
       tries.forEach((o, i) => { const n = 0.9 + i * 2.2; slide(o, [[n + 0.3, -1.3], [n + 1.1, -0.4], [n + 1.6, -0.4], [n + 2.1, -1.1]], -0.4, ramp(t, s(n), 0.25) * (1 - ramp(t, s(n + 1.8), 0.3))); });
-      door.rotation.y = 1.75 * (ramp(t, s(asks), 0.4));
+      door.rotation.y = 1.05 * (ramp(t, s(asks), 0.4));
       size(a, 1.75, near * ramp(t, s(11), 0.4), [LEFT - 0.5, 0, 2.1]);
       // The owner's request stops at the open door and its page starts there, so the frame never crosses the words.
       const lane = (go) => [-1.8 + 1.1 * go, 0, 2 - 2.4 * go];

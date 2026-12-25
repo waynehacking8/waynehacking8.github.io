@@ -116,10 +116,10 @@ def mill():
 
 
 def probe():
-    """A thermometer that stands in the pan."""
-    p = Part("probe").rod([(0, 0, 0, 0.02), (0.05, 0.12, 0.42, 0.024)], STEEL)
-    p.turned([(0, 0), (0.27, 0), (0.29, 0.02), (0.29, 0.07), (0.26, 0.09), (0.25, 0.08)], STEEL, at=(0.05, 0.12, 0.42)).turned([(0.25, 0.08), (0, 0.08)], CREAM, at=(0.05, 0.12, 0.42))
-    p.carved(arc(0.14, 0.21, 20, 80), 0.012, GREEN, at=(0.05, 0.12, 0.498), soft=0).slab(0.2, 0.03, 0.02, INK, corner=0.01, at=(0.05 + 0.075, 0.12 + 0.085, 0.503), turn=math.radians(50), soft=0)
+    """A glass thermometer that leans out of the pan to the front and right, its bulb in the food."""
+    along = lambda s, up=0.0: (0.82 * s, -0.57 * s, 0.1 + 0.5 * s + up)
+    p = Part("probe").rod([(*along(0), 0.075), (*along(1.2), 0.075)], CREAM).ball(0.12, "#c8452c", at=along(-0.02)).ball(0.085, STEEL, at=along(1.22))
+    p.rod([(*along(0, 0.055), 0.03), (*along(0.75, 0.055), 0.03)], "#c8452c")
     return p
 
 
@@ -127,4 +127,4 @@ def tick(name, color): return Part(name).slab(0.085, 0.24, 0.035, color, corner=
 
 
 save([stove("stove", 4, 2), flame(), pan(), egg(), pancakes(), soup(), mushrooms(), hand(), spoon("ladle", STEEL, STEEL), plate("plate", "#c6d5d1"), counter(), shelf(), herbs(), mill(), probe(),
-      tick("tick", "#7e9b9e"), tick("tick-cook", "#ecc067"), tick("tick-you", "#cfe3a6"), tick("tick-wait", "#d8603a")], sys.argv[1])
+      tick("tick", "#7e9b9e"), tick("tick-cook", "#ecc067"), tick("tick-you", "#cfe3a6"), tick("tick-0", "#e9f2cc"), tick("tick-1", "#a9d470"), tick("tick-2", "#63a03c"), tick("tick-wait", "#d8603a")], sys.argv[1])

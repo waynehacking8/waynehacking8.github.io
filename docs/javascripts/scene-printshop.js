@@ -12,8 +12,8 @@ const HINGE = -0.6, PRESS = [HINGE + 1.25, 1.3, 0.09], GAUGE = [3.7, 1.3, 0.05],
 // Of thirty shirts the person looks at the first three. Of the rest, fourteen lean, some to the left and some to the right.
 const READ = 3, WRONG = [3, 5, 6, 9, 10, 12, 15, 16, 18, 21, 22, 24, 27, 28], LEFT = 0.62, RIGHT = -0.55;
 // pitch, middle, units across
-const VIEWS = { wide: { near: [7, 0.45, 1.35, 9], gauge: [7, 0.7, 1.5, 10.2], all: [7, 0, 3.05, 15], row: [7, 0, 2.05, 13.6], who: [7, 0, 1.4, 11.5] }, tall: { near: [7, 0.55, 1.4, 8.4], gauge: [7, 0.75, 1.5, 9.4], all: [7, 0, 3.2, 13.8], row: [7, 0, 2.2, 13.2], who: [7, 0, 1.3, 9.6] } };
-const LOOKS = [[0, "near"], [11.4, "near"], [12.8, "all"], [STARTS[3] + OUT, "all"], [STARTS[3] + 1.4, "gauge"], [STARTS[4] + OUT, "gauge"], [STARTS[4] + 1.5, "row"], [STARTS[5] + OUT, "row"], [STARTS[5] + 1.5, "all"], [STARTS[6] + OUT, "all"], [STARTS[6] + 1.6, "who"]];
+const VIEWS = { wide: { near: [7, 0.45, 1.35, 9], gauge: [7, 0.7, 1.5, 10.2], all: [7, 0, 3.5, 16.2], row: [7, 0, 2.05, 13.6], who: [7, 0, 1.4, 11.5] }, tall: { near: [7, 0.55, 1.4, 8.4], gauge: [7, 0.75, 1.5, 9.4], all: [7, 0, 3.2, 13.8], row: [7, 0, 2.2, 13.2], who: [7, 0, 1.3, 9.6] } };
+const LOOKS = [[0, "near"], [STARTS[1] + OUT, "near"], [STARTS[1] + 1.6, "all"], [STARTS[3] + OUT, "all"], [STARTS[3] + 1.4, "gauge"], [STARTS[4] + OUT, "gauge"], [STARTS[4] + 1.5, "row"], [STARTS[5] + OUT, "row"], [STARTS[5] + 1.5, "all"], [STARTS[6] + OUT, "all"], [STARTS[6] + 1.6, "who"]];
 
 export async function mount(root) {
   const toy = root.querySelector(".toy"), world = await stage(toy, () => ({ from: [0, 7], at: [0, 2, 0], wide: 14 }), { cast: ["/assets/toys/printshop.glb"], reach: 10 });
@@ -48,13 +48,14 @@ export async function mount(root) {
     const away = [4.6, -2.6, 1.4], handle = (k) => { const a = OPEN * (1 - k); return [HINGE + 2.62 * Math.cos(a) + 0.05, 1.35, -2.62 * Math.sin(a) + 0.35]; };
 
     // The shirts of the step before leave along their lines.
-    if (scene && leaving && scene !== 2) for (const n of scene === 1 ? [0] : scene === 4 ? [20] : [...Array(scene === 5 ? 10 : ALL).keys()].map((i) => i + (scene === 5 ? 20 : 0))) { const bad = scene === 3 && WRONG.includes(n); hang(n, scene === 3 ? kind(n) : "shirt-good", 0, bad ? "peg-bad" : "peg-good", gone); }
+    if (scene === 1 && leaving) wear("shirt-good", [PRESS[0] + gone, PRESS[1], PRESS[2]], BIG);
+    if (scene > 2 && leaving) for (const n of scene === 4 ? [20] : [...Array(scene === 5 ? 10 : ALL).keys()].map((i) => i + (scene === 5 ? 20 : 0))) { const bad = scene === 3 && WRONG.includes(n); hang(n, scene === 3 ? kind(n) : "shirt-good", 0, bad ? "peg-bad" : "peg-good", gone); }
 
     if (scene === 0) {
       const one = pull(since, 1.7), two = pull(since, 8.9), shut = Math.max(one, two); swing(shut); stamp.rotation.z = LEFT * (1 - ramp(since, 7.5, 0.9));
       const tossed = ramp(since, 5.7, 0.9), next = ramp(since, 6.5, 0.6);
       if (tossed < 0.98) { const at = mix(PRESS, BASKET, tossed); at[1] += Math.sin(tossed * Math.PI) * 1; at[2] += Math.sin(tossed * Math.PI) * 0.8; wear(since < 2.5 ? "shirt" : "shirt-left", at, BIG * (1 - 0.75 * tossed), 0, -tossed * 1.6); }
-      const up2 = ramp(since, 11.9, 1.2); if (next > 0) { if (up2 < 1) fly(0, since < 9.7 ? "shirt" : "shirt-good", mix([PRESS[0], PRESS[1] + 4, PRESS[2]], PRESS, next), up2); else hang(0, "shirt-good", 0, "peg-good"); }
+      if (next > 0) wear(since < 9.7 ? "shirt" : "shirt-good", mix([PRESS[0], PRESS[1] + 4, PRESS[2]], PRESS, next), BIG);
       const show = [2.2, 0.9, 1], turning = [HINGE - 0.85, 1.05, 1.1];
       point(track(since, [[0.4, away], [1.6, handle(0)], [1.7, handle(0)]])); if (since > 1.7 && since < 3.2) point(handle(one));
       if (since >= 3.2) point(track(since, [[3.2, handle(0)], [4.1, show], [5.6, show], [5.8, [1.4, 1, 1]], [6.5, [3, 1.2, 1]], [7.4, turning], [8.4, [turning[0] + 0.3, 1.35, 1.1]], [8.9, handle(0)]]));
@@ -101,7 +102,7 @@ export async function mount(root) {
     if (scene === 0) {
       put("agent", on(3.6, 8.7), two("an AI agent", "prints what you ask for"), HINGE - 1.2); put("you", on(0.5, 3.4), two("you", "start it"), small ? 4 : 4.3);
       put("test", on(3.7, 5.7), two("it leans", "you send it back"), 2.3, late); put("ok", on(10.6, 11.3), "it works", 2.3);
-      put("fix", on(13), two("a shirt", "is one fix"), 0);
+      put("fix", on(12.2), two("a shirt", "is one fix"), PRESS[0]);
     }
     if (scene === 1) { put("motor", on(1.5), two("a trigger", "starts every run"), -4.2); put("wait", on(10.2), two("27 wait for you", "you looked at 3"), 2.6, late); }
     if (scene === 2) put("wrong", on(5.4), two("14 of 27 lean", "nobody had looked"), 0, late);

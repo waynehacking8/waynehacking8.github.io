@@ -59,7 +59,7 @@ export async function mount(root) {
     });
     if (scene === 4) {
       change.forEach((o, i) => put(o, [X[i], 0, MID], ramp(t, s(1 + i * 0.3), 0.3)));
-      put(seen, [track(t, [[s(4.6), -2.6], [s(6), -1.9]]), 0, track(t, [[s(4.6), MID - 1.15], [s(6), TOP + 0.3]])], ramp(t, s(4.4), 0.3));
+      put(seen, [track(t, [[s(4.6), X[0]], [s(6), -2.6]]), 0, track(t, [[s(4.6), MID - 1.15], [s(6), TOP + 0.3]])], ramp(t, s(4.4), 0.3));
     }
     if (scene === 5) {
       const add = ramp(t, s(3.4), 0.3), flip = (i) => ramp(t, s(6.4 + i * 0.7), 0.3);
@@ -74,7 +74,7 @@ export async function mount(root) {
     const cast = on(0.5, COUNT) || on(LEAK + 0.9, NOISE);
     say("model", cast ? "the server’s model" : "", [0, 1.85, TOP - 0.4]);
     ["A", "B", "C"].forEach((n, i) => say(`p${n}`, cast ? `person ${n}` : "", [X[i], 0, DATA + 0.5], "toy__below"));
-    const below = [0, 0, DATA + 1.15];
+    const below = [0, 0, DATA + 1.4], rebuilt = on(LEAK + 6.4, MASK);
     say("photos", on(5, ROUND) ? two("photos of digits", "they stay on each phone") : "", below, "toy__below");
     say("number", on(ROUND + 4.7, ROUND + 9.5) || on(APART + 1.2, APART + 7.4) ? "one number" : on(ROUND + 12.3, APART) ? "the average" : on(APART + 8.3, COUNT) ? "the average" : on(MASK + 11.4, NOISE) ? "the sum" : "", [NUMBER[0], 0, NUMBER[2] - 0.6]);
     say("train", on(ROUND + 7.9, ROUND + 11.6) ? two("each trained at home", "10 became 12, 14 and 13") : "", below, "toy__below");
@@ -82,7 +82,7 @@ export async function mount(root) {
     const bar = (key, a, words, small, x, end) => say(key, on(a, end) ? two(words, small) : "", [x, 0, 1.15], key === "one" || key === "plain" ? "toy__below" : "toy__late toy__below");
     bar("one", COUNT + 1.5, "1 wrong", "mixed data", BARS[0], LEAK); bar("ten", COUNT + 5.6, "10 wrong", "two digits each", BARS[1], LEAK); bar("seven", COUNT + 8.9, "7 wrong", "twice the rounds", BARS[2], LEAK);
     say("of", on(COUNT + 0.9, LEAK) || on(NOISE + 0.9, 1e3) ? two("wrong answers", "for every 100 new digits") : "", [0, 0, -1.75]);
-    say("changes", on(LEAK + 2.2, LEAK + 4.2) || on(MASK + 1.2, MASK + 3.2) ? two("what each one sends", "the change to the number 10") : on(LEAK + 6.4, MASK) ? two("a photo of person A", "rebuilt from the change alone") : on(MASK + 3.8, MASK + 10.6) ? two("masks: +6, −9 and +3", "together they make 0") : on(MASK + 11.4, NOISE) ? two("8 − 5 + 6 = 9", "the same as 2 + 4 + 3") : "", below, on(LEAK + 6.4, MASK) ? "toy__late toy__below" : "toy__below");
+    say("changes", on(LEAK + 2.2, LEAK + 4.2) || on(MASK + 1.2, MASK + 3.2) ? two("what each one sends", "the change to the number 10") : rebuilt ? two("a photo of person A", "from the +2 alone") : on(MASK + 3.8, MASK + 10.6) ? two("masks: +6, −9 and +3", "together they make 0") : on(MASK + 11.4, NOISE) ? two("8 − 5 + 6 = 9", "the same as 2 + 4 + 3") : "", rebuilt ? [-2.75, 0, TOP - 1.85] : below, rebuilt ? "toy__late toy__below" : "toy__below");
     bar("plain", NOISE + 1.5, "1 wrong", "no protection", BARS[0] * 0.65, 1e3); bar("noisy", NOISE + 6.2, "9 wrong", "limit and noise", BARS[2] * 0.65, 1e3);
   }
   let before = 0;

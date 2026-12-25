@@ -30,8 +30,9 @@ export function story(root, world, seconds, draw) {
   const mark = control(root, { at: () => now, pick: show, toggle, seen: (part) => { if (part >= 0.6 && !begun) { begun = true; run(true); } } });
   root.querySelector(".toy").onclick = toggle;
 
-  const frame = (dt) => { if (playing) { time = Math.min(length - 0.01, time + dt); if (time >= length - 0.02) { playing = false; label(); } } paint(); };
+  /* Says whether there is more to draw. */
+  const frame = (dt) => { if (playing) { time = Math.min(length - 0.01, time + dt); if (time >= length - 0.02) { playing = false; label(); } } paint(); return playing; };
   seek(still.matches ? length : 0);
   world.play(frame);
-  root.story = { seek: (t) => { run(false); seek(t); world.draw(); }, show, state: () => ({ time, step: now, playing, length, starts }) };
+  root.story = { plain: world.plain, seek: (t) => { run(false); seek(t); world.draw(); }, show, state: () => ({ time, step: now, playing, length, starts }) };
 }

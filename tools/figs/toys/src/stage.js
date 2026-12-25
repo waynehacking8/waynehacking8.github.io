@@ -131,26 +131,29 @@ export async function stage(root, view, { cast, reach = 7 }) {
   };
 
   /* Calls step(seconds passed) before each frame while the canvas is on the screen; with reduced motion only when wake()
-     is called. pace.js says how finely. */
-  let step, before = 0, run = 0, seen = false;
+     is called. pace.js says how finely. When step returns false nothing moves any more: one last frame at full size, and
+     the drawing stops until wake(). A device that needs long for a frame rests as long before the next, so that the page still
+     answers. plain(true) leaves out shadows and shading, for a check that reads hundreds of moments. */
+  let step, before = 0, run = 0, rest = 0, seen = false, bare = false;
   const next = pace(devicePixelRatio || 1), shade = (coarse) => {
     if (ao.configuration.halfRes === coarse) return;
     ao.configuration.halfRes = coarse; sun.shadow.mapSize.setScalar(coarse ? 1024 : 2048); sun.shadow.radius = coarse ? 2 : 4; sun.shadow.blurSamples = coarse ? 8 : 16;
     sun.shadow.map?.dispose(); sun.shadow.mapPass?.dispose(); sun.shadow.map = sun.shadow.mapPass = null;
   };
-  const draw = () => { if (fit()) passes.render(); };
+  const draw = () => { if (!fit()) return; if (bare) gl.render(scene, eye); else passes.render(); };
+  const plain = (on) => { bare = on; gl.shadowMap.autoUpdate = !on; };
   const tick = (now) => {
     run = 0;
     if (!root.isConnected) return;
-    const gap = before ? (now - before) / 1000 : 0; before = now;
-    const fine = next(gap); sharp = fine.sharp; shade(fine.coarse);
-    fit(); step(still.matches ? 0 : Math.min(gap, 0.05)); draw();
-    if (seen && !still.matches) run = requestAnimationFrame(tick); else before = 0;
+    const gap = before ? Math.max(0, (now - before) / 1000 - rest) : 0; before = now; rest = 0;
+    const fine = next(gap); fit(); const moves = step(still.matches ? 0 : Math.min(gap, 0.05)) !== false && !still.matches;
+    sharp = moves ? fine.sharp : 2; shade(moves && fine.coarse); draw();
+    if (!seen || !moves) before = 0; else if (gap > 0.2) { run = -1; rest = Math.min(gap, 1); setTimeout(() => { run = requestAnimationFrame(tick); }, rest * 1000); } else run = requestAnimationFrame(tick);
   };
   const wake = () => { if (!run && step) run = requestAnimationFrame(tick); };
   new IntersectionObserver((all) => { seen = all.at(-1).isIntersecting; if (seen) wake(); }).observe(canvas);
   new ResizeObserver(wake).observe(root); still.addEventListener("change", wake); document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake);
   canvas.addEventListener("webglcontextrestored", wake);
   root.append(canvas, notes); fit();
-  return { canvas, scene, put, actor, many, say, under, world, spot, wake, draw, still, card, look: (v) => { eyes = v; fit(); }, play: (f) => { step = f; wake(); } };
+  return { canvas, scene, put, actor, many, say, under, world, spot, wake, draw, plain, still, card, look: (v) => { eyes = v; fit(); }, play: (f) => { step = f; wake(); } };
 }

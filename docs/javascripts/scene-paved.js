@@ -61,8 +61,8 @@ export async function mount(root) {
       let paved = 0, off = 0;
       for (let i = 0; i < 15; i++) {
         const up1 = Math.min(1, Math.max(0, n - i)); if (!up1) break;
-        if (fits(i)) { house(i, -3.45 + paved * gap, STREET - 0.85, 0.72, k * up1, (1 - up1) * 0.4); paved++; ours += Math.min(1, Math.max(0, open - i)); }
-        else { house(i, -3.45 + off * gap, LANE - 0.45, 0.72, k * up1, (1 - up1) * 0.4); off++; days[1] += CUSTOM * up1; }
+        if (fits(i)) { house(i, -3.45 + paved * gap, STREET - 0.85, 0.62, k * up1, (1 - up1) * 0.4); paved++; ours += Math.min(1, Math.max(0, open - i)); }
+        else { house(i, -3.45 + off * gap, LANE - 0.45, 0.62, k * up1, (1 - up1) * 0.4); off++; days[1] += CUSTOM * up1; }
       }
       if (off) gravel([-4.6, LANE + 0.35], [-3.45 + off * gap - 0.4, LANE + 0.35], k);
       days[0] = n * CUSTOM; came = n;
@@ -75,11 +75,13 @@ export async function mount(root) {
     if (scene === 5) {
       let a = 0, b = 0;
       for (let i = 0; i < 10; i++) {
-        const go = ramp(t, CHECK + 2 + i * 0.42, 0.7), hx = (i - 4.5) * 0.98, fit = FITS[i], slot = fit ? (a++ - 2.5) * 0.95 - 1.95 : (b++ - 1.5) * 0.95 + 3.3;
+        const go = ramp(t, CHECK + 2 + i * 0.42, 0.7), hx = (i - 4.5) * 0.98, fit = FITS[i], n = fit ? a++ : b++;
+        // Sorted, they stand in two rows: three and three, two and two.
+        const slot = fit ? (n % 3 - 1) * 1.35 - 2.5 : (n % 2 - 0.5) * 1.35 + 2.9, line = Math.floor(n / (fit ? 3 : 2)) * 1.5 - 0.5;
         const sort = ramp(t, CHECK + 7, 1);
-        house(i, hx + (slot - hx) * sort, -0.6 + go * (fit ? 1.7 : 0) + (1.1 - (fit ? 1.7 : 0)) * sort, 0.78, k, Math.sin(go * Math.PI) * (fit ? 0.5 : 0));
+        const z = -0.6 + go * (fit ? 1.7 : 0); house(i, hx + (slot - hx) * sort, z + (line - z) * sort, 0.64 + 0.16 * sort, k, Math.sin(go * Math.PI) * (fit ? 0.5 : 0));
       }
-      const s = ramp(t, CHECK + 1.6, 4.8); stand = [-4.6 + 9.2 * s, 0, -1.75]; walk = +(s > 0 && s < 1); turn = walk * 1.4;
+      const s = ramp(t, CHECK + 1.6, 4.8); const back = ramp(t, CHECK + 6.8, 1.6); stand = [-4.6 + 9.2 * s - 4.1 * back, 0, -1.75 + 2.1 * Math.max(0, back - 0.75) / 0.25]; walk = +((s > 0 && s < 1) || (back > 0 && back < 1)); turn = back > 0 ? -1.1 : 1.4;
     }
     if (scene === 6) GROUPS.forEach(([many, cx], g) => {
       for (let i = 0; i < many; i++) { const cols = g ? 5 : 3, come = ramp(t, at(OTHERS) + g * 1.7 + i * 0.05, 0.4); house(i, cx + (i % cols - (cols - 1) / 2) * 0.62, (Math.floor(i / cols) + 1 - Math.ceil(many / cols)) * 0.8 + 1.5, 0.5, k * come); }
@@ -94,7 +96,7 @@ export async function mount(root) {
 
     const say = (key, words, spot, kind) => world.say(key, words, spot, kind), on = (from, to) => t > from && t < to, two = (name, less) => `${name}<br><small>${less}</small>`;
     const low = "toy__below", whole = (v) => Math.round(v + 1e-6);
-    say("team", on(0.5, PAVE) ? "the team" : "", [-3.9, 0, 1.0], low);
+    say("team", on(0.5, PAVE) || on(PAVE + 1.4, CHECK) ? "the team" : "", scene < 2 ? [-3.9, 0, 1.0] : [-4.9, 0, STREET - 2.7], scene < 2 ? low : "");
     YARD.forEach(([hx, hz], i) => say(`own${i}`, on(i ? [0, AGAIN + 4, AGAIN + 7.2][i] : 6.4, PAVE) ? scene ? "8 days" : two("8 days", "for 1 customer") : "", [hx + 2.05, 0, hz + 0.75], low));
     say("sum", on(AGAIN + 7.6, PAVE) ? two("24 days", "for 3 customers") : "", [-3.6, 0, 2.2], low);
     const walls = on(PAVE + 1.4, CHECK), front = scene === 4 ? FRONT : FRONT - 0.7, whom = Math.floor(came + 1e-6);
@@ -104,7 +106,7 @@ export async function mount(root) {
     say("count", count ? scene === 2 ? "the same 3 customers" : `${whom} customers` : "", [0, 0, STREET - 2.1]);
     say("off", scene === 4 && on(FIT + 4.6, CHECK) ? two(`${whom - FITS.slice(0, whom).filter(Boolean).length} do not fit`, "8 days each") : "", [3.7, 0, LANE - 1.0], low);
     say("old", on(CHECK + 1.3, CHECK + 7) ? two("10 old customers", "would it have fit?") : "", [0, 0, 2.2], low);
-    say("yes", on(CHECK + 8.1, OTHERS) ? two("6 would fit", "1 day each") : "", [-1.95, 0, 1.6], low); say("no", on(CHECK + 8.1, OTHERS) ? two("4 would not", "8 days each") : "", [3.3, 0, 1.6], low);
+    say("yes", on(CHECK + 8.1, OTHERS) ? two("6 would fit", "1 day each") : "", [-2.5, 0, 1.7], low); say("no", on(CHECK + 8.1, OTHERS) ? two("4 would not", "8 days each") : "", [2.9, 0, 1.7], low);
     say("mine", on(OTHERS + 1.3, 1e3) ? two("this example", "pays off at 9") : "", [GROUPS[0][1], 0, 2], low);
     say("many", on(OTHERS + 3.2, 1e3) ? two("many products", "after 10 to 20") : "", [GROUPS[1][1], 0, 2], low);
     say("decagon", on(OTHERS + 5, 1e3) ? two("Decagon", "after about 25") : "", [GROUPS[2][1], 0, 2], low);

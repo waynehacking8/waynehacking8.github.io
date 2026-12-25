@@ -10,7 +10,7 @@ const OUT = 0.4, BIG = 0.92, SMALL = 0.44, PITCH = 0.54, COIN = 2.2;
 const BAD = 8, GOOD = 12, FLAGGED = 6;  // of the good receipts, the one the system flags
 const TODAY = 38, NEW = 26, WORSE_BILL = 47, HUNDRED = 100, MISSED = 15;
 const TRIES = [1, 0, 2, 1];  // misses in four tests of eight: none comes up in 27 of 100 such tests, one in 38, two in 24
-const PILES = [[20, "30% to 54%"], [120, "84% to 91%"], [250, "98% to 99%"]], EACH = 5, SHEET = 0.075;
+const PILES = [[20, "30% or 54%"], [120, "84% or 91%"], [250, "98% or 99%"]], EACH = 5, SHEET = 0.075;
 
 const VIEWS = {
   wide: [[50, 0, 0, 0.2, 10.4], [50, 0, 0, 0.2, 10.4], [52, 0, 0, 0.2, 12.2], [50, 0, 0, 0.2, 10.4], [50, 0, 0, 0.1, 11.8], [50, 0, 0, 0.2, 11.8], [38, 0, 1, 0, 10.6]],

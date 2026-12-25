@@ -27,7 +27,7 @@ export async function mount(root) {
   const request = card("book it"), reply = card("booked", GREEN), keyed = card("book it, key 7");
   const tickets = [card("Tokyo $450"), card("Tokyo $450", RUST)];
   const rule = card("Check before you try again."), rule2 = card("a sentence"), key2 = card("key 7");
-  const frames = FRAMES.map((_, i) => card(String(i + 1), WHITE, 0.6, 1.1)), dear = card("Tokyo $780", RUST);
+  const frames = FRAMES.map((_, i) => card(String(i + 1), WHITE, 0.6)), dear = card("Tokyo $780", RUST);
   const good = world.many("slip-ok", 40), bad = world.many("slip-wrong", 20);
 
   const ramp = (t, from, long) => track(t, [[from, 0], [from + long, 1]]), during = (t, from, to, soft = OUT) => ramp(t, from, soft) * (1 - ramp(t, to, soft));

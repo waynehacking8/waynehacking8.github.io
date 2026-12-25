@@ -27,7 +27,7 @@ export async function mount(root) {
   const paper = LINES.map(([name, price]) => pair(name, price)), copy = LINES.map(([name, price, wrote]) => pair(name, wrote ?? price));
   const passed = pair("Subtotal + tax", "54.96"), caught = pair("Items + tax", "52.61");
   const roles = PARTS.map(({ job, tone }) => card(job, 2.95, tone));
-  const people = { employee: world.actor("reader", [PAPER, 0, BACK]), model: world.actor("judge", [COPY, 0, BACK]), other: world.actor("judge", [COPY, 0, BACK]), person: world.actor("accountant", [0, 0, BACK]) };
+  const people = { employee: world.actor("clerk-travel", [PAPER, 0, BACK]), model: world.actor("judge", [COPY, 0, BACK]), other: world.actor("judge", [COPY, 0, BACK]), person: world.actor("accountant", [0, 0, BACK]) };
   const screen = world.put("code", [COPY, 0, BACK], { turn: Math.PI });
   const slips = world.many("slip", 200), lost = world.many("slip-wrong", 200), tiles = [world.many("base-model", 40), world.many("base-code", 40)];
 

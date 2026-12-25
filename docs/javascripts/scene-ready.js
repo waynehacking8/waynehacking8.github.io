@@ -14,7 +14,7 @@ const LEFT = -2.7, RIGHT = 3;
 export async function mount(root) {
   const toy = root.querySelector(".toy"), phone = root.clientWidth <= 700;
   // A phone sets the gates wider apart, for the names under them.
-  const { first, gap, start: START, end: END } = phone ? { first: -3, gap: 2.4, start: -4.6, end: 5.3 } : { first: -2.6, gap: 2, start: -4.1, end: 4.4 }, X = (i) => first + i * gap;
+  const { first, gap, start: START, end: END } = phone ? { first: -3, gap: 2.4, start: -4.6, end: 6.4 } : { first: -2.6, gap: 2, start: -4.1, end: 5.5 }, X = (i) => first + i * gap;
   const world = await stage(toy, () => ({ from: [0, 50], at: [0, 0, 0], wide: 10 }), { cast: ["/assets/toys/lock.glb", "/assets/toys/lock-robot.glb", "/assets/toys/sample-slips.glb"], reach: 10 });
   await document.fonts.load("600 20px Mulish");
   const card = (words, size) => { const o = world.card(words, { w: words.length * 0.59 * size + 0.55, d: size * 1.75, size }); o.paint({ tone: WHITE }); return o; };
@@ -38,7 +38,7 @@ export async function mount(root) {
   function draw(t) {
     const tall = root.clientWidth <= 700, small = !tall && toy.clientWidth <= 700;
     const at = (from) => from + OUT, scene = STARTS.findLastIndex((s) => t >= at(s)), road = scene === 0 || scene > 3;
-    if (road) world.look(tall ? { from: [-30, 19], at: [-0.75, 0.95, 0.4], wide: 10.8 } : { from: [-32, 20], at: [-1.2, 1.15, 0.4], wide: small ? 10.8 : 10.2 });
+    if (road) world.look(tall ? { from: [-30, 19], at: [-0.1, 0.95, 0.4], wide: 12 } : { from: [-32, 20], at: [-0.6, 1.15, 0.4], wide: small ? 11.8 : 11.2 });
     else { const wide = scene === 1 ? (tall ? 9 : 9.6) : tall ? 11 : 12; world.look({ from: [0, 52], at: [0.1, 0, scene === 1 ? -0.6 : 0.3], wide: small ? wide * 1.06 : wide }); }
 
     path.forEach((o) => { o.visible = road; });
@@ -60,8 +60,9 @@ export async function mount(root) {
     [slips, wrong].forEach((m) => m.begin());
     if (scene === 2 || scene === 3) {
       const k = during(t, at(FEW), HOLD), tried = TRIED[0] * ramp(t, FEW + OUT, 2.4) + (TRIED[1] - TRIED[0]) * ramp(t, MANY + 0.8, 3), all = WHOLE * ramp(t, FEW + 4, 1), reds = t > MANY + 4.4 ? COULD[1] : COULD[0];
-      const lay = (n, across, cx, red) => { for (let i = 0; i < Math.floor(n); i++) (red(i) ? wrong : slips).add([cx + (i % across - (across - 1) / 2) * PITCH, 0, (Math.floor(i / across) - 9.5) * PITCH], 0, 0.26 * k); };
-      lay(tried, ACROSS, LEFT, () => false); lay(all, 10, RIGHT, (i) => SLIPS.indexOf(i) >= 0 && SLIPS.indexOf(i) < reds);
+      // The tried ones pile up from the front, where their label is.
+      const lay = (n, across, cx, red, up = 1) => { for (let i = 0; i < Math.floor(n); i++) (red(i) ? wrong : slips).add([cx + (i % across - (across - 1) / 2) * PITCH, 0, up * (Math.floor(i / across) - 9.5) * PITCH], 0, 0.26 * k); };
+      lay(tried, ACROSS, LEFT, () => false, -1); lay(all, 10, RIGHT, (i) => SLIPS.indexOf(i) >= 0 && SLIPS.indexOf(i) < reds);
     }
     [slips, wrong].forEach((m) => m.end());
 

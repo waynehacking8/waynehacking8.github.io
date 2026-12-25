@@ -986,6 +986,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .toy__notes .toy__below { transform: translate(-50%, 0); }
 .toy__notes .toy__hot { color: var(--pb-link); }
 .toy__notes .toy__late, .toy__notes .toy__late small { color: var(--pb-link); }
+.toy__dot { display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.35em; border: 1px solid var(--pb-link); border-radius: 50%; }
 .md-content .md-typeset .scene--toy dl { display: flex; gap: 2.5rem; margin: 1rem 0 0; }
 .md-content .md-typeset .scene--toy dl > div { margin: 0; }
 .md-content .md-typeset .scene--toy dt { color: var(--pb-muted); font-weight: 400; font-size: 0.8rem; }

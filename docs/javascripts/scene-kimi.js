@@ -15,8 +15,8 @@ const X = (i) => (i - (COUNT - 1) / 2) * 1.46;
 const arc = (from, to, k, high) => from.map((v, j) => v + (to[j] - v) * k + (j === 1 ? Math.sin(k * Math.PI) * high : 0));
 
 /* Where the camera looks in each step: [from above by this angle, at x, y, z, how wide]. */
-const WIDE = [[46, 0, 0, 0.45, 10.2], [32, 0, 0.6, 0.1, 10], [58, 0, 0, -0.4, 9.6], [42, 0, 1.15, 0.35, 8.1], [58, -0.35, 0, -0.8, 11.6], [50, 0, 0, -0.8, 10.6], [46, 0, 0.3, 0.1, 9.8], [50, 0, 0, -0.45, 9.2]];
-const TALL = [[56, 0, 0, 0.45, 10.6], [40, 0, 0.6, 0.1, 10], [64, 0, 0, -0.4, 9.6], [46, 0, 1.15, 0.35, 7.7], [62, -0.35, 0, -0.8, 11.6], [60, 0, 0, -0.7, 10.2], [52, 0, 0.3, 0.1, 9.8], [56, 0, 0, -0.45, 9.4]];
+const WIDE = [[46, 0, 0, -0.5, 10.2], [32, 0, 0.6, 0.1, 10], [58, 0, 0, -0.4, 9.6], [42, 0, 1.15, 0.35, 8.1], [58, -0.7, 0, -0.8, 11.8], [50, 0, 0, -0.8, 10.6], [46, 0, 0.3, 0.1, 9.8], [50, 0, 0, -0.45, 9.2]];
+const TALL = [[56, 0, 0, 0.45, 10.6], [40, 0, 0.6, 0.1, 10], [64, 0, 0, -0.4, 9.6], [46, 0, 1.15, 0.35, 7.7], [62, -0.8, 0, -0.8, 11.8], [60, 0, 0, -0.7, 10.2], [52, 0, 0.3, 0.1, 9.8], [56, 0, 0, -0.45, 9.4]];
 const CAMERA = (views) => views.flatMap((view, i) => (i ? [[STARTS[i] - 0.1, views[i - 1]], [STARTS[i] + 0.9, view]] : [[0, view]]));
 /* The share of a column that is still the name after n words; n may lie between two words. */
 const share = (keeps, n) => {
@@ -55,7 +55,7 @@ export async function mount(root) {
   // The words of a chat are numbered in the order they are read.
   const row = WORDS.map((w, i) => card(w, 1.25, i)), later = LATER.map((w, i) => card(w, 1.25, COUNT + i)), second = [...WORDS.slice(0, SHARED), ...NEW].map((w, i) => card(w, 1.25, i));
   const asked = card("name?", 1.5), answer = card("Miso", 1.5);
-  const kept = notes(), loose = put("kvbox"), copy = put("mark");
+  const kept = notes(), loose = put("kvbox");
   const stacks = WORDS.map((_, i) => Array.from({ length: i + 1 }, () => put("kvbox"))), reads = WORDS.map(() => ({ plate: put("plate"), tan: put("kvbox") }));
   const main = memory(), saved = memory(), incoming = memory(), small = [memory(), memory(), memory()];
   /* The four ways to carry a long text, each with a row in front and what stands behind it. */
@@ -70,7 +70,7 @@ export async function mount(root) {
   const place = (o, at, size = 1, tall = size, deep = size) => { o.visible = size > 0.01 && tall > 0.01; o.position.set(...at); o.scale.set(Math.max(size, 0.01), Math.max(tall, 0.01), Math.max(deep, 0.01)); };
   const paint = (c, at, tone, size = 1.08) => { c.userData.tone = tone; c.paint({ tone }); place(c, at, size); };
   const tone = (i, read) => (!read ? WHITE : i === NAME ? RUST : TAN);
-  const walk = (x, z, moving, turn = 0) => { place(reader, [x, moving ? Math.abs(Math.sin(time * 9)) * 0.08 : 0, z], 1.25); reader.rotation.y = turn; };
+  const walk = (x, z, moving, turn = 0, size = 1.25) => { place(reader, [x, moving ? Math.abs(Math.sin(time * 9)) * 0.08 : 0, z], size); reader.rotation.y = turn; };
 
   /* The memory after n words. It is full from the first word on, so a new word can only take room from what is there.
      lift and drag move what the columns hold up and sideways off their plates; left is how much of the name's share
@@ -134,8 +134,8 @@ export async function mount(root) {
         standing++;
         place(kept[i], i < GIVEN ? [X(i), hop * 0.55, -0.1] : arc([X(i), 0.2, 0.9], [X(i), hop * 0.55, -0.1], k, 1), 1.4);
       });
-      walk(here, -1.3, going || (u > now.to + 0.15 && u < now.to + 0.6 && now !== walks.at(-1)));
-      said.reads = u > 0.3 && [`${standing} boxes to read`, [0, 2.1, -1.3], "toy__late"];
+      walk(here, -1.7, going || (u > now.to + 0.15 && u < now.to + 0.6 && now !== walks.at(-1)), 0, 2.1);
+      said.reads = u > 0.3 && [`${standing} boxes to read`, [0, 2.9, -1.7], "toy__late"];
       const born = done && walks[done - 1].to;
       said.next = done && u < born + LAND && ["next word", [X(written - 1), 0, 2.45], "toy__below toy__late"];
     },
@@ -145,7 +145,7 @@ export async function mount(root) {
       WORDS.forEach((_, j) => paint(row[j], [X(j), 0, 2], tone(j, j < i || (j === i && k >= IN))));
       fill(main, [0, 0, -1.2], i + ramp(k, 0.66, 0.3));
       carry(i, k, X(i), X(Math.min(COUNT - 1, i + 1)), [0, 0.3]);
-      said.grows = u > 1.2 && ["never grows", [0, 2.6, -1.2], "toy__late"];
+      said.grows = u > 1.2 && ["never grows", [0, 2.8, -1.2], "toy__late"];
       said.fast = u > 4.5 && ["forgets fast", [-3, 2.8, -1.2]];
       said.slow = u > 4.5 && ["forgets slowly", [3, 2.8, -1.2]];
     },
@@ -173,13 +173,14 @@ export async function mount(root) {
     },
     // Four layers, one under the other: three with a memory, then one that has every box. The question goes down through them.
     (u, said) => {
-      const Z = [-3.2, -1.6, 0, 1.6], home = (i) => [(i - 2.5) * 0.8 + (i < 3 ? -1 : 1), 0, Z[3]];
+      const Z = [-3.2, -1.6, 0, 1.6], found = ramp(u, 4.7, 0.8), close = ramp(u, 5.5, 0.6), home = (i) => [(i - 2.5) * (0.8 + 0.3 * close) + (i < 3 ? -1 : 1) * (1 - close), i === NAME ? 0.6 * found : 0, Z[3]];
       Z.slice(0, 3).forEach((z, s) => fill(small[s], [0, 0, z], 20, 0.95, 0, 0.65, { aisle: 0.85 }));
       WORDS.forEach((_, i) => place(kept[i], home(i), 1.35));
-      const z = track(u, [[1, Z[0]], [1.6, Z[1]], [2.3, Z[1]], [2.9, Z[2]], [3.6, Z[2]], [4.2, Z[3]]]), found = ramp(u, 4.7, 0.8);
-      if (u > 4.7) place(copy, arc(home(NAME), [home(NAME)[0], 0.2, Z[3] + 0.8], found, 0.3), 1.35);
-      if (u > 0.9) paint(u < 5.6 ? asked : answer, [0, 0.3, z], u < 5.6 ? WHITE : RUST, 1.15);
-      if (u > 0.9) Z.forEach((z, s) => { said[`s${s}`] = [s < 3 ? "memory" : "every box", [-4.4, 0.4, z], s < 3 ? "toy__below" : "toy__below toy__late"]; });
+      // The question comes down, goes round to the front of the box it finds, and turns into the answer.
+      const z = track(u, [[1, Z[0]], [1.6, Z[1]], [2.3, Z[1]], [2.9, Z[2]], [3.6, Z[2]], [4.2, Z[3]], [4.6, Z[3]], [5.4, Z[3] + 1.35]]), x = -1.65 * ramp(u, 4.9, 0.5);
+      if (u > 0.9) paint(u < 5.6 ? asked : answer, [x, 0.3, z], u < 5.6 ? WHITE : RUST, 1.15);
+      said.few = u > 5.7 && ["found the name", [x, 0, Z[3] + 1.8], "toy__below toy__late"];
+      if (u > 0.9) Z.forEach((z, s) => { said[`s${s}`] = [s < 3 ? "memory" : "every box", [-5, 0.4, z], s < 3 ? "toy__below" : "toy__below toy__late"]; });
     },
     // A second chat: the boxes that differ come off one by one; the memory only comes off whole.
     (u, said) => {
@@ -191,11 +192,11 @@ export async function mount(root) {
       });
       fill(main, [-0.5, 0, -2.6], COUNT, 0.9, 0.35 * Math.min(1, 3 * pull), 0.9, { drag: 1.5 * pull });
       // The worker has hold of the last column, and walks off with what comes.
-      if (u > 4.1) walk(6 + (2.4 - 6) * go + 1.5 * pull, -2.6, go < 1 || (pull > 0 && pull < 1), -Math.PI / 2);
+      if (u > 4.1) walk(6 + (3.1 - 6) * go + 1.5 * pull, -2.6, go < 1 || (pull > 0 && pull < 1), 0, 2);
       said.old = u > 1.9 && ["second chat: same start", [X(1.5), 0, 2.45], "toy__below"];
       said.new = u > 1.9 && ["new ending", [X(4.5), 0, 2.45], "toy__below toy__late"];
-      said.cut = u > 3.6 && ["drop two: easy", [X(4.4), 0.4, -0.7]];
-      said.whole = u > 4.3 && [u < 5.9 ? "\u201cthe sun\u201d is in every column" : "pull it out, and all comes too", [0, 2.4, -2.6], "toy__late"];
+      said.cut = u > 3.6 && ["drop two boxes", [X(4.75), 0.4, -0.7]];
+      said.whole = u > 4.3 && [u < 5.9 ? "\u201cthe sun\u201d is in every column" : "it cannot be taken out", [0, 2.4, -2.6], "toy__late"];
     },
     // So a copy of the memory is saved on the way. The old one is no use, the copy takes its place, and only the new words are read.
     (u, said) => {
@@ -216,7 +217,7 @@ export async function mount(root) {
       if (made > 0) fill(saved, arc(SLOT, ASIDE, made, 1.8), SHARED, SIZE * made);
       // What moves in is a copy of the saved one, which stays for the next chat.
       if (back > 0) fill(incoming, arc(ASIDE, SLOT, back, 0), u < MORE ? SHARED : in_, SIZE * back);
-      said.saved = u > COPY + 1 && ["kept near a chat\u2019s end", [ASIDE[0], TOP, ASIDE[2]]];
+      said.saved = u > COPY + 1 && ["a copy without \u201cthe sun\u201d", [ASIDE[0], TOP, ASIDE[2]]];
       said.stale = u > 4.7 && u < 5.8 && ["has \u201cthe sun\u201d: no use", [SLOT[0], TOP, SLOT[2]], "toy__late"];
       said.only = u > MORE + 0.2 && ["only these are read", [X(4), 0, 2.45], "toy__below toy__late"];
     },

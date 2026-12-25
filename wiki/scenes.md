@@ -46,6 +46,9 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 6. The last step shows how others in the field solve the same problem, each with the same thing moving in its own way. Their facts come from the post and its sources.
 7. Words on a part are read in the wide view too: few words, large.
 8. Somebody who does not know the field gets one frame a second and says what each step did, why, and what is gained. What they get wrong is a fault of the picture.
+9. A picture answers one named place where a reader is stuck. It shows the real thing (a time line, a receipt, a record); a comparison stands in only where nothing real can be seen, and each post has a place of its own.
+10. A label stands beside what it names, on clear ground, and labels that belong together share a height. It leaves with its thing, never later. Neighbours are looked at on a phone, where they collide first.
+11. Before a story goes live two fresh readers pass it from stills of the middle and end of every step, desktop and phone: one judges the look, one with a student's knowledge retells each step.
 
 ## Gotchas
 
