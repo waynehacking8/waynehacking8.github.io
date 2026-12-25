@@ -108,7 +108,8 @@ const tab = (page) => {
     { post: "one-engineer-many-agents", scene: "attention", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
     } },
-    { post: "poteto-seven-layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
+    { post: "poteto-seven-layers", steps: 6, story: [["an AI agent", "the price it wrote"], ["you", "the shop"], ["a note", "it got through"], ["a check"], ["the only way"], ["no room for it"]] },
+    { post: "poteto-seven-layers", scene: "layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
       await pull("4", 0, 0); let s = await state(); check("poteto: a tap on a machine sends the mistake into it", s.on[0] === 4, s.count);
       const [x, y] = await page.evaluate(() => {
         const { world } = document.querySelector(".is-checked").toy, c = world.canvas.getBoundingClientRect(), at = world.spot([0.55, 0, -0.45]);
@@ -250,7 +251,8 @@ const tab = (page) => {
       await pull("break", 260, 0); s = await state(); check("boundaries: the cone dragged along the loop moves the break", !s.words.includes("unchanged") && s.on[0] === 1, s.words);
       await page.click(".is-checked [data-box]", { label: "add a sandbox" }); await settled(); s = await state(); check("boundaries: the sandbox switch moves the text", s.on[0] === 3 && s.words.includes("container backend"), s.words);
     } },
-    { post: "agent-harness-design-frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["skips the rule", "fails: 2 rows"], ["key K", "passes: 1 row"], ["fails: budget"]], async own() {
+    { post: "agent-harness-design-frame", steps: 7, story: [["you", "an AI agent", "how we know"], ["one ticket"], ["no reply", "two tickets"], ["a sentence", "10 tries"], ["one ticket", "still $450"], ["a weaker model", "5 of 10", "0 of 10"], ["task", "failures", "a new failure"]] },
+    { post: "agent-harness-design-frame", scene: "frame", steps: 5, has: [["passes: 1 row"], ["fails: 2 rows"], ["skips the rule", "fails: 2 rows"], ["key K", "passes: 1 row"], ["fails: budget"]], async own() {
       await next(); await next(); await page.click(".is-checked [data-skip]", { label: "let the model follow the rule" }); await settled();
       let s = await state(); check("frame: a followed rule leaves one row", s.words.includes("passes: 1 row") && s.on[0] === 2, s.words);
       await page.click(".is-checked [data-control]:nth-child(3)", { label: "put the key in code" }); await settled();

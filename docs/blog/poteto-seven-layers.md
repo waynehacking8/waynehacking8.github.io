@@ -8,7 +8,7 @@ tags:
   - Agents
   - Architecture
   - Evals
-hero: layers
+hero: coupon
 ---
 # poteto's method: pstack and agent-facing text
 
@@ -116,6 +116,10 @@ The twelve words from her post are in [the appendix](#learn-new-words).
 **Source:** [post 12](https://x.com/poteto/status/2130046873268334977) (2026-12-08, from [the AI Engineer talk](https://www.youtube.com/watch?v=O_zcc6Xl12g)) | [correct/SKILL.md](https://github.com/cursor/plugins/blob/aa9d1df/pstack/skills/correct/SKILL.md) | [guide 08](https://github.com/cursor/plugins/blob/aa9d1df/pstack/docs/guide/08-principles.md)
 
 Layers 1 to 6 fail by themselves, but layer 7 does nothing when an agent skips it. A rule therefore goes in the highest layer that can hold it. Which pstack pieces and principles sit in each layer is my mapping, and the post numbers refer to [the list in the appendix](#appendix-her-posts).
+
+In the picture below you can send the same mistake into each layer, or drag the note onto a layer to make it a check.
+
+<!-- scene: layers -->
 
 | Layer | What it stops | pstack pieces and principles | Posts |
 |---|---|---|---|

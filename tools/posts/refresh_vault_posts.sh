@@ -29,7 +29,12 @@ python3 tools/posts/vault_to_post.py "$NOTE" poteto-seven-layers \
   --url "$PS/poteto-x-posts_2026-12-08=https://x.com/poteto" \
   --url "$PS/poteto-x-posts_2026-12-10=https://x.com/poteto" \
   --drop-section "Connection to practice" \
-  --hero layers \
+  --hero coupon \
+  --replace "and the post numbers refer to [[#Appendix: her posts|the list in the appendix]].=>and the post numbers refer to [[#Appendix: her posts|the list in the appendix]].
+
+In the picture below you can send the same mistake into each layer, or drag the note onto a layer to make it a check.
+
+<!-- scene: layers -->" \
   --drop-block "fig_poteto_framework" \
   --drop-block "kxians-poteto-screenshot.jpg" \
   --drop-block "Sources in this vault:" \
@@ -54,7 +59,12 @@ python3 tools/posts/vault_to_post.py "$NOTE" agent-harness-design-frame \
   --link "poteto軟體工廠_先修迴圈再自動化=poteto-software-factory" \
   --drop-section "Your own evidence" \
   --drop-block "threads-q2-q3.png" \
-  --hero frame
+  --replace "It also keeps an answer from drifting.=>It also keeps an answer from drifting.
+
+In the picture below you can lose the reply yourself, and then choose what should stop the second booking.
+
+<!-- scene: frame -->" \
+  --hero booked
 # The site names the course wiki's pages without linking to them (post_copy.py).
 perl -pi -e 's{\[([^\]]+)\]\(https://github\.com/bohr109/[^)]*\)}{$1}g' docs/blog/agent-harness-design-frame.md
 

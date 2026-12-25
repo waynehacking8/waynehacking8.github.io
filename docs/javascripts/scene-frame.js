@@ -1,4 +1,4 @@
-/* The opening picture of the harness interview post: one flight booking on a workshop floor. The request rides the back
+/* The picture in the section on the five-step frame of the harness interview post: one flight booking on a workshop floor. The request rides the back
    belt through the booking tool into the database, and the reply rides the front belt back to the agent. The reader puts
    a cone on the reply belt, places the control and says whether the model follows it. The post gives no rates, so a run
    is one story and nothing is counted but its rows. */

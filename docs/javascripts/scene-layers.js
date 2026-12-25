@@ -1,4 +1,4 @@
-/* The opening picture of the poteto post: one workshop line, one machine for each layer that can stop a mistake, the
+/* Picture in the section on the stack of the seven-layers post: one workshop line, one machine for each layer that can stop a mistake, the
    note that only asks, and the person at the end. The rust box is the mistake. The reader taps a layer to send the
    mistake into it, or drags the note onto a layer to turn it into a check there.
    The words are in overrides/partials/scenes/layers.html. */

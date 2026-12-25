@@ -8,7 +8,7 @@ tags:
   - Agents
   - Evals
   - Security
-hero: frame
+hero: booked
 ---
 # Agent harness interview prep
 
@@ -82,6 +82,10 @@ The frame borrows its order from threat modeling. Lecture 17 asks four things: w
 5. **Eval and rollout.** Measure before shipping. Every new failure class found here goes back to step 3.
 
 In my view, saying the frame first, before any detail, shows staff-level thinking. It also keeps an answer from drifting.
+
+In the picture below you can lose the reply yourself, and then choose what should stop the second booking.
+
+<!-- scene: frame -->
 
 ## Question 2: evals and tool usage
 
