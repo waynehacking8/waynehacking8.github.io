@@ -1,0 +1,20 @@
+{# Picture inside the post on learning CUDA (the line `scene: banks` in its text), drawn by javascripts/scene-banks.js. #}
+<figure class="scene scene--try" data-scene="/javascripts/scene-banks.js">
+  <p class="scene__ask">Why does one read of shared memory take eight turns?</p>
+  <p class="try__goal"><b>Try it.</b> Load the matrix in one turn. Then do it without any extra memory. Each repair switches the other one off.</p>
+  <div class="scene__stage">
+    <div class="scene__try">
+      <label>Empty bytes after each row <b>0</b><input type="range" name="pad" min="0" max="64" step="16" value="0"></label>
+      <label>Column to read <b>0</b><input type="range" name="column" min="0" max="7" step="1" value="0"></label>
+      <button type="button" data-set="swizzle" value="0">Rows in order</button><button type="button" data-set="swizzle" value="1">Swizzled rows</button>
+    </div>
+    <dl><div><dt>Turns</dt><dd></dd></div><div><dt>Banks busy</dt><dd></dd></div><div><dt>Memory added</dt><dd></dd></div></dl>
+    <p class="banks__head">The tile in shared memory <small>each line runs across all 32 banks</small></p>
+    <div class="banks__names"><span>bank</span><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span><span>28</span></div>
+    <div class="banks__memory" role="img" aria-label="Eight rows of a tile, stored line by line across the 32 banks. The piece that is read from each row is marked."></div>
+    <p class="banks__head">What the banks deliver <small>four bytes from each bank in a turn</small></p>
+    <div class="banks__turns" role="img" aria-label="The turns that the read takes, with the rows delivered in each."></div>
+  </div>
+  <div class="try__say" aria-live="polite"><p class="scene__title">Rows that meet in the same banks</p><p>With rows of 128 bytes, the same column of all eight rows lies in the same four banks, and the read takes 8 turns. With 16 empty bytes after each row it takes 1 turn, and 12.5% more memory. Swizzled rows take 1 turn and no extra memory.</p></div>
+  <figcaption>Each box is a piece of 16 bytes, eight BF16 values. It covers four banks, and its number is its column. The warp reads one 8 by 8 matrix, one piece from each of eight rows. A load of four such matrices needs at least four turns.</figcaption>
+</figure>

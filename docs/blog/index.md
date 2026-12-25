@@ -11,7 +11,7 @@ Most posts follow one request on its way down. An engineer gives an agent a task
 2. **The harness**, the program around the model. [Three agent runtimes](agent-harness-boundaries.md), [seven layers of rules](poteto-seven-layers.md), [a frame for design questions](agent-harness-design-frame.md).
 3. **Serving**, which answers the model calls. Cache: [agents and SSDs](agentic-kv-cache-on-ssd.md), [3FS](deepseek-3fs.md), [MFlashKV](mflashkv-ssd-sparse-kv.md). Engines: [which ones people talk about](inference-engines-talked-about.md), [what they teach](inference-engine-lessons.md), [TensorRT-LLM and vLLM](notes-trtllm-triton-serving.md). Images: [TEPD](tepd-disaggregation.md).
 4. **The model.** [Kimi K3](kimi-k3-architecture.md), [Inkling](inkling-975b-architecture.md).
-5. **The GPU.** [CUDA](pp-intro.md), [matrix multiplication](notes-cuda-tensor-core-gemm.md), [NVLink](nccl-nvlink-bandwidth.md), [a kernel bug in vLLM](vllm-b12x-fc2-input-scale.md).
+5. **The GPU.** [CUDA](pp-intro.md), [a slow kernel made fast](learn-cuda-matmul.md), [matrix multiplication](notes-cuda-tensor-core-gemm.md), [NVLink](nccl-nvlink-bandwidth.md), [a kernel bug in vLLM](vllm-b12x-fc2-input-scale.md).
 
 Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated learning](notes-federated-learning-dp.md), [meta-RL](meta-rl.md), [penetration tests](pentest-intro.md).
 
@@ -28,6 +28,15 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="learn-cuda-matmul/" data-tags="CUDA">
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/learn-cuda-matmul/cover-pipeline.png" alt="NVIDIA's figure of a pipelined kernel: loads into shared memory, loads into registers and the math all overlap in time" width="1280" height="445" loading="eager" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">Learn CUDA: Why a Correct Kernel Runs at 8% of the Library</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-green">CUDA</span></span>
+<span class="pb-post-excerpt">A direct matrix multiplication gives the right answer and mostly waits for memory. Four pictures to try show each kind of waiting, and what removes it.</span>
+<span class="pb-post-date">2026-12-25</span>
+</span>
+</a>
 <a class="pb-post-card" href="tepd-disaggregation/" data-tags="Serving,Architecture,Multimodal">
 <span class="pb-post-image"><img src="/assets/blog/tepd-disaggregation/cover-cloudflare.png" alt="Cloudflare's diagram of TEPD: the load balancer asks the tokenizer and the cache index, then sends work to the vision encoder, prefill and decode" width="2160" height="1215" loading="eager" decoding="async"><span class="pb-image-credit">Cloudflare</span></span>
 <span class="pb-post-body">
@@ -200,7 +209,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="notes-cuda-tensor-core-gemm/" data-tags="CUDA">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/wmma-tile.webp" alt="NVIDIA WMMA warp tile structure" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/cuda/cover-cutlass.png" alt="NVIDIA drawing of a warp tile cut from a thread block tile" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">From Naive GEMM to WMMA: Where Each CUDA Kernel Stalls</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">CUDA</span><span class="pb-tag pb-tag-blue">Kernels</span></span>

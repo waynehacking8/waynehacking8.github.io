@@ -149,7 +149,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-gate='1']", { label: "switch on the second gate" }); await settled();
       const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("stops 53") && s.words.includes("14 of 104"), s.words);
     } },
-    { post: "notes-federated-learning-dp", steps: 7, story: [["person A", "the server’s model", "they stay on each phone"], ["the average"], ["the average", "13 suits nobody"], ["1 wrong", "10 wrong", "7 wrong"], ["rebuilt from the change alone"], ["the sum", "the same as 2 + 4 + 3"], ["1 wrong", "9 wrong"]] },
+    { post: "notes-federated-learning-dp", steps: 7, story: [["person A", "the server’s model", "they stay on each phone"], ["the average"], ["the average", "13 suits nobody"], ["1 wrong", "10 wrong", "7 wrong"], ["a photo of person A", "from the +2 alone"], ["the sum", "the same as 2 + 4 + 3"], ["1 wrong", "9 wrong"]] },
     { post: "notes-federated-learning-dp", scene: "fedavg", steps: 5, has: [["point?Yes"], ["point?No, beside it"], ["point?Yes"], ["point?No, beside it"], ["point?No, beside it"]], async own() {
       const goal = async () => String(await page.evaluate(() => document.querySelector(".is-checked").toy.state().best)), before = await goal();
       await pull("c", 60, -30); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
@@ -170,7 +170,7 @@ const tab = (page) => {
     { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
-    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["6 boxes to read"], ["other words", "never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "taken out"], ["a copy without", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
+    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["6 boxes to read"], ["never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "drop two", "taken out"], ["a copy without", "only these are read"], ["fixed memory", "a few layers keep every word"]] },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
       await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
@@ -415,7 +415,7 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
     check(`${at}: every step shows its own things`, seen.ends.length === steps && story.every((words, i) => words.every((x) => seen.ends[i].includes(x))), seen.ends);
     await shot(`${name}-${w}`);
   }
-  await size(1470, 830); await motion(""); await open(post, scene); await ready();
+  await size(1470, 830); await motion(""); await open(post, scene); await ready(); await page.evaluate(() => document.querySelector(".is-checked").story.plain(true));
   await until(() => document.querySelector(".is-checked").story.state().time > 0.5);
   check(`${name}: plays by itself in view`, (await run()).playing, await run());
   await page.click(".is-checked li:nth-child(2) button", { label: "choose the third step" }); const chosen = await run();

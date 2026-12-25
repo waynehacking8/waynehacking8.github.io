@@ -743,7 +743,12 @@ int main()
 
 ### Matrix Multiplication
 
-The matrix multiplication below moves tiles into shared memory before using them. Launch it with `TILE_SIZE` by `TILE_SIZE` threads per block and `N / TILE_SIZE` blocks in each direction. `N` must be a multiple of `TILE_SIZE`:
+The matrix multiplication below moves tiles into shared memory before using them. Launch it with `TILE_SIZE` by `TILE_SIZE` threads per block and `N / TILE_SIZE` blocks in each direction. `N` must be a multiple of `TILE_SIZE`. Each thread loads one value of each tile and then reads the values that other threads loaded. Figure 2 shows this for a tile of 4 by 4:
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/cuda/fig_shared_tile.svg" alt="Two tiles of 4 by 4 values, ds_A and ds_B. The thread with ty 1 and tx 2 loads one value of each, at row 1 and column 2. It then reads all of row 1 of ds_A and all of column 2 of ds_B. Other threads load six of those eight values, so it has to wait for them" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 2.</strong> What one thread loads and what it reads in <code>matrixMul</code>.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
+</figure>
 
 ```cpp
 #define TILE_SIZE 16

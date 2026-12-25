@@ -11,7 +11,7 @@ const SETS = [[[4], 10], [[4, 5, 6, 7], 10], [[0, 1, 2, 3, 7, 6, 5, 4], 10], , ,
 const PARTS = [2, 3, 5], GREENS = ["#e9f2cc", "#a9d470", "#63a03c"], SENT = [[3, 1], [6, 6], [10, 4]];  // which of fourteen plates come back, and to which pan
 const SHELF = 0.36, REST = [-6.3, 0.3, -0.9], FRONT = [-0.6, 3.6], BACK = [0.75, -5.45];  // paper in front of the worktop and behind the wall
 // height of the camera, middle, units across: the whole kitchen, one pan, and along the pans that wait
-const VIEWS = { wide: { all: [54, 0, -0.75, 14.8], low: [33, 0, -0.2, 11.4], pan: [54, -3.95, 1.45, 8], close: [56, -2.9, 1.1, 8.8] }, tall: { all: [54, 0, -0.75, 14], low: [33, 0, -0.2, 11], pan: [54, -4, 1.75, 7.6], close: [56, -2.9, 1.1, 8] } };
+const VIEWS = { wide: { all: [54, 0, -0.75, 14.8], low: [33, 0, -0.2, 11.4], pan: [54, -3.95, 1.45, 8], close: [56, -2.9, 1.1, 8.8] }, tall: { all: [54, 0, -0.75, 14], low: [33, 0, -0.2, 11], pan: [54, -4, 1.75, 7.6], close: [56, -2.9, 1.45, 8] } };
 const LOOKS = [[0, "pan"], [7.9, "pan"], [9.1, "all"], [STARTS[2] + 2.2, "all"], [STARTS[2] + 3.6, "low"], [STARTS[2] + 7.3, "low"], [STARTS[2] + 8.6, "all"], [STARTS[3] + OUT, "all"], [STARTS[3] + 1.5, "close"], [STARTS[5] + OUT, "close"], [STARTS[5] + 1.5, "all"]];
 
 export async function mount(root) {

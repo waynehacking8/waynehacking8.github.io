@@ -1,0 +1,19 @@
+{# Opening picture of the post on learning CUDA from matrix multiplication (`hero: tilesize`), drawn by javascripts/scene-tilesize.js. #}
+<figure class="scene scene--try" data-scene="/javascripts/scene-tilesize.js">
+  <p class="scene__ask">How often does a GPU fetch the same number?</p>
+  <p class="try__goal"><b>Try it.</b> Find the tile size with the fewest fetches that still fits into shared memory.</p>
+  <div class="scene__stage">
+    <div class="scene__try">
+      <span>Tile size</span>
+      <button type="button" data-set="tile" value="1">1</button><button type="button" data-set="tile" value="2">2</button><button type="button" data-set="tile" value="4">4</button><button type="button" data-set="tile" value="8">8</button><button type="button" data-set="tile" value="16">16</button>
+    </div>
+    <dl><div><dt>Values fetched</dt><dd></dd></div><div><dt>Held in shared memory</dt><dd></dd></div></dl>
+    <div class="tiles">
+      <div class="tiles__b"><p>B <small data-count></small></p><div class="tiles__grid" data-grid="b"></div></div>
+      <div class="tiles__a"><p>A <small data-count></small></p><div class="tiles__grid" data-grid="a"></div></div>
+      <div class="tiles__c"><div class="tiles__grid" data-grid="c"></div><p>C = A × B <small>tap a tile</small></p></div>
+    </div>
+  </div>
+  <div class="try__say" aria-live="polite"><p class="scene__title">Larger tiles, fewer fetches</p><p>Without tiles, two 16 by 16 matrices need 8,192 fetches, because each input value is fetched 16 times. Tiles of 8 by 8 need 1,024, and hold 128 values in shared memory.</p></div>
+  <figcaption>Two small matrices of 16 by 16 values. A block holds one tile of A and one of B at a time, and the room for 128 values is an example. Caches are left out.</figcaption>
+</figure>

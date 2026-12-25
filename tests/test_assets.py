@@ -3,13 +3,16 @@ does not count. An asset nothing names is stale: delete it. fig_x.phone.svg is u
 fig_x.svg is: hooks/figures.py puts both into the page. A page names its mountain
 drawing by side (`peak: north-day`), and overrides/partials/peak.html makes the two file names of it.
 
-EXTERNAL lists files that only pages outside this repo use. Run: python -m unittest discover -s tests
+EXTERNAL lists files that only pages outside this repo use. A blog picture is never mostly pure black: that is
+a transparent drawing whose ground was lost in a conversion, so its dark lines cannot be seen. Run: python -m unittest discover -s tests
 """
 import os
 import re
 import subprocess
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXT = (".md", ".html", ".css", ".js", ".mjs", ".yml", ".yaml", ".txt", ".py", ".sh", ".tex", ".json", ".xml", ".toml")
@@ -42,6 +45,14 @@ class Assets(unittest.TestCase):
         stale = [f for f in files if f.startswith("docs/assets/") and not f.endswith(TEXT) and os.path.isfile(os.path.join(ROOT, f))
                  and f not in EXTERNAL and os.path.basename(f).replace(".phone.svg", ".svg") not in corpus]
         self.assertEqual(stale, [], "unused, delete them:\n" + "\n".join(stale))
+
+    def test_no_blog_picture_lost_its_ground(self):
+        def black(path):
+            with Image.open(path) as im:
+                counts = im.convert("L").resize((200, 200), Image.NEAREST).histogram()
+            return counts[0] / sum(counts)
+        pictures = [p for p in Path(ROOT, "docs/assets/blog").rglob("*") if p.suffix in (".png", ".webp", ".jpg")]
+        self.assertEqual([str(p) for p in pictures if black(p) > 0.3], [], "put the source on the paper colour first")
 
 
 if __name__ == "__main__":

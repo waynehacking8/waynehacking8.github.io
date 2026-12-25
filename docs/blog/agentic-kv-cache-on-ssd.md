@@ -242,7 +242,14 @@ Two sizes now matter, and they can differ: the pool's capacity and the drive cap
 
 When the pool fills its drives, the drive writes a day are 24 divided by the retention in hours. A pool that keeps a day writes each drive once a day.
 
-Read the two bounds together. They meet at a threshold retention of 24 hours divided by the endurance rating. Below it, wear sets the drive budget, and the pool can grow to fill the drives at no extra cost. Above it, capacity sets the budget, as with DRAM. For 1 DWPD drives the threshold is a day. For 3 DWPD drives it is 8 hours.
+Figure 7 shows both prices for Kimi-K3, on drives rated for one write a day. Two points matter. At about 24 minutes the rising DRAM line crosses the NVMe line, which I call the **crossover**. At 24 hours the NVMe line starts to rise as well, which I call the **threshold**.
+
+<figure class="pb-article-hero pb-article-contain">
+  <img src="/assets/blog/agentic-kv/cost.png" width="1344" height="1120" alt="Log-log chart of five-year cost against retention for Kimi-K3 writing 3.5 TB an hour: the DRAM line rises from about $30,000 at 12 minutes to $3.5 million for a day; the NVMe line stays flat at about $59,000 up to a day, then rises with capacity" loading="lazy" decoding="async">
+  <figcaption><strong>Figure 7.</strong> DRAM pays for every hour of KV it holds. NVMe pays for what it writes, until capacity sets the price past a day. The source computed this chart from list prices.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier">AMD and Embedded LLM 2026</a>, Figure 7.</span></figcaption>
+</figure>
+
+Two limits set how many drives a pool needs: the space it fills, and the writes a day that the drives endure. They meet at a retention of 24 hours divided by the endurance rating. Below it, wear sets the drive budget, and the pool can grow to fill the drives at no extra cost. Above it, capacity sets the budget, as with DRAM. For 1 DWPD drives the threshold is a day. For 3 DWPD drives it is 8 hours.
 
 In the wear-bound range the SSD bill is the SSD price per byte times 24 hours of writes, divided by the endurance rating. Set it equal to the DRAM bill and solve for the retention where the two meet. That crossover retention is 24 hours divided by the endurance rating, times the SSD price over the DRAM price.
 
@@ -264,11 +271,6 @@ The comparison rests on three assumptions:
     5. A day in DRAM would take 83 TB of DRAM, about $3.5 million.
 
     Below about 24 minutes of retention, DRAM is the cheaper pool. Above that point NVMe is cheaper, and up to a day a larger NVMe pool costs nothing extra.
-
-<figure class="pb-article-hero pb-article-contain">
-  <img src="/assets/blog/agentic-kv/cost.png" width="1344" height="1120" alt="Log-log chart of five-year cost against retention for Kimi-K3 writing 3.5 TB an hour: the DRAM line rises from about $30,000 at 12 minutes to $3.5 million for a day; the NVMe line stays flat at about $59,000 up to a day, then rises with capacity" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 7.</strong> DRAM pays for every hour of KV it holds. NVMe pays for what it writes, until capacity sets the price past a day. The source computed this chart from list prices.<span class="pb-cap-src">Source: <a href="https://vllm.ai/blog/2026-11-23-skip-the-dram-tier">AMD and Embedded LLM 2026</a>, Figure 7.</span></figcaption>
-</figure>
 
 I think this reframing is the most useful idea in the vLLM post. It moves the question from the speed of the medium to the price of an hour of retention. For DRAM that price grows with the hours. For SSD it follows the write rate.
 

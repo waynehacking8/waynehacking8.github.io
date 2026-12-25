@@ -11,9 +11,9 @@ const chat = (i, big = 1) => [0, 0, 2.75 + (big - 1) * 0.5 + i * 0.72 * big], tr
 const arc = (at, k, high) => [at[0], at[1] + Math.sin(k * Math.PI) * high, at[2]];
 
 /* Where the camera looks: from above by this angle, at this point, and how wide. */
-const ALL = [50, 0, 0, 0.35, 14.6], ANSWERS = [50, 0.35, 0, -0.1, 14.8], CHAT = [50, 0, 0, 1.4, 13.4], PLACES = [48, -1.6, 0, -1.8, 16.2];
+const ALL = [50, 0, 0, 0.35, 14.6], ANSWERS = [50, 0.35, 0, -0.1, 14.8], CHAT = [50, 0, 0, 1.3, 13.6], PLACES = [48, -1.6, 0, -1.8, 16.2];
 // On a phone three servers side by side leave the lines too small to read, so it looks at two.
-const PAIR = [54, -2.05, 0, -0.5, 9.8], WRITER = [54, 2.3, 0, -0.1, 10.9];
+const PAIR = [54, -2.05, 0, -0.5, 10.5], WRITER = [54, 2.3, 0, -0.1, 11.5];
 const VIEWS = { wide: [[56, -4.3, 0, 0.4, 8], ALL, ALL, ALL, ALL, [64, -2.15, 0, 1.2, 9.8], ANSWERS, PLACES], tall: [[56, -4.3, 0, 0.35, 6], PAIR, CHAT, PAIR, PAIR, [64, -2.15, 0, 1.2, 8.9], WRITER, [48, -2.1, 0, -1.8, 18]] };
 
 export async function mount(root) {
@@ -92,7 +92,7 @@ export async function mount(root) {
     world.say("pool", t > pool ? "NVIDIA CMX<br><small>in a shared box</small>" : "", [-7.6, 0, 1.2], "toy__below");
     world.say("mine", t > mine ? "Mooncake<br><small>in the GPU servers themselves</small>" : "", [0, 0, 1.2], "toy__below");
     // "GPU servers" comes when the notes on their way to the store have passed its place.
-    const words = t > KEEP + 2.5 && t < PICK + 0.5 ? ["", "GPU servers", ""] : t > PICK + 0.7 && t < LOAD + 0.6 ? ["busy", "free", ""] : step === 6 && t > WRITE + 1.3 ? ["", "", "writes the answer"] : ["", "", ""];
+    const words = t > KEEP + 2.5 && t < PICK + 0.5 ? ["", "GPU servers", ""] : t > PICK + 0.7 && t < LOAD + 0.6 ? ["busy", t > PICK + 2.7 ? "free" : "", ""] : step === 6 && t > WRITE + 1.3 ? ["", "", "writes the answer"] : ["", "", ""];
     words.forEach((w, i) => world.say(`unit${i}`, w, w === "GPU servers" ? [UNITS[i], 1, -1.8] : [UNITS[i], 0, tray(i, w === "writes the answer" ? 4 : 3)[2] + 0.55], w === "GPU servers" ? "" : w === "busy" ? "toy__below" : "toy__below toy__late"));
   }
   story(root, world, SECONDS, draw);

@@ -48,9 +48,9 @@ export async function stage(root, view, { cast, reach = 7 }) {
   const eye = new PerspectiveCamera(22, 1, 0.5, 120), target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }), passes = new EffectComposer(gl, target);
   const ao = new N8AOPass(scene, eye, 1, 1); Object.assign(ao.configuration, { aoRadius: 0.55, distanceFalloff: 0.5, intensity: 5, color: new Color("#3a2410"), gammaCorrection: false }); ao.setQualityMode("High"); ao.beautyRenderTarget.samples = 4;
   passes.addPass(ao); passes.addPass(new OutputPass()); passes.addPass(new SMAAPass(1, 1));
-  let size = "", place = "", eyes = null, sharp = Math.min(devicePixelRatio || 1, 2);
+  let size = "", place = "", eyes = null, bare = false, sharp = Math.min(devicePixelRatio || 1, 2);
   function fit() {
-    const w = root.clientWidth, h = root.clientHeight, dpr = Math.min(devicePixelRatio || 1, sharp), now = [w, h, dpr].join();
+    const w = root.clientWidth, h = root.clientHeight, dpr = bare ? 0.5 : Math.min(devicePixelRatio || 1, sharp), now = [w, h, dpr].join();
     if (!w || !h) return false;
     if (now !== size) { size = now; place = ""; gl.setPixelRatio(dpr); gl.setSize(w, h, false); passes.setPixelRatio(dpr); passes.setSize(w, h); }
     const { from, at, wide } = eyes ?? view(w), spot = [from, at, wide].join();
@@ -133,8 +133,8 @@ export async function stage(root, view, { cast, reach = 7 }) {
   /* Calls step(seconds passed) before each frame while the canvas is on the screen; with reduced motion only when wake()
      is called. pace.js says how finely. When step returns false nothing moves any more: one last frame at full size, and
      the drawing stops until wake(). A device that needs long for a frame rests as long before the next, so that the page still
-     answers. plain(true) leaves out shadows and shading, for a check that reads hundreds of moments. */
-  let step, before = 0, run = 0, rest = 0, seen = false, bare = false;
+     answers. plain(true) draws small and without shadows and shading, for a check that reads hundreds of moments. */
+  let step, before = 0, run = 0, rest = 0, seen = false;
   const next = pace(devicePixelRatio || 1), shade = (coarse) => {
     if (ao.configuration.halfRes === coarse) return;
     ao.configuration.halfRes = coarse; sun.shadow.mapSize.setScalar(coarse ? 1024 : 2048); sun.shadow.radius = coarse ? 2 : 4; sun.shadow.blurSamples = coarse ? 8 : 16;

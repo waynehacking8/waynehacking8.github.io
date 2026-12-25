@@ -98,14 +98,14 @@ jobs:
           - { browser: chromium, features: scenes, only: 6/6 }
           - { browser: chromium, features: climb }
           - { browser: chromium, features: film }
-          - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures readability }
+          - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures tries readability }
           - { browser: webkit, features: readers }
           - { browser: webkit, features: scenes, only: 1/3 }
           - { browser: webkit, features: scenes, only: 2/3 }
           - { browser: webkit, features: scenes, only: 3/3 }
           - { browser: webkit, features: climb }
           - { browser: webkit, features: film }
-          - { browser: webkit, features: article-toc blog-filter page-change english-only figures }
+          - { browser: webkit, features: article-toc blog-filter page-change english-only figures tries }
     env:
       BROWSER: ${{ matrix.browser }}
       ONLY: ${{ matrix.only }}

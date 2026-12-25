@@ -59,7 +59,7 @@ For decode, the last column counts. However small the message gets, the time doe
 
 ## With small messages, the start is everything
 
-The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the **algorithm bandwidth**, the speed at which whole messages get finished. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The bus bandwidth of 366 is higher because in a ring every byte travels over more than one link.
+The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the **algorithm bandwidth**, the speed at which whole messages get finished. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The bus bandwidth of 366 counts what the links carry. In a ring of four, the message is cut into four quarters. Each GPU sends three quarters while the sums are formed and three more while the result goes round. That is 1.5 times the message, and 1.5 times 243 is about 366.
 
 Take a message of 64 KB, larger than any of the decode messages above. At 243 GB/s its transfer takes 0.27 microseconds, while the start takes 23.1, more than eighty times as long. The two only become equal at about 5.6 MB.
 
@@ -96,9 +96,9 @@ The four rows for 2.29.2 come from one session and can be compared with each oth
 
 ## One trap in the reported speed
 
-`nccl-tests` prints two speeds. **Algorithm bandwidth** is the message size divided by the time. **Bus bandwidth** is meant to show how busy the links are. It takes the first number and multiplies it by a factor that depends on the number of GPUs. For an all-reduce the factor is 1.5 with four GPUs and 10/6 with six.
+`nccl-tests` prints two speeds. **Algorithm bandwidth** is the message size divided by the time. **Bus bandwidth** is meant to show how busy the links are. It takes the first number and multiplies it by a factor that depends on the number of GPUs. For an all-reduce the factor is 1.5 with four GPUs. With six it is 10/6, because each GPU sends five sixths of the message twice.
 
-That factor is right when the GPUs pass data around in a ring, as they did in the runs with four. With six GPUs, NCCL switched to a method called NVLS, where the NVLink switch does the adding itself and less data travels. The factor no longer fits there. The tool reported 443 GB/s, while the algorithm bandwidth was 266 GB/s, and the report estimates the real traffic of each GPU at about that value[^scaling-report].
+That factor is right when the GPUs pass data around in a ring, as they did in the runs with four. With six GPUs, NCCL switched to a method called NVLS, where the NVLink switch does the adding itself and less data travels. The factor no longer fits there. The tool reported 443 GB/s, while the algorithm bandwidth was 266 GB/s, and the report estimates the real traffic of each GPU at about 266 GB/s as well[^scaling-report].
 
 NVLS was still the better method, with 266 GB/s against 220 GB/s for the ring at six GPUs. Algorithm bandwidth shows that gain of 21% correctly, so it is the number to use when two methods are compared.
 

@@ -8,7 +8,7 @@ import { stage } from "/javascripts/toys.js";
 const WHITE = "#fffdf5", GREEN = "#b7cb9d", RUST = "#d98a62";
 const SECONDS = [11, 16, 13, 14, 13, 17, 13], STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, ROUND, APART, COUNT, LEAK, MASK, NOISE] = STARTS;
 const OUT = 0.4, X = [-3.3, 0, 3.3], TOP = -2.9, HOME = 1.2, DATA = 2.2, MID = -0.95, NUMBER = [2.5, 0, TOP + 0.35], BARS = [-3.3, 0, 3.3];
-const VIEWS = { wide: [50, 0, 0, -0.3, 12.4], tall: [54, 0, 0, -0.1, 10.6] };
+const VIEWS = { wide: [50, 0, 0, -0.3, 12.4], tall: [54, 0, 0, -0.1, 11.1] };
 
 export async function mount(root) {
   const toy = root.querySelector(".toy");

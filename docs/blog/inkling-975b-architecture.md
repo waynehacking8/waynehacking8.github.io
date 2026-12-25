@@ -70,7 +70,7 @@ Attention by itself does not know the order of the tokens, so a model has to add
 
 These values cover a limited range. They stop at a distance of 1,024 tokens, and beyond it a global layer [gets no position signal from them](https://www.lmsys.org/blog/2026-07-15-inkling-day0-support). A local layer never looks that far, so its whole window is covered. I read this as a sign that the exact distance matters mostly between neighbors, but the lab does not give its reason.
 
-Neighbors also get a path of their own. Inkling runs a short convolution, a small filter over the current token and the three before it, at two places in each layer. One is on the keys and values inside attention. The other is at the end of the attention half and of the experts half, before the result is added back to the token.
+Neighbors also get a path of their own. Inkling runs a short convolution, a small filter over the current token and the three before it. Inside attention it runs on the keys and values. It also runs at the end of both halves of the layer, attention and experts, before each result is added back to the token.
 
 ## Six experts out of 256
 

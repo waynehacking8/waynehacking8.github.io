@@ -72,7 +72,7 @@ Both depend on the network that makes the guess. If that network learned from re
 
 An agent usually explores to find a better reward. In a new task it also has a second reason, which is to find out which task it is in. Two actions can pay the same now, while one of them reveals much more about the task. The more revealing one leads to better choices later.
 
-The first pull of a lever is such an action. It answers the only open question, one bit of information, and no later pull adds anything. In larger tasks, a single random action rarely tells the agent much. A method called MAESN therefore makes one random choice at the start of an attempt and keeps to it, so that the agent follows one consistent idea from start to end.[^maesn]
+The first pull of a lever is such an action. It answers the only open question, one bit of information, and no later pull adds anything. In larger tasks, a single random action rarely tells the agent much. A robot that picks a new random direction at every step mostly stays where it is, and learns nothing about where the reward lies. A method called MAESN therefore draws one random input for the policy at the start of an attempt and keeps it until the end. One draw might make the robot head left the whole way, and the next might make it head right. Each attempt then tests one direction to its end.[^maesn]
 
 ## Four ways an evaluation can mislead
 
@@ -96,13 +96,13 @@ What you can do on the new task decides most of the choice. This is my own order
 
 1. The lever game is changed to four levers, of which one pays. The agent has ten pulls and tries the levers in order until one pays. What does it earn on average, and what does an agent earn that ignores its rewards?
 2. A report gives only the average reward per pull, 0.95, for the two-lever game. Which of the four problems is that, and which numbers would you ask for?
-3. In one benchmark, games in which lever 1 pays last ten steps, and games in which lever 2 pays last twenty. Which problem is that, and how would you test for it?
+3. In one benchmark the agent sees how many steps are left. Games in which lever 1 pays last ten steps, and games in which lever 2 pays last twenty. Which problem is that, and how would you test for it?
 4. Which of the three families has to change its weights on a new task, and why does this make its training expensive?
 
 ??? success "Answers"
     1. The paying lever is found at pull 1, 2, 3 or 4 with equal chance, which earns 10, 9, 8 or 7. If the first three fail, the agent could go straight to the fourth, which is pull 4 as well. The average is 8.5. An agent that ignores its rewards earns 2.5.
     2. It is problem 2. Ask for the score of each pull. An adapting agent earns 0.5 on the first pull and 1 on every later one, so the average hides the price of the first pull.
-    3. The task leaks through the length of the episode. Give all games the same length, or swap the lengths, and see whether the reward per pull drops. A shorter game lowers the total by itself.
+    3. The task leaks through the length of the episode. Give all games the same length, swap the lengths or hide the step count, and see whether the reward per pull drops. A shorter game lowers the total by itself.
     4. MAML. The outer loop has to differentiate through the gradient steps of the inner loop, and both loops work with noisy estimates.
 
 ## Citation

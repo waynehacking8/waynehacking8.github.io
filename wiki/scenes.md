@@ -4,9 +4,11 @@ covers:
   - docs/javascripts/scene.js
   - docs/javascripts/scene-*.js
   - docs/javascripts/story.js
+  - docs/javascripts/try.js
   - hooks/scenes.py
 checks:
   - .claude/skills/verify-site/scripts/scenes.mjs
+  - .claude/skills/verify-site/scripts/tries.mjs
   - tests/test_wiki.py
 ---
 
@@ -24,6 +26,10 @@ A **story** (`story.js`, class `scene--story`) is the form for a system with ste
 stays on the parts and every step changes it. The camera goes where the step happens. Beside it stand the step's name and
 one or two short sentences. The last step shows how others solve the same problem.
 
+A **picture to try** (`scene--try`) has no steps. It asks one question, names a goal, and puts the controls above a flat
+drawing of the real thing: memory, banks, a time line. `docs/javascripts/try.js` binds the controls and writes the numbers
+and the sentence that `show(state)` returns. Use it where a reader understands by changing a value.
+
 ## Sub-features
 
 - `scenes-story` plays by itself in view. The names of the steps beside the drawing are the control, nothing stands under it, and a click on the picture, a swipe or the arrow keys work too.
@@ -33,7 +39,7 @@ one or two short sentences. The last step shows how others solve the same proble
 
 ## Checking it
 
-Run `check.sh scenes`. `scenes.json` has `"pass": true`.
+Run `check.sh scenes`, and `check.sh tries` for the pictures to try. `scenes.json` and `tries.json` have `"pass": true`.
 Look at the captures too: the script checks states, boxes and numbers, not looks. A swipe is not driven.
 
 ## Telling a story
@@ -54,8 +60,12 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 
 - A story shows the idea. A number stands in it only when the reader has seen where it comes from.
 - Everything in a story is a function of the time (`root.story.seek`), so a check or a video can ask for any moment.
+
+- A picture has to clear a place where a reader gets stuck. Try a sentence, a small example or a still figure first.
+  It shows the real thing, never an everyday metaphor.
 - Each picture plays its own mechanism. The same motion in every step or post is what Wayne rejected.
 - A new picture needs a row in `SCENES` of the script, with the numbers its post states; `tests/test_wiki.py` asks for the row, and for a picture on every post.
+  A picture to try has its row in `TRIES` of `tries.mjs`: what the reader sets, the numbers that follow, and whether the goal is met.
   The row of a picture inside a post also has `scene: "NAME"` right after `post`.
 - No label lies on a model: `scenes` reads each line of every label off the canvas, in a story at every quarter second, at
   three widths. A model of any color counts; only the paper and its shadow do not.
