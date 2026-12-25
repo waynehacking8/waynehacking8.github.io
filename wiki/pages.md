@@ -48,6 +48,7 @@ and stay are in `ACCEPTED` in the script. A new kind of defect becomes a check t
   summary stand beside each other in the columns of the picture.
 - Phone tables: `labelTables` in pb-filter.js puts the column header into each cell and marks tables that are heavy with
   text, too wide or squeeze a cell under 5em `data-pb-stack`; under 40em those show one card per row, headed by its first cell.
+  The copy is plain text, so headers are written in words (`test_post_tables`).
 - Windows has 17px scrollbars and short windows: 1280x585 is a laptop at 150% scaling.
 
 ## The look

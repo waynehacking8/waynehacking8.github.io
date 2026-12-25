@@ -464,7 +464,7 @@ The cost formula comes from the Cookbook, but it has no QA labor in it. My exten
 
 The limit becomes $(280{,}000 - 3{,}000 - 200{,}000\,q) / 10^6$.
 
-| Share sent to QA | Limit on the weighted sum of both error rates | Limit on missed audits when 1 in 12 receipts without a problem is sent to audit |
+| Share sent to QA | Limit on the weighted sum of both error rates | Limit on missed audits when 1 in 12 receipts that need no audit is sent to one |
 | --- | --- | --- |
 | 0% | 0.277 | 8.5% |
 | 10% | 0.257 | 7.0% |
