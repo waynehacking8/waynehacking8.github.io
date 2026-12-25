@@ -1,24 +1,19 @@
 {# Opening picture of the Kimi K3 post (front matter `hero: kimi`), drawn by javascripts/scene-kimi.js. #}
-<figure class="scene scene--kimi" data-scene="/javascripts/scene-kimi.js">
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-kimi.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 294" font-size="14.5" role="img" aria-label="A row of tokens. Full attention keeps every one of them. The other way writes them into four channels, where each token fades at the speed of the channel."></svg>
-    <div class="scene__try">
-      <label>Tokens read <b data-size>24</b><input type="range" min="1" max="24" step="1" value="24"></label>
-    </div>
+    <div class="toy" role="img" aria-label="A worker goes through a box for every word before each new one, a longer walk each time. It then carries words into a memory that never grows, where in time an early name is lost. A layer with every box finds it again. A second chat can drop boxes but cannot take words out of the memory, so a saved copy moves in."></div>
   </div>
   <div class="scene__text">
-    <p class="scene__ask">How can a model carry a long past?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Full attention keeps everything</p><p>To handle a new token, it reads the key and value of every token before it. The longer the text, the more there is to keep and to read.</p></li>
-      <li><p class="scene__title">A small state that forgets</p><p>Linear attention writes each token into a state of fixed shape and scales down what was there. Forget fast everywhere, and the early word is gone.</p></li>
-      <li><p class="scene__title">Keeping it all has a cost too</p><p>Now every channel holds on to the early word. It also holds everything since, so old and new words crowd the same state.</p></li>
-      <li><p class="scene__title">Each channel picks its own speed</p><p>This is KDA's channel-wise gating. Some channels follow the newest words while another still carries the early one.</p></li>
+      <li class="is-on"><p class="scene__title">Most models reread every word</p><p>They keep a note of each, shown as a box, and read all of them to write the next word. So the walk keeps getting longer.</p></li>
+      <li><p class="scene__title">Kimi K3 has a fixed memory</p><p>Most of the time it mixes every word into the same four columns. New words push out old ones, fastest on the left. Red is what is left of the name, Miso.</p></li>
+      <li><p class="scene__title">The work per word stops growing</p><p>Boxes mean more reading for every new word. The memory is one small step every time.</p></li>
+      <li><p class="scene__title">But a fixed memory forgets</p><p>Each new word pushes out some of the old, so the red gets smaller. After enough words, the cat's name is lost.</p></li>
+      <li><p class="scene__title">Every fourth layer keeps it all</p><p>A model works in layers, one after another. In K3, three layers keep columns and the fourth keeps every box. That one still finds the name.</p></li>
+      <li><p class="scene__title">The price shows up on the server</p><p>It tries not to read the same words twice. Here a second chat starts like the first. The boxes of the old ending are dropped, but nothing can be taken out of mixed columns.</p></li>
+      <li><p class="scene__title">So the server saves copies</p><p>A copy of the columns from before the chats differ leaves only the new words to read. Copies are large, so it saves only a few.</p></li>
+      <li><p class="scene__title">How others handle long text</p><p>Models save room in four ways: smaller boxes, recent words only, picked words, or a fixed memory like Kimi's.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
-  <figcaption>Move along the text, or pull the dot of a channel to change how far back it remembers. A sketch of S = G ⊙ S + U: four channels, 24 tokens and fixed rates. In the model each token sets its own gate, and by July 2026 the lab had not published K3's exact update.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Words stand for tokens, boxes for the KV cache. The copies work as in the vLLM server. The sentence, the four columns and their rates are made up, and the memory's way to correct an entry is left out. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

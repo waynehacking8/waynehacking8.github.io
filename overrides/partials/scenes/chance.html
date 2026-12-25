@@ -1,0 +1,18 @@
+{# Opening picture of the FDE build and evaluate chapter (front matter `hero: chance`), drawn by javascripts/scene-chance.js. #}
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-chance.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="An expert sorts 20 old receipts into 8 bad and 12 good ones. The new system reads them, misses none and flags one good receipt by mistake, which would bring the bill for 100 receipts from 38 to 26 dollars. A worse system misses 15 of 100 bad receipts and costs 47 dollars. In four small tests of 8 bad receipts it misses one, none, two and one. With 100 bad receipts it misses 15 and the new system none. The chance that the new system is cheaper is 30 to 54 percent after 20 receipts and 98 to 99 percent after 250."></div>
+  </div>
+  <div class="scene__text">
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">A test with known answers</p><p>Before an AI system checks receipts for a company, it is tested on 20 old ones. An expert has already sorted them into bad and good.</p></li>
+      <li><p class="scene__title">The system does well</p><p>The new system reads the same receipts. It finds every bad one, and flags one good receipt by mistake.</p></li>
+      <li><p class="scene__title">It looks cheaper</p><p>If it always worked as in this test, 100 receipts would cost $26, against $38 with people today. Its mistakes are good receipts that somebody then checks for nothing.</p></li>
+      <li><p class="scene__title">Now take a worse system</p><p>This one misses 15 of every 100 bad receipts. Each miss is paid out by mistake, so 100 ordinary receipts would cost $47, more than with people.</p></li>
+      <li><p class="scene__title">It can pass the same test</p><p>Give it four small tests with 8 bad receipts each. In about one of four it misses nothing, by luck. Its score then looks just as good.</p></li>
+      <li><p class="scene__title">A bigger test shows it</p><p>With 100 bad receipts, luck is no longer enough. The worse system misses about 15 of them, and everybody can see it.</p></li>
+      <li><p class="scene__title">How sure can we be?</p><p>Suppose bigger tests give the same good score. The numbers say how likely it is that the new system really costs less than people. After 20 receipts nobody can tell. After 250, with 100 bad ones, it is almost certain.</p></li>
+    </ol>
+  </div>
+  <figcaption>The receipt check is a hypothetical case with prices and test results from <a href="https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection">the OpenAI Cookbook</a>. The worse system is made up. It flags as many good receipts as the new one, and misses none of 8 bad ones with a chance of 27%. The bigger tests are calculated and assume that the new system keeps its score. There are two common ways to calculate the chance, so each pile shows two results (section 6.2). <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

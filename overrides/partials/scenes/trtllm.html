@@ -1,10 +1,15 @@
 {# Opening picture of the TensorRT-LLM post (front matter `hero: trtllm`), drawn by javascripts/scene-trtllm.js. #}
-<figure class="scene scene--trtllm" data-scene="/javascripts/scene-trtllm.js">
+<figure class="scene scene--toy" data-scene="/javascripts/scene-trtllm.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 392" font-size="15" role="img" aria-label="One step of an inference engine drawn as a dial. Launching and GPU work take turns around it. In the middle, the requests in the step. A CUDA Graph merges the launches into one and leaves part of the dial free. Below, the measured speeds of the two engines."></svg>
+    <div class="toy" role="img" aria-label="A road takes the operations of one step of an inference engine to the GPU. A barrier across the road stands for the launch: it lifts for each operation's truck, or once for a lorry that carries them all, which is a CUDA Graph. Tap the barrier to switch the graph, and the machine on the left to switch the load."></div>
     <div class="scene__try">
       <button type="button" aria-pressed="false">Many requests</button>
       <button type="button" aria-pressed="false">CUDA Graph</button>
+      <dl style="flex: 1 1 100%; flex-wrap: wrap; row-gap: 0; margin: 0">
+        <div><dt style="white-space: nowrap">TensorRT-LLM</dt><dd data-ours style="white-space: nowrap"></dd></div>
+        <div><dt>vLLM</dt><dd data-theirs style="white-space: nowrap"></dd></div>
+        <div style="flex: 1 0 100%"><dt data-at></dt></div>
+      </dl>
     </div>
   </div>
   <div class="scene__text">
@@ -13,13 +18,8 @@
       <li class="is-on"><p class="scene__title">A small batch waits on launches</p><p>Each GPU operation in a step has to be launched. With few requests there is little work, so launching takes much of the step.</p></li>
       <li><p class="scene__title">A CUDA Graph launches once</p><p>One call replays the whole chain and the step ends early. With one request TensorRT-LLM is a quarter faster than vLLM.</p></li>
       <li><p class="scene__title">A big batch hides the launches</p><p>A launch costs what it did before. The work around it grew, so launching is now a small part of the step.</p></li>
-      <li><p class="scene__title">At 128 requests vLLM leads</p><p>The graph has little left to save. Tuning TensorRT-LLM's scheduler moved its speed by 0.2%, so the gap is in the engine itself.</p></li>
+      <li><p class="scene__title">At 128 requests vLLM leads</p><p>The graph has little left to save. Tuning TensorRT-LLM's scheduler moved its speed by 0.2%, so that setting does not explain the gap.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
-  <figcaption>Switch the two settings. The dial is a schematic. The speeds are measured: Llama-3.1-8B in FP8 on two H100 GPUs, 256 tokens for each request.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Switch the two settings, or tap the barrier and the machine on the left. The timing on the road is a schematic. The speeds are measured: Llama-3.1-8B in FP8 on two H100 GPUs, 256 tokens for each request.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

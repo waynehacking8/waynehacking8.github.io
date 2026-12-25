@@ -1,0 +1,26 @@
+{# Picture inside the post on one engineer with many agents (the line `scene: irregular` in its text), drawn by javascripts/scene-irregular.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-irregular.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="One belt for each agent and one for the person, with a box for every five minutes of the last two hours. Brown boxes are work alone, light boxes are time with the person, rust boxes are waiting. Where the person's belt is empty, the person was idle."></div>
+    <div class="scene__try">
+      <button type="button" data-uneven="0" aria-pressed="true">Steady</button>
+      <button type="button" data-uneven="1" aria-pressed="false">Irregular</button>
+      <button type="button" data-agents="2" aria-pressed="false" aria-label="2 agents">2</button>
+      <button type="button" data-agents="4" aria-pressed="true" aria-label="4 agents">4</button>
+      <button type="button" data-agents="6" aria-pressed="false" aria-label="6 agents">6</button>
+      <button type="button" data-agents="8" aria-pressed="false" aria-label="8 agents">8</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">What if agents finish at random moments?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Steady times fit exactly</p><p>Every agent works 30 minutes alone (brown) and takes 10 of yours (light). Four of them fill your belt without a gap.</p></li>
+      <li><p class="scene__title">Same averages, irregular times</p><p>Now your belt has gaps while agents wait in the same hour (rust). When several finish together they queue, and when none does you are idle.</p></li>
+      <li><p class="scene__title">Two agents hardly wait</p><p>You are mostly free when they finish. The price is that you are idle about half of the time.</p></li>
+      <li><p class="scene__title">Six agents leave small gaps</p><p>You are idle about 5% of the time. Each change waits about 23 minutes for you.</p></li>
+      <li><p class="scene__title">Eight agents hide the gaps</p><p>There is always a change ready for you, because the others stand in line. Filling that last fifth raises each agent's wait from 10 to 41 minutes for every change.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Changes an hour</dt><dd></dd></div><div><dt>Agent waits</dt><dd></dd></div><div><dt>You idle</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Switch between steady and irregular times and pick 2 to 8 agents. The numbers are long-run averages of a queue with one person and exponential times. The belts show one run: brown is work alone, light is your time, rust is waiting.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

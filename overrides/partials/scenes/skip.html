@@ -1,0 +1,20 @@
+{# Picture inside the post on TEPD (the line `scene: skip` in its text), drawn by javascripts/scene-skip.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-skip.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="Five scanned pages lie in a row on the prompt. A blue strip under them shows how far the stored cache reaches. Only pages that are not wholly on the strip travel to the encoder."></div>
+    <div class="scene__try">
+      <label>Stored part of the prompt <b>0 pages</b><input type="range" min="0" max="50" step="1" value="0"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Which pages still need the encoder?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Nothing stored, all encoded</p><p>The prompt is new. Each of the five pages goes through the encoder.</p></li>
+      <li><p class="scene__title">Two stored, three encoded</p><p>The router knows this before any GPU works. The cache already holds the first two pages.</p></li>
+      <li><p class="scene__title">Half a page does not count</p><p>The stored part ends inside the next page. A page is skipped only if all of it is covered, so this one is encoded.</p></li>
+      <li><p class="scene__title">All stored, no encoder</p><p>Every page is covered. In Cloudflare’s traffic, 92% of the encodings were skipped for image requests that found a stored prefix.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Covered</dt><dd></dd></div><div><dt>Encoded</dt><dd></dd></div><div><dt>Skipped</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Drag the yellow button, or the slider, to move the end of the stored cache. Blue boxes come from the cache, green ones from the encoder. The text of the prompt is left out.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

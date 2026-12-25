@@ -1,0 +1,21 @@
+{# Picture inside the post on 3FS (the line `scene: spread` in its text), drawn by javascripts/scene-spread.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-spread.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="Seven servers in a row, each with a tower of six boxes for its normal load. When one fails, its boxes move to the servers that hold the same data: three each to two partners, or one each to all six."></div>
+    <div class="scene__try">
+      <button type="button" aria-pressed="true">Fixed groups</button>
+      <button type="button" aria-pressed="false">Balanced table</button>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">Who takes over the reads of a failed server?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">Fixed groups of three</p><p>A, B and C hold the same data, and so do D, E and F. Seven servers leave one over, so G holds nothing.</p></li>
+      <li><p class="scene__title">Two partners pay for A</p><p>Only B and C have what A had. Each takes half of its reads and carries 1.5 times its normal load.</p></li>
+      <li><p class="scene__title">Every pair meets once</p><p>In the table each server belongs to three chains, and any two servers share exactly one of them.</p></li>
+      <li><p class="scene__title">Six servers share the loss</p><p>The three chains of A contain every other server once. Each takes one read in six and rises to 1.17 times.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Busiest</dt><dd></dd></div><div><dt>Helpers</dt><dd></dd></div><div><dt>Chains hit</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Tap any server to fail it. Six boxes are the normal load of a server, and rust boxes are the reads it takes over. The loads are my arithmetic, with reads spread evenly over the copies.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

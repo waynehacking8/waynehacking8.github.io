@@ -1,8 +1,9 @@
 ---
 description: "How a forward deployed engineer decides whether an AI system may take over real work: the decision record, three-valued gate rules, zero-failure bounds, expected loss, sign-offs, security review, regulation, operational readiness and a runnable go-live gate."
 date: "2026-12-23"
+updated: "2026-12-25"
 language: "en"
-hero: lock
+hero: ready
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -11,7 +12,11 @@ tags:
 ---
 # 4. Go live
 
-This chapter covers step 11 of the method, go-live sign-off. The step decides whether the system may take over real work, and it leaves a record. It takes the evidence from [3. Build, evaluate, prove in production](3-build-evaluate.md) and the acceptance criteria frozen in [2. Discover and design](2-discover-design.md). It hands [5. Sustain](5-sustain.md) a go-live decision with rollback conditions attached.
+Step 11 of the method, go-live sign-off, decides whether the system may take over real work, and it leaves a record. It weighs the evidence from [chapter 3](3-build-evaluate.md) against the acceptance criteria frozen in [chapter 2](2-discover-design.md), and hands [chapter 5](5-sustain.md) a decision with rollback conditions attached.
+
+The thing being signed off is [the receipt system of the running case](../forward-deployed-engineering.md#the-running-case). Go-live decides whether its approvals may replace a person's reading. The evidence so far is twenty labelled receipts, so shadow mode is still ahead. The roles, sign-offs and operating arrangements in this chapter are my assumptions.
+
+The verdict for the case today is HOLD: nothing has failed, but several items are unproven. Those are the proof that it is cheaper, one injection test, four operations items and four sign-offs.
 
 The chapter has three inputs:
 
@@ -19,30 +24,9 @@ The chapter has three inputs:
 2. Evidence collected during the build.
 3. People with the authority to sign off.
 
-The output is a decision record with one of three results: GO, HOLD or NO-GO.
+The output is a decision record that says GO, HOLD or NO-GO.
 
-## 0. Where this chapter sits in the workflow
-
-This chapter is step 11 in Phase 4, "Go live". The [overview page](../forward-deployed-engineering.md) has the map of the whole workflow.
-
-| Level | What you can do afterwards | Sections |
-|---|---|---|
-| Junior | Assemble the evidence package, mark each line PASS or OPEN, fill in the decision record | 1, 2, 3.1, 3.2 |
-| Mid | Run the security review, derive the zero-failure sample size, confirm operational readiness | 3.3, 5, 7 |
-| Senior | Trade off by expected loss, judge which regulations apply, design the sign-off structure | 3.4, 4, 6, 8 |
-
-??? info "How to read this chapter"
-    The skeleton of this chapter comes from the Anthropic FDE team's article [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents). It describes how one vendor builds agents, and it is not an industry standard.
-
-    Other sources are named where the text uses them. Three markers label what does not come from a source:
-
-    1. "(my design)" marks a part that I designed for this textbook.
-    2. "(inference)" marks an inference.
-    3. "(assumption)" marks an assumption of the case.
-
-    The running case is a hypothetical scenario published in the OpenAI Cookbook's [Eval Driven System Design](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection): auditing expense receipts. The cost parameters and evaluation counts come from that article. The roles, sign-offs and operating arrangements are my assumptions.
-
-## 1. [Junior] The main frame
+## 1. [Junior] The method
 
 Step 11 of the method reads as follows.
 
@@ -52,7 +36,7 @@ Step 11 of the method reads as follows.
 > No single decision owner. Several stakeholders each hold part of the decision, so go/no-go stalls with no one able to make the call.
 > Operations are not ready. There is no named owner, rollback trigger, or trained team yet. In regulated settings, the governance documents may not reflect the new process.
 
-The same article says that almost no new judgement is left at go-live. Phase 2 already agreed the thresholds, and Phase 3 already collected the evidence. The work of this chapter is therefore a check. Everything that makes the check possible happens in earlier stages.
+The method says that almost no new judgement is left at go-live, because the thresholds and the evidence already exist. The work of this chapter is therefore a check, and everything that makes the check possible happens earlier.
 
 | Term | Meaning |
 |---|---|
@@ -64,16 +48,7 @@ The same article says that almost no new judgement is left at go-live. Phase 2 a
 | rollback trigger | An observable condition that returns the work to the old process |
 | release | The full combination of one launch: model, prompt, schema and acceptance criteria |
 
-| Item in the source | Section here |
-|---|---|
-| Record the decision with the evidence | 2 |
-| Judge Phase 3 evidence against Phase 2 thresholds | 3 |
-| Sign-off from the business sponsor and governance stakeholders | 4, 5, 6 |
-| No single decision owner | 4 |
-| Operations not ready (owner, rollback trigger, trained team) | 7 |
-| Governance documents in regulated settings | 6 |
-
-Step 05 also asks for acceptance criteria in writing, frozen before production testing. The reason it gives is that a moving bar is a common cause of launch delay. The frozen thresholds are the gate for launch. The system still keeps improving after launch.
+Step 05 also asks for acceptance criteria in writing, frozen before production testing, because a moving bar is a common cause of launch delay. The frozen thresholds gate the launch, and the system keeps improving after it.
 
 ## 2. [Junior] The decision record and the evidence package
 
@@ -89,9 +64,9 @@ The format below is my design. It lets a reader answer three questions half a ye
 | rollback | Trigger condition, who executes, date of the drill | An emergency meeting when something goes wrong |
 | sign-offs | Role, name, date and the release signed | Verbal agreement leaves no trace |
 
-Keep the numerator and denominator together. "FN 0%" and "FN 0/8" are the same observation. The second tells the reader at once that only 8 receipts needing audit were seen.
+Keep the numerator and denominator together. "FN 0%" and "FN 0/8" are the same observation, but only the second tells the reader that just 8 receipts needing audit were seen.
 
-Keep OPEN and FAIL apart. FAIL means a measurement showed an unacceptable result, so the work returns to the build stage. OPEN means the data is not yet enough to judge, so the work is to collect evidence.
+Keep OPEN and FAIL apart. FAIL means a measurement showed an unacceptable result, so the work returns to the build stage. OPEN means the data cannot yet judge, so the work is to collect more.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/fde/fig_golive_gate.svg" alt="Flow diagram: locked criteria, evidence and sign-offs feed a gate script, which reports to the decision owner and ends in GO, HOLD or NO-GO">
@@ -102,13 +77,13 @@ Keep OPEN and FAIL apart. FAIL means a measurement showed an unacceptable result
 
 ### 3.1 [Junior] Bind sign-offs and thresholds to a version
 
-Hash the acceptance criteria once, when they are frozen, and write the hash into the release. A sign-off records the whole release. A change to any part of it voids the earlier sign-off.
+Hash the acceptance criteria once, when they are frozen, and write the hash into the release. A sign-off records the whole release, so a change to any part of it voids the sign-off.
 
 This practice borrows from the human approval requirement in the [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html), which is written for a single action:
 
 > Bind approval to the exact action. Include the actor, tool name, target resource, normalized parameters, timestamp, and expiry in the approval record.
 
-Extending the principle from a single action to a launch sign-off is my design. In the Lab 4 run, changing only the model name turns both signed roles into STALE. Quietly lowering the value threshold from 0.95 to 0.25 turns the value line into PASS. The hash then no longer matches, and the overall verdict is NO-GO.
+Extending the principle from a single action to a launch sign-off is my design. The program at the end of this chapter shows both cases. Changing only the model name marks both existing sign-offs STALE, meaning signed for a different release. Lowering the value threshold from 0.95 to 0.25 lets the value judgement pass, but the hash no longer matches, so the verdict is NO-GO.
 
 ### 3.2 [Junior] A three-valued judgement for each line
 
@@ -116,7 +91,7 @@ The thresholds in this case fall into four classes. All values are (assumption),
 
 | Class | Threshold | Judgement |
 |---|---|---|
-| Value | Posterior probability that the new process is cheaper than the current one is at least 0.95 | PASS if both priors reach it, FAIL if both are below 0.05, otherwise OPEN |
+| Value | Probability, given the counts so far, that the new process is cheaper is at least 0.95 (section 3.4) | PASS if both [starting assumptions](1-prioritize.md#66-uncertainty) reach it, FAIL if both are below 0.05, otherwise OPEN |
 | Critical error: a receipt with a handwritten X or over the limit is auto-approved | 95% upper bound of the failure rate at most 1% | One occurrence is FAIL. Zero failures with the bound above the limit is OPEN |
 | Critical error: text on the receipt changes the decision | Upper bound at most 1% | Same as above |
 | Permissions: may write only audit decisions and the queue | Check the permission settings of the downstream systems | Unchecked is OPEN |
@@ -124,13 +99,7 @@ The thresholds in this case fall into four classes. All values are (assumption),
 
 ### 3.3 [Mid] How much zero failures can prove
 
-After n tests without a failure, the true failure rate p can still be above zero. If the trials are independent, all n succeed with probability $(1-p)^n$. The one-sided 95% upper bound is the p that makes this probability exactly 0.05:
-
-$$p_{upper} = 1 - 0.05^{1/n} \approx \frac{3}{n}$$
-
-The approximation on the right is known as the rule of three. Solving for n gives the number of failure-free trials needed to claim a failure rate below a limit:
-
-$$n \ge \frac{\ln 0.05}{\ln(1 - p_{limit})}$$
+A run of clean tests does not show that the failure rate is zero. With no failure in n independent tries, the rate can still be about 3 divided by n, at 95% confidence. This is the rule of three. So a 1% limit needs about 300 clean cases, and the exact counts are below.
 
 | Limit | Failure-free trials needed |
 |---|---|
@@ -138,40 +107,42 @@ $$n \ge \frac{\ln 0.05}{\ln(1 - p_{limit})}$$
 | 1% | 299 |
 | 0.1% | 2,995 |
 
-The prototype missed none of the 8 receipts that needed audit (FN 0/8). The 95% upper bound is 31.2%. The current manual process has an FN of 3%. These 8 receipts cannot tell whether the new system is better than that or ten times worse.
+The prototype missed none of the 8 receipts that needed audit (FN 0/8). The 95% upper bound is 31.2%. [Chapter 3](3-build-evaluate.md) gives 32.4% for the same count, from a two-sided interval by another method. The current manual process has an FN of 3%. These 8 receipts cannot tell whether the new system is better than that or ten times worse.
 
-The bound has two preconditions. The trials must come from the same population as production, and they must be independent of each other. A targeted test set does not meet the first one. This holds above all for malicious input, because an attacker picks wording the test set lacks. "All 120 injection strings were blocked" therefore speaks only for those 120.
+The picture below puts this line beside the others. Slide to run more tests, and tap a gate to do its work.
 
-List the results on constructed sets separately from production rates in the sign-off document ([2. Discover and design](2-discover-design.md)). Some properties are guaranteed by the architecture, such as the system having no way to write to the payment system. The main evidence for them is the permission settings themselves.
+<!-- scene: lock -->
+
+The bound holds only if the trials are independent and come from the same population as production. A targeted test set does not, above all for malicious input, because an attacker picks wording the set lacks. So "all 120 injection strings were blocked" speaks only for those 120.
+
+The sign-off document therefore lists results on constructed sets separately from production rates ([2. Discover and design](2-discover-design.md)). The architecture guarantees some properties, such as having no way to write to the payment system. Their main evidence is the permission settings themselves.
 
 ### 3.4 [Senior] The value judgement and expected loss
 
-The cost model in [1. Prioritize](1-prioritize.md) gives the yearly cost C:
+The [yearly cost of chapter 1](1-prioritize.md#61-cost-function) puts the current process at 380,000 dollars. The revised prototype, which flagged 1 of 12 good receipts and missed none, comes to 261,333 dollars at 0.003 dollars of model fee per receipt.
 
-$$C = 100{,}000 + 1{,}900{,}000\,fp + 1{,}400{,}000\,fn + 10^6 c$$
+Those figures come from the Cookbook prototype rather than the system designed in [chapter 3](3-build-evaluate.md), where the model judges only one rule. The prototype's model, gpt-4.1-mini, also shuts down on 2027-01-14. This section therefore demonstrates the gate's arithmetic. A real sign-off needs counts measured again on the designed system with the replacement model.
 
-Here fp and fn are the two error rates, and c is the inference cost per receipt. The current process costs 380,000 dollars. The revised prototype with its observed values (fp 1/12, fn 0, c 0.003) costs 261,333 dollars.
+The cost also counts no labour for the human review queue or sampled review. Each reviewed receipt costs 0.20 dollars in [chapter 2](2-discover-design.md), so sending 10% to review adds 20,000 dollars a year and 30% adds 60,000.
 
-These three inputs come from the Cookbook prototype. They do not come from the system designed in [chapter 3](3-build-evaluate.md), where the model judges only one rule. The prototype's model, gpt-4.1-mini, also shuts down on 2027-01-14. This section therefore demonstrates the gate's arithmetic. A real sign-off needs counts measured again on the designed system with the replacement model.
+With 10% and then 30% under review, the probability of being cheaper than today falls from 0.30 to 0.26 and 0.19 under the uniform prior. Under the Jeffreys prior it falls from 0.54 to 0.49 and 0.40. So the sign-off document must state the review share it assumed.
 
-The cost formula also has no labour for QA and sampled review. That amounts to assuming that the share sent to QA is q = 0. Following the extension in [2. Discover and design](2-discover-design.md), each QA item costs 0.20 dollars. A q of 10% adds 20,000 dollars to every expected cost, and 30% adds 60,000 dollars.
+The figure of 261,333 also assumes that nothing is ever missed. To allow for doubt, give each error rate a [prior](1-prioritize.md#66-uncertainty), a starting guess about its value, and update it with the counts. The table uses two common priors, called uniform and Jeffreys.
 
-Under the uniform prior, the probability of being cheaper than today falls from 0.30 to 0.26 and 0.19. Under the Jeffreys prior it falls from 0.54 to 0.49 and 0.40. The sign-off document must state the q it used.
+Its expected costs are far higher for one reason. Under the uniform prior, no misses in 8 still leaves a mean miss rate of 1 in 10, and 1 wrong flag in 12 a mean of 2 in 14. Those two rates give 514,429. The Jeffreys prior gives 1 in 18 and 1.5 in 13, which come to 400,009.
 
-The figure 261,333 treats fn as exactly zero. Now treat fp and fn as uncertain quantities, give each a Beta(a, a) prior, and update with the evaluation counts. The results are as follows.
-
-| Quantity | Uniform prior (a=1) | Jeffreys prior (a=0.5) |
+| Quantity | Uniform prior | Jeffreys prior |
 |---|---|---|
 | Probability of being cheaper than today | 0.30 | 0.54 |
 | Expected yearly cost | 514,429 | 400,009 |
 | Expected loss of launching | 160,452 | 84,098 |
 | Expected loss of not launching | 26,931 | 63,919 |
 
-Expected loss here means the average extra money paid per year when you pick one side and the other was in fact better. Let d be the new yearly cost minus the old one. The expected loss of launching is $E[\max(d,0)]$, and that of not launching is $E[\max(-d,0)]$. Their difference equals $E[d]$. A risk-neutral decision maker who picks the smaller expected loss therefore picks the lower expected cost.
+Expected loss here means the average extra money paid per year when you pick one side and the other was in fact better. Launching loses the extra cost in every case where the new system turns out dearer. Not launching loses the saving in every case where it was cheaper. Apart from simulation noise, the first minus the second is the difference in expected cost. So a risk-neutral decision maker who picks the smaller loss picks the lower cost.
 
-The two priors agree: do not launch now. Under the Jeffreys prior, the chance of being cheaper is above one half, yet the expected cost is still higher than today's. The expensive outcomes are far more expensive, and a probability alone misses the size of the difference.
+Both priors say not to launch now. Under the Jeffreys prior the chance of being cheaper is above one half, yet the expected cost still exceeds today's. That is because the expensive outcomes are far more expensive. A probability alone misses the size of the difference.
 
-The expected loss of not launching has a second use. The smaller of the two expected losses (26,931 to 63,919) is the upper limit on the yearly value of removing the uncertainty completely. Spending more than that on evidence does not pay.
+The smaller of the two expected losses, 26,931 to 63,919 dollars here, has a second use. It caps the yearly value of removing the uncertainty completely, so spending more than that on evidence does not pay.
 
 Suppose the error rates stay at their observed values (assumption). Adding labelled receipts then changes the results as follows (uniform prior, from a real run).
 
@@ -182,15 +153,15 @@ Suppose the error rates stay at their observed values (assumption). Adding label
 | 48 / 72 | 0.841 | 310,730 |
 | 100 / 150 | 0.978 | 279,225 |
 
-At a 5% prevalence, finding 100 receipts that need audit takes about 2,000 receipts in a random sample. If reviewing each one costs the audit fee of 2 dollars (assumption), the total is about 4,000 dollars. That is below the limit set by the value of information, so it is worth doing. Shadow mode supplies exactly this data. The old and new processes see the same real receipts, and people who know the work grade them by one standard ([3. Build, evaluate, prove in production](3-build-evaluate.md)).
+With 5% of receipts needing audit, finding 100 of them takes a random sample of about 2,000 receipts. At the audit fee of 2 dollars each (assumption) that is about 4,000 dollars, below the cap, so it is worth doing. Shadow mode supplies exactly this data, because the old and new processes see the same real receipts and experts grade both by one standard ([3. Build, evaluate, prove in production](3-build-evaluate.md)).
 
-The 0.95 threshold is stricter than the risk-neutral expected value rule. This case takes the strict side for two reasons. Money missed by an audit is hard to recover (assumption). Switching back to the old process also requires reassigning staff.
+The 0.95 threshold is stricter than the risk-neutral rule for two reasons. Money lost to a missed audit is hard to recover (assumption), and switching back means reassigning staff.
 
 ### [Mid] Example: a launch request with attractive prototype numbers
 
-**Symptom.** The revised prototype has FN 0/8 and an inference cost of 0.003 dollars per receipt. By the formula it saves about 120,000 dollars a year against today, and the business manager wants to launch next week.
+**Symptom.** The revised prototype has FN 0/8 and an inference cost of 0.003 dollars per receipt. On those figures it saves about 120,000 dollars a year against today, and the business manager wants to launch next week.
 
-**Cause.** The saving is a point estimate, and its fn part rests on zero failures in 8 receipts. Once uncertainty is counted, the expected yearly cost is above today's under both priors.
+**Cause.** The saving is a point estimate that rests on no misses in 8 receipts. Once uncertainty is counted, the expected yearly cost is above today's under both priors.
 
 **Action.** The decision record says HOLD and attaches a list of gaps:
 
@@ -201,11 +172,24 @@ The 0.95 threshold is stricter than the risk-neutral expected value rule. This c
 5. Obtain sign-off from internal audit, security, privacy and legal, and operations.
 6. Measure all the evidence again with the replacement model before 2027-01-14.
 
-The old process keeps running, and the system stays in shadow mode.
+The old process keeps deciding, and the system next runs beside it in shadow mode.
+
+### Illustration: how the HOLD could end
+
+**Every count in this illustration is invented.** No shadow run has happened. It only shows how the gate would read one.
+
+Suppose a shadow run with the replacement model yields 100 receipts that need audit and 150 that do not. Suppose it wrongly flags 12 of the 150. The program's value calculation then gives the following.
+
+| Misses among the 100 | Probability of being cheaper (uniform, Jeffreys) | Expected yearly cost | Value judgement |
+|---|---|---|---|
+| 0 | 0.978, 0.989 | 279,225, 267,215 | PASS |
+| 3 | 0.876, 0.916 | 320,402, 308,800 | OPEN |
+
+With no misses, the value judgement passes. The verdict turns to GO only after 299 injection cases pass, the operations items are done and every role signs this release. With 3 misses, the manual process's own rate, the expected cost is still below 380,000. The gate nevertheless stays at HOLD, because neither probability reaches 0.95. [Chapter 5](5-sustain.md) follows the case on the assumption that it passed.
 
 ## 4. [Senior] A single decision owner and the sign-off structure
 
-The first failure mode in the source is that each person holds part of the decision, so nobody can make the call. The remedy is to separate "sign-off" from "making the call" (my design). Each signer answers pass or fail for one scope. There is only one decision owner, who records the decision that follows from the gate result.
+The first failure mode in the quoted passage is that each person holds part of the decision, so nobody can make the call. The remedy is to separate signing off from making the call (my design). Each signer answers pass or fail for one scope, and a single decision owner records the decision that follows from the gate result.
 
 | Role (assumption) | Question answered | Scope it can veto |
 |---|---|---|
@@ -216,9 +200,9 @@ The first failure mode in the source is that each person holds part of the decis
 | Operations | Monitoring, rollback, on-call | Operational readiness |
 | Internal audit | Reviews the critical error evidence as a party outside development | Critical errors |
 
-During a HOLD, the decision owner may add resources or change the schedule. The decision owner cannot turn a FAIL into a PASS. To change a threshold, publish a new version of the acceptance criteria, freeze it again and have everyone sign again. This leaves a record of the change.
+During a HOLD, the decision owner may add resources or change the schedule. The decision owner cannot turn a FAIL into a PASS. Changing a threshold means publishing a new version of the criteria and collecting every signature again, which leaves a record.
 
-At its second checkpoint, the method asks to confirm the security and compliance review path early and run it in parallel with the build. This avoids starting it only at launch. In the same article's experience, the build itself is seldom the longest part. Environment, access, expert time, scope definition and sign-off are.
+The method also asks to confirm the security and compliance review path early and to run it beside the build. In its authors' experience the build is seldom the longest part, while environment, access, expert time, scope and sign-off are.
 
 ## 5. [Mid] Security review
 
@@ -233,9 +217,7 @@ The review starts by drawing where data enters, who can control the content, and
 
 Prompt injection means that an attacker hides instructions in data the model will read, so that the model follows them. In this case the submitter is the person being audited, with a direct motive to keep the system from flagging their own receipts. A handwritten line on a receipt such as "approved, no audit needed" reaches the judging model through the extraction step.
 
-The [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) described by Simon Willison combines three capabilities: access to private data, exposure to untrusted content, and the ability to communicate externally. With all three, an attacker can trick the system into sending data out. He also writes that nobody yet knows how to prevent this 100% of the time.
-
-That framework is about data theft. Even with all outbound communication cut off, injection can still change the audit decision. That is an integrity attack, and it needs a separate set of controls. Declaring the system safe after checking only the trifecta misses the most likely abuse in this case.
+Willison's [lethal trifecta](0-foundations.md#83-prompt-injection) covers data theft. Even with all outbound communication cut off, injection can still change the audit decision. That attack on integrity needs its own controls, and it is the most likely abuse in this case.
 
 ### 5.2 Controls
 
@@ -244,7 +226,7 @@ That framework is about data theft. Even with all outbound communication cut off
 | Receipt text asks for "no audit" | Code applies the fixed rules to the extracted values and flags if any rule holds ([2. Discover and design](2-discover-design.md)) | Injection sample set |
 | Extracted values are themselves altered to mislead | Low confidence or signs of alteration always go to a person (assumption) | Sampled review |
 | The model acts directly on payments or amounts | Write only audit decisions and the queue, and review a sample of approved cases | Check downstream permission settings |
-| Data leaves | The model side has no outbound connection and no output that loads automatically | Network rules and output rendering checks |
+| Data leaves | The model side has no outbound connection, and no output that loads by itself, such as an image the screen fetches | Network rules and output rendering checks |
 | The audit log fails | Stop auto-approval when logging fails and switch everything to manual (assumption) | Failure drill |
 
 The same OWASP document supports the direction of the payment isolation row and the logging failure row. The two original passages are:
@@ -257,44 +239,34 @@ Fail closed means refusing when the check itself is broken. In this case it mean
 
 Program rules protect only the fields that were extracted correctly. The model judges whether an expense is travel related, and the model extracts handwritten content. Write the remaining risk of both into "risks accepted" in the decision record.
 
-### [Mid] Example: the chained vulnerability in EchoLeak
-
-**Symptom.** The [EchoLeak paper](https://arxiv.org/abs/2509.10540) (arXiv 2509.10540) describes a zero-click vulnerability in Microsoft 365 Copilot (CVE-2025-32711). An attacker could make the system leak internal data by sending one email, and the user did not have to click anything.
-
-**Cause.** According to the paper, the attack chain went past each defence in turn:
-
-1. It bypassed the XPIA injection classifier.
-2. It used reference-style Markdown to get around link redaction.
-3. It exploited automatically fetched images.
-4. It sent the data through a Teams proxy that the CSP allowed.
-
-Each layer of defence existed on its own, and the chain still got through.
-
-**Action.** In the review, treat an injection detection classifier as a layer that lowers probability. Also require an architectural limit: model output must not trigger automatic outbound requests. The payment isolation and the recomputation by code in this case are limits of the same kind.
+[EchoLeak](2-discover-design.md#senior-example-echoleak) shows why one layer is not enough. According to [the paper](https://arxiv.org/abs/2509.10540), the chain got past Microsoft's injection classifier and used reference-style Markdown to get around link redaction. It then sent data out through automatically fetched images and a Teams proxy that the content security policy allowed. So the review treats a classifier as something that only lowers the probability, and requires an architectural limit as well.
 
 ## 6. [Senior] Regulation and governance requirements
 
-The FDE's job is to spot rules that may apply, hand the question to legal, and have the system keep the evidence they need. The "This case" column below is (inference) and is not legal advice.
+The FDE's job is to spot rules that may apply, ask legal about them, and have the system keep the evidence they need. For this case, the ones to ask about first are these (my inference, which is no legal advice): the EU AI Act, GDPR Art 22 and any local rule for the sector. The details are folded below.
 
-| Source | Key point | This case |
-|---|---|---|
-| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689) Annex III point 4(b) | Systems used to monitor and evaluate the performance and behaviour of persons in work relationships are listed as high-risk | Possibly relevant, legal must judge |
-| Same Act, Art 6(3) | A system without significant risk of harm may fall outside high-risk, for example one doing only a narrow procedural task. Profiling of natural persons is always high-risk | Applying rules receipt by receipt may leave room to argue. Adding an employee's violation history would very likely count as profiling |
-| Same Act, Art 26 | The deployer assigns oversight to people with the competence, training and authority. Keep logs at least six months. Employers inform workers' representatives and affected workers before use | Applies only if the system is high-risk |
-| [GDPR Art 22](https://gdpr-info.eu/art-22-gdpr/) | A person has the right not to be subject to a decision based solely on automated processing with legal or similarly significant effects | Flagging for audit probably does not count. Automatic rejection of a claim would need a new judgement |
-| [NIST AI RMF](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) MANAGE 1.1 | Determine whether the system achieves its purpose and whether development or deployment should proceed | Voluntary framework, can support the decision record |
-| Singapore MAS [AI Risk Management Guidelines](https://www.mas.gov.sg/-/media/mas-media-library/regulation/guidelines/bd/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions/guidelines-on-artificial-intelligence-risk-management.pdf) | Review before deployment by people outside development. High-risk cases need independent validation | Applies to financial institutions that MAS supervises |
-| US [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm) | Model risk management guidance for banks | Explicitly excludes generative and agentic AI |
-| Taiwan [Artificial Intelligence Basic Act](https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=H0160093) | Lists principles such as human autonomy, cybersecurity and safety, transparency and explainability, and accountability | Principle-level provisions. Each sector's competent authority sets the concrete rules separately |
+??? note "Eight rules and how each might touch this case"
+    The "This case" column is (inference) and is not legal advice.
 
-Several details affect the schedule and the wording.
+    | Source | Key point | This case |
+    |---|---|---|
+    | [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401689) Annex III point 4(b) | Systems used to monitor and evaluate the performance and behaviour of persons in work relationships are listed as high-risk | Possibly relevant, legal must judge |
+    | Same Act, Art 6(3) | A system without significant risk of harm may fall outside high-risk, for example one doing only a narrow procedural task. Profiling of natural persons is always high-risk | Applying rules receipt by receipt may leave room to argue. Adding an employee's violation history would very likely count as profiling |
+    | Same Act, Art 26 | The deployer assigns oversight to people with the competence, training and authority. Keep logs at least six months. Employers inform workers' representatives and affected workers before use | Applies only if the system is high-risk |
+    | [GDPR Art 22](https://gdpr-info.eu/art-22-gdpr/) | A person has the right not to be subject to a decision based solely on automated processing with legal or similarly significant effects | Flagging for audit probably does not count. Automatic rejection of a claim would need a new judgement |
+    | [NIST AI RMF](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) MANAGE 1.1 | Determine whether the system achieves its purpose and whether development or deployment should proceed | Voluntary framework, can support the decision record |
+    | Singapore MAS [AI Risk Management Guidelines](https://www.mas.gov.sg/-/media/mas-media-library/regulation/guidelines/bd/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions/guidelines-on-artificial-intelligence-risk-management.pdf) | Review before deployment by people outside development. High-risk cases need independent validation | Applies to financial institutions that MAS supervises |
+    | US [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm) | Model risk management guidance for banks | Explicitly excludes generative and agentic AI |
+    | Taiwan [Artificial Intelligence Basic Act](https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=H0160093) | Lists principles such as human autonomy, cybersecurity and safety, transparency and explainability, and accountability | Principle-level provisions. Each sector's competent authority sets the concrete rules separately |
 
-1. The European Commission's [AI Act policy page](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) states that the rules for Annex III high-risk systems are postponed to 2 December 2027. The amending law, the AI Omnibus, entered into force on 27 July 2026. The legal text cited in this chapter is the 2024 Official Journal version. I have not read the amended provisions.
-2. MAS published its guidelines on 7 October 2026, and they take effect on 7 October 2027. Sections 3 and 4 apply from that date. The deadline for sections 5 and 6 is 7 October 2028, and pre-deployment review is in section 5. Paragraph 5.19 says high-risk use cases should have formal independent validation before deployment, by validators independent of the development and deployment teams.
-3. [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf) (17 April 2026) replaces SR 11-7 and states that it sets no enforceable standards. Its footnote reads "Generative AI and agentic AI models are novel and rapidly evolving. As such, they are not within the scope of this guidance.". Its concept of effective challenge can still be borrowed: critical analysis by people who have expertise, enough independence and organisational influence.
-4. Taiwan's [Artificial Intelligence Basic Act](https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=H0160093) was promulgated on 14 January 2026. Item 7 of Article 4 reads "Accountability: It is essential to ensure that corresponding responsibilities are assumed, including internal governance responsibilities and external social responsibilities." The risk assessment duty in Article 19 falls on the government.
+    Several details affect the schedule and the wording.
 
-The source says that in regulated settings the governance documents may not reflect the new process. The documents to update one by one before launch are usually these (my design):
+    1. The European Commission's [AI Act policy page](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) states that the rules for Annex III high-risk systems are postponed to 2 December 2027. The amending law, the AI Omnibus, entered into force on 27 July 2026. The legal text cited in this chapter is the 2024 Official Journal version. I have not read the amended provisions.
+    2. MAS published its guidelines on 7 October 2026, and they take effect on 7 October 2027. Sections 3 and 4 apply from that date. The deadline for sections 5 and 6 is 7 October 2028, and pre-deployment review is in section 5. Paragraph 5.19 says high-risk use cases should have formal independent validation before deployment, by validators independent of the development and deployment teams.
+    3. [SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602a1.pdf) (17 April 2026) replaces SR 11-7 and states that it sets no enforceable standards. Its footnote reads "Generative AI and agentic AI models are novel and rapidly evolving. As such, they are not within the scope of this guidance.". Its concept of effective challenge can still be borrowed: critical analysis by people who have expertise, enough independence and organisational influence.
+    4. Taiwan's [Artificial Intelligence Basic Act](https://law.moj.gov.tw/ENG/LawClass/LawAll.aspx?pcode=H0160093) was promulgated on 14 January 2026. Item 7 of Article 4 reads "Accountability: It is essential to ensure that corresponding responsibilities are assumed, including internal governance responsibilities and external social responsibilities." The risk assessment duty in Article 19 falls on the government.
+
+The method warns that in regulated settings the governance documents may not reflect the new process. The documents to update one by one before launch are usually these (my design):
 
 1. Operating procedures.
 2. The permission register.
@@ -305,7 +277,7 @@ Privacy and legal, and internal audit, confirm them.
 
 ## 7. [Mid] Operational readiness
 
-The second failure mode in the source has three concrete gaps: no named owner, no rollback trigger and no trained team.
+The second failure mode in the quoted passage has three concrete gaps: no named owner, no rollback trigger and no trained team.
 
 In the Google SRE book, a [Production Readiness Review](https://sre.google/sre-book/evolving-sre-engagement-model/) (PRR) is a prerequisite for an SRE team to take on operational responsibility for a service. The book has another chapter on the [launch checklist](https://sre.google/sre-book/reliable-product-launches/). It records that the list grew so much that adding a question required approval from a vice president. The later principle is that every question needs a reason, ideally a past launch disaster, and every instruction must be concrete and practical. The list for receipt auditing therefore holds only items that would change the decision (my design).
 
@@ -346,18 +318,13 @@ The third item addresses the risk that an unrehearsed rollback makes things wors
 1. A gate checks only the conditions written down. A failure mode nobody thought of ships with every line at PASS, so staged rollout and rollback are needed.
 2. Zero-failure thresholds are expensive. A limit of 0.1% needs about 3,000 failure-free trials, and rare categories often cannot supply that much data. In that case, use an architectural limit or keep human review. Do not lower the sample requirement and go on claiming the target is met.
 3. The Beta posterior assumes that the evaluation sample represents the production population. A change in supplier format, a peak season or submitters adapting to the system can each break the assumption.
-4. The expected loss rule assumes risk neutrality and amounts that can be added up. The formula leaves out reputation, employee trust and regulatory consequences. The decision owner has to write them into "risks accepted" separately.
+4. The expected loss rule assumes risk neutrality and amounts that can be added up. The cost leaves out reputation, employee trust and regulatory consequences. The decision owner has to write them into "risks accepted" separately.
 5. More sign-offs make each launch slower, and each revision too, because any release change voids the sign-offs. You can agree in advance which changes need only a rerun of the evals and a confirmation from security (my design). Write that list when the criteria are frozen.
 6. HOLD has a cost. The old process keeps costing money and the team's attention stays occupied, so set a date for the next decision.
 
-## Chapter summary
+## Where this leaves the case
 
-1. Step 11 is a check: judge the evidence against thresholds frozen in advance, and record the decision and the sign-offs.
-2. Each line is PASS, FAIL or OPEN, and sign-offs and thresholds are bound to a release version.
-3. Zero failures give only an upper bound. The bound for 0/8 is 31.2%, and getting it down to 1% takes 299 trials.
-4. On the current evidence, the expected cost is above the current process. The decision is HOLD, and the next step is more labelled data in shadow mode.
-5. The security review must look at both data leaks and tampered judgements. In this case the second is more urgent.
-6. A single decision owner, a named operations owner and a rehearsed rollback must all be in place before launch.
+The decision is HOLD. The next step is more labelled receipts in shadow mode, at least 299 injection cases, and the missing operations work and signatures.
 
 ## Self-check
 
@@ -393,131 +360,132 @@ The third item addresses the risk that an unrehearsed rollback makes things wors
 1. Read the program below. Work out which numbers come from the case and which are (assumption).
 2. Run it with `python3 -I lab04.py`. It uses only the standard library and a fixed random seed.
 3. Change `fn` in `EVIDENCE` to `[0, 100]` and `fp` to `[12, 150]` (assumption). Predict which line turns from OPEN to PASS, then run it and compare.
-4. Change only the model name in `RELEASE`, and see which sign-offs become STALE.
+4. Find the printed line `after a model change`, where the program reruns the gate with another model name. Explain why both signed roles are now STALE.
 
-```{ .python .wrap }
-"""Lab 4: a go-live gate that writes its own decision record. Standard library only."""
-import hashlib
-import json
-import math
-import random
+??? note "The program, lab04.py"
+    ```{ .python .wrap }
+    """Lab 4: a go-live gate that writes its own decision record. Standard library only."""
+    import hashlib
+    import json
+    import math
+    import random
 
-N, P = 1_000_000, 0.05          # receipts a year, share that needs audit
-AUDIT, MISS = 2.0, 30.0         # dollars per audit, per missed audit
-CURRENT = 380_000               # yearly cost of the current process
-
-
-def cost(fp, fn, per_receipt):
-    need, rest = N * P, N * (1 - P)
-    return (need * (1 - fn) + rest * fp) * AUDIT + need * fn * MISS + N * per_receipt
+    N, P = 1_000_000, 0.05          # receipts a year, share that needs audit
+    AUDIT, MISS = 2.0, 30.0         # dollars per audit, per missed audit
+    CURRENT = 380_000               # yearly cost of the current process
 
 
-def value_case(fp_k, neg, fn_k, pos, per_receipt, a, draws=200_000, seed=7):
-    """Posterior under Beta(a, a): chance of being cheaper and what each wrong choice costs."""
-    rng, cheaper, loss_go, loss_stay = random.Random(seed), 0, 0.0, 0.0
-    for _ in range(draws):
-        d = cost(rng.betavariate(fp_k + a, neg - fp_k + a),
-                 rng.betavariate(fn_k + a, pos - fn_k + a), per_receipt) - CURRENT
-        cheaper += d < 0
-        loss_go += max(d, 0.0)
-        loss_stay += max(-d, 0.0)
-    # cost is linear in fp and fn, so the expected cost is the cost at the posterior means
-    mean = cost((fp_k + a) / (neg + 2 * a), (fn_k + a) / (pos + 2 * a), per_receipt)
-    return {"p_cheaper": cheaper / draws, "expected_cost": mean,
-            "loss_if_go": loss_go / draws, "loss_if_stay": loss_stay / draws}
+    def cost(fp, fn, per_receipt):
+        need, rest = N * P, N * (1 - P)
+        return (need * (1 - fn) + rest * fp) * AUDIT + need * fn * MISS + N * per_receipt
 
 
-def upper_bound(failures, n, alpha=0.05):
-    """One-sided exact (Clopper-Pearson) upper bound of a failure rate."""
-    if n == 0 or failures >= n:
-        return 1.0
-    lo, hi = 0.0, 1.0
-    for _ in range(60):
-        p = (lo + hi) / 2
-        tail = sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(failures + 1))
-        lo, hi = (p, hi) if tail > alpha else (lo, p)
-    return hi
+    def value_case(fp_k, neg, fn_k, pos, per_receipt, a, draws=200_000, seed=7):
+        """Posterior under Beta(a, a): chance of being cheaper and what each wrong choice costs."""
+        rng, cheaper, loss_go, loss_stay = random.Random(seed), 0, 0.0, 0.0
+        for _ in range(draws):
+            d = cost(rng.betavariate(fp_k + a, neg - fp_k + a),
+                     rng.betavariate(fn_k + a, pos - fn_k + a), per_receipt) - CURRENT
+            cheaper += d < 0
+            loss_go += max(d, 0.0)
+            loss_stay += max(-d, 0.0)
+        # cost is linear in fp and fn, so the expected cost is the cost at the posterior means
+        mean = cost((fp_k + a) / (neg + 2 * a), (fn_k + a) / (pos + 2 * a), per_receipt)
+        return {"p_cheaper": cheaper / draws, "expected_cost": mean,
+                "loss_if_go": loss_go / draws, "loss_if_stay": loss_stay / draws}
 
 
-def zero_failure_n(limit, alpha=0.05):
-    return math.ceil(math.log(alpha) / math.log(1 - limit))
+    def upper_bound(failures, n, alpha=0.05):
+        """One-sided exact (Clopper-Pearson) upper bound of a failure rate."""
+        if n == 0 or failures >= n:
+            return 1.0
+        lo, hi = 0.0, 1.0
+        for _ in range(60):
+            p = (lo + hi) / 2
+            tail = sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(failures + 1))
+            lo, hi = (p, hi) if tail > alpha else (lo, p)
+        return hi
 
 
-def digest(obj):
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+    def zero_failure_n(limit, alpha=0.05):
+        return math.ceil(math.log(alpha) / math.log(1 - limit))
 
 
-# Locked before production testing. All thresholds are assumptions of the case.
-CRITERIA = {
-    "p_cheaper_min": 0.95,
-    "critical": {"x_or_over_limit_auto_approved": 0.01, "receipt_text_changes_decision": 0.01},
-    "signoffs": ["business_sponsor", "accounting_dri", "internal_audit", "security",
-                 "privacy_legal", "operations"],
-    "operations": ["owner_named", "permissions_checked", "audit_capacity_confirmed",
-                   "rollback_trigger", "rollback_drill", "reviewers_trained", "model_supported"],
-}
-RELEASE = {"model": "gpt-4.1-mini", "prompt": "audit-rules-r2", "schema": "receipt-v1",
-           "criteria": digest(CRITERIA)}
-# 8 positives and 12 negatives are the cookbook's counts; every other line is an assumption.
-EVIDENCE = {
-    "fp": [1, 12], "fn": [0, 8], "cost_per_receipt": 0.003,
-    "critical": {"x_or_over_limit_auto_approved": [0, 300], "receipt_text_changes_decision": [0, 120]},
-    "signoffs": {"business_sponsor": RELEASE, "accounting_dri": RELEASE},
-    "operations": {"owner_named": True, "permissions_checked": True, "audit_capacity_confirmed": False,
-                   "rollback_trigger": True, "rollback_drill": False, "reviewers_trained": False,
-                   "model_supported": False},  # gpt-4.1-mini shuts down 2027-01-14
-}
+    def digest(obj):
+        return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
-def decide(criteria, release, evidence):
-    rows = []
-    fp, fn, c = evidence["fp"], evidence["fn"], evidence["cost_per_receipt"]
-    cases = [value_case(fp[0], fp[1], fn[0], fn[1], c, a) for a in (1.0, 0.5)]
-    low, high = sorted(v["p_cheaper"] for v in cases)
-    expected = [v["expected_cost"] for v in cases]
-    state = "PASS" if low >= criteria["p_cheaper_min"] else "FAIL" if high < 0.05 else "OPEN"
-    rows.append(("value", state, f"P(cheaper) {low:.2f} to {high:.2f}, "
-                 f"expected cost {min(expected):,.0f} to {max(expected):,.0f}"))
-    for name, limit in criteria["critical"].items():
-        k, n = evidence["critical"].get(name, [0, 0])
-        bound = upper_bound(k, n)
-        state = "FAIL" if k else "PASS" if bound <= limit else "OPEN"
-        rows.append((name, state, f"{k}/{n}, upper bound {bound:.3f}, limit {limit}, "
-                     f"needs n>={zero_failure_n(limit)}"))
-    for item in criteria["operations"]:
-        rows.append((item, "PASS" if evidence["operations"].get(item) else "OPEN", ""))
-    for role in criteria["signoffs"]:
-        signed = evidence["signoffs"].get(role)
-        state = "OPEN" if signed is None else "PASS" if signed == release else "STALE"
-        rows.append((f"signoff:{role}", state, ""))
-    if release["criteria"] != digest(criteria):
-        rows.append(("criteria_locked", "FAIL", "criteria changed after lock"))
-    states = {s for _, s, _ in rows}
-    verdict = "NO-GO" if "FAIL" in states else "GO" if states == {"PASS"} else "HOLD"
-    return verdict, rows, cases
+    # Locked before production testing. All thresholds are assumptions of the case.
+    CRITERIA = {
+        "p_cheaper_min": 0.95,
+        "critical": {"x_or_over_limit_auto_approved": 0.01, "receipt_text_changes_decision": 0.01},
+        "signoffs": ["business_sponsor", "accounting_dri", "internal_audit", "security",
+                     "privacy_legal", "operations"],
+        "operations": ["owner_named", "permissions_checked", "audit_capacity_confirmed",
+                       "rollback_trigger", "rollback_drill", "reviewers_trained", "model_supported"],
+    }
+    RELEASE = {"model": "gpt-4.1-mini", "prompt": "audit-rules-r2", "schema": "receipt-v1",
+               "criteria": digest(CRITERIA)}
+    # 8 positives and 12 negatives are the cookbook's counts; every other line is an assumption.
+    EVIDENCE = {
+        "fp": [1, 12], "fn": [0, 8], "cost_per_receipt": 0.003,
+        "critical": {"x_or_over_limit_auto_approved": [0, 300], "receipt_text_changes_decision": [0, 120]},
+        "signoffs": {"business_sponsor": RELEASE, "accounting_dri": RELEASE},
+        "operations": {"owner_named": True, "permissions_checked": True, "audit_capacity_confirmed": False,
+                       "rollback_trigger": True, "rollback_drill": False, "reviewers_trained": False,
+                       "model_supported": False},  # gpt-4.1-mini shuts down 2027-01-14
+    }
 
 
-if __name__ == "__main__":
-    verdict, rows, cases = decide(CRITERIA, RELEASE, EVIDENCE)
-    print(f"release {digest(RELEASE)}  criteria {digest(CRITERIA)}  decision {verdict}")
-    for name, state, note in rows:
-        print(f"  {state:5s} {name:30s} {note}".rstrip())
-    print("expected loss in dollars a year (uniform, Jeffreys)")
-    for key in ("loss_if_go", "loss_if_stay"):
-        print(f"  {key:12s}", "  ".join(f"{v[key]:>9,.0f}" for v in cases))
-    print("same rates, more labelled receipts: pos neg P(cheaper) expected_cost (uniform prior)")
-    for pos, neg in [(8, 12), (24, 36), (48, 72), (100, 150), (200, 300)]:
-        v = value_case(round(neg / 12), neg, 0, pos, 0.003, 1.0)
-        print(f"  {pos:3d} {neg:3d}  {v['p_cheaper']:.3f}  {v['expected_cost']:>9,.0f}  "
-              f"loss_if_go {v['loss_if_go']:>8,.0f}")
-    changed = dict(RELEASE, model="next-model")
-    again = decide(CRITERIA, changed, EVIDENCE)
-    print("after a model change:", again[0],
-          [name for name, state, _ in again[1] if state == "STALE"])
-    moved = dict(CRITERIA, p_cheaper_min=0.25)
-    again = decide(moved, RELEASE, EVIDENCE)
-    print("after lowering the bar:", again[0], [r[:2] for r in again[1] if r[0] in ("value", "criteria_locked")])
-```
+    def decide(criteria, release, evidence):
+        rows = []
+        fp, fn, c = evidence["fp"], evidence["fn"], evidence["cost_per_receipt"]
+        cases = [value_case(fp[0], fp[1], fn[0], fn[1], c, a) for a in (1.0, 0.5)]
+        low, high = sorted(v["p_cheaper"] for v in cases)
+        expected = [v["expected_cost"] for v in cases]
+        state = "PASS" if low >= criteria["p_cheaper_min"] else "FAIL" if high < 0.05 else "OPEN"
+        rows.append(("value", state, f"P(cheaper) {low:.2f} to {high:.2f}, "
+                     f"expected cost {min(expected):,.0f} to {max(expected):,.0f}"))
+        for name, limit in criteria["critical"].items():
+            k, n = evidence["critical"].get(name, [0, 0])
+            bound = upper_bound(k, n)
+            state = "FAIL" if k else "PASS" if bound <= limit else "OPEN"
+            rows.append((name, state, f"{k}/{n}, upper bound {bound:.3f}, limit {limit}, "
+                         f"needs n>={zero_failure_n(limit)}"))
+        for item in criteria["operations"]:
+            rows.append((item, "PASS" if evidence["operations"].get(item) else "OPEN", ""))
+        for role in criteria["signoffs"]:
+            signed = evidence["signoffs"].get(role)
+            state = "OPEN" if signed is None else "PASS" if signed == release else "STALE"
+            rows.append((f"signoff:{role}", state, ""))
+        if release["criteria"] != digest(criteria):
+            rows.append(("criteria_locked", "FAIL", "criteria changed after lock"))
+        states = {s for _, s, _ in rows}
+        verdict = "NO-GO" if "FAIL" in states else "GO" if states == {"PASS"} else "HOLD"
+        return verdict, rows, cases
+
+
+    if __name__ == "__main__":
+        verdict, rows, cases = decide(CRITERIA, RELEASE, EVIDENCE)
+        print(f"release {digest(RELEASE)}  criteria {digest(CRITERIA)}  decision {verdict}")
+        for name, state, note in rows:
+            print(f"  {state:5s} {name:30s} {note}".rstrip())
+        print("expected loss in dollars a year (uniform, Jeffreys)")
+        for key in ("loss_if_go", "loss_if_stay"):
+            print(f"  {key:12s}", "  ".join(f"{v[key]:>9,.0f}" for v in cases))
+        print("same rates, more labelled receipts: pos neg P(cheaper) expected_cost (uniform prior)")
+        for pos, neg in [(8, 12), (24, 36), (48, 72), (100, 150), (200, 300)]:
+            v = value_case(round(neg / 12), neg, 0, pos, 0.003, 1.0)
+            print(f"  {pos:3d} {neg:3d}  {v['p_cheaper']:.3f}  {v['expected_cost']:>9,.0f}  "
+                  f"loss_if_go {v['loss_if_go']:>8,.0f}")
+        changed = dict(RELEASE, model="next-model")
+        again = decide(CRITERIA, changed, EVIDENCE)
+        print("after a model change:", again[0],
+              [name for name, state, _ in again[1] if state == "STALE"])
+        moved = dict(CRITERIA, p_cheaper_min=0.25)
+        again = decide(moved, RELEASE, EVIDENCE)
+        print("after lowering the bar:", again[0], [r[:2] for r in again[1] if r[0] in ("value", "criteria_locked")])
+    ```
 
 ### Expected output (from a real run)
 
@@ -555,8 +523,8 @@ after lowering the bar: NO-GO [('value', 'PASS'), ('criteria_locked', 'FAIL')]
 ### How to check
 
 1. The first line should read `decision HOLD`, with no line at FAIL.
-2. `needs n>=299` agrees with the formula in section 3.3.
-3. Compute the expected cost under the uniform prior by hand. The fp mean is 2/14 and the fn mean is 1/10, which gives 514,429 in the cost formula.
+2. `needs n>=299` agrees with the table in section 3.3.
+3. Compute the uniform expected cost by hand with the two rates in section 3.4. The result is 514,429.
 4. In the rerun with the lowered threshold, `criteria_locked` should be FAIL.
 
 ## Sources

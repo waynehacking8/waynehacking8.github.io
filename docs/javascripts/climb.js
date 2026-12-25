@@ -399,7 +399,7 @@ export async function mount(root) {
   // Enter or Space on the button is its own click, which pauses; stopping here as well would start it again.
   const onButton = (e) => e.type === "keydown" && e.target === play && (e.key === "Enter" || e.key === " ");
   ["wheel", "touchstart", "keydown"].forEach((t) => addEventListener(t, (e) => { if (playing && !onButton(e)) stopPlay(); }, on));
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) queue(); else if (playing) stopPlay(); }).observe(stage);
+  new IntersectionObserver((all) => { visible = all.at(-1).isIntersecting; if (visible) queue(); else if (playing) stopPlay(); }).observe(stage);
   play.addEventListener("click", () => {
     if (playing) { stopPlay(); return; }
     if (goal() >= LAST - 0.01) go(0, "instant");

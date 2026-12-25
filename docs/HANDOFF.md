@@ -5,10 +5,9 @@ not published (`exclude_docs` in mkdocs.yml).
 
 ## Open
 
-1. The opening pictures of the posts are too crude for Wayne. All 25 scenes and the hiker of the climb are made again as toys
-   with professional models (Kenney kits, CC0), Blender and Three.js. The mountain stays. Branch `plates`, on this Mac
-   only: the stage, the new hiker, the software factory and the KV cache are done, 23 are left (`wiki/toys.md` says how).
-   He sees each one before it goes up.
+1. All 25 opening pictures and the hiker are made again as toys (`wiki/toys.md`). Wayne looks at them himself and may send some
+   back. The weakest: small parts on a phone (cuda, gemm, pentest), and about 20 to 30 frames a second on a busy computer.
+2. Dependabot: two open pull requests and a Pillow alert. Merging needs his word.
 
 ## Traps
 

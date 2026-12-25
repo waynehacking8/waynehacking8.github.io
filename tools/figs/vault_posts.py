@@ -98,7 +98,7 @@ def answer_frame(f):
 def family_tree(f):
     n = {"s": ("model", "Strata", ["NVIDIA, AMD, Intel, Apple", "desktop app for big models"]), "b": ("code", "Basalt", ["NVIDIA Blackwell", "for RTX 50"]),
          "x": ("code", "Xolotl", ["an RTX card and a lot of RAM", "adds engines for huge models"]), "a": ("code", "Basalt-Ada", ["RTX 40", "long context on 8 to 16 GB cards"]),
-         "d": ("code", "Adamant", ["RTX 40, with RTX 30 planned", "early development"]), "h": ("out", "Halocline", ["RTX 4090", "measures what each shortcut costs"])}
+         "d": ("code", "Adamant", ["RTX 40, RTX 30 not validated", "early development"]), "h": ("out", "Halocline", ["RTX 4090", "measures what each shortcut costs"])}
     f.title("Strata and the engines built from its code", "Engines built from Strata")
     f.key([("model", "origin"), ("code", "fork, or built from it"), ("out", "code snapshot")])
     if f.phone:

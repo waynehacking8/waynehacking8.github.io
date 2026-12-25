@@ -17,7 +17,9 @@ covers:
 checks:
   - .claude/skills/verify-site/scripts/readers.mjs
   - .claude/skills/verify-site/scripts/readability.mjs
+  - .claude/skills/verify-site/scripts/page-change.mjs
   - tests/test_css_units.py
+  - tests/test_observers.py
 ---
 
 # What every page shares
@@ -26,6 +28,10 @@ Name and nav on top, one large title with no text under it, one picture (Yushan,
 on a post a [scene](scenes.md)), `.pb-split` sections with the heading left, a dark footer. A post has "All posts" above
 its title, a bar with its [contents](article-toc.md) and a 33rem text column that figures and tables step out of.
 `pb-filter.js` holds the behaviour: soft navigation, the bar, the blog filter, phone tables, starting the scenes.
+
+A link inside the site swaps `.pb-main` without a reload. The router sets the address before it puts the new content in,
+because WebKit asks for a picture the moment it enters the page and resolves a relative `src` or `srcset` against the
+address of that moment. `page-change.mjs` clicks through the pages at both widths and wants every picture to arrive.
 
 ## Every kind of reader
 
@@ -43,8 +49,11 @@ wider than its column, a scene that did not start and a button too small for a f
 4.5:1, skipped heading levels, table cells, shrunk images, blurred covers, the contents bar. Findings that were looked at
 and stay are in `ACCEPTED` in the script. A new kind of defect becomes a check there. After a change, also look at each table, figure and box at phone width.
 
+- The first screen of a post holds title, summary, picture and its buttons at 1470x830 and 1024x700: from 1024px on, title and
+  summary stand beside each other in the columns of the picture.
 - Phone tables: `labelTables` in pb-filter.js puts the column header into each cell and marks tables that are heavy with
-  text, too wide or squeeze a cell under 5em `data-pb-stack`; under 40em those show one card per row.
+  text, too wide or squeeze a cell under 5em `data-pb-stack`; under 40em those show one card per row, headed by its first cell.
+  The copy is plain text, so headers are written in words (`test_post_tables`).
 - Windows has 17px scrollbars and short windows: 1280x585 is a laptop at 150% scaling.
 
 ## The look
@@ -75,5 +84,7 @@ points.
 
 ## Formulas
 
-MathJax loads from jsDelivr, only on pages with a formula, with an SRI hash in overrides/main.html. A new version needs
-the hash of the file in the npm tarball.
+MathJax 4 loads from jsDelivr, only on pages with a formula, with an SRI hash in overrides/main.html. A new version needs
+the hash of the file in the npm tarball. `docs/javascripts/mathjax.js` sets the letters (Fira Math, beside Mulish; words in a
+formula take the font of the text) and breaks a formula that is wider than its column into lines. `readers.mjs` fails on a
+formula that still does not fit, on a phone too. A relation that a sentence with numbers can say is written as the sentence.

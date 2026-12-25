@@ -1,0 +1,22 @@
+{# Picture in the section on rework of the post on one engineer with many agents, drawn by javascripts/scene-attention.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-attention.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="Agents work at desks in a half circle, and one person walks from desk to desk to look at what each has finished. With too many agents, some stand and wait for the person."></div>
+    <div class="scene__try">
+      <label>Agents <b>1</b><input type="range" min="1" max="12" step="1" value="1"></label>
+      <label>Your time for each change <b>10 min</b><input type="range" min="2" max="12" step="1" value="10"></label>
+    </div>
+  </div>
+  <div class="scene__text">
+    <p class="scene__ask">How many agents can one person keep busy?</p>
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">One agent leaves you idle</p><p>It works alone for 30 minutes, then needs 10 of yours: a brief, approvals, a check of the result.</p></li>
+      <li><p class="scene__title">Four agents fill your day</p><p>With 10 minutes for each change, you go from one desk to the next without a break.</p></li>
+      <li><p class="scene__title">More agents only wait</p><p>You are the narrow place now. Every agent past the fourth adds waiting time and no finished change.</p></li>
+      <li><p class="scene__title">Ask less of the person</p><p>A classifier answers the approvals, and the agent shows its own check. At 4 minutes for a change, you can serve eight agents.</p></li>
+      <li><p class="scene__title">The check has to be right</p><p>If 1 change in 4 comes back, you spend your minutes on it twice, and a quarter of the output is gone.</p></li>
+    </ol>
+    <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Changes an hour</dt><dd></dd></div><div><dt>Your limit</dt><dd></dd></div><div><dt>Agent waits</dt><dd></dd></div></dl>
+  </div>
+  <figcaption>Set the number of agents and your time for each change, or tap a desk. The minutes are an example. The limit is the fan-out of Olsen and Wood (CHI 2004) plus the agent you are serving.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

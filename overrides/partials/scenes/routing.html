@@ -1,7 +1,7 @@
-{# Opening picture of the FDE discover and design chapter (front matter `hero: routing`), drawn by javascripts/scene-routing.js. #}
-<figure class="scene scene--routing" data-scene="/javascripts/scene-routing.js">
+{# Picture in section 8.2 of the FDE discover and design chapter, drawn by javascripts/scene-routing.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-routing.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 268" font-size="14.5" role="img" aria-label="A rail yard seen from above. 100 receipts run past two checks. Until a check is handed to code or to a model, the track loops past a person. At the end each receipt is parked as approved, to be audited, or unsure."></svg>
+    <div class="toy" role="img" aria-label="An accounting desk and a cabinet, with receipts as paper slips. The ones a person has to read stay on the desk, the approved ones move to the cabinet, where nobody reads them. Two checks, rules and travel, are each done by a person until code or a model takes over. A lever sets how many the model is unsure about, and coins count the share of needed audits the model may miss."></div>
     <div class="scene__try">
       <label>Model says unsure <b data-unsure>0%</b><input type="range" min="0" max="60" value="0"></label>
       <button type="button" data-check aria-pressed="false">Code checks the rules</button>
@@ -11,16 +11,11 @@
   <div class="scene__text">
     <p class="scene__ask">Who should look at each receipt?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">A person reads them all</p><p>Today the accounting team opens all 100 and decides to approve or audit each one.</p></li>
-      <li><p class="scene__title">Only the flagged reach people</p><p>Code checks the rules and the model judges travel. About 13 of 100 still reach people, up from 7 audits today.</p></li>
-      <li><p class="scene__title">The safety net costs money</p><p>Send 30 unsure receipts in 100 to a person and the model may miss only 4.2%, against 8.5% with none.</p></li>
+      <li class="is-on"><p class="scene__title">All 100 are still read</p><p>The accounting team opens all 100 to approve or audit them. That lasts while a person still does either check, rules or travel.</p></li>
+      <li><p class="scene__title">Only the flagged reach people</p><p>The screen is code, the robot the model. About 13 of 100, the red slips, still reach people, up from 7 audits today.</p></li>
+      <li><p class="scene__title">The safety net costs money</p><p>The gold slips are the unsure ones. Send 30 in 100 to a person and the model may miss only 4.2%, against 8.5% with none.</p></li>
       <li><p class="scene__title">Too wide a net loses</p><p>At 60 in 100, even a model that misses nothing costs more than people do today.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
-  <figcaption>Hand each check over, or set how often the model is unsure. The receipt audit is a hypothetical case. The 13 flagged come from a prototype that had the model judge every rule, so this design has to be measured again. The allowed miss rate keeps the prototype's 1 in 12 wrongly flagged, and the cost of a second reader is the chapter's assumption. Spot checks are left out.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Tap a check to hand it over, and drag the lever to set how often the model is unsure. Each slip is about 5 receipts and each coin is 1% of the needed audits. The green slips are approved and nobody reads them. The receipt audit is a hypothetical case. The 13 flagged come from a prototype that had the model judge every rule, so this design has to be measured again. The allowed miss rate keeps the prototype's 1 in 12 wrongly flagged, and the cost of a second reader is the chapter's assumption. Spot checks are left out.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

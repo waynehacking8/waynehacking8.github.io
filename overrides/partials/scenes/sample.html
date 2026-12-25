@@ -1,25 +1,21 @@
-{# Opening picture of FDE chapter 3 (front matter `hero: sample`), drawn by javascripts/scene-sample.js. #}
-<figure class="scene scene--sample" data-scene="/javascripts/scene-sample.js">
+{# Picture in section 6.2 of FDE chapter 3, drawn by javascripts/scene-sample.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-sample.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 300" font-size="15" role="img" aria-label="A chart of the share of receipts missed against the share wrongly flagged. A small corner is where the new system is cheaper. A cloud of dots shows what the two rates could be, and it shrinks as more receipts are checked."></svg>
+    <div class="toy" role="img" aria-label="A board of possible error rates. A fenced green corner is where the new system is cheaper. First one marble lies at the rates seen, then a hundred show where the rates may really be. With more receipts checked they gather inside the corner."></div>
     <div class="scene__try">
+      <dl style="display: grid; grid-template-columns: repeat(3, max-content); align-items: end; column-gap: 0.7rem; margin: 0.2rem 0"><div><dt>A year, today $380k</dt><dd data-cost>$261,333</dd></div><div><dt>Missed</dt><dd data-missed>0/8</dd></div><div><dt>Flagged</dt><dd data-flagged>1/12</dd></div></dl>
       <label>Receipts checked <b data-n>20</b><input type="range" min="0" max="11" step="1" value="0"></label>
     </div>
   </div>
   <div class="scene__text">
     <p class="scene__ask">Is a good score on 20 receipts enough?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">The first 20 receipts look good</p><p>None that needed an audit was missed. Read as exact rates, the new system costs $261,333 a year against $380,000 today.</p></li>
-      <li><p class="scene__title">The truth could be far worse</p><p>Each dot is a pair of error rates that could give such a score. With <span data-count></span> receipts, the chance that the new system is cheaper is only <span data-sure></span>.</p></li>
-      <li><p class="scene__title">More receipts pull the cloud in</p><p>The rates seen stay about the same. With <span data-count></span> receipts, the chance that it is cheaper is <span data-sure></span>.</p></li>
-      <li><p class="scene__title">Most of the cloud now saves money</p><p>With <span data-count></span> receipts it is <span data-sure></span>. A release that asks for 95% still has to wait.</p></li>
-      <li><p class="scene__title">Now there is a case for release</p><p>With <span data-count></span> receipts it is <span data-sure></span>, past a 95% threshold. The score barely moved. The sample grew.</p></li>
+      <li class="is-on"><p class="scene__title">20 receipts look good</p><p>Nothing was missed. Read as exact rates, the new system costs $261,333 a year.</p></li>
+      <li><p class="scene__title">The truth could be far worse</p><p>Each marble is a 1 in 100 chance of where the rates are. With <span data-count></span> receipts, the chance that it is cheaper is only <span data-sure></span>.</p></li>
+      <li><p class="scene__title">Receipts pull marbles in</p><p>The rates seen stay about the same. With <span data-count></span> receipts, the chance that it is cheaper is <span data-sure></span>.</p></li>
+      <li><p class="scene__title">Most now save money</p><p>With <span data-count></span> receipts it is <span data-sure></span>. A release that asks for 95% still has to wait.</p></li>
+      <li><p class="scene__title">Now there is a case</p><p>With <span data-count></span> receipts it is <span data-sure></span>, past a 95% threshold. The score barely moved. The sample grew.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 5</output>
-  </div>
-  <figcaption>Slide to check more receipts. The audit case is hypothetical. Costs, rates and the two starting assumptions (priors) are those of section 6.2: the dots use the uniform prior and the second percentage the Jeffreys prior, with today's 2% and 3% error rates taken as known.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Slide, or tap the slips, to check more receipts. One slip stands for 5 receipts. The flag marks the rates seen. Across the board runs the share of audit cases missed, away from you the share wrongly flagged. The audit case is hypothetical. Costs, rates and the two starting assumptions (priors) are those of section 6.2: the marbles use the uniform prior and the second percentage the Jeffreys prior, with today's 2% and 3% error rates taken as known.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

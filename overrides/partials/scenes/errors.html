@@ -1,7 +1,7 @@
-{# Opening picture of the FDE foundations chapter (front matter `hero: errors`), drawn by javascripts/scene-errors.js. #}
-<figure class="scene scene--errors" data-scene="/javascripts/scene-errors.js">
+{# Picture in section 3.3 of the FDE foundations chapter, drawn by javascripts/scene-errors.js. #}
+<figure class="scene scene--toy" data-scene="/javascripts/scene-errors.js">
   <div class="scene__stage">
-    <svg viewBox="0 0 400 248" font-size="14.5" role="img" aria-label="100 receipts cross a footbridge made of the steps of a task. Where a step is left to a model the plank has a gap and some receipts fall through it. Where code does the step the plank is solid. Fewer arrive the more steps the model takes."></svg>
+    <div class="toy" role="img" aria-label="A row of paper stacks, one for each step of a task, each as high as what is left after that step. A step left to a model stands on a gold base and drops red sheets in front of it. A step done by code stands on a green base with a screen behind it and drops none. A person waits at the end of the row."></div>
     <div class="scene__try">
       <label>Steps <b data-n>1</b><input type="range" min="1" max="20" value="1"></label>
       <label>Each model step is right <b data-p>95%</b><input type="range" min="90" max="99" value="95"></label>
@@ -12,16 +12,11 @@
   <div class="scene__text">
     <p class="scene__ask">What does one more step cost?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">One step rarely hurts</p><p>A step that is right 95% of the time gets 95 of 100 receipts across.</p></li>
+      <li class="is-on"><p class="scene__title">One step rarely hurts</p><p>The tall stack is 100 receipts. A step that is right 95% of the time gets 95 of them across and drops the red sheet.</p></li>
       <li><p class="scene__title">Twenty steps multiply</p><p>Every step takes its cut of what the step before left. After twenty, 35.8% arrive.</p></li>
       <li><p class="scene__title">A surer model helps</p><p>At 99% per step, twenty steps still lose almost one receipt in five.</p></li>
-      <li><p class="scene__title">Give code what it can do</p><p>Hand 15 of the steps to code. Five are left to the model and 77.4% arrive.</p></li>
+      <li><p class="scene__title">Give code what it can do</p><p>Hand 15 of the steps to code, the green bases. Five are left to the model and 77.4% arrive.</p></li>
     </ol>
   </div>
-  <div class="scene__steps">
-    <button type="button" data-back disabled>Back</button>
-    <button type="button" data-next>Next</button>
-    <output>1 of 4</output>
-  </div>
-  <figcaption>Set the number of steps and how often a step is right, or hand steps to code. Code steps are drawn as never failing, and each step failing on its own is the chapter's assumption. Real steps are linked, so read the shares as an order of magnitude.<span class="pb-cap-src">Image source: drawn by me.</span></figcaption>
+  <figcaption>Set the number of steps and how often a step is right, or tap a base to hand that step to code. Each sheet is about 5 receipts. Code steps are drawn as never failing, and each step failing on its own is the chapter's assumption. Real steps are linked, so read the shares as an order of magnitude.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

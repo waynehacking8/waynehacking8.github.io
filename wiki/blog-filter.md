@@ -12,6 +12,7 @@ checks:
 
 The blog index lists every post as a card. The topic buttons above the list filter the cards to posts
 with all pressed topics, and the URL records the topics so a filtered view can be shared.
+A topic with two or more cards has a button (`tests/test_blog_cards.py`).
 
 ## Sub-features
 

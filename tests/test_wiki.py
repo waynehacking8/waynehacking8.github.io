@@ -58,6 +58,9 @@ class Wiki(unittest.TestCase):
         there = {Path(f).stem for f in self.files if fits(f, f"{SKILL}/scripts/*.mjs")}
         want = {(b, f) for b in ("chromium", "webkit") for f in there} - ELSEWHERE | {("chromium", "outside")}
         self.assertEqual(runs, want, "the matrix in deploy.yml and the checks in the repo differ")
+        for browser in {m["browser"] for m in jobs["check"]["strategy"]["matrix"]["include"]}:
+            shares = [m["only"] for m in jobs["check"]["strategy"]["matrix"]["include"] if m["browser"] == browser and "only" in m]
+            self.assertEqual(shares, [f"{i + 1}/{len(shares)}" for i in range(len(shares))], "a share of the pictures is never checked")
 
     def test_the_index_lists_every_page(self):
         listed = re.findall(r"^- \[[^\]]+\]\(([^)]+)\): \S", (WIKI / "README.md").read_text(encoding="utf-8"), re.M)
@@ -84,11 +87,16 @@ class Wiki(unittest.TestCase):
         heroes = {p.relative_to(ROOT / "docs/blog").with_suffix("").as_posix(): front(p).get("hero") for p in posts}
         self.assertEqual([p for p, hero in heroes.items() if not hero], [], "these posts have no hero in the front matter")
         films = {Path(f).stem for f in self.files if fits(f, "docs/assets/films/*.html")}
-        for script, own in (("scenes", {p for p, hero in heroes.items() if hero not in films | {"climb"}}), ("film", {p for p, hero in heroes.items() if hero in films})):
+        tries = (ROOT / SKILL / "scripts/tries.mjs").read_text(encoding="utf-8")
+        tried = {hero for p, hero in heroes.items() if f'{{ post: "{p}", hero: "{hero}"' in tries}
+        for script, own in (("scenes", {p for p, hero in heroes.items() if hero not in films | tried | {"climb"}}), ("film", {p for p, hero in heroes.items() if hero in films})):
             checked = set(re.findall(r'\{ post: "([^"]+)"', (ROOT / SKILL / f"scripts/{script}.mjs").read_text(encoding="utf-8")))
             self.assertEqual(own, checked, f"the list of posts in {script}.mjs and the posts differ")
+        inner = {(p.relative_to(ROOT / "docs/blog").with_suffix("").as_posix(), name) for p in posts for name in re.findall(r"<!-- scene: ([\w-]+) -->", p.read_text(encoding="utf-8"))}
+        rows = set(re.findall(r'\{ post: "([^"]+)", scene: "([^"]+)"', (ROOT / SKILL / "scripts/scenes.mjs").read_text(encoding="utf-8") + tries))
+        self.assertEqual(inner, rows, "the pictures inside the posts and their rows in scenes.mjs and tries.mjs differ")
         partials = {Path(f).stem for f in self.files if fits(f, "overrides/partials/scenes/*.html")}
-        self.assertEqual(partials, set(heroes.values()) - {"climb"}, "the pictures in overrides/partials/scenes/ and the heroes of the posts differ")
+        self.assertEqual(partials, (set(heroes.values()) - {"climb"}) | {name for _, name in inner}, "the pictures in overrides/partials/scenes/ and those the posts name differ")
 
 
 if __name__ == "__main__":

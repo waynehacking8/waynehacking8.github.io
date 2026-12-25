@@ -1,4 +1,4 @@
-/* The opening picture of the software factory post: a trigger starts an agent, and every run ends in a pull request, a
+/* Picture in the section on the three loops of the software factory post: a trigger starts an agent, and every run ends in a pull request, a
    box on the belt. Boxes nobody has checked (brown) are put beside you, and you read one at a time. Boxes the agent
    has checked itself (light) pass you and are merged. Every speed here is made up. */
 import { mix, part, steps } from "/javascripts/scene.js";
@@ -21,7 +21,7 @@ const arc = (a, b, k, high) => a.map((v, i) => mix(v, b[i], k) + (i === 1 ? high
 
 export async function mount(root) {
   const rate = root.querySelector("input"), out = root.querySelector("[data-rate]"), own = root.querySelector("[aria-pressed]");
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 26], at: [-0.12, 0.72, -0.2], wide: 12.1 } : { from: [30, 32], at: [0, 0.7, -0.3], wide: 11 }, { cast: ["/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [10, 26], at: [0.12, 0.72, -0.2], wide: 12.5 } : { from: [30, 32], at: [0.15, 0.8, -0.3], wide: 11.5 }, { cast: ["/assets/toys/factory.glb", "/assets/toys/robot.glb", "/assets/toys/worker.glb"], reach: 7.5 });
   const belt = world.many("belt", 15); belt.begin(); for (let i = 0; i < 15; i++) belt.add([START + i / 2, 0, 0]); belt.end();
   const press = world.put("piston-thin-round", [-4.95, 1.62, 0.35], { scale: 0.95 }), arch = world.put("scanner-low", [-4.95, 0, 0.35], { scale: 1.45 }), button = world.put("button-floor-round", [-4.95, 0, 0.35], { scale: 2, tap: "trigger" });
   press.rotation.x = Math.PI;
@@ -50,7 +50,7 @@ export async function mount(root) {
     else if (s.heap) { s.heap--; s.hand = { k: 0, from: HEAP[Math.min(s.heap, MOST - 1)] }; }
   }
 
-  const HOLD = [YOU - 0.02, 0.62, -0.62];
+  const HOLD = [YOU - 0.02, 0.44, -0.6];
   function show() {
     const last = s.runs.reduce((a, r) => Math.max(a, r.born), -9), work = Math.min(1, (s.t - last) / WORK), busy = Math.sin(work * Math.PI);
     open.begin(); sound.begin();
@@ -79,8 +79,8 @@ export async function mount(root) {
     world.say("gate", g > 0.9 ? "checks itself" : "", [GATE + 0.75, 1.5, -0.7]);
     world.say("you", "you", [YOU, 1.62, -1.12]);
     const top = HEAP.slice(0, s.heap).reduce((h, q) => Math.max(h, q.at[1]), 0);
-    world.say("heap", s.heap > 1 ? `${s.heap} waiting for you` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
-    world.say("merged", `merged ${s.merged}`, [END, 1.56, -0.3]);
+    world.say("heap", s.heap > 1 ? `waiting for you<br><small>${s.heap}</small>` : "", [0.75, top + H + 0.1, -1.6], "toy__hot");
+    world.say("merged", `merged<br><small>${s.merged}</small>`, [END, 1.56, -0.3]);
   }
   const words = () => { rate.value = often; out.textContent = RATE[often][0]; rate.setAttribute("aria-valuetext", RATE[often][0]); own.setAttribute("aria-pressed", !!checks); world.wake(); };
   const run = (seconds) => { for (let t = 0; t < seconds; t += 1 / 60) move(1 / 60); };

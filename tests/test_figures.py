@@ -16,8 +16,14 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "figs"))
 import paperfig  # noqa: E402
 
 ASSETS = pathlib.Path(ROOT, "docs/assets/blog")
-FOLDERS = {"agent_runtime": "agent-runtime/fig_", "agentic_kv": "agentic-kv/fig_", "fde": "fde/fig_", "mflashkv": "mflashkv/fig_", "vault_posts": "", "vllm_b12x": "vllm-b12x/fig_"}
+FOLDERS = {"agent_runtime": "agent-runtime/fig_", "agentic_kv": "agentic-kv/fig_", "cuda": "", "fde": "fde/fig_", "mflashkv": "mflashkv/fig_", "trtllm": "", "vault_posts": "", "vllm_b12x": "vllm-b12x/fig_"}
 FIX = "run python3 tools/figs/NAME.py and look at the figure"
+
+
+class Films(unittest.TestCase):
+    def test_every_film_is_set_in_the_fonts_of_the_site(self):
+        for film in pathlib.Path(ROOT, "docs/assets/films").glob("*.html"):
+            self.assertIn('data-fonts="site"', film.read_text(encoding="utf-8")[:200], film.name + ": build it with `site` (wiki/film.md)")
 
 
 class Figures(unittest.TestCase):

@@ -23,7 +23,7 @@ const visit = async (page, { name, width, height, motion = "", noScript = false 
     const say = console.error; console.error = (...a) => { __wrong.push("console: " + a.join(" ").slice(0, 200)); say.apply(console, a); };
   ` });
   for (let path; (path = left.shift());) {
-    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 30000 });
+    await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 });
     const wrong = await page.evaluate(async ({ noScript, phone }) => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = [];
       // What waits for the reader to scroll down or to open a box is asked for now.
@@ -50,8 +50,8 @@ const visit = async (page, { name, width, height, motion = "", noScript = false 
         const { right } = range.getBoundingClientRect();
         if (right > edge && shown(t.parentElement) && !held(t.parentElement, true)) { says(t.parentElement, right); break; }
       }
-      // On a computer nobody looks for a formula that scrolls: its end just seems to be missing.
-      if (!phone && !noScript) for (const f of document.querySelectorAll(".arithmatex")) if (shown(f) && f.scrollWidth > f.clientWidth + 1 && getComputedStyle(f).overflowX !== "visible") out.push(`formula wider than its column: ${f.textContent.trim().slice(0, 40)} ${f.scrollWidth} of ${f.clientWidth}`);
+      // Nobody looks for a formula that scrolls: its end just seems to be missing.
+      if (!noScript) for (const f of document.querySelectorAll(".arithmatex")) if (shown(f) && f.scrollWidth > f.clientWidth + 1 && getComputedStyle(f).overflowX !== "visible") out.push(`formula wider than its column: ${f.textContent.trim().slice(0, 40)} ${f.scrollWidth} of ${f.clientWidth}`);
       for (const e of document.querySelectorAll("mjx-merror")) out.push(`MathJax cannot read a formula: ${e.textContent.trim().slice(0, 40)}`);
       if (![...document.querySelectorAll(".pb-nav-link")].some(shown)) out.push("no way to the other pages");
       for (const i of document.images) if (i.complete && !i.naturalWidth && i.currentSrc) out.push(`empty image: ${i.currentSrc}`);
