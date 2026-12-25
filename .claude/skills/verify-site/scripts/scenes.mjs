@@ -144,13 +144,7 @@ const tab = (page) => {
     { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
-    { post: "kimi-k3-architecture", steps: 4, has: [["1,000,000", "reads 999,999"], ["still in 0 of 4"], ["still in 4 of 4"], ["still in 1 of 4"]], async own() {
-      await slide(3); let s = await state(); check("kimi: reading less keeps less", s.words.includes("3 and 3"), s.words);
-      await next();
-      // The first column, taken by its floor and pulled up.
-      const [x, y] = await page.evaluate(() => { const root = document.querySelector(".is-checked"); root.querySelector(".toy").scrollIntoView({ block: "center" }); const { world } = root.toy, a = world.spot([-3.85, .34, -2]), c = world.canvas.getBoundingClientRect(); return [c.x + a[0] * c.width, c.y + a[1] * c.height]; });
-      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 100); await page.mouse.move(x, y - 200); await page.mouse.up(); await settled(); s = await state(); check("kimi: pulling a channel back keeps the word in it", s.words.includes("still in 1 of 4") && s.on[0] === 3, s.words);
-    } },
+    { post: "kimi-k3-architecture", steps: 8, story: [["one box per word", "reads every box"], ["never grows", "forgets"], ["a box per word", "fixed memory", "done"], ["the name is gone"], ["memory", "every box"], ["can be cut", "can't be cut"], ["saved copy", "only these are read"], ["DeepSeek-V2", "Gemma 3", "DeepSeek-V3.2", "Qwen3-Next, Kimi K3"]] },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
       await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
