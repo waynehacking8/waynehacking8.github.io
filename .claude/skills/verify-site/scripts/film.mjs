@@ -46,6 +46,14 @@ const walk = async (name, steps, next) => {
   check(`${name} reaches every step, list and film say the same`, !wrong.length, wrong[0] || `${steps} steps`);
 };
 
+// The film paints its words on sheets that it lays on the plates. Remember each sheet with its word, to look at the letters later.
+await page.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "if (location.pathname.includes('/assets/films/')) { const fill = CanvasRenderingContext2D.prototype.fillText; window.inked = new Map(); CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { inked.set(this.canvas, s); return fill.call(this, s, ...a); }; }" });
+const words = () => page.evaluate(() => [...document.querySelector(".scene--film iframe").contentWindow.inked].filter(([, s]) => s.trim()).map(([c, s]) => {
+  const { width: w, height: h } = c, d = c.getContext("2d").getImageData(0, 0, w, h).data, x = [w, -1], y = [h, -1];
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { const k = (i - 3) / 4, a = k % w, b = (k - a) / w; x[0] = Math.min(x[0], a); x[1] = Math.max(x[1], a); y[0] = Math.min(y[0], b); y[1] = Math.max(y[1], b); }
+  return { s, cut: x[0] < 1 || y[0] < 1 || x[1] > w - 2 || y[1] > h - 2, off: /^[\d.]+$/.test(s) ? Math.abs(y[0] + y[1] + 1 - h) / 2 / h : 0 };
+}));
+
 for (const { post, steps } of FILMS) {
   const large = `/assets/films/`;
   for (const [w, h] of [[1470, 830], [390, 700]].filter(([w]) => !task.phone || w < 600)) {
@@ -66,6 +74,8 @@ for (const { post, steps } of FILMS) {
     check(`${w}px picture and buttons fit one screen`, s.tall > 300 && s.bar - s.top <= s.high && s.wide <= 0, s);
 
     await walk(`${w}px ${w < 600 ? "a finger" : "the mouse"} on the picture`, steps, async () => { const { x, y } = await state(); await (w < 600 ? finger({ x, y }) : page.mouse.click(x, y, { label: "next step" })); });
+    const inked = await words(), bad = inked.filter((t) => t.cut || t.off > 0.04);
+    check(`${w}px every word is whole and in the middle of its plate`, inked.length > 20 && !bad.length, bad.length ? bad.slice(0, 6) : `${inked.length} words`);
     await page.click(".scene--film [data-next]", { label: "start again" });
     s = await reach(0);
     check(`${w}px starts again`, s.step === 0 && s.on === 0, s);

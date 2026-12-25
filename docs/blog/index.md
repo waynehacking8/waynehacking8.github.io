@@ -50,7 +50,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">How a Warmup Check Broke NVFP4 Inference in vLLM</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-green">CUDA</span></span>
-<span class="pb-post-excerpt">A startup check for one kernel library wrote 351 over the 1.0 that another kernel divides by. An animation and worked numbers follow the scale from the checkpoint to a block of zeros, and to the fix.</span>
+<span class="pb-post-excerpt">The server started normally and then got 0 of 200 math questions right. A startup check had overwritten one number in every layer.</span>
 <span class="pb-post-date">2026-12-24</span>
 </span>
 </a>
@@ -138,9 +138,9 @@ peak_from: northeast
 <a class="pb-post-card" href="inkling-975b-architecture/" data-tags="Architecture">
 <span class="pb-post-image"><img src="/assets/blog/inkling-cover.png" alt="Inkling launch artwork" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Thinking Machines</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">Inkling 975B: How 5:1 Hybrid Attention Reallocates Compute</span>
+<span class="pb-post-title">Inkling 975B: How It Reads a Million Tokens</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-green">MoE</span><span class="pb-tag pb-tag-blue">Multimodal</span></span>
-<span class="pb-post-excerpt">5:1 sliding windows, relative position encoding, short convolutions and Muon/Adam in Thinking Machines' first open-weight model, checked against the official material.</span>
+<span class="pb-post-excerpt">Five of every six attention layers look back only 512 tokens, and one looks at everything. What that saves, and what still has to fit in memory.</span>
 <span class="pb-post-date">2026-07-20</span>
 </span>
 </a>
@@ -165,9 +165,9 @@ peak_from: northeast
 <a class="pb-post-card" href="nccl-nvlink-bandwidth/" data-tags="Distributed">
 <span class="pb-post-image"><img src="/assets/blog/nccl-cube.webp" alt="NVIDIA NCCL artwork" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">Where tensor-parallel inference hits the NVLink wall</span>
+<span class="pb-post-title">Why a Faster Link Barely Speeds Up a Model Split over GPUs</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">GPU</span><span class="pb-tag pb-tag-red">Distributed</span></span>
-<span class="pb-post-excerpt">366 GB/s against a 23 μs fixed cost, and what NVLS, CUDA Graphs and symmetric memory each change when measured separately.</span>
+<span class="pb-post-excerpt">The GPUs stop 160 times per token to add up their results. On four H100s, starting each stop takes far longer than sending the data.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>
@@ -176,7 +176,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">The 0% RAG result failed the harder test</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">LLM</span><span class="pb-tag pb-tag-green">RAG</span></span>
-<span class="pb-post-excerpt">0% on the easy set, 50% on adversarial near-misses. Across nine gates, a grounded verifier caught errors the generative judges missed.</span>
+<span class="pb-post-excerpt">A prompt stopped every made-up answer in a small test and let half of them through in a harder one. What checking the answers afterwards adds.</span>
 <span class="pb-post-date">2026-05-31</span>
 </span>
 </a>
@@ -201,9 +201,9 @@ peak_from: northeast
 <a class="pb-post-card" href="meta-rl/" data-tags="ML">
 <span class="pb-post-image"><img src="/assets/blog/meta-rl.webp" alt="DeepMind meta-reinforcement learning artwork" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Google DeepMind</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">Meta-RL: Teaching a Policy to Update Itself Within an Episode</span>
+<span class="pb-post-title">Meta-RL: Training an Agent to Adapt in a Few Tries</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">ML</span><span class="pb-tag pb-tag-red">RL</span></span>
-<span class="pb-post-excerpt">Task inference placed in gradients, recurrent state or latent context, and how to test for adaptation rather than task memorization.</span>
+<span class="pb-post-excerpt">Three places where an agent can keep what it learns about a new task, and how to test that it really adapts.</span>
 <span class="pb-post-date">2025-01-11</span>
 </span>
 </a>
@@ -219,9 +219,9 @@ peak_from: northeast
 <a class="pb-post-card" href="pentest-intro/" data-tags="Security">
 <span class="pb-post-image"><img src="/assets/blog/kali-2026-2.webp" alt="Kali Linux 2026.2 desktop artwork" loading="lazy" fetchpriority="low" decoding="async"><span class="pb-image-credit">Kali Linux</span></span>
 <span class="pb-post-body">
-<span class="pb-post-title">Penetration Testing Beyond the Scanner: From Authorization Boundaries to Retestable Evidence</span>
+<span class="pb-post-title">What a Penetration Test Adds to a Scanner</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-red">Security</span></span>
-<span class="pb-post-excerpt">Rules of Engagement before tools, then minimal verification, an evidence chain and acceptance tests to hand each finding to the people fixing it.</span>
+<span class="pb-post-excerpt">One security hole followed from written permission to the retest, which has to try more than the one request that was blocked.</span>
 <span class="pb-post-date">2025-01-10</span>
 </span>
 </a>

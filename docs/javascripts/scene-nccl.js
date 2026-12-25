@@ -1,10 +1,10 @@
 /* The opening picture of the NCCL post: a message is a train from GPU 0 to GPU 1. It stands at a barrier while it is
    launched, then crosses. The blocks in front split the time into launch and data. The worker is the launch from the
-   CPU, the robot the launch from a CUDA Graph; the one in charge stands at its lever. Times from equation (1). */
+   CPU, the robot the launch from a CUDA Graph; the one in charge stands at its lever. Times: the launch plus the size over the speed. */
 import { mix, part, steps } from "/javascripts/scene.js";
 import { stage } from "/javascripts/toys.js";
 
-const LINK = 366e9, EAGER = 23.1, GRAPH = 13.7;  // bytes a second, microseconds
+const LINK = 243e9, EAGER = 23.1, GRAPH = 13.7;  // bytes a second, microseconds
 const PLAY = 3.2;  // seconds for the time that the transfer takes today, at any size
 const STEPS = [[13, 1, 0], [13, 2, 0], [13, 1, 1], [24, 1, 0], [30, 2, 0]];  // size as a power of 2, links, graph
 

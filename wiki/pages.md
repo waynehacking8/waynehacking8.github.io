@@ -79,5 +79,7 @@ points.
 
 ## Formulas
 
-MathJax loads from jsDelivr, only on pages with a formula, with an SRI hash in overrides/main.html. A new version needs
-the hash of the file in the npm tarball.
+MathJax 4 loads from jsDelivr, only on pages with a formula, with an SRI hash in overrides/main.html. A new version needs
+the hash of the file in the npm tarball. `docs/javascripts/mathjax.js` sets the letters (Fira Math, beside Mulish; words in a
+formula take the font of the text) and breaks a formula that is wider than its column into lines. `readers.mjs` fails on a
+formula that still does not fit, on a phone too. A relation that a sentence with numbers can say is written as the sentence.

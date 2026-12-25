@@ -1,6 +1,7 @@
 ---
 description: "Tokenize, encode, prefill, decode: what each stage of a multimodal request needs, how much data moves between them, why reading the prompt first can make encoding unnecessary, and at what load separate encoder GPUs start to pay."
 date: "2026-12-25"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/tepd-disaggregation/cover-cloudflare.png"
 hero: stages
@@ -17,6 +18,10 @@ A question about a scanned contract looks small to the person who asks it. The s
 The remedy has the name TEPD: tokenize, encode, prefill and decode each get their own machines. This post explains what each stage needs, what moves between the stages, and when the split is worth its GPUs. One idea runs through it. The server should find out what it can skip before it spends GPU time. Tokenizing first makes that possible. Whether extra encoders pay as well depends on how much work is left after the skipping.
 
 The name comes from a [Cloudflare post](https://blog.cloudflare.com/tepd-disaggregation/) of December 23, 2026, which describes the design in production and prompted this one. The split itself is older. The earliest paper I found that separates encode, prefill and decode is [from December 2024](https://arxiv.org/abs/2501.05460). All measurements below belong to the teams named beside them. I have run none of them.
+
+Here is the whole system in one pass. A router receives each request and asks a tokenizer for the token IDs. It sends the images that need reading to encoder GPUs, which turn them into numbers. A prefill GPU reads the prompt and builds its KV cache, taking stored parts from a shared KV store when it can. Cloudflare uses [Mooncake](https://blog.cloudflare.com/tepd-disaggregation/) as that store. The cache then moves to a decode GPU, which writes the answer.
+
+Others split the same way. SGLang, served through NVIDIA Dynamo, has [flows with separate encode workers](https://docs.nvidia.com/dynamo/latest/knowledge-base/modular-components/backends/multimodal). The research system [HydraInfer](https://arxiv.org/abs/2505.12658) places encode, prefill and decode on separate instances and reallocates them.
 
 ## Four stages, four kinds of work
 
@@ -41,7 +46,7 @@ When all stages share a machine, they disturb each other in three ways:
 
 The example is one image of 1024 × 768 pixels and 2,000 tokens of text, sent to DeepSeek-V4.1-Flash. The text length is my choice.
 
-This model cuts an image into a grid of 19 rows and 25 columns. Each row ends with a separator, and the image has a start and an end mark. That makes \(19 \times (25 + 1) + 2 = 496\) places in the prompt, the same number that [Cloudflare gives](https://blog.cloudflare.com/tepd-disaggregation/). The whole prompt has 2,496 tokens.
+This model cuts an image into a grid of 19 rows and 25 columns. Each row ends with a separator, and the image has a start and an end mark. That makes 19 rows × (25 columns + 1 separator) + 2 marks = 496 places in the prompt, the same number that [Cloudflare gives](https://blog.cloudflare.com/tepd-disaggregation/). The whole prompt has 2,496 tokens.
 
 The size of the grid depends on the width and height of the image, never on its content. The header of the file holds both numbers, and for a photo also its rotation. The server can therefore reserve the right number of places without looking at a single pixel. The whole design rests on this.
 
@@ -64,7 +69,7 @@ Skipping is safe because the KV cache already contains what the language model r
 
 <!-- scene: skip -->
 
-The effect in production was large. Cloudflare reports that [92% of image encodings](https://blog.cloudflare.com/tepd-disaggregation/) were skipped, because the KV cache already covered the image.
+The effect in production was large. Among multimodal requests whose beginning was already cached, Cloudflare reports [skipping 92.36% of image encodings](https://blog.cloudflare.com/tepd-disaggregation/).
 
 The index can be wrong, because it learns of deleted blocks with a delay. The router may skip an image whose cache has just disappeared. The prefill server then finds nothing to work with, reports failure at once, and the router tries again with a newer view of the cache.
 
@@ -142,14 +147,14 @@ This order is my reading of the sources. No single one of them tested it from st
 ## Exercises
 
 1. An image has a grid of 30 rows and 40 columns in DeepSeek-V4.1-Flash. How many places does it take in the prompt, and how large are its embeddings?
-2. In the vLLM test at 16 simultaneous requests, suppose an encoder GPU costs a fraction \(r\) of the others. At which \(r\) do both designs give the same number of tokens per unit of cost?
+2. In the vLLM test at 16 simultaneous requests, suppose an encoder GPU is cheaper than the others. At what price, as a share of another GPU's price, do both designs give the same number of tokens per unit of cost?
 3. A router skips 92% of 100 images per second, and an encoding takes 12 ms. How many encoder GPUs are busy? How many without skipping?
 4. Design the run that is missing in Cloudflare's comparison. What stays the same, what changes, and which result would show that the separate GPUs matter?
 
 ??? note "Answers"
 
-    1. \(30 \times 41 + 2 = 1{,}232\) places, and 1,232 × 5,120 × 2 bytes is 12.6 MB.
-    2. The totals are 8 × 4,896 = 39,168 tokens/s and 12 × 4,095 = 49,140 tokens/s. Setting \(49{,}140 / (8 + 4r) = 39{,}168 / 8\) gives \(r \approx 0.51\). An encoder GPU at about half the price breaks even.
+    1. 30 rows × (40 columns + 1) + 2 = 1,232 places, and 1,232 × 5,120 × 2 bytes is 12.6 MB.
+    2. The totals are 8 × 4,896 = 39,168 tokens/s and 12 × 4,095 = 49,140 tokens/s. With encoders, the cost in ordinary GPUs may grow only as fast as the tokens do: 8 × 49,140 / 39,168 ≈ 10.04. That leaves about 2.04 GPUs' worth for the 4 encoders. So an encoder GPU at about half the price breaks even.
     3. With skipping, 8 images per second × 12 ms is about 0.1 GPU. Without it, 1.2 GPUs.
     4. Compare with the TEPD run on 16 GPUs. Keep the router, the tokenizers, the skipping and the number of GPUs. Put the encoders on the prefill GPUs, and use the 4 freed GPUs for more prefill. If TEPD still serves clearly more requests over several runs, the separate GPUs matter.
 

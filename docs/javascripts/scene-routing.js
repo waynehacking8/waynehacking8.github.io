@@ -120,7 +120,7 @@ export async function mount(root) {
 
   function name() {
     const room = limit(unsure / 100), share = !both() ? `${TODAY}%` : room > 0 ? `may be ${(100 * room).toFixed(1)}%` : "none pays";
-    world.say("desk", `accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 1.85, -1.1]);
+    world.say("desk", `accounting<br><small>${handled()} of ${N}</small>`, [DESK[0], 2.3, -1.1]);  // clear of the heads that join the desk
     world.say("done", handled() < N ? `approved<br><small>${N - handled()} unread</small>` : "", [CABINET[0], 1.35, CABINET[2] - 0.3]);
     // The two checks are named at one height on the screen, clear of the taller screen.
     const level = world.spot([CHECKS[0].at[0], 2, CHECKS[0].at[2]])[1];

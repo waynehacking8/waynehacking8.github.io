@@ -12,7 +12,7 @@
       <li class="is-on"><p class="scene__title">Nothing stored, all encoded</p><p>The prompt is new. Each of the five pages goes through the encoder.</p></li>
       <li><p class="scene__title">Two stored, three encoded</p><p>The router knows this before any GPU works. The cache already holds the first two pages.</p></li>
       <li><p class="scene__title">Half a page does not count</p><p>The stored part ends inside the next page. A page is skipped only if all of it is covered, so this one is encoded.</p></li>
-      <li><p class="scene__title">All stored, no encoder</p><p>Every page is covered. In Cloudflare’s production traffic, 92% of the encodings were skipped this way.</p></li>
+      <li><p class="scene__title">All stored, no encoder</p><p>Every page is covered. In Cloudflare’s traffic, 92% of the encodings were skipped for image requests that found a stored prefix.</p></li>
     </ol>
     <dl style="align-items: end; column-gap: 1.4rem"><div><dt>Covered</dt><dd></dd></div><div><dt>Encoded</dt><dd></dd></div><div><dt>Skipped</dt><dd></dd></div></dl>
   </div>

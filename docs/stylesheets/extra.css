@@ -167,11 +167,8 @@
 }
 .pb-article-hero figcaption a { color: var(--pb-link); }
 
-/* MathJax mirrors pbb's readable inline symbols while display equations get
-   their own quiet reading surface and remain scrollable on narrow screens. */
+/* MathJax breaks a long formula into lines (javascripts/mathjax.js). Scrolling is left for one it cannot break. */
 .md-typeset .arithmatex { max-width: 100%; }
-/* Flex keeps the formula on the line of the text; an inline-block that scrolls would sit on its lower edge. */
-.md-typeset span.arithmatex { display: inline-flex; margin-bottom: -.3em; padding-bottom: .3em; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; white-space: nowrap; }
 /* MathJax's hidden copy for screen readers is a little wider than the formula and would make every one scroll. */
 .md-typeset mjx-assistive-mml { max-width: 100%; }
 .md-typeset div.arithmatex {
@@ -182,7 +179,7 @@
   scrollbar-width: thin;
 }
 .md-typeset mjx-container { color: var(--pb-ink); }
-.md-typeset mjx-container[display="true"] { margin: .2rem 0 !important; min-width: max-content; }
+.md-typeset mjx-container[display="true"] { margin: .2rem 0 !important; }
 
 /* Source notes use compact numbered references with visible return links. */
 .md-typeset a.footnote-ref {

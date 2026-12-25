@@ -15,9 +15,9 @@
   <div class="scene__text">
     <p class="scene__ask">Can the newest token see an old fact?</p>
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Six global layers see everything</p><p>Each robot is a global layer. The newest token scores all n tokens before it, so one beam reaches the old fact.</p></li>
+      <li class="is-on"><p class="scene__title">Six global layers see everything</p><p>Each robot is a global layer. The newest token is compared with every token before it, so one beam reaches the old fact.</p></li>
       <li><p class="scene__title">A window reaches in hops</p><p>Each person is a local layer that looks back one window. The next one builds on what the last gathered, so reach grows one window a layer.</p></li>
-      <li><p class="scene__title">A far fact stays out of sight</p><p>Six local layers reach six windows and stop there. The work is small, and the old fact never arrives.</p></li>
+      <li><p class="scene__title">A far fact stays out of sight</p><p>Six local layers reach six windows and stop there. The work is small, but the old fact never arrives.</p></li>
       <li><p class="scene__title">One global layer in six</p><p>Inkling keeps five local layers and one global one. The fact is back in sight for a quarter of the work, at this window.</p></li>
       <li><p class="scene__title">Longer text, closer to one sixth</p><p>With the text 100 windows long the six layers pay 17.5%. The global layer keeps them above one sixth.</p></li>
     </ol>
@@ -27,5 +27,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 5</output>
   </div>
-  <figcaption>Drag the old fact, tap a layer to swap person and robot, or change the window. Reach shows what can flow in, and work counts only the attention scores of the newest token, as a share of six global layers, by the formula below. The window widths are examples.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Drag the old fact, tap a layer to swap person and robot, or change the window. Reach shows what can flow in, and work counts only the attention scores of the newest token, as a share of six global layers. Inkling’s own window is 512 tokens.<span class="pb-cap-src">Image source: drawn by me, with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

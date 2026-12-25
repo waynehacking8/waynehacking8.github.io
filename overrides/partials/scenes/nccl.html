@@ -2,7 +2,7 @@
 <figure class="scene scene--toy" data-scene="/javascripts/scene-nccl.js">
   <div class="scene__stage">
     <div class="toy" role="img" aria-label="A message is a train from GPU 0 to GPU 1, longer for a larger message. It stands at a barrier until the CPU has launched it, then crosses. A row of blocks in front splits the time into launch and data."></div>
-    <dl><div><dt>All-reduce</dt><dd>23.1 μs</dd></div><div><dt>Its data</dt><dd>0.02 μs</dd></div><div><dt>Ten blocks</dt><dd>23.1 μs</dd></div></dl>
+    <dl><div><dt>All-reduce</dt><dd>23.1 μs</dd></div><div><dt>Its data</dt><dd>0.03 μs</dd></div><div><dt>Ten blocks</dt><dd>23.1 μs</dd></div></dl>
     <div class="scene__try">
       <label>Message size <b data-size>8 KB</b><input type="range" min="10" max="30" step="1" value="13"></label>
       <button type="button" aria-pressed="false">Link twice as fast</button>
@@ -15,7 +15,7 @@
       <li class="is-on"><p class="scene__title">A small message waits</p><p>The worker is the CPU, sending from GPU 0 to GPU 1. Tensor-parallel decode sends under 64 KB, which crosses in under 1 μs. The launch takes 23.1 μs.</p></li>
       <li><p class="scene__title">Double link, no change</p><p>A second track changes no red block. An 80-layer model waits 160 times a token, 3.70 ms before any computing.</p></li>
       <li><p class="scene__title">A cheaper launch helps</p><p>The robot is a CUDA Graph: many launches in one call. The wait falls to 13.7 μs, and 160 waits take 2.19 ms.</p></li>
-      <li><p class="scene__title">At 16 MB data takes over</p><p>The red launch is as long as before. The tan data now needs the link for twice that time.</p></li>
+      <li><p class="scene__title">At 16 MB data takes over</p><p>The red launch is as long as before. The tan data now needs the link for three times as long.</p></li>
       <li><p class="scene__title">At 1 GB the link rules</p><p>Twice the link halves the time. A peak bandwidth number describes this case, and decode never gets there.</p></li>
     </ol>
   </div>
@@ -24,5 +24,5 @@
     <button type="button" data-next>Next</button>
     <output>1 of 5</output>
   </div>
-  <figcaption>Set the size with the slider, tap GPU 0 for a second link, or tap the robot for a CUDA Graph. The ten blocks are the time of one all-reduce over one link with the CPU launching it, red for launch and tan for data. Times come from equation (1) below with the measured 366 GB/s and the measured launch floors. The doubled link is a what-if.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Set the size with the slider, tap GPU 0 for a second link, or tap the robot for a CUDA Graph. The ten blocks are the time of one all-reduce over one link with the CPU launching it, red for launch and tan for data. Each time is the launch plus the size divided by 243 GB/s, the speed I measured for whole messages on four GPUs. The launch times are measured too. The doubled link is a what-if.<span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>

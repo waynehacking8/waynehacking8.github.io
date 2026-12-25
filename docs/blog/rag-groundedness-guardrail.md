@@ -1,7 +1,7 @@
 ---
-description: "Why a 0% RAG hallucination result failed on adversarial near-misses and results from nine gates."
+description: "A prompt that stopped every made-up answer in a small test let half of them through in a harder one, and what checking the answers afterwards adds."
 date: "2026-05-31"
-updated: "2026-12-24"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/rag-architecture.svg"
 hero: rag
@@ -14,101 +14,88 @@ tags:
 
 # The 0% RAG result failed the harder test
 
-My first evaluation made a tidy claim: a guarded prompt cut hallucination from **4/10 to 0/10** on unanswerable questions. The run was real, reproducible, and almost useless as a headline. Ten questions were too few, and “out of corpus” was the easy failure mode: the model had no relevant passage tempting it toward a plausible answer ([NIM Agent Blueprint](https://github.com/waynehacking8/nim-agent-blueprint)).
+A company that wants a chatbot to answer from its own documents usually builds retrieval-augmented generation, or RAG. A search step finds the passages that fit the question, and a language model writes the answer from them. The trouble starts when the documents do not hold the answer. The model should then admit that it does not know. Often it makes something up instead.
 
-The scaled rerun used 100 answerable and 100 adversarially unanswerable questions from SQuAD 2.0, a reading-comprehension set that includes unanswerable questions. Each near-miss question retrieves an on-topic passage that does *not* contain the answer. Here the guarded generator hallucinated on **50/100** questions. Without the guard it failed on **86/100** ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)). The 0% result did not generalize. That reversal is the useful result.
-
-This post covers why the headline failed, how to define the failure before reporting a rate, and which gates (answer checks) catch the errors that remain.
+The cheapest protection is one instruction in the prompt: answer only from the passages, otherwise say you don't know. In my first test this worked perfectly. Without the instruction the model made up 4 of 10 answers, and with it none. When I repeated the test with 100 harder questions, the same instruction let 50 made-up answers through.
 
 <figure class="pb-article-hero pb-article-contain">
   <img src="/assets/blog/rag-architecture.svg" alt="Microsoft single-tenant RAG reference architecture" loading="lazy" decoding="async">
-  <figcaption><strong>Figure 1.</strong> Single-tenant RAG (retrieval-augmented generation) architecture. The orchestrator joins the application, the databases and vector stores that hold the corpus, and the foundation models that write the answer. The post tests the guard around that generation step.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>
+  <figcaption><strong>Figure 1.</strong> A RAG system for one customer. The orchestrator in the middle takes the question from the application, fetches passages from the data stores and passes both to the language model. The tests in this post concern the last step, where the model writes the answer.<span class="pb-cap-src">Source: <a href="https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag">Microsoft Learn</a>.</span></figcaption>
 </figure>
 
-## The two evaluations were testing different problems
+## Where a made-up answer can be stopped
 
-| Evaluation| Unanswerable set| Guarded| Unguarded| What it measures|
-| --- | ---: | ---: | ---: | --- |
-| Initial harness| 10 out-of-corpus questions| 0/10 | 4/10 | Can the model abstain when evidence is plainly absent?|
-| Scaled rerun| 100 adversarial near-misses| 50/100 | 86/100 | Can it resist a relevant-looking passage that lacks the answer?|
+A RAG system has three places to act against made-up answers:
 
-The first result still describes those ten examples. It just cannot support “this guardrail solves hallucination.” The harder set changes both the point estimate and the mechanism. The context is no longer empty or irrelevant, so “answer only from context” can steer the model toward a wrong span instead of toward abstention.
+1. **Before writing**, by finding better passages. A common way is a reranker, a second model that reads the best search results again and sorts them by how well they fit the question.
+2. **While writing**, through the instruction in the prompt.
+3. **After writing**, by checking the answer before the user sees it.
 
-## Define the failure before reporting the percentage
+The check after writing has the most variants. A second language model can judge whether the passages support the answer. A small model trained only for this comparison, such as [MiniCheck](https://arxiv.org/abs/2404.10774), can do the same. Other methods need no passages: [SelfCheckGPT](https://arxiv.org/abs/2303.08896) asks the model several times and distrusts an answer that keeps changing.
 
-For the unanswerable slice, let $h_i=1$ when answer $i$ contains a claim unsupported by the retrieved passage. The reported hallucination rate is
+I tested all three places on one system, whose answers were written by Qwen3-8B, a language model small enough for a single GPU. In my tests, better search did not reduce made-up answers, the instruction stopped fewer than half of them, and the checks afterwards still missed many. The code, the questions and every verdict are in [the repository](https://github.com/waynehacking8/nim-agent-blueprint).
 
-$$
-\widehat{H}_{\text{unanswerable}} =
-\frac{1}{N_{\text{unanswerable}}}
-\sum_{i=1}^{N_{\text{unanswerable}}} h_i.
-\tag{1}
-$$
+## The easy test and the hard test
 
-That denominator must travel with the percentage. A zero from $N=10$ and a zero from $N=1{,}000$ are not the same amount of evidence. The scaled report therefore includes Wilson 95% confidence intervals, which stay sensible for rates near 0%. It also runs paired exact McNemar tests, which compare two gates scored on the same answers ([SQuAD 2.0 report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md)).
+The ten questions of the first test asked about things that the documents did not cover, so nothing in the passages looked like an answer. With so few questions, even a perfect score says little: the true rate could still be as high as 28%[^wilson].
 
-Retrieval recall and hallucination rate also stay separate. An answer may retrieve the gold passage and still invent a claim. An unanswerable question may retrieve the intended near-miss perfectly and *still* require abstention.
+The second test took its questions from [SQuAD 2.0](https://arxiv.org/abs/1806.03822), a public reading test. For half of them the answer is in the documents. The other half were written by people to look answerable: the documents hold a passage on the right topic, but the answer is not in it. One of them asks when the Black Death spread into India.
 
-## Same-model validation shares the generator’s blind spots
+| Test | Questions without an answer | Made up, with the instruction | Made up, without it |
+| --- | --- | ---: | ---: |
+| First | 10, not covered by the documents | 0 | 4 |
+| Second | 100, with a passage on the right topic | 50 | 86 |
 
-The original `validate()` step asked the same 8B model family to judge (grade as supported or not) its own unguarded answers. It caught only one of four hallucinations in the small run. At scale, the plain self-judge reached **27% recall**. Switching to an independent 8B model family raised recall to **41%**, but 53 of 96 hallucinations escaped both judges ([judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md)).
+The instruction still helps in the second test, because it takes the number from 86 down to 50. It helps less than before because the model now has a passage that looks right. "Answer only from the passages" does not stop a model that takes the wrong sentence from a passage for the answer[^squad].
 
-| Gate on the same 200 answers| Precision | Recall | F1 |
-| --- | ---: | ---: | ---: |
-| Same-family judge| 79% | 27% | 0.40 |
-| Cross-family judge| 74% | 41% | 0.52 |
-| Same-family judge + chain of thought| 81% | 40% | 0.53 |
-| Cross-family judge + chain of thought| 62% | 49% | 0.55 |
-| MiniCheck-FT5 770M | 66% | 36% | 0.47 |
-| Cross-family judge **OR** MiniCheck| 63% | 55% | 0.59 |
+## Better search did not help
 
-The smallest model in that table gives the most interesting signal. MiniCheck is a 770M grounded NLI (natural language inference, whether evidence supports a claim) verifier. It compares the answer against evidence instead of deciding from its parametric memory, the knowledge stored in model weights. It recovered 12 of the 53 errors missed by both 8B judges, more blind spots than any generative-judge variant ([MiniCheck](https://arxiv.org/abs/2404.10774), [judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md)).
+If the passages are the problem, better passages might be the cure. I added a reranker and ran the 200 questions again. The right passage was now among the first three for 96% of the answerable questions, up from 85%, and correct answers rose from 70% to 81%.
 
-This is why “use a bigger judge” is not the default answer. A separate 70B experiment found no meaningful recall advantage over the cross-family 8B judge on its paired set. The grounded verifier continued to catch errors the large parametric judge missed ([NIM Agent Blueprint](https://github.com/waynehacking8/nim-agent-blueprint)).
+Made-up answers did not become fewer. With the instruction they went from 48 to 52 out of 100, and without it from 78 to 86, and both changes are small enough to be chance[^rerank]. A reranker finds the passage closest to the question, and when no passage holds the answer, the closest one is still on the right topic and still tempting.
 
-## Better retrieval did not make abstention safer
+## Checking the answer afterwards
 
-Adding a cross-encoder reranker (a model that rescores retrieved passages) improved retrieval recall@3 (the right passage is in the top three) from **85% to 96%**. Substring answer accuracy rose from **70% to 81%**. Hallucination did not improve: guarded answers moved from 48% to 52%, and unguarded answers from 78% to 86%. Neither change was statistically significant ([reranker ablation](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md)).
+For the checks I used the 200 answers written without the instruction, because they contain the most errors to find. 96 of them were wrong: 86 answers to questions that have none, and 10 wrong answers to normal questions. The other 104 were sound. Each checker read the same 200 answers, so the results can be compared directly[^judges].
 
-That result is easy to misread. The reranker worked: it surfaced more relevant passages. On an adversarially unanswerable question, however, a more relevant *answerless* passage gives the generator a better near-miss. Retrieval quality and abstention safety are different axes.
+| Checker | Wrong answers stopped, of 96 | Sound answers stopped, of 104 |
+| --- | ---: | ---: |
+| The model that wrote the answers | 26 | 7 |
+| Llama-3.1-8B, from another maker | 39 | 14 |
+| The first model, reasoning step by step | 38 | 9 |
+| The second model, reasoning step by step | 47 | 29 |
+| MiniCheck | 35 | 18 |
+| Llama-3.1-8B or MiniCheck | 53 | 31 |
 
-## What I would deploy from these results
+The model that wrote the answers is a poor judge of them and stops only 26. A likely reason is that whatever misled it while writing misleads it again while checking. A model of the same size from another maker stops 39, but 53 wrong answers get past both.
 
-The measured gate with the best coverage is the union of two different failure detectors: block when either the cross-family judge or MiniCheck flags the answer. It reaches 55% recall on the common Phase-5 run, with 63% precision. That is not a solved system. 29 of 96 hallucinations still escaped every tested gate.
+MiniCheck finds 12 of those 53, although it is about a tenth of the size of either model. It was trained for one task, deciding whether a text supports a claim, so it depends less on what it believes about the world. Because it finds different errors, the best result in the table comes from blocking an answer when either Llama or MiniCheck objects.
 
-So the production contract is explicit:
+A much larger judge did not do the same. In a separate run, Llama-3.3-70B stopped 48% of the wrong answers and the 8B Llama 46%, a difference well within chance[^arms].
 
-1. **Generate with an abstention instruction**, because it still cuts the hard-set failure rate by 36 points.
-2. **Verify against evidence**, in addition to any generative judge.
-3. **Log the rejected and escaped cases** with retrieved spans so the next evaluation set is built from real failures.
-4. **Report precision and recall** beside the residual hallucination rate. An aggressive gate can look safe by blocking correct answers.
-5. **Keep a deterministic adversarial set** and rerun paired comparisons whenever the model, retriever, prompt, or judge changes.
+## What I would run
 
-The adversarial set changed the claim: the prompt guard reduced hallucination but did not eliminate it. Future evaluations should include relevant-looking passages that still lack the answer.
+I would keep the instruction, since it costs almost nothing, and put the last checker of the table behind it. That pair stops 53 of the 96 wrong answers, a little over half, and it also blocks 31 of 104 sound ones. Whether that price is acceptable depends on the use: a medical assistant can afford to say "I don't know" too often, while a shopping assistant probably cannot.
 
-→ Reproduce the runs, inspect row-level verdicts, and read the statistical caveats:
-[github.com/waynehacking8/nim-agent-blueprint](https://github.com/waynehacking8/nim-agent-blueprint)
+29 of the 96 wrong answers got past every checker in the table. I also have not measured the instruction and the checkers together, so I cannot say how many of the 50 that pass the instruction a checker would stop. All of this comes from one model, one set of questions and passages from Wikipedia, and other documents will give other numbers.
+
+The most useful thing to copy is therefore the test. Collect questions that your documents touch on without answering. Run them again whenever the model, the search, the prompt or the checker changes. Count the sound answers that get blocked as well, because a checker that blocks everything also lets nothing wrong through.
 
 ## Exercises
 
-1. A guarded prompt scores 0/10 hallucinations on ten out-of-corpus questions. What does that result support, and what does it not?
-2. A report says the hallucination rate is 0%. Which numbers must travel with it?
-3. A cross-encoder reranker lifts recall@3 from 85% to 96%. Should you expect fewer hallucinations on adversarial near-misses?
-4. Gate A has higher precision and lower recall than gate B. Why report both?
-5. Why can a 770M grounded verifier catch errors that two 8B generative judges missed?
+1. A chatbot makes up no answer on ten questions that its documents do not cover. What do you know about its behavior on questions that look answerable?
+2. A reranker brings the right passage into the first three more often. Why can made-up answers stay as frequent as before?
+3. A checker stops 53 of 96 wrong answers and 31 of 104 sound ones. Of the answers it stops, what share is really wrong?
+4. Why can a small model find errors that two models ten times its size both miss?
 
 ??? success "Answers"
-    1. It still describes those ten examples, where the model can abstain because the evidence is plainly absent. It cannot support "this guardrail solves hallucination".
-    2. The denominator. A zero from N=10 and a zero from N=1,000 are not the same amount of evidence. The scaled report adds Wilson 95% confidence intervals and paired exact McNemar tests.
-    3. No. In the reranker ablation, hallucination did not improve (guarded 48% to 52%, unguarded 78% to 86%, neither change significant). A more relevant answerless passage gives the generator a better near-miss.
-    4. An aggressive gate can look safe by blocking correct answers. Precision shows that cost and recall shows what escapes.
-    5. It compares the answer against the evidence. The judges decide from their parametric memory.
+    1. Almost nothing. Those ten questions had no tempting passage. In the second test the same instruction let 50 of 100 through.
+    2. A question without an answer has no right passage to find. The reranker then returns the closest passage, which is on the topic and invites a wrong answer.
+    3. It stops 84 answers and 53 of them are wrong, which is 63%.
+    4. It is trained only to compare the answer with the passage, so it makes different mistakes from models that also rely on what they have learned about the world.
 
-## References
-
-1. [NIM Agent Blueprint](https://github.com/waynehacking8/nim-agent-blueprint), GitHub repository. The agent graph, datasets, committed row-level verdicts, reports, and reproduction commands.
-2. [SQuAD 2.0 evaluation report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md). The N=200 design, Wilson intervals, and paired comparisons.
-3. [Judge-variant report](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md). Same-family, cross-family, chain-of-thought, MiniCheck, and union gates on shared answers.
-4. [Reranker ablation](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md). Paired retrieval, accuracy, and hallucination results.
-5. Tang, Laban and Durrett. [MiniCheck: Efficient Fact-Checking of LLMs on Grounding Documents](https://arxiv.org/abs/2404.10774). The grounded verifier used in the evaluation.
-6. Microsoft Learn. [Design a Secure Multitenant RAG Inferencing Solution](https://learn.microsoft.com/en-us/azure/architecture/ai-ml/guide/secure-multitenant-rag). Source of Figure 1.
+[^wilson]: This is the upper end of the 95% Wilson interval for 0 out of 10. For 0 out of 1,000 it would be 0.4%.
+[^squad]: [Report of the second test](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_squad.md). The 95% intervals are 40% to 60% with the instruction and 78% to 91% without it.
+[^rerank]: [Report on the reranker](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_rerank.md), which used bge-reranker-v2-m3. Its baseline is a separate run, so its numbers without the reranker (48 and 78) differ from those of the second test.
+[^judges]: [Report on the checkers](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_judge_variants.md). It gives the same counts as precision (the share of stopped answers that are wrong) and recall (the share of wrong answers that are stopped).
+[^arms]: [Report on the larger judge](https://github.com/waynehacking8/nim-agent-blueprint/blob/main/eval/report_blind_spot_arms.md). That run counted 95 wrong answers instead of 96, so its percentages do not match the table exactly.

@@ -1,7 +1,7 @@
 ---
-description: "Measured NCCL collectives on an 8x H100 NVSwitch host: why 366 GB/s does not help tiny TP-decode messages."
+description: "A model split over several GPUs stops 160 times per token to add up results. Measured on H100: the start of each stop costs the time, and link speed hardly matters."
 date: "2026-05-31"
-updated: "2026-12-15"
+updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/nccl-cube.webp"
 hero: nccl
@@ -12,123 +12,120 @@ tags:
   - LLM Serving
 ---
 
-# Where tensor-parallel inference hits the NVLink wall
+# Why a Faster Link Barely Speeds Up a Model Split over GPUs
 
-The large-message number is **366 GB/s**. It is also the wrong number for tensor-parallel decode (layers split across GPUs, one token generated at a time).
+A large language model is often too big or too slow for one GPU. **Tensor parallelism** cuts every layer into slices and gives each GPU one slice. All GPUs then work on the same token at once, which makes each token faster. In return they have to talk, because each GPU ends its part with only a partial result. The parts must be added up before the next step can start.
 
-I measured NCCL (NVIDIA's multi-GPU communication library) on an 8× H100 80 GB SXM5 NVSwitch (the switch chip joining the GPUs) host. The main sweep used a four-GPU slice, and the scaling runs used 2, 4 and 6 GPUs. All-reduce (a collective where every GPU gets the combined data) reaches 77% of the measured 478 GB/s per-GPU unidirectional NVLink (NVIDIA's GPU-to-GPU link) budget. Decode lives below 64 KB. There the same collective sits on a roughly **23 μs launch/protocol floor**[^repo]. Multiply that floor by two collectives and 80 layers, and bandwidth is no longer the bottleneck.
+This adding up is called an **all-reduce**: every GPU puts in its partial result, and every GPU gets the total. A typical model needs two of them in every layer, so a model with 80 layers stops 160 times for each token it writes.
 
-The post shows the measurements and a two-term latency model that explains the gap. It then covers what moved the floor (CUDA Graphs, which launch many GPU operations in one CPU call) and what did not (symmetric memory). It ends with a checklist and exercises for an inference design review.
+The data travels over NVLink, NVIDIA's fast connection between GPUs, and NCCL, NVIDIA's communication library, runs the exchange. The number people quote for both is bandwidth, the amount of data moved per second. When I measured them on a server with eight H100 GPUs, bandwidth hardly mattered for writing tokens. The messages are so small that nearly all the time goes into **starting** each all-reduce, which takes about 23 microseconds[^repo]. For 160 of them that adds up to 3.7 milliseconds per token, however much the link can carry.
+
+Launching many operations with one call cut that start by about 40%. Shorter data paths, which NVIDIA advertises for small messages, did not.
 
 <figure class="pb-article-hero">
   <img src="/assets/blog/nccl-cube.webp" alt="NVIDIA NCCL communication stack visualization" loading="lazy" decoding="async">
   <figcaption>NCCL communication stack<span class="pb-cap-inline"><span class="pb-cap-dot"> · </span><a href="https://developer.nvidia.com/blog/enabling-fast-inference-and-resilient-training-with-nccl-2-27/">Source: NVIDIA Developer</a></span></figcaption>
 </figure>
 
-## Peak bus bandwidth against the NVLink budget
+## Where this sits in a model server
 
-The harness drives NVIDIA’s `nccl-tests`. It records the topology and NCCL tuning logs, then parses every sweep into committed CSV/JSON artifacts.[^nccl-tests] On the four-GPU NCCL 2.18.3 run:
+There are three common ways to spread a model over GPUs, and they talk in different amounts:
 
-| Collective| Peak bus bandwidth| NVLink-budget share| Small-message floor|
+| Way to use more GPUs | What each GPU holds | What has to be sent |
+| --- | --- | --- |
+| Copies of the model | The whole model | Nothing between copies |
+| Pipeline parallelism | Some of the layers | One handover from each group of layers to the next |
+| Tensor parallelism | A slice of every layer | A combined result, usually twice in every layer |
+
+Of these three, only tensor parallelism makes a single token faster, and it is also the one that talks most. This post looks at that talk during **decode**, the phase in which the model writes its answer one token at a time.
+
+In decode, each all-reduce carries the numbers for one new token of each running request. For a single request that is [8 KB with Llama 3 8B and 32 KB with Llama 3 405B](https://github.com/waynehacking8/nccl-collectives-bench/blob/main/results/tp_latency_report.md). While the model reads a long prompt, the messages are far larger, and there bandwidth does count.
+
+The all-reduce itself can also be done in several ways. In a **ring**, the GPUs pass pieces around and each one adds its share. With [NVLink SHARP](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/), which NCCL calls NVLS, the switch between the GPUs does the adding. The model server vLLM has [its own version](https://github.com/vllm-project/vllm/blob/main/vllm/distributed/device_communicators/custom_all_reduce.py), in which the GPUs read each other's memory. I measured the first two through NCCL, so the 23 microseconds are the price of NCCL on this server, and another way over the same links may cost less.
+
+## With large messages, the link does its job
+
+NVIDIA's test program, `nccl-tests`[^nccl-tests], sends messages of growing size and reports the speed of each. NVIDIA rates the links of one H100 at [450 GB/s in each direction](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/). With four GPUs and NCCL 2.18.3, large messages used about four fifths of that.
+
+| Operation | What it does | Best bus bandwidth | Share of 450 GB/s | Time for a tiny message |
+| --- | --- | ---: | ---: | ---: |
+| all-reduce | adds up, everyone gets the total | 366 GB/s | 81% | 22.7 μs |
+| all-gather | collects, everyone gets all parts | 344 GB/s | 76% | 16.8 μs |
+| reduce-scatter | adds up, each gets one part of the total | 350 GB/s | 78% | 21.4 μs |
+
+(The reports in the repository divide by 478 GB/s, the slightly higher link speed that `nvidia-smi` shows, so their shares are lower.)
+
+For decode, the last column counts. However small the message gets, the time does not fall below about 17 to 23 microseconds.
+
+## With small messages, the start is everything
+
+The time of one all-reduce has two parts. The **start** is about the same for every small message. Much of it is the CPU launching the work on each GPU, as the test with CUDA Graphs below shows. What the rest is made of, I did not measure. The **transfer** grows with the message and equals its size divided by the speed at which whole messages get done. For an all-reduce on four GPUs that speed peaks at 243 GB/s. The 366 in the table is higher because it counts the traffic on the links, and in a ring every byte travels more than once.
+
+Take a message of 64 KB, larger than any of the decode messages above. At 243 GB/s its transfer takes 0.27 microseconds, while the start takes 23.1, more than eighty times as long. The two only become equal at about 5.6 MB.
+
+For a whole token, a model of 80 layers makes 160 starts of 23.1 microseconds, or **3.70 milliseconds**. Even if all computing took no time, the model could write at most about 270 tokens per second for one request. A link twice as fast would leave that limit almost where it is.
+
+This estimate assumes that the all-reduces run one after another and do not overlap with the computing. An engine that overlaps them would lose less.
+
+## Starting many operations at once cuts the start
+
+Normally the CPU launches each operation on its own, which is called eager mode. A **CUDA Graph** records a whole series of operations once and launches it with a single call. On a quiet machine this had a clear effect[^latency-report]:
+
+| Way to launch | One small all-reduce | 160 of them | Limit before any computing |
 | --- | ---: | ---: | ---: |
-| all-reduce | 366 GB/s | 77% | 22.7 μs |
-| all-gather | 344 GB/s | 72% | 16.8 μs |
-| reduce-scatter | 350 GB/s | 73% | 21.4 μs |
+| One at a time | 23.1 μs | 3.70 ms | 271 tokens/s |
+| CUDA Graph | 13.7 μs | 2.19 ms | 456 tokens/s |
 
-The host has 18 NVLinks per GPU at 26.562 GB/s each, so the comparison budget is $18\times26.562\approx478$ GB/s in one direction. That figure is a link budget. It makes no claim about end-to-end application throughput.
+The graph also removed sudden slow moments. In an early run on a shared machine, a few message sizes took 65 to 71 microseconds, and I suspected the traffic of other users on the same NVLink switch. When I repeated the test on a quiet machine, such spikes came back, one of them at 82 microseconds, so other users could not be the cause. The graph runs stayed flat both times, which points to the CPU launching the work.
 
-## A two-term latency model
+## Shorter data paths do not help the start
 
-For one collective, a useful first-order model is
+NCCL 2.29.2 can let GPUs read each other's memory directly, without a copy in between. NVIDIA calls this symmetric memory and advertises lower delay for small messages. On the same four GPUs I did not see that gain[^symmetric-report]:
 
-$$
-T_{\text{collective}}(M) \approx \alpha + \frac{M}{B_{\text{eff}}},
-\tag{1}
-$$
-
-where $M$ is payload size, $\alpha$ is the launch/protocol floor, and $B_{\text{eff}}$ is measured bandwidth. The model assumes $\alpha$ and $B_{\text{eff}}$ stay constant over the sizes of interest. If a decoder executes $k$ collectives in each of $L$ layers, its communication time per token is approximately
-
-$$
-T_{\text{comm/token}} \approx
-Lk\left(\alpha + \frac{M_{\text{token}}}{B_{\text{eff}}}\right).
-\tag{2}
-$$
-
-Equation (2) assumes the collectives run one after another and do not overlap with compute.
-
-For an 80-layer model with two all-reduces per layer, a 23.1 μs quiet-box floor alone costs about
-
-$$
-80\times2\times23.1\ \mu\text{s}=3.70\ \text{ms/token}.
-\tag{3}
-$$
-
-That is a hard ceiling of roughly 270 tokens/s before attention, GEMMs, sampling, or any other work. More large-message bandwidth barely moves it, because $M_{\text{token}}$ is too small for the second term to dominate.
-
-## `busbw` is not always physical link traffic
-
-`nccl-tests` reports algorithm bandwidth (`algbw`) and a ring-normalized bus bandwidth. For all-reduce on $N$ ranks, the displayed normalization is
-
-$$
-B_{\text{bus}} = B_{\text{alg}}\frac{2(N-1)}{N}.
-\tag{4}
-$$
-
-That conversion describes Ring traffic well. It becomes misleading when the tuner selects NVLS (NVLink SHARP), which reduces data inside NVSwitch. In the scaling run, displayed peak `busbw` rose from 365 GB/s at four GPUs to 443 GB/s at six. The tuning logs show Ring at 2 and 4 GPUs and NVLS at 6. The six-GPU algorithm bandwidth was 266 GB/s, and physical per-link traffic was closer to that value than to 443.[^scaling-report]
-
-NVLS still helped: pinned NVLS delivered **21% more algorithm bandwidth** than pinned Ring at six GPUs (266 vs 220 GB/s). The mechanism was less link traffic through in-switch reduction. No fabric exceeded its measured budget.
-
-## CUDA Graphs reduce the fixed term
-
-On the controlled quiet-box rerun, eager (one CPU launch per operation) all-reduce settled at 23.1 μs while CUDA-Graph capture settled at 13.7 μs. In Equation (3), that changes the communication floor from 3.70 ms/token to 2.19 ms/token, or from about 271 to 456 tokens/s before compute.[^latency-report]
-
-Graphs also removed the long-tail spikes seen in eager mode. An earlier shared-box run had an 82 μs spike that I initially blamed on other NVSwitch tenants. The quiet-box rerun produced a similar spike at a different message size while the graph path remained flat. That rejected the original attribution. The tail came from host-side eager launch jitter, and fabric contention did not cause it.
-
-This correction matters more than a clean chart. A benchmark should make it possible to disprove its own explanation.
-
-## Symmetric memory raised bandwidth and left the floor unchanged
-
-NCCL 2.29.2 adds symmetric buffer registration (each GPU registers matching buffers so peers can access them directly). On the same four-GPU slice it did **not** produce the advertised class of small-message latency gain for this path:[^symmetric-report]
-
-| Configuration| Small-message floor| BusBW at 16 MB|
+| Setup | Time for a tiny message | Bus bandwidth at 16 MB |
 | --- | ---: | ---: |
-| NCCL 2.18.3 eager reference| 23.3 μs | 247 GB/s |
-| NCCL 2.29.2 eager | 25.1 μs | 248 GB/s |
-| NCCL 2.29.2 eager + symmetric | 23.6 μs | 329 GB/s |
-| NCCL 2.29.2 graph | 16.3 μs | 238 GB/s |
-| NCCL 2.29.2 graph + symmetric | 19.7 μs | 300 GB/s |
+| NCCL 2.18.3, one at a time | 23.3 μs | 247 GB/s |
+| NCCL 2.29.2, one at a time | 25.1 μs | 248 GB/s |
+| NCCL 2.29.2, one at a time, symmetric memory | 23.6 μs | 329 GB/s |
+| NCCL 2.29.2, CUDA Graph | 16.3 μs | 238 GB/s |
+| NCCL 2.29.2, CUDA Graph, symmetric memory | 19.7 μs | 300 GB/s |
 
-Registration raised large-message bandwidth by 33% (247→329 GB/s) but left the eager floor near 23 to 25 μs. On this intra-node small-message path, launches dominate. A zero-copy data path cannot remove a kernel launch.
+Large messages became 33% faster, from 247 to 329 GB/s, but the start stayed between 23 and 25 microseconds. Leaving out a copy shortens the transfer, which was never the slow part. The rows for 2.29.2 were measured in one session and compare well with each other. The first row comes from another session, and the CUDA Graph rows use another test program than the 13.7 microseconds above.
 
-## What to carry into an inference design review
+## One trap in the reported speed
 
-1. Quote **latency at the model’s actual message size** next to peak bandwidth.
-2. Keep `algbw`, normalized `busbw`, and physical traffic separate when the algorithm is not Ring.
-3. Capture decode collectives in a CUDA Graph before concluding the fabric is slow.
-4. Record topology, versions, tuner decisions, and raw logs. NCCL version changes can move results even on identical hardware.
-5. Rerun surprising tails under controlled host load, then update the explanation when the evidence rejects it.
+`nccl-tests` prints two speeds. **Algorithm bandwidth** is the message size divided by the time. **Bus bandwidth** is meant to show how busy the links are. It takes the first number and multiplies it by a factor that depends on the number of GPUs. For an all-reduce the factor is 1.5 with four GPUs and 10/6 with six.
 
-Tensor-parallel decode issues hundreds of small, ordered collectives per token. Once their fixed launch cost dominates, reducing launch count and scheduling overhead matters more than raising peak large-message bandwidth.
+That factor is right when the GPUs pass data around in a ring, as they did in the runs with four. With six GPUs, NCCL switched to a method called NVLS, where the NVLink switch does the adding itself and less data travels. The factor no longer fits there. The tool reported 443 GB/s, while the algorithm bandwidth was 266 GB/s, and the report estimates the real traffic of each GPU at about that value[^scaling-report].
 
-→ Raw logs, CSVs, attribution scripts, and reproduction commands:
-[github.com/waynehacking8/nccl-collectives-bench](https://github.com/waynehacking8/nccl-collectives-bench)
+NVLS was still the better method, with 266 GB/s against 220 GB/s for the ring at six GPUs. Algorithm bandwidth shows that gain of 21% correctly, so it is the number to use when two methods are compared.
+
+## Before you blame the link
+
+1. Find the size of the messages your model sends while it writes, and measure the delay **at that size**.
+2. Count the all-reduces per token and multiply. If the result is a large part of your time per token, the start is your problem.
+3. Turn on CUDA Graphs for decode before you conclude that the connection is slow.
+4. Write down the NCCL version, the number of GPUs and the method that NCCL chose. Any of them can change the result on the same machine.
+
+The raw logs, the scripts and the commands to repeat the runs are in
+[nccl-collectives-bench](https://github.com/waynehacking8/nccl-collectives-bench).
 
 ## Exercises
 
-1. A 32-layer model runs two all-reduces per layer, with the 13.7 μs CUDA-Graph floor. Estimate the communication time per token and the token rate it caps.
-2. At six GPUs the displayed `busbw` was 443 GB/s and the algorithm bandwidth was 266 GB/s. Use Equation (4) to check that the two numbers agree.
-3. Take $\alpha = 23.1$ μs and $B_{\text{eff}} = 366$ GB/s in Equation (1). At what payload does the transfer term equal the floor? Compare it with a 64 KB decode message.
-4. In the symmetric-memory table, which row has the lowest small-message floor? Treat that floor as the cost of each collective, and take 80 layers with two collectives each. What ceiling does it set?
+1. A model has 32 layers with two all-reduces each. With a CUDA Graph, each start takes 13.7 μs. How long does the model talk per token, and what speed does that allow at most?
+2. With six GPUs, the tool showed 443 GB/s of bus bandwidth and 266 GB/s of algorithm bandwidth. Do the two numbers agree?
+3. A new link has twice the bandwidth. How much time does it save on one 64 KB all-reduce that takes 23.1 μs to start?
+4. In the symmetric memory table, which setup has the shortest time for a tiny message? What limit does it set for 80 layers with two all-reduces each?
 
 ??? success "Answers"
-    1. $32\times2\times13.7\ \mu\text{s}\approx0.88$ ms per token, which caps decode near 1,140 tokens/s before compute.
-    2. $N=6$ gives $2(N-1)/N=10/6$, and $266\times10/6\approx443$ GB/s. The displayed number is the Ring normalization of the algorithm bandwidth. It does not show extra link traffic.
-    3. $M=\alpha B_{\text{eff}}=23.1\ \mu\text{s}\times366\ \text{GB/s}\approx8.5$ MB. A 64 KB message needs about 0.18 μs of transfer time, under 1% of the floor.
-    4. NCCL 2.29.2 graph, at 16.3 μs. For 160 collectives per token, $160\times16.3\ \mu\text{s}\approx2.6$ ms, or about 383 tokens/s before compute.
+    1. It makes 64 starts of 13.7 μs, about 0.88 ms per token. That allows at most about 1,140 tokens per second before any computing.
+    2. Yes. The factor for six GPUs is 10/6, and 266 × 10/6 is about 443. Both describe the same run.
+    3. The transfer falls from 0.27 to about 0.13 μs. The whole operation gets about 0.6% faster.
+    4. NCCL 2.29.2 with a CUDA Graph and without symmetric memory, at 16.3 μs. With 160 of them, a token needs about 2.6 ms, which allows about 383 tokens per second.
 
 ## Citation
 
-> Chiu, Wayne. (May 2026). Where tensor-parallel inference hits the NVLink wall. wayne.is-a.dev. https://wayne.is-a.dev/blog/nccl-nvlink-bandwidth/
+> Chiu, Wayne. (May 2026). Why a Faster Link Barely Speeds Up a Model Split over GPUs. wayne.is-a.dev. https://wayne.is-a.dev/blog/nccl-nvlink-bandwidth/
 
 ## References
 

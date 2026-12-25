@@ -11,14 +11,15 @@ from pathlib import Path
 from PIL import Image
 
 SOURCE = Path(__file__).resolve().parent.parent / "docs/assets/icon.png"
-PNG = {"apple-touch-icon.png": 180, "assets/icon-192.png": 192}
+PNG = {"apple-touch-icon.png": 180, "assets/icon-192.png": 192, "assets/icon-48.png": 48}
 PAPER = "#faf1dc"
 
 
 def on_config(config, **kwargs):
     config.extra["icon_v"] = v = hashlib.sha256(SOURCE.read_bytes()).hexdigest()[:10]
+    # 48 pixels: Safari keeps the icon it has stored for a page over a new one of the same size, and takes a smaller one.
     # From the root: soft navigation changes the path and keeps the head, so a relative address would break.
-    config.theme["favicon"] = f"/assets/icon-192.png?v={v}"
+    config.theme["favicon"] = f"/assets/icon-48.png?v={v}"
     return config
 
 
