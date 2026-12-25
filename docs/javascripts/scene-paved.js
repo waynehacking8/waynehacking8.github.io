@@ -55,7 +55,7 @@ export async function mount(root) {
       stand = [-2.6 + (hx - 1.25 + 2.6) * s, 0, hz * 0.15 + (hz * 0.85 + 0.6) * s + 0.2]; walk = +(s > 0 && s < 1); turn = 1.3 - hz * 0.25;
     }
     if (scene >= 2 && scene <= 4) {
-      const n = scene === 2 ? 3 : scene === 3 ? 3 + 6 * ramp(t, NINTH + 1.4, 5.4) : t < FIT + 7 ? 1 + 9 * ramp(t, at(FIT), 4) : 10 + 5 * ramp(t, FIT + 7.4, 2.6);
+      const n = scene === 2 ? 3 : scene === 3 ? 3 + 6 * ramp(t, NINTH + 1.4, 5.4) : t < FIT + 7 ? 4 + 6 * ramp(t, FIT + 1.4, 3) : 10 + 5 * ramp(t, FIT + 7.4, 2.6);
       const built = scene === 2 ? FEATURE * ramp(t, PAVE + 2, 3.6) : FEATURE, open = scene === 2 ? 3 * ramp(t, PAVE + 6.2, 1.6) : n;
       const fits = (i) => scene < 4 || FITS[i], gap = 0.95, z0 = scene === 4 ? FRONT : FRONT - 0.7;
       let paved = 0, off = 0;
@@ -93,19 +93,19 @@ export async function mount(root) {
     engineer.rotation.y = walk * turn; engineer.act("walk", walk); engineer.act("interact-right", 0); engineer.act("idle", 1 - walk);
 
     const say = (key, words, spot, kind) => world.say(key, words, spot, kind), on = (from, to) => t > from && t < to, two = (name, less) => `${name}<br><small>${less}</small>`;
-    const low = "toy__below", bad = "toy__late toy__below", whole = (v) => Math.round(v + 1e-6);
+    const low = "toy__below", whole = (v) => Math.round(v + 1e-6);
     say("team", on(0.5, PAVE) ? "the team" : "", [-3.9, 0, 1.0], low);
     YARD.forEach(([hx, hz], i) => say(`own${i}`, on(i ? [0, AGAIN + 4, AGAIN + 7.2][i] : 6.4, PAVE) ? scene ? "8 days" : two("8 days", "for 1 customer") : "", [hx + 2.05, 0, hz + 0.75], low));
     say("sum", on(AGAIN + 7.6, PAVE) ? two("24 days", "for 3 customers") : "", [-3.6, 0, 2.2], low);
-    const walls = on(PAVE + 1.4, CHECK), front = scene === 4 ? FRONT : FRONT - 0.7, whom = Math.floor(came + 1e-6), final = scene === 2 ? t > PAVE + 8 : scene === 3 ? t > NINTH + 7 : t > FIT + 4.6;
+    const walls = on(PAVE + 1.4, CHECK), front = scene === 4 ? FRONT : FRONT - 0.7, whom = Math.floor(came + 1e-6);
     say("hand", walls ? two("by hand", `${whom * CUSTOM} days`) : "", [WALLS[0], 0, front + 0.4], low);
-    say("feature", walls && on(PAVE + 2.4, CHECK) ? two("with the feature", `${whole(told)} days`) : "", [WALLS[1], 0, front + 0.4], final && days[1] > days[0] ? bad : low);
+    say("feature", walls && on(PAVE + 2.4, CHECK) ? two("with the feature", `${whole(told)} days`) : "", [WALLS[1], 0, front + 0.4], low);
     const count = scene >= 2 && scene <= 4 && on(PAVE + 1.4, CHECK) && (scene < 4 || t > FIT + 1.4);
-    say("count", count ? `${whom} customers` : "", [0, 0, STREET - 2.1]);
+    say("count", count ? scene === 2 ? "the same 3 customers" : `${whom} customers` : "", [0, 0, STREET - 2.1]);
     say("off", scene === 4 && on(FIT + 4.6, CHECK) ? two(`${whom - FITS.slice(0, whom).filter(Boolean).length} do not fit`, "8 days each") : "", [3.7, 0, LANE - 1.0], low);
     say("old", on(CHECK + 1.3, CHECK + 7) ? two("10 old customers", "would it have fit?") : "", [0, 0, 2.2], low);
     say("yes", on(CHECK + 8.1, OTHERS) ? two("6 would fit", "1 day each") : "", [-1.95, 0, 1.6], low); say("no", on(CHECK + 8.1, OTHERS) ? two("4 would not", "8 days each") : "", [3.3, 0, 1.6], low);
-    say("mine", on(OTHERS + 1.3, 1e3) ? two("this example", "after 9") : "", [GROUPS[0][1], 0, 2], low);
+    say("mine", on(OTHERS + 1.3, 1e3) ? two("this example", "pays off at 9") : "", [GROUPS[0][1], 0, 2], low);
     say("many", on(OTHERS + 3.2, 1e3) ? two("many products", "after 10 to 20") : "", [GROUPS[1][1], 0, 2], low);
     say("decagon", on(OTHERS + 5, 1e3) ? two("Decagon", "after about 25") : "", [GROUPS[2][1], 0, 2], low);
   }

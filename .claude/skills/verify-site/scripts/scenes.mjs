@@ -104,7 +104,8 @@ const tab = (page) => {
       await page.click(".is-checked [data-uneven='1']", { label: "irregular times" }); await page.click(".is-checked [data-agents='6']", { label: "pick six agents" }); await settled();
       const s = await state(); check("irregular: six agents", s.words.includes("5.69") && s.words.includes("23.3 min") && s.on[0] === 3, s.words);
     } },
-    { post: "one-engineer-many-agents", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
+    { post: "one-engineer-many-agents", steps: 7, story: [["30 minutes", "10 minutes", "30 minutes free"], ["4 agents", "6 changes"], ["8 agents", "40 minutes waiting", "6 changes"], ["the brief", "approvals", "the check"], ["a second model", "now 2 minutes"], ["nobody waits", "14 changes"], ["9 are done", "3 come back"]] },
+    { post: "one-engineer-many-agents", scene: "attention", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
     } },
     { post: "poteto-seven-layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
@@ -280,7 +281,7 @@ const tab = (page) => {
       await set("wrong", 5); s = await state(); check("sampling: 8% wrong reads 87.8% and lets 0.98% out", s.words.includes("87.8%") && s.words.includes("0.98%"), s.words);
       await set("wrong", 3); await set("catch", 70); s = await state(); check("sampling: at 4% and 7 in 10, 3.12% get out", s.words.includes("3.12%") && s.on[0] === 3, s.words);
     } },
-    { post: "fde/appendix", steps: 7, story: [["the team", "8 days"], ["24 days", "for 3 customers"], ["24 days", "63 days"], ["9 customers", "72 days", "69 days"], ["15 customers", "120 days", "117 days", "6 do not fit"], ["6 would fit", "4 would not"], ["after 9", "10 to 20", "Decagon"]] },
+    { post: "fde/appendix", steps: 7, story: [["the team", "8 days"], ["24 days", "for 3 customers"], ["24 days", "63 days"], ["9 customers", "72 days", "69 days"], ["15 customers", "120 days", "117 days", "6 do not fit"], ["6 would fit", "4 would not"], ["pays off at 9", "10 to 20", "Decagon"]] },
     { post: "fde/appendix", scene: "roads", steps: 4, has: [["24 days", "63 days", "loses 39", "customer 9"], ["saves 3"], ["loses 9.6", "customer 15"], ["saves 3"]], async own() {
       const set = async (name, value) => { await page.evaluate(([name, v]) => { const i = document.querySelector(`.is-checked [data-${name}]`); i.value = v; i.dispatchEvent(new Event("input", { bubbles: true })); }, [name, value]); await settled(); };
       await set("count", 12); let s = await state(); check("roads: 12 customers that all fit save 24 days", s.words.includes("saves 24") && s.on[0] === 1, s.words);

@@ -7,7 +7,7 @@ image: "https://wayne.is-a.dev/assets/blog/one-engineer-many-agents/cover-claude
 tags:
   - Agents
   - Architecture
-hero: attention
+hero: rounds
 ---
 # How Many Agents One Engineer Can Run
 
@@ -36,6 +36,10 @@ Take an invented engineer whose agents work 30 minutes alone. Each change takes 
 | 2 | 3 | 0 min |
 | 4 | 6 | 0 min |
 | 8 | 6 | 40 min |
+
+Set your own numbers in the picture below.
+
+<!-- scene: attention -->
 
 Four more agents add nothing except waiting. At eight, an agent spends half of its 80-minute cycle in the queue.
 
