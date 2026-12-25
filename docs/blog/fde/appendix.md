@@ -1,6 +1,7 @@
 ---
 description: "How a forward deployed engineer turns one engagement into team assets and product features, and teaches others to run a deployment: records, playbooks, a break-even model, work with product teams, and mentoring."
 date: "2026-12-23"
+updated: "2026-12-25"
 language: "en"
 hero: roads
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -9,35 +10,16 @@ tags:
 ---
 # Appendix. Product feedback and mentoring
 
-After a deployment, the next customer starts from zero if the FDE's experience stays with one person. This appendix covers two kinds of work that reach beyond a single project:
+If what an FDE learns in a deployment stays in one person's head, the next customer starts from zero. This appendix covers two kinds of work that carry it beyond a single project:
 
 1. Turning a field fix into team assets and product features.
 2. Enabling other people to complete a deployment on their own.
 
-The input is the deliverables and records of a project that is already live. The output is a list of reusable assets, a productization investment decision and a mentoring plan. Neither activity is part of the 13 steps of the main framework.
+The input is the deliverables and records of a project that is already live. The output is a list of reusable assets, a productization investment decision and a mentoring plan. Neither activity is part of the 13 steps of Anthropic's method.
 
-## 0. Where this appendix sits in the workflow
+The method mentions reusable outputs only at the end, and it has no productization or mentoring step. This appendix draws mainly on public articles and talks by people who run FDE teams, and on education research. Most of this is one company's experience, without controlled studies.
 
-The [overview](../forward-deployed-engineering.md) shows the five stages of the main framework. The work in this appendix happens after a project has gone through them. Its results feed the start of the next project.
-
-| Level | What you can do afterwards | Sections |
-| --- | --- | --- |
-| Junior | Write up a solved problem so that others can find and reproduce it | §2 |
-| Mid | Turn repeated fixes into a playbook, and lead a newcomer through one case | §3, §6 |
-| Senior | Judge when to invest in a product feature, split work with product teams, design team training | §4, §5, §6 |
-
-??? info "Reading notes"
-    The main framework is [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) (Abby Sticha, 2026-12-07). It mentions reusable outputs only at the end. It has no productization or mentoring step.
-
-    This appendix draws mainly on public articles and talks by people who run FDE teams, and on education research. Most of this is one company's experience, without controlled studies.
-
-    Three markers show where a statement comes from:
-
-    - (my design): a practice that I designed for this appendix.
-    - (inference): an inference.
-    - (assumption): a number set only to make a calculation.
-
-## 1. [Junior] The main framework
+## 1. [Junior] The method
 
 ### 1.1 What the method itself says
 
@@ -53,15 +35,15 @@ The [method](https://claude.com/resources/articles/how-anthropics-engineers-turn
 
 Step 04 also requires that the platform stays in use: "the platform should carry over, so each new agent in the same business unit builds on it rather than redesigning it".
 
-### 1.2 Framework outputs and this appendix
+### 1.2 What carries over
 
-| Output listed by the framework | Reusable across customers | Section here |
-| --- | --- | --- |
-| Ranking checkpoints, acceptance criteria framework | Reusable as is, with new thresholds | §2, §3 |
-| MCP server, agent runtime | Connectors to the same system are reusable | §4, §5 |
-| Eval set | The cases are customer data, while the structure and graders are reusable | §2 |
-| Runbook | The skeleton of symptoms and steps is reusable | §3 |
-| A team that has been through the process | Spreads through mentoring | §6 |
+| Output listed by the method | Reusable across customers |
+| --- | --- |
+| Ranking checkpoints, acceptance criteria framework | Reusable as is, with new thresholds |
+| MCP server, agent runtime | Connectors to the same system are reusable |
+| Eval set | The cases are customer data, while the structure and graders are reusable |
+| Runbook | The skeleton of symptoms and steps is reusable |
+| A team that has been through the process | Spreads through mentoring |
 
 The reusability column is my judgment. The contract decides whether you may take customer data and customer-specific rules with you. Treat anything the contract does not state as not allowed.
 
@@ -80,7 +62,7 @@ The reusability column is my judgment. The contract decides whether you may take
 
 ### 2.1 Minimum content of a record
 
-[PostHog's FDE handbook](https://posthog.com/handbook/forward-deployed-engineering/working-with-product-engineering) asks for this when reporting back to product teams: "what broke, who hit it, what it blocked, and how to reproduce it". The same page says "FDEs can often fix or extend things directly rather than waiting on a team". The same four items also work as the minimum for the team's internal records.
+PostHog is a software company with a public handbook. Its [FDE pages](https://posthog.com/handbook/forward-deployed-engineering/working-with-product-engineering) ask for this when reporting back to product teams: "what broke, who hit it, what it blocked, and how to reproduce it". The same page says "FDEs can often fix or extend things directly rather than waiting on a team". The same four items also work as the minimum for the team's internal records.
 
 One record from the receipt audit case (my design):
 
@@ -123,11 +105,11 @@ This appendix condenses the ladder into three promotion gates and ends at a prod
 | Record to playbook | Used in a second case | A person who was not involved follows it and gets similar results |
 | Playbook to product feature | Needed across customers and passes the test in §4 | The customer finishes the task without an FDE |
 
-### [Mid] Example: the second audit of the same kind
+### [Mid] Example: the second data review of the same kind
 
 This example comes from the same PostHog article.
 
-**Symptom.** A customer asked for an audit of their PostHog data. The knowledge base had nothing usable.
+**Symptom.** A customer asked for an audit of their data in PostHog, which has nothing to do with the receipt audit. The knowledge base had nothing usable.
 
 **Cause.** The team was doing this kind of work for the first time.
 
@@ -151,7 +133,7 @@ Mark a playbook that nobody has used for over a year as needing verification. Ou
 
 ### 4.1 Three approaches
 
-Bob McGrew is an early Palantir executive who says in an interview that he led the product and engineering teams. In [that interview](https://rosetta.to/u/ycombinator/the-fde-playbook-for-ai-startups-with-bob-mcgrew) he compares an FDE's field fix to a gravel road toward the goal. The product team's job is to generalize it into a paved road that can serve the next five to ten customers. He also points out that the paved road often looks different from the gravel road, because it must cover other customers' situations.
+Bob McGrew, an early Palantir executive, says he led its product and engineering teams. In [an interview](https://rosetta.to/u/ycombinator/the-fde-playbook-for-ai-startups-with-bob-mcgrew) he compares an FDE's field fix to a gravel road toward the goal. The product team's job is to generalize it into a paved road that can serve the next five to ten customers. He also points out that the paved road often looks different from the gravel road, because it must cover other customers' situations.
 
 | Approach | Cost | Fits when |
 | --- | --- | --- |
@@ -161,23 +143,11 @@ Bob McGrew is an early Palantir executive who says in an interview that he led t
 
 ### 4.2 Break-even
 
-Define these quantities:
+A feature pays off once the days it saves across customers exceed the days to build and keep it. Suppose building it takes 40 engineer days and upkeep takes 10 days a year for two years (assumption). A custom version costs 8 days per customer, and switching the feature on costs 1. Each customer then saves 7 days against a total of 60, so the ninth customer pays it off. That ninth customer is the break-even customer count.
 
-- $B$: engineer-days to build the feature
-- $M$: engineer-days of maintenance per year
-- $Y$: number of years in the evaluation
-- $C$: engineer-days for one custom implementation
-- $g$: engineer-days to configure the feature for one customer
+At decision time you do not know how many customers will come. Say 20 might ask within those two years. The demand share is how many of them need the feature, and the fit share is how many of those it actually serves. If customers decide independently, the number of users follows a binomial distribution, and the table comes from it.
 
-With $N$ customers who need it, the feature beats custom work when
-
-$$B+MY+Ng<NC\quad\Longleftrightarrow\quad N>N^{*}=\frac{B+MY}{C-g}\qquad(C>g)$$
-
-Take $B=40$, $M=10$, $Y=2$, $C=8$ and $g=1$ (assumption). Then $N^{*}=8.57$, so you need 9 customers.
-
-At decision time $N$ is unknown. Suppose there are 20 possible customers within the evaluation period. Each needs the feature with probability $d$, the demand share. The feature covers that customer's case with probability $h$, the fit share. The number of users then follows $\mathrm{Binomial}(20, dh)$.
-
-| Demand share $d$ | Fit share $h$ | Expected users | Probability of passing break-even | Expected net engineer-days saved |
+| Demand share | Fit share | Expected users | Probability of passing break-even | Expected net engineer-days saved |
 | --- | --- | --- | --- | --- |
 | 20% | 100% | 4.0 | 1.0% | −32.0 |
 | 20% | 60% | 2.4 | 0.0% | −43.2 |
@@ -186,7 +156,7 @@ At decision time $N$ is unknown. Suppose there are 20 possible customers within 
 | 60% | 100% | 12.0 | 94.3% | 24.0 |
 | 60% | 60% | 7.2 | 26.8% | −9.6 |
 
-People often overlook the effect of the fit share. At 60% demand the feature is well worth building. If it can handle only six in ten of those customers' cases, the conclusion reverses. So before investing, check the existing cases one by one for whether the feature would cover them (my design). That gives a real estimate of $h$.
+People often overlook the effect of the fit share. At 60% demand the feature is well worth building. If it can handle only six in ten of those customers' cases, the conclusion reverses. So before investing, check the existing cases one by one for whether the feature would cover them (my design). That gives a real estimate of the fit share.
 
 The model leaves out three things:
 
@@ -204,7 +174,7 @@ Ted Mabrey writes in [Sorry, that isn't an FDE](https://tedmabrey.substack.com/p
 
 Decagon's Rekhi recalls in a [talk](https://ai.engineer/talks/7wu2hsRfvV0-forward-deployed-engineering-is-done-at-decagon) that the team decided to build a self-serve path at about the 25th custom integration.
 
-These numbers reflect each company's cost structure. The general practice is to put your own $B$ and $C$ into §4.2. Do this instead of reusing one company's count.
+These numbers reflect each company's cost structure. So put your own build and custom costs into §4.2 instead of reusing one company's count.
 
 ### [Senior] Example: replacing custom code with a shared platform
 
@@ -238,7 +208,7 @@ One page is enough for a productization proposal (my design):
 1. The number of customers where the need appeared, with a link to each case.
 2. The current engineer-days per custom implementation.
 3. The minimum feature scope, and which existing cases it does and does not cover.
-4. $N^{*}$, with estimates of the demand and fit shares.
+4. The break-even customer count, with estimates of the demand and fit shares.
 5. The cost of not doing it, and the owner of the workaround.
 
 ### 5.3 Feeding back results
@@ -295,7 +265,7 @@ Amazon's [article announcing its FDE investment](https://www.aboutamazon.com/new
 ## Costs and limitations
 
 1. Time spent writing records and playbooks is not billed directly to customers. Budget it in team hours, or it will not happen.
-2. The break-even model assumes that customers' needs are independent. Needs of customers in one industry are in fact highly correlated, so results spread more widely than a binomial distribution.
+2. The break-even model assumes that customers' needs are independent. Needs of customers in one industry are in fact highly correlated, so the real spread of outcomes is wider than the table suggests.
 3. Productizing too early fixes the first customer's assumptions into the feature, and later customers have to adapt to it.
 4. Mentoring takes senior people's time, so short-term delivery drops.
 5. All cases in this appendix are self-reports by companies or individuals. There is no systematic data on failures.
@@ -309,12 +279,12 @@ Amazon's [article announcing its FDE investment](https://www.aboutamazon.com/new
 
 ## Exercises
 
-1. What is $N^{*}$ when $B=60$, $M=10$, $Y=2$, $C=12$ and $g=2$?
+1. Building takes 60 engineer days, upkeep 10 days a year for two years, a custom version 12 days and switching the feature on 2. What is the break-even customer count?
 2. Why can a feature still be a poor investment at a 60% demand share?
 3. Why must a person who was not involved run the acceptance check that promotes a record to a playbook?
 
 ??? success "Solutions"
-    1. $(60+20)/(12-2)=8$. You need more than 8, so at least 9 customers give a net saving.
+    1. The total is 80 days and each customer saves 10, so 8 customers only break even. A net saving needs at least 9.
     2. Actual users depend on the product of demand and fit. At 60% fit the effective share is only 36%, and the expected net saving is −9.6 engineer-days.
     3. The author fills in unwritten steps without noticing. Only a person who was not involved can show whether the document is enough.
 
@@ -322,46 +292,47 @@ Amazon's [article announcing its FDE investment](https://www.aboutamazon.com/new
 
 ### Required steps
 
-1. Save the code below as `labA.py` and run `python3 -I labA.py`. It needs only the Python standard library.
+1. Save the program below as `labA.py` and run `python3 -I labA.py`. It needs only the Python standard library.
 2. Check that the output matches the expected output below.
 3. Change `UPKEEP` to 25. Observe whether the conclusion changes at 60% demand and 100% fit.
 4. Estimate the five constants for a repeated fix that you have made yourself, and write a one-page proposal.
 
-```{ .python .wrap }
-"""Appendix lab: build a product feature, or keep doing custom work? Standard library only.
+??? note "The program, labA.py"
+    ```{ .python .wrap }
+    """Appendix lab: build a product feature, or keep doing custom work? Standard library only.
 
-All inputs are assumptions of this lab. Unit: engineer-days.
-"""
-import math
+    All inputs are assumptions of this lab. Unit: engineer-days.
+    """
+    import math
 
-BUILD = 40          # one reusable feature
-UPKEEP = 10         # per year, for YEARS years
-YEARS = 2
-CUSTOM = 8          # one custom implementation
-CONFIG = 1          # configuring the feature for one customer
-PROSPECTS = 20      # customers who could ask within YEARS years
-
-
-def break_even():
-    return (BUILD + UPKEEP * YEARS) / (CUSTOM - CONFIG)
+    BUILD = 40          # one reusable feature
+    UPKEEP = 10         # per year, for YEARS years
+    YEARS = 2
+    CUSTOM = 8          # one custom implementation
+    CONFIG = 1          # configuring the feature for one customer
+    PROSPECTS = 20      # customers who could ask within YEARS years
 
 
-def at_least(k, n, p):
-    return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
+    def break_even():
+        return (BUILD + UPKEEP * YEARS) / (CUSTOM - CONFIG)
 
 
-if __name__ == "__main__":
-    need = math.ceil(break_even())
-    print(f"break-even customers: {break_even():.2f} -> {need}")
-    print("demand = share of prospects who need it; fit = share of those the feature covers")
-    print("demand   fit  expected_users  P(users>=break_even)  expected_net_days")
-    for demand in (0.2, 0.4, 0.6):
-        for fit in (1.0, 0.6):
-            p = demand * fit
-            users = PROSPECTS * p
-            net = users * (CUSTOM - CONFIG) - BUILD - UPKEEP * YEARS
-            print(f"{demand:>6.0%}  {fit:>4.0%}  {users:>14.1f}  {at_least(need, PROSPECTS, p):>20.1%}  {net:>17.1f}")
-```
+    def at_least(k, n, p):
+        return sum(math.comb(n, i) * p**i * (1 - p) ** (n - i) for i in range(k, n + 1))
+
+
+    if __name__ == "__main__":
+        need = math.ceil(break_even())
+        print(f"break-even customers: {break_even():.2f} -> {need}")
+        print("demand = share of prospects who need it; fit = share of those the feature covers")
+        print("demand   fit  expected_users  P(users>=break_even)  expected_net_days")
+        for demand in (0.2, 0.4, 0.6):
+            for fit in (1.0, 0.6):
+                p = demand * fit
+                users = PROSPECTS * p
+                net = users * (CUSTOM - CONFIG) - BUILD - UPKEEP * YEARS
+                print(f"{demand:>6.0%}  {fit:>4.0%}  {users:>14.1f}  {at_least(need, PROSPECTS, p):>20.1%}  {net:>17.1f}")
+    ```
 
 ### Expected output (from a real run)
 
@@ -379,8 +350,8 @@ demand   fit  expected_users  P(users>=break_even)  expected_net_days
 
 ### How to check
 
-1. $(40+10\times2)/(8-1)=8.57$.
-2. The expected net saving equals $20dh\times7-60$.
+1. The total of 60 days (40 to build and 10 a year for two years), divided by the 7 days each customer saves, is 8.57.
+2. Each row's expected net saving is its expected users times 7 days, minus 60.
 
 ## Sources
 

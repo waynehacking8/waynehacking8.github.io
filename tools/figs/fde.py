@@ -131,8 +131,8 @@ def steps(f):
 def workflow(f):
     n = {"a": ("out", "Upload photo", "staff"), "b": ("out", "Manual review", "accounting reads every receipt"), "c": ("out", "Audit", "the flagged ones"),
          "e": ("out", "Upload photo", "unchanged"), "f": ("model", "Extract fields", "photo to fields"), "g": ("code", "Policy rules", "amount, math, X mark"),
-         "h": ("model", "Travel check", "related or not"), "k": ("code", "Auto approve", "sampled for QA"),
-         "i": ("out", "QA queue", "a person checks"), "j": ("out", "Audit queue", "accounting team")}
+         "h": ("model", "Travel check", "related or not"), "k": ("code", "Auto approve", "sampled for review"),
+         "i": ("out", "Review queue", "a person checks"), "j": ("out", "Audit queue", "accounting team")}
     f.title("Receipt audit, today and after the change", "Receipt audit, now and after")
     f.key(KEY + [("dash", "exception")])
     if f.phone:
@@ -140,7 +140,7 @@ def workflow(f):
         y = f.lanes(n, [("a", 0), ("b", 0), ("c", 0)], [("a", "b"), ("b", "c")], y=146, tx=136)
         f.rule(y - 26); f.head(0, y + 10, "Target state", ["The design of this chapter."])
         f.lanes(n, [("e", 0), ("f", 0), ("i", 2), ("g", 0), ("h", 0), ("j", 1), ("k", 0)], [("e", "f"), ("f", "i", {"dash": True}), ("f", "g"), ("g", "h"), ("h", "j"), ("h", "k")],
-                y=y + 66, tx=136, bands=[("sand", "e", "f", "g", "h", "k")], extra={"i": "if any step is unsure", "h": "if no rule hits", "j": "on a rule hit or no travel", "k": "if travel; sampled for QA"})
+                y=y + 66, tx=136, bands=[("sand", "e", "f", "g", "h", "k")], extra={"i": "if any step is unsure", "h": "if no rule hits", "j": "on a rule hit or no travel", "k": "if travel; sampled for review"})
         f.line("g", (64, f.at["g"][1]), "j", arrow=False, r=16)
         return
     f.head(0, 124, "Current state")
@@ -159,7 +159,7 @@ def workflow(f):
 def platform(f):
     n = {"i": ("out", "Receipt image", ["untrusted, may carry", "injected text"]), "o": ("code", "Orchestrator", "fixed order, policy rules"),
          "m": ("model", "Model calls", ["no tools, typed", "fields only"]), "p": ("code", "Proxy", ["adds credentials,", "writes the log"]),
-         "t": ("out", "Token service", ["short-lived token", "per server"]), "e": ("code", "Expense MCP", ["read claim,", "write decision"]), "q": ("code", "Queue MCP", ["enqueue", "QA or audit"])}
+         "t": ("out", "Token service", ["short-lived token", "per server"]), "e": ("code", "Expense MCP", ["read claim,", "write decision"]), "q": ("code", "Queue MCP", ["enqueue", "review or audit"])}
     f.title("Receipt audit, the permission boundary", "The permission boundary")
     f.key([("model", "model"), ("code", "code we run"), ("out", "outside"), ("pale", "agent runtime: sandbox, no open internet" if not f.phone else "sandbox, no open internet")])
     if f.phone:
@@ -263,7 +263,7 @@ def rollout(f):
 
 
 def ops(f):
-    n = {"a": ("model", "Live agent", "decides on receipts"), "b": ("out", "Sampled QA", "reviewers grade live output"), "c": ("code", "Golden dataset", "keeps each error"),
+    n = {"a": ("model", "Live agent", "decides on receipts"), "b": ("out", "Sampled review", "reviewers grade live output"), "c": ("code", "Golden dataset", "keeps each error"),
          "g": ("code", "Regression evals", "run on every change"), "h": ("key", "Staged release", "small share first"), "s": ("out", "Change", "of model, prompt or SOP")}
     f.title("Every live error becomes a test")
     f.key([("model", "model"), ("code", "tests"), ("out", "people"), ("key", "guard")])
