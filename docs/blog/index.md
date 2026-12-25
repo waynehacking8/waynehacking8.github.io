@@ -28,7 +28,7 @@ peak_from: northeast
 </span>
 </a>
 <a class="pb-post-card" href="deepseek-3fs/" data-tags="Serving,Distributed">
-<span class="pb-post-image"><img src="/assets/blog/deepseek-3fs/cover-3fs.png" alt="The architecture figure of DeepSeek's 3FS: clients, metadata service, storage servers and the chain table" width="2100" height="1686" loading="eager" decoding="async"><span class="pb-image-credit">DeepSeek-AI</span></span>
+<span class="pb-post-image"><img src="/assets/blog/deepseek-3fs/cover-3fs.png" style="object-position: 50% 77%" alt="The architecture figure of DeepSeek's 3FS: clients, metadata service, storage servers and the chain table" width="2100" height="1686" loading="eager" decoding="async"><span class="pb-image-credit">DeepSeek-AI</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">How DeepSeek 3FS Serves a Cached Prompt</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">Distributed</span></span>

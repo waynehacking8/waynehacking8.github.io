@@ -8,7 +8,7 @@ const mid = (i) => LEFT + (i + 0.5) * WIDE;
 
 export async function mount(root) {
   const hand = root.querySelector("input"), handOut = root.querySelector("label b"), [covered, encoded, skipped] = root.querySelectorAll("dd");
-  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0, 0.2, -0.5], wide: 13.8 } : { from: [0, 50], at: [0, 0.2, -0.5], wide: 12 },
+  const world = await stage(root.querySelector(".toy"), (wide) => wide > 600 ? { from: [0, 46], at: [0, 0.2, -0.1], wide: 13.8 } : { from: [0, 50], at: [0, 0.2, -0.5], wide: 12 },
     { cast: ["/assets/toys/frame.glb", "/assets/toys/sample-slips.glb", "/assets/toys/experts.glb", "/assets/toys/kimi.glb", "/assets/toys/cuda.glb", "/assets/toys/mflashkv.glb"], reach: 8 });
   const sheets = world.many("slip", 12), lines = world.many("ink", 60), cached = world.many("slab", 5), fresh = world.many("plate", 5), belts = world.many("belt", 24);
   const base = world.put("pad", [0, 0, ROW]); base.scale.set(PAGES * WIDE + 0.25, 0.12, 2);
