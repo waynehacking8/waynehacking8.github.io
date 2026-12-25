@@ -1,4 +1,4 @@
-/* The opening picture of the prioritize chapter: a year of today's cost and a year of the new system's, each a stack
+/* The picture in section 6.4 of the prioritize chapter: a year of today's cost and a year of the new system's, each a stack
    of coins. Five people still paid for the labor stand at a long table, and five places for other work wait behind it.
    The labor coins of the new system leave only as the people walk over.
    Constants and the cost formula are those of section 6 of the chapter. */

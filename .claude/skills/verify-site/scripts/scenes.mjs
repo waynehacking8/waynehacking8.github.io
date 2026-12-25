@@ -210,7 +210,8 @@ const tab = (page) => {
       for (const tag of ["d0", "d2", "d3", "d4", "a"]) await pull(tag, 0, 0);
       s = await state(); check("pentest: every way in replayed, it is fixed", s.words.includes("Findingfixed") && s.words.includes("reads it"), s.words);
     } },
-    { post: "fde/1-prioritize", steps: 4, has: [["Costs USD 81,333 more", "461,333"], ["Saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
+    { post: "fde/1-prioritize", steps: 7, story: [["a person", "20 cents"], ["1 cent"], ["$2", "$30"], ["$38"], ["$44", "$33"], ["$26", "$16"], ["$37", "$11"]] },
+    { post: "fde/1-prioritize", scene: "savings", steps: 4, has: [["Costs USD 81,333 more", "461,333"], ["Saves USD 118,667", "261,333"], ["Level"], ["Level", "running"]], async own() {
       const said = async () => (await state()).words;
       await slide(100); let s = await said(); check("savings: all the labor recovered saves 118,667", s.includes("Saves USD 118,667"), s);
       await page.click(".is-checked [data-run]", { label: "add the running cost" }); await settled(); s = await said(); check("savings: running cost leaves 78,667", s.includes("Saves USD 78,667"), s);

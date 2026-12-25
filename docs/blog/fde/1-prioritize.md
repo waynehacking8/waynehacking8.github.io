@@ -3,7 +3,7 @@ description: "Step 01 of Anthropic's FDE method: rule out simpler solutions, che
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: savings
+hero: bill
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -257,6 +257,8 @@ The [revised prototype](../forward-deployed-engineering.md#what-a-year-costs) co
 The system does worse than people on error cost, so all of the saving comes from processing cost. The whole business case therefore depends on whether the USD 0.20 of labor per receipt is actually recovered. If accountants' time merely spreads to other work and spending does not fall, the saving never shows in the books.
 
 The extra error cost and the model fee come to USD 81,333 a year. So at least 41% of the USD 200,000 of labor must really leave the books. With USD 40,000 a year of running cost (assumption), the share must reach 61%. Confirm this share with the executive sponsor face to face.
+
+<!-- scene: savings -->
 
 ### 6.5 Payback period and sensitivity
 
