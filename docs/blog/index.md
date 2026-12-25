@@ -17,6 +17,15 @@ peak_from: northeast
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="deepseek-3fs/" data-tags="Serving,Distributed">
+<span class="pb-post-image"><img src="/assets/blog/deepseek-3fs/cover-3fs.png" alt="The architecture figure of DeepSeek's 3FS: clients, metadata service, storage servers and the chain table" width="2100" height="1686" loading="eager" decoding="async"><span class="pb-image-credit">DeepSeek-AI</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">How DeepSeek 3FS Serves a Cached Prompt</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">Distributed</span></span>
+<span class="pb-post-excerpt">A shared cache is fast only while no single part is asked for more than its share. One prompt of 100,000 tokens, followed through DeepSeek's file system, shows how 3FS keeps to that and what it gives up.</span>
+<span class="pb-post-date">2026-12-25</span>
+</span>
+</a>
 <a class="pb-post-card" href="one-engineer-many-agents/" data-tags="Agents,Architecture">
 <span class="pb-post-image"><img src="/assets/blog/one-engineer-many-agents/cover-claude-dev.png" alt="The cover of Anthropic's article How the Claude Code team does code review" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
 <span class="pb-post-body">
