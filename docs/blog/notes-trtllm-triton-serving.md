@@ -22,7 +22,7 @@ This post compares two engines for that middle place: TensorRT-LLM, NVIDIA's LLM
   <figcaption><strong>Figure 1.</strong> The way of a request, and the part this post compares.<span class="pb-cap-src">Drawn by Wayne.</span></figcaption>
 </figure>
 
-Other parts of the system have their own choices:
+Each part has its own choices:
 
 | Part | What it decides | Choices |
 | --- | --- | --- |

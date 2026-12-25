@@ -32,7 +32,7 @@ peak_from: northeast
 <span class="pb-post-body">
 <span class="pb-post-title">How DeepSeek 3FS Serves a Cached Prompt</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">Distributed</span></span>
-<span class="pb-post-excerpt">A shared cache is fast only while no single part is asked for more than its share. One prompt of 100,000 tokens, followed through DeepSeek's file system, shows how 3FS keeps to that and what it gives up.</span>
+<span class="pb-post-excerpt">DeepSeek keeps the KV cache of all its users for days on 300 storage servers. The whole path of a request, the other ways to build such a store, and one long prompt followed through 3FS.</span>
 <span class="pb-post-date">2026-12-25</span>
 </span>
 </a>

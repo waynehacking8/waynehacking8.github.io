@@ -49,6 +49,10 @@ What is only in Chinese in a note vanishes from its post; `--replace` lines in t
 
 ## The text
 
+- Start with the whole: what the system is for, its parts, and what passes through them in order. Then who else solves the
+  same problem and by which idea, with links. Only then one part or one example in detail.
+- No symbol, abbreviation or equation of our own. A sum is said in words with its numbers. A symbol stays when the source or
+  the field uses it and the reader will meet it there.
 - English only. A cited Chinese name goes into `CJK_NAMES` of `tools/posts/post_copy.py` and `NAMES` of the
   `english-only` script. `check.sh english-only` reads `innerText`, so text in a closed box counts.
 - Sentences of about 25 words or fewer, active voice, no semicolons, no dashes, lists for sequences.
