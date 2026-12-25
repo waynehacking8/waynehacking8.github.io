@@ -1,0 +1,16 @@
+{# Picture inside the post on learning CUDA (the line `scene: segments` in its text), drawn by javascripts/scene-segments.js. #}
+<figure class="scene scene--try" data-scene="/javascripts/scene-segments.js">
+  <p class="scene__ask">What does one read of 32 threads cost?</p>
+  <p class="try__goal"><b>Try it.</b> Keep the values next to each other, and still make the hardware fetch five segments.</p>
+  <div class="scene__stage">
+    <div class="scene__try">
+      <label>Distance between the values <b>1</b><input type="range" name="stride" min="1" max="8" step="1" value="1"></label>
+      <label>Place of the first value <b>0</b><input type="range" name="start" min="0" max="7" step="1" value="0"></label>
+    </div>
+    <dl><div><dt>Segments</dt><dd></dd></div><div><dt>Bytes moved</dt><dd></dd></div><div><dt>Used</dt><dd></dd></div></dl>
+    <p class="try__key"><span><i class="is-asked"></i>asked for</span><span><i class="is-fetched"></i>fetched, not used</span></p>
+    <div class="segments" role="img" aria-label="Global memory as 32 segments of 8 values. The values the threads ask for are dark, and the rest of every fetched segment is hatched."></div>
+  </div>
+  <div class="try__say" aria-live="polite"><p class="scene__title">Neighbors share a segment</p><p>Thirty-two neighboring values fill 4 segments. With every second value it takes 8 segments, and half of the data is thrown away. From a distance of 8 on, each value costs a segment of its own.</p></div>
+  <figcaption>Each small box is one value of 4 bytes, and each group of eight is one segment of 32 bytes. One warp reads 32 values.</figcaption>
+</figure>

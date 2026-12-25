@@ -1,0 +1,19 @@
+{# Picture inside the post on learning CUDA (the line `scene: pipeline` in its text), drawn by javascripts/scene-pipeline.js. #}
+<figure class="scene scene--try" data-scene="/javascripts/scene-pipeline.js">
+  <p class="scene__ask">Can the threads compute while the next data is on its way?</p>
+  <p class="try__goal"><b>Try it.</b> Keep the compute row busy all the time. Then make the load slower until two buffers are not enough.</p>
+  <div class="scene__stage">
+    <div class="scene__try">
+      <button type="button" data-set="buffers" value="1">One buffer</button><button type="button" data-set="buffers" value="2">Two buffers</button>
+      <label>Time to load a piece <b>4</b><input type="range" name="load" min="1" max="8" step="1" value="4"></label>
+      <label>Time to compute with it <b>4</b><input type="range" name="compute" min="1" max="8" step="1" value="4"></label>
+    </div>
+    <dl><div><dt>Time per piece</dt><dd></dd></div><div><dt>Compute busy</dt><dd></dd></div><div><dt>Shared memory</dt><dd></dd></div></dl>
+    <p class="try__key"><span><i class="is-load"></i>load</span><span><i class="is-compute"></i>compute</span><span><i class="is-wait"></i>waiting for data</span></p>
+    <div class="pipeline" role="img" aria-label="Two rows over time: the loads into shared memory, and the compute steps, with the time in which compute waits.">
+      <span>load</span><div class="pipeline__time"></div><span>compute</span><div class="pipeline__time"></div>
+    </div>
+  </div>
+  <div class="try__say" aria-live="polite"><p class="scene__title">Load the next piece early</p><p>With one buffer, a load of 4 and a compute step of 4 take 8 for each piece. With two buffers they overlap and take 4. When the load takes longer than compute, compute still waits.</p></div>
+  <figcaption>The numbers in the bars count the pieces. The times have no unit and are the same for every piece. Loads run one after another here, while a real GPU can have several under way. The three results describe the steady state after the first load.</figcaption>
+</figure>
