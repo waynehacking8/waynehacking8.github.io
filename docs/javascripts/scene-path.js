@@ -71,10 +71,10 @@ export async function mount(root) {
 
     // The hundred of today, alone first and then beside the same hundred in the new design.
     [slips, seen].forEach((m) => m.begin());
-    const hundred = (cx, cz, k, count, red) => { if (k > 0.01) for (let i = 0; i < 100; i++) (order[i] < red && i < count ? seen : slips).add([cx + (i % 10 - 4.5) * GRID, i < count && i >= count - 1 ? 0.15 : 0, cz + (Math.floor(i / 10) - 4.5) * GRID], 0, 0.42 * k); };
+    const hundred = (cx, cz, k, count, red) => { if (k > 0.01) for (let i = 0; i < 100; i++) (order[i] < red && i < count ? seen : slips).add([cx + (i % 10 - 4.5) * GRID, count < 100 && i < count && i >= count - 1 ? 0.15 : 0, cz + (Math.floor(i / 10) - 4.5) * GRID], 0, 0.42 * k); };
     hundred(1.3, 0.4, scene === 0 ? read : 0, 100 * ramp(t, 1.2, 4), 100);
     const both = during(t, at(COUNT), NET);
-    hundred(-2.8, 0.6, both, 100 * ramp(t, COUNT + 0.6, 2.6), 100); hundred(2.8, 0.6, both, 100 * ramp(t, COUNT + 0.6, 2.6), AUDITED + UNSURE);
+    hundred(-2.8, 0.6, both, 100 * ramp(t, COUNT + 0.4, 2.6), 100); hundred(2.8, 0.6, both, 100 * ramp(t, COUNT + 0.4, 2.6), AUDITED + UNSURE);
     [slips, seen].forEach((m) => m.end());
 
     Object.values(coins).forEach((c) => { c.used = 0; });
@@ -98,7 +98,7 @@ export async function mount(root) {
     CHECKS.forEach((words, i) => say("check" + i, on(SPLIT + 0.7 + i * 2.2, COUNT) ? two(...words) : "", [(i - 1) * COLUMN, 2.85, BACK - 0.4]));
     TRIPS.forEach(({ moves, end, fate }, i) => say("trip" + i, on(FOLLOW + end, COUNT) ? two(...fate) : "", [(moves.length - 1) * COLUMN, 0, LANE + 0.65], "toy__below"));
     say("before", on(COUNT + 0.6, NET) ? "today" : on(NET + 0.5, LINE) ? "today" : "", [scene === 5 ? -2.3 : -2.8, 0, scene === 5 ? -2 : -1.8]);
-    say("after", on(COUNT + 0.6, NET) ? "the new design" : on(NET + 0.5, LINE) ? two("the new design", `${Math.round(unsure)} of 100 unsure`) : "", [scene === 5 ? 2.3 : 2.8, 0, scene === 5 ? -2 : -1.8]);
+    say("after", on(COUNT + 0.6, NET) ? "the new design" : on(NET + 0.5, LINE) ? two("the new design", unsure > UNSURE ? `if ${Math.round(unsure)} of 100 are unsure` : `${UNSURE} of 100 unsure`) : "", [scene === 5 ? 2.3 : 2.8, 0, scene === 5 ? -2 : -1.8]);
     say("saw1", on(COUNT + 3.3, NET) ? two("100", "reach a person") : on(NET + 2.8, LINE) ? two("$38", "100 receipts") : "", [scene === 5 ? -2.3 : -2.8, 0, 3], "toy__below");
     say("saw2", on(COUNT + 3.3, NET) ? two("23", "reach a person") : on(NET + 2.8, LINE) ? two(`$${Math.round(bill(unsure))}`, "100 receipts") : "", [scene === 5 ? 2.3 : 2.8, 0, 3], "toy__below");
     say("line0", on(LINE + 1.5, 1e3) ? two("cost of 100 receipts", "$38 today") : "", [-1.9, 0, 1.15], "toy__below");

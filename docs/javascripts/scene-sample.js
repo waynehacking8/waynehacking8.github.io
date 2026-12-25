@@ -1,4 +1,4 @@
-/* The opening picture of FDE chapter 3: a board of possible error rates. A marble is one chance in a hundred that the
+/* The picture in section 6.2 of FDE chapter 3: a board of possible error rates. A marble is one chance in a hundred that the
    two rates stand where it lies; the green, fenced corner is where the new system is cheaper.
    The cost model and the priors are those of sections 4.1 and 6.2; the shares are integrated, not sampled. */
 import { mix, part, steps } from "/javascripts/scene.js";

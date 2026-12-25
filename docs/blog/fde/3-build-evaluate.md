@@ -3,7 +3,7 @@ description: "Build, evaluate and prove an agent in production: cost model, gold
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: sample
+hero: chance
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -386,6 +386,8 @@ The prior matters a lot with small samples, so report two common choices, the un
 
 Each row assumes that the observed rates stay the same as the sample grows (0 missed, about 1/12 wrong referrals).
 It also treats the current 2% and 3% as known, although in practice they have to be measured too (§9).
+
+<!-- scene: sample -->
 
 Twenty receipts support continuing the work and do not support a release.
 With a threshold of 95%, you need about 100 cases that should be audited and 150 that should not.

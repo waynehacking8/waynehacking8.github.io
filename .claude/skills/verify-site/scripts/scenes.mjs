@@ -230,7 +230,7 @@ const tab = (page) => {
       await page.click(".is-checked [data-hand]", { label: "hand 5 steps to code" }); await settled(); const s = (await state()).words;
       check("errors: 15 steps left at 99% give 86.0%", s.includes("86.0%") && s.includes("5 of 20"), s);
     } },
-    { post: "fde/2-discover-design", steps: 7, story: [["a person", "100 of 100"], ["the policy says", "the expert"], ["AI model", "applies the rules"], ["approved", "over $50"], ["100", "23"], ["$38", "60 of 100 unsure"], ["accounting", "internal audit"]] },
+    { post: "fde/2-discover-design", steps: 7, story: [["a person", "100 of 100"], ["the policy says", "the expert"], ["AI model", "applies the rules"], ["approved", "over $50"], ["100", "23"], ["$38", "60 of 100 are unsure"], ["accounting", "internal audit"]] },
     { post: "fde/2-discover-design", scene: "routing", steps: 4, has: [["100 of 100", "3%"], ["13 of 100", "8.5%"], ["43 of 100", "4.2%"], ["73 of 100", "none pays"]], async own() {
       const said = async () => (await state()).words;
       const table = [];
@@ -256,11 +256,12 @@ const tab = (page) => {
       await page.click(".is-checked [data-control]:nth-child(3)", { label: "take the key out" }); await settled();
       s = await state(); check("frame: with no control the retry books twice", s.words.includes("fails: 2 rows") && s.on[0] === 1, s.words);
     } },
-    { post: "fde/3-build-evaluate", steps: 5, has: [["$261,333", "$380k", "0/8", "1/12"], ["30% to 54%"], ["63% to 78%", "0/24", "3/36"], ["84% to 91%"], ["98% to 99%", "0/100", "12/150"]], async own() {
+    { post: "fde/3-build-evaluate", steps: 7, story: [["the expert", "8 bad", "12 good"], ["0 of 8", "1 of 12"], ["$38", "$26"], ["$47", "15 of 100"], ["the worse system", "0 of 8", "2 of 8"], ["0 of 100", "15 of 100"], ["30% to 54%", "98% to 99%"]] },
+    { post: "fde/3-build-evaluate", scene: "sample", steps: 5, has: [["$261,333", "$380k", "0/8", "1/12"], ["30% to 54%"], ["63% to 78%", "0/24", "3/36"], ["84% to 91%"], ["98% to 99%", "0/100", "12/150"]], async own() {
       await slide(11); let s = await state(); check("sample: 500 receipts leave no doubt", s.words.includes("over 99%") && !s.words.includes("100% to") && s.on[0] === 4, s.words);
       await slide(5); s = await state(); check("sample: 120 receipts are 84% to 91%", s.words.includes("84% to 91%") && s.on[0] === 3, s.words);
       await slide(2); s = await state(); check("sample: 60 receipts are 63% to 78%", s.words.includes("63% to 78%") && s.on[0] === 2, s.words);
-      const [x, y] = await page.evaluate(() => { const { world } = document.querySelector(".is-checked").toy, at = world.spot([-4.17, 0.15, 1.35]), c = world.canvas.getBoundingClientRect(); return [c.x + at[0] * c.width, c.y + at[1] * c.height]; });
+      const [x, y] = await page.evaluate(() => { const { world } = document.querySelector(".is-checked").toy; world.canvas.scrollIntoView({ block: "center" }); const at = world.spot([-4.17, 0.15, 1.35]), c = world.canvas.getBoundingClientRect(); return [c.x + at[0] * c.width, c.y + at[1] * c.height]; });
       await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); await settled(); s = await state(); check("sample: a tap on the slips checks the next receipts", s.words.includes("80 checked"), s.words);
     } },
     { post: "fde/4-go-live", steps: 5, has: [["HOLD", "4 lines not passed", "up to 2.5%", "30% sure"], ["HOLD", "3 lines not passed", "under 1.0%"], ["GO, every line passed", "98% sure", "signed"], ["HOLD", "model B", "void", "not run"], ["NO-GO", "failed"]], async own() {
