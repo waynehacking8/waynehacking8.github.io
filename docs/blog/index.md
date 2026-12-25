@@ -7,6 +7,7 @@ peak_from: northeast
 
 <div class="pb-filters" aria-label="Filter blog posts by tag">
 <button type="button" data-tag="Architecture">Architecture</button>
+<button type="button" data-tag="Agents">Agents</button>
 <button type="button" data-tag="Serving">Serving</button>
 <button type="button" data-tag="CUDA">CUDA</button>
 <button type="button" data-tag="Distributed">Distributed</button>
