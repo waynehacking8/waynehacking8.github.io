@@ -17,6 +17,7 @@ covers:
 checks:
   - .claude/skills/verify-site/scripts/readers.mjs
   - .claude/skills/verify-site/scripts/readability.mjs
+  - .claude/skills/verify-site/scripts/page-change.mjs
   - tests/test_css_units.py
   - tests/test_observers.py
 ---
@@ -27,6 +28,10 @@ Name and nav on top, one large title with no text under it, one picture (Yushan,
 on a post a [scene](scenes.md)), `.pb-split` sections with the heading left, a dark footer. A post has "All posts" above
 its title, a bar with its [contents](article-toc.md) and a 33rem text column that figures and tables step out of.
 `pb-filter.js` holds the behaviour: soft navigation, the bar, the blog filter, phone tables, starting the scenes.
+
+A link inside the site swaps `.pb-main` without a reload. The router sets the address before it puts the new content in,
+because WebKit asks for a picture the moment it enters the page and resolves a relative `src` or `srcset` against the
+address of that moment. `page-change.mjs` clicks through the pages at both widths and wants every picture to arrive.
 
 ## Every kind of reader
 
