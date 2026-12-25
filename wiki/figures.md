@@ -49,7 +49,6 @@ Our own figures are SVGs in one style, on the site's paper: words beside dots an
 | `fde.py` | `blog/fde/` |
 | `agent_runtime.py` | `blog/agent-harness-boundaries.md` |
 | `agentic_kv.py` | `blog/agentic-kv-cache-on-ssd.md` |
-| `deepseek_3fs.py` | `blog/deepseek-3fs.md` |
 | `mflashkv.py` | `blog/mflashkv-ssd-sparse-kv.md` |
 | `vault_posts.py` | the posts copied from vault notes |
 | `trtllm.py` | `blog/notes-trtllm-triton-serving.md` |
