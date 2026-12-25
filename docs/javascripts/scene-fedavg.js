@@ -1,4 +1,4 @@
-/* The opening picture of the federated learning post: one robot is the shared model, four people hold their own data.
+/* Picture in the section on clients that differ of the federated learning post: one robot is the shared model, four people hold their own data.
    Each round a copy of the robot walks toward each person, and the server moves the model to the average of the four.
    A small simulation in two dimensions, run in the page: every client has a quadratic loss around its own best point.
    The reader drags the people apart. */

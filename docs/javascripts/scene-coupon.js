@@ -62,9 +62,9 @@ export async function mount(root) {
       else put(right, [track(t, [[s(8.4), LEFT], [s(9.4), -1.5], [s(10), -1.5], [s(11.4), RIGHT]]), 0, LANE], near);
     }
     if (scene === 4) {
-      size(machine, 1.45, near, [0, 0, LANE]); put(built, [0, 0.74, LANE], near * ramp(t, s(0.9), 0.4));
+      size(machine, 1.45, near, [0, 0, LANE]); put(shirt, [0, 0, BACK + 0.2], near * ramp(t, s(0.6), 0.4)); put(built, [0, 0.74, LANE], near * ramp(t, s(0.9), 0.4));
       [[coupon, right, 1.6], [small, fifteen, 6.8]].forEach(([into, out, a], i) => {
-        put(into, [track(t, [[s(a + 0.6), LEFT], [s(a + 1.8), -0.3]]), 0, LANE], near * during(t, s(a), s(a + 1.5), 0.3));
+        put(into, [track(t, [[s(a + 0.6), LEFT + 0.35], [s(a + 1.8), -0.3]]), 0, LANE], near * during(t, s(a), s(a + 1.5), 0.3));
         put(out, [track(t, [[s(a + 2.1), 0.3], [s(a + 3.2), RIGHT]]), 0, LANE], near * ramp(t, s(a + 2.1), 0.2) * (i ? 1 : 1 - ramp(t, s(6.4), 0.4)));
       });
     }
@@ -80,15 +80,15 @@ export async function mount(root) {
     const say = (key, words, spot, kind) => world.say(key, words, spot, kind), on = (a, b) => t > a && t < b, two = (name, small) => `${name}<br><small>${small}</small>`;
     say("agent", on(0.4, READ) ? "an AI agent" : on(READ + 0.9, ORDER) ? "the agent" : "", [scene > 0 ? LEFT : 0, 2.05, BACK - 0.4]);
     say("shop", on(READ + 0.9, ORDER) ? "the shop" : "", [RIGHT, 2.05, BACK - 0.4]);
-    say("price", on(5, READ) ? two("the price it wrote", "the shop pays you $5") : "", [0, 0, 1.75], "toy__late toy__below");
+    say("price", on(5, READ) ? two("the price it wrote", "the shop pays the customer") : "", [0, 0, 1.75], "toy__late toy__below");
     say("you", on(READ + 0.9, NOTE) ? "you" : "", [0, 2.05, BACK - 0.4]);
     say("caught", on(READ + 3.6, READ + 5.9) ? "you catch it" : on(READ + 6.3, READ + 7.6) ? "you fix it" : "", [0, 0, LANE + 0.55], "toy__below");
     say("note", on(NOTE + 1.5, CHECK) ? "a note for the agent" : "", [0, 0, BACK + 0.75], "toy__below");
     say("skip", on(NOTE + 9.4, CHECK) ? two("it got through", "nobody was told") : "", [RIGHT - 0.2, 0, LANE + 0.55], "toy__late toy__below");
-    say("check", on(CHECK + 0.9, SHAPE) ? "a check" : "", [0, 2.9, LANE - 0.75]);
+    say("check", on(CHECK + 0.9, SHAPE) ? "a test" : "", [0, 2.9, LANE - 0.75]);
     say("stop", on(CHECK + 3.2, CHECK + 5.9) ? two("stopped", "“use $0 instead”") : "", [-1.5, 0, LANE + 0.55], "toy__late toy__below");
     say("one", on(SHAPE + 0.9, ORDER) ? two("the only way", "to make a price") : "", [0, 0, LANE + 1.2], "toy__below");
-    say("moved", on(ORDER + 3.9, ORDER + 5) ? two("the rule", "as a note") : on(ORDER + 6, ORDER + 7.6) ? two("the rule", "as a check") : on(ORDER + 8.5, 1e3) ? two("the rule", "no room for it") : "", [2.7, 0, (scene === 5 ? (t < ORDER + 5 ? 3 : t < ORDER + 7.6 ? -1 : -3) : 0) * 0.88 + 0.45], "toy__below");
+    say("moved", on(ORDER + 3.9, ORDER + 5) ? two("the rule", "as a note") : on(ORDER + 6, ORDER + 7.6) ? two("the rule", "as a test") : on(ORDER + 8.5, 1e3) ? two("the rule", "only one way") : "", [2.7, 0, (scene === 5 ? (t < ORDER + 5 ? 3 : t < ORDER + 7.6 ? -1 : -3) : 0) * 0.88 + 0.45], "toy__below");
   }
   let before = 0;
   story(root, world, SECONDS, (t) => { draw(t); const now = performance.now(), dt = Math.min(0.05, (now - before) / 1000); before = now; [agent, you].forEach((o) => o.live(dt)); });

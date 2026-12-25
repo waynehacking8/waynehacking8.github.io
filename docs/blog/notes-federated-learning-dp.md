@@ -4,7 +4,7 @@ date: "2026-05-31"
 updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/federated-dp.webp"
-hero: fedavg
+hero: digits
 tags:
   - Privacy
   - Federated Learning
@@ -44,6 +44,10 @@ The lab runs all clients in one process, which is enough to study the methods. F
 ## When clients differ
 
 One hospital sees other cases than the next, and two phones may hold text in different languages. The field calls such data Non-IID, short for "not independent and identically distributed". Each client then trains towards its own best model. The average of those can be poor for everybody. This is client drift.
+
+In the picture below you pull the clients' data apart and watch where the average ends up. The last two steps show the noise and the masks from the next part.
+
+<!-- scene: fedavg -->
 
 Two well-known repairs work inside the client:
 

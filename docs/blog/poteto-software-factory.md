@@ -8,7 +8,7 @@ tags:
   - Agents
   - Architecture
   - Evals
-hero: factory
+hero: trigger
 ---
 # poteto on software factories: fix the loop before you automate it
 
@@ -57,6 +57,10 @@ She gives a test for when a loop is good enough to automate. "If you are in a po
 Her summary for people joining late: a factory is "really just an automated trigger" "that kicks off some kind of loop", and "if you don't have a good loop you should fix that right before you start automating it" ([48:05](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=2885s)).
 
 My reading, in the terms of [poteto's method](../poteto-seven-layers/): the high trust loop is Parts 2 to 4. They cover the seven layers, the loops that move rules up, and the task flow. The trigger is only the last step, [run work while you sleep](../poteto-seven-layers/#run-work-while-you-sleep).
+
+In the picture below you set how often the trigger fires and who checks, and watch what waits for you.
+
+<!-- scene: factory -->
 
 ## Why the bottom of the pyramid costs the most
 

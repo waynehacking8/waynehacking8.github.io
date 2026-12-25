@@ -108,7 +108,7 @@ const tab = (page) => {
     { post: "one-engineer-many-agents", scene: "attention", steps: 5, has: [["1.5", "limit4", "waits0 min"], ["Changes an hour6", "always busy"], ["Changes an hour6", "waits40 min"], ["14.1", "8.5", "waits0 min"], ["10.6"]], async own() {
       await slide(12); let s = await state(); check("attention: twelve agents wait 80 minutes each", s.words.includes("waits80 min"), s.words);
     } },
-    { post: "poteto-seven-layers", steps: 6, story: [["an AI agent", "the price it wrote"], ["you", "the shop"], ["a note", "it got through"], ["a check"], ["the only way"], ["no room for it"]] },
+    { post: "poteto-seven-layers", steps: 6, story: [["an AI agent", "the price it wrote"], ["you", "the shop"], ["a note", "it got through"], ["a test"], ["the only way"], ["only one way"]] },
     { post: "poteto-seven-layers", scene: "layers", steps: 10, has: [["a mistake"], ["1 of 7"], ["2 of 7"], ["3 of 7"], ["4 of 7"], ["5 of 7"], ["6 of 7"], ["only if it is read"], ["caught 3"], ["2 of 7"]], async own() {
       await pull("4", 0, 0); let s = await state(); check("poteto: a tap on a machine sends the mistake into it", s.on[0] === 4, s.count);
       const [x, y] = await page.evaluate(() => {
@@ -140,7 +140,8 @@ const tab = (page) => {
       await page.click(".is-checked [data-gate='1']", { label: "switch on the second gate" }); await settled();
       const s = await state(); check("rag: a gate can be switched on alone", s.words.includes("stops 53") && s.words.includes("14 of 104"), s.words);
     } },
-    { post: "notes-federated-learning-dp", steps: 5, has: [["point?Yes"], ["point?No, beside it"], ["point?Yes"], ["point?No, beside it"], ["point?No, beside it"]], async own() {
+    { post: "notes-federated-learning-dp", steps: 7, story: [["person A", "the shared model", "they stay on each phone"], ["the average"], ["the average", "13 suits nobody"], ["1 wrong", "10 wrong", "7 wrong"], ["rebuilt from the change alone"], ["the sum", "2 + 4 + 3 = 9"], ["1 wrong", "9 wrong"]] },
+    { post: "notes-federated-learning-dp", scene: "fedavg", steps: 5, has: [["point?Yes"], ["point?No, beside it"], ["point?Yes"], ["point?No, beside it"], ["point?No, beside it"]], async own() {
       const goal = async () => String(await page.evaluate(() => document.querySelector(".is-checked").toy.state().best)), before = await goal();
       await pull("c", 60, -30); check("fedavg: pulling a client moves the best point", await goal() !== before, before);
     } },
@@ -199,7 +200,8 @@ const tab = (page) => {
         check(`engines: ${pick} lights its engines`, seen === names && s.on[0] === (pick === "server" ? 3 : 2), seen);
       }
     } },
-    { post: "poteto-software-factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
+    { post: "poteto-software-factory", steps: 7, story: [["you", "an AI agent", "your app"], ["a trigger", "27 wait for you"], ["14 of 27"], ["checks"], ["10 of 10"], ["30 done", "0 wait for you"], ["checks", "a person", "test scenarios"]] },
+    { post: "poteto-software-factory", scene: "factory", steps: 4, has: [["you ask", "merged"], ["trigger", "waiting for you"], ["you ask", "checks itself"], ["trigger", "checks itself"]], async own() {
       const own = ".scene__try button", merged = (s) => +s.words.match(/merged(\d+)/)[1];
       await slide(2); let s = await state(); const alone = merged(s); check("factory: the trigger alone grows the heap", s.on[0] === 1 && /waiting for you\d\d/.test(s.words), s.words);
       await page.click(own, { label: "let the agent check" }); await settled(); s = await state(); check("factory: a loop that checks itself leaves no heap", s.on[0] === 3 && !s.words.includes("waiting for you") && merged(s) > alone, s.words);
@@ -432,8 +434,8 @@ await Promise.all(tabs.map(async (t) => {
 }));
 const { page, mark, SCENES, until, shot, open, drawn, settled, next, state } = tabs[0];
 
-const post = "notes-federated-learning-dp";
-await open(post);
+const post = "notes-federated-learning-dp", scene = "fedavg";
+await open(post, scene);
 await drawn();
 // Back to top shows after a scroll up, and it would lie on the picture.
 const shows = () => { const c = document.querySelector(".md-top"); return !c.hidden && getComputedStyle(c).visibility === "visible"; };
@@ -443,13 +445,13 @@ const chip = async (y, want) => {
   await page.waitForFunction(`(${shows})() === ${want}`, null, { timeout: 5000 }).catch(() => {});
   return page.evaluate(shows);
 };
-await chip(4000, false);
+await chip(7000, false);
 // A page that is still settling can move by itself after the scroll, so a reader's second and third pull count too.
 let below = false; const saw = () => page.evaluate(() => { const c = document.querySelector(".md-top"); return [scrollY, c.hidden, getComputedStyle(c).visibility, document.querySelector(".is-checked").className, document.hidden]; });
-for (const y of [3600, 3200, 2800]) below ||= await chip(y, true);
+for (const y of [6600, 6200, 5800]) below ||= await chip(y, true);
 const far = await saw(), near = await chip(300, false);
 check("back to top shows in the text and leaves the picture free", below && !near, [below, near, ...far]);
-await open(post);
+await open(post, scene);
 await drawn();
 // The arrow keys belong to the picture only while the focus is in it.
 await next();
@@ -468,7 +470,7 @@ await page.evaluate(() => { window.__kept = true; document.querySelector(".pb-ba
 await at("/blog/");
 await page.evaluate((post) => document.querySelector(`a.pb-post-card[href$="${post}/"]`).click(), post);
 await at(`/blog/${post}/`);
-await mark();
+await mark(scene);
 await drawn();
 const again = await state();
 check("soft navigation draws it again", again.marked === 0 && again.drawing > 200 && await page.evaluate(() => window.__kept), again.marked);

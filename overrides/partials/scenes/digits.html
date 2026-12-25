@@ -1,0 +1,18 @@
+{# Opening picture of the federated learning post (front matter `hero: digits`), drawn by javascripts/scene-digits.js. #}
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-digits.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="Three people keep photos of handwritten digits on their phones. A shared model goes to each of them. One of its numbers, 10, comes back as 12, 14 and 13, and the average is 13. When each person has other digits, the three numbers lie far apart. In the lab 1 of 100 new digits was read wrong with mixed data, 10 with two digits each, and 7 after more rounds. A photo is rebuilt from one change. Masks hide the single changes and leave the sum. With a limit and noise, 9 of 100 are wrong."></div>
+  </div>
+  <div class="scene__text">
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">The photos stay home</p><p>Three people want one model that reads handwriting. Nobody wants to hand over their photos.</p></li>
+      <li><p class="scene__title">The model travels instead</p><p>A model is a long list of numbers. Follow one of them: it goes to each phone, is trained there on the photos, and comes back changed. A server takes the average. That is one round.</p></li>
+      <li><p class="scene__title">When the photos differ</p><p>Now person A has only 1 and 7, person B only 3 and 8. Each phone changes the model to suit its own digits.</p></li>
+      <li><p class="scene__title">What that cost in my lab</p><p>Ten clients trained one model together. First each had all ten digits, then only two. More rounds won part of the loss back.</p></li>
+      <li><p class="scene__title">A change can give a photo away</p><p>The photos never left. But whoever sees one person’s change can work backwards from it.</p></li>
+      <li><p class="scene__title">Hide each change, keep the sum</p><p>Each phone adds a secret number, a mask. The masks cancel out, so the server learns the sum and no single change.</p></li>
+      <li><p class="scene__title">Protect the finished model too</p><p>Masks do not help once the model is public. For that, limit how much one photo can change it, and add random noise. This makes the model worse.</p></li>
+    </ol>
+  </div>
+  <figcaption>The people and the numbers on the cards are my example. The counts of wrong answers are rounded from <a href="https://github.com/waynehacking8/federated-learning-lab">my lab</a>, one run each: 15 rounds with mixed data, 25 and 50 with two digits each. The run with noise also trained less, so noise is only part of its loss. The photo was rebuilt from a single image and a small network. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

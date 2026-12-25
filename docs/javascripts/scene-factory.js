@@ -1,4 +1,4 @@
-/* The opening picture of the software factory post: a trigger starts an agent, and every run ends in a pull request, a
+/* Picture in the section on the three loops of the software factory post: a trigger starts an agent, and every run ends in a pull request, a
    box on the belt. Boxes nobody has checked (brown) are put beside you, and you read one at a time. Boxes the agent
    has checked itself (light) pass you and are merged. Every speed here is made up. */
 import { mix, part, steps } from "/javascripts/scene.js";
