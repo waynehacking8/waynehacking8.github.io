@@ -72,7 +72,7 @@ Both depend on the network that makes the guess. If that network learned from re
 
 An agent usually explores to find a better reward. In a new task it also has a second reason, which is to find out which task it is in. Two actions can pay the same now, while one of them reveals much more about the task. The more revealing one leads to better choices later.
 
-The first pull of a lever is such an action. It answers the only open question, one bit of information, and no later pull adds anything. In larger tasks, a single random action rarely tells the agent much. A method called MAESN therefore draws one random input for the policy at the start of an attempt and keeps it until the end. One draw might make a robot head left the whole way, and the next might make it head right.[^maesn]
+The first pull of a lever is such an action. It answers the only open question, one bit of information, and no later pull adds anything. In larger tasks, a single random action rarely tells the agent much. A robot that picks a new random direction at every step mostly stays where it is, and learns nothing about where the reward lies. A method called MAESN therefore draws one random input for the policy at the start of an attempt and keeps it until the end. One draw might make the robot head left the whole way, and the next might make it head right. Each attempt then tests one direction to its end.[^maesn]
 
 ## Four ways an evaluation can mislead
 
