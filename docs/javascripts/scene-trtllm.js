@@ -91,7 +91,7 @@ export async function mount(root) {
     world.say("load", `${heavy ? "many" : "few"} requests${heavy ? "<br><small>more waiting</small>" : ""}`, [DEPOT, 0, 1.6], "toy__below");
     put(out.ours, on ? speed[0].toLocaleString("en") : "no data");
     put(out.theirs, on ? speed[1].toLocaleString("en") : "no data");
-    put(out.at, on ? `tokens a second at ${heavy ? "128 requests" : "1 request"}` : "measured with a CUDA Graph only");
+    put(out.at, on ? `tokens a second at ${heavy ? "128 requests" : "1 request"}` : "speeds measured with the graph on");
   }
 
   const set = (to) => {

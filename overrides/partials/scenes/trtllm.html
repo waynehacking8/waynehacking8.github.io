@@ -18,7 +18,7 @@
       <li class="is-on"><p class="scene__title">A small batch waits on launches</p><p>Each GPU operation in a step has to be launched. With few requests there is little work, so launching takes much of the step.</p></li>
       <li><p class="scene__title">A CUDA Graph launches once</p><p>One call replays the whole chain and the step ends early. With one request TensorRT-LLM is a quarter faster than vLLM.</p></li>
       <li><p class="scene__title">A big batch hides the launches</p><p>A launch costs what it did before. The work around it grew, so launching is now a small part of the step.</p></li>
-      <li><p class="scene__title">At 128 requests vLLM leads</p><p>The graph has little left to save. Tuning TensorRT-LLM's scheduler moved its speed by 0.2%, so the gap is in the engine itself.</p></li>
+      <li><p class="scene__title">At 128 requests vLLM leads</p><p>The graph has little left to save. Tuning TensorRT-LLM's scheduler moved its speed by 0.2%, so that setting does not explain the gap.</p></li>
     </ol>
   </div>
   <div class="scene__steps">
