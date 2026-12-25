@@ -54,8 +54,10 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 - Each picture plays its own mechanism. The same motion in every step or post is what Wayne rejected.
 - A new picture needs a row in `SCENES` of the script, with the numbers its post states; `tests/test_wiki.py` asks for the row, and for a picture on every post.
   The row of a picture inside a post also has `scene: "NAME"` right after `post`.
-- A story row with `clear: true` also fails when a label comes near the edge, a part lies over a label or a card, a card is cut off, a word is shown as
-  read before it is in, or the open step's text pushes a title of the list below the picture. The picture finds all but the first and last itself
+- No label lies on a model: `scenes` reads each line of every label off the canvas, in a story at every quarter second, at
+  three widths. A model of any color counts; only the paper and its shadow do not.
+- A story row with `clear: true` also fails when a label comes near the edge, a part lies over a card, a card is cut off, a word is shown as read before it
+  is in, or the open step's text pushes a title of the list below the picture. The picture finds the two about cards and the one about words itself
   (`root.story.covered()`, as in `scene-kimi.js`), so a picture without it cannot set the flag.
 - With less motion only the end of a step is drawn, so the end picture has to say something by itself.
 - On a phone all steps lie in one cell, so the longest text sets the height and the picture stays in place.

@@ -16,7 +16,23 @@ const tab = (page) => {
   // A page that was swapped a moment ago may miss its first capture.
   const shot = (name) => page.screenshot({ path: `${OUT}/${name}.png` }).catch(() => page.screenshot({ path: `${OUT}/${name}.png` }));
   // A post may hold more pictures than its first: the one under check carries the class.
-  const mark = (scene) => page.evaluate((scene) => { const f = document.querySelector(scene ? `[data-scene*="/scene-${scene}.js"]` : ".scene"); f.classList.add("is-checked"); if (scene) f.scrollIntoView(); }, scene ?? null);
+  const mark = (scene) => page.evaluate((scene) => {
+    // The largest share of a line of words that lies on a model. The floor is the paper mixed with the brown of its shadow
+    // (tools/figs/toys/src/stage.js), so a color off that line, or darker than a shadow gets, is a model.
+    // A line is taller than its letters: the blank band above and below them may touch one.
+    const light = (v) => ((v /= 255) > 0.04045 ? ((v + 0.055) / 1.055) ** 2.4 : v / 12.92), tone = (v) => 255 * (v > 0.0031308 ? 1.055 * v ** (1 / 2.4) - 0.055 : 12.92 * v);
+    const paper = [250, 241, 220].map(light), brown = [90, 63, 34].map(light);
+    const floor = (r, g, b) => { const a = (paper[0] - light(r)) / (paper[0] - brown[0]), at = (i) => tone(paper[i] + (brown[i] - paper[i]) * Math.max(0, a)); return a < 0.55 && r < 253 && Math.abs(g - at(1)) < 6 && Math.abs(b - at(2)) < 9; };
+    window.__covered = (canvas, label) => {
+      const gl = canvas.getContext("webgl2"), c = canvas.getBoundingClientRect(), k = canvas.width / c.width, words = document.createRange(); words.selectNodeContents(label);
+      return Math.max(0, ...[...words.getClientRects()].map((b) => {
+        const w = Math.max(1, Math.round(b.width * k)), h = Math.max(1, Math.round(b.height * 0.7 * k)), px = new Uint8Array(4 * w * h);
+        gl.readPixels(Math.round((b.left - c.left) * k), Math.round((c.bottom - b.bottom + b.height * 0.15) * k), w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        let on = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] && !floor(px[i], px[i + 1], px[i + 2])) on++;  // past the canvas there is nothing to read
+        return +(on / w / h).toFixed(2);
+      }));
+    };
+    const f = document.querySelector(scene ? `[data-scene*="/scene-${scene}.js"]` : ".scene"); f.classList.add("is-checked"); if (scene) f.scrollIntoView(); }, scene ?? null);
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await mark(scene); };
   const drawn = () => until(() => document.querySelector(".is-checked.is-live")?.toy);
   const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
@@ -27,13 +43,10 @@ const tab = (page) => {
     const parts = () => root.toy.world.scene.children.map((o) => [...o.position, ...o.scale, o.count, o.instanceMatrix?.array.slice(0, 16 * o.count)]).join();
     // Each label with its place, its style, and the share of its ground that a model covers.
     const labels = () => {
-      const { world } = root.toy, gl = world.canvas.getContext("webgl2"), all = [...stage.querySelectorAll(".toy__notes span")], c = world.canvas.getBoundingClientRect(), k = world.canvas.width / c.width;
-      world.draw();
-      return all.map((n) => {
-        const b = n.getBoundingClientRect(), css = getComputedStyle(n), low = n.querySelector("small"), under = low && getComputedStyle(low), w = Math.round(b.width * k), h = Math.round(b.height * k), px = new Uint8Array(4 * w * h);
-        gl.readPixels(Math.round((b.left - c.left) * k), Math.round((c.bottom - b.bottom) * k), w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        let on = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] && px[i] + px[i + 1] + px[i + 2] < 560) on++;
-        return { words: n.textContent, name: n.firstChild?.textContent ?? "", style: [css.fontFamily, css.fontSize, css.fontWeight].join(), small: under ? [under.fontFamily, under.fontSize, under.fontWeight].join() : "", covers: +(on / w / h).toFixed(2) };
+      root.toy.world.draw();
+      return [...stage.querySelectorAll(".toy__notes span")].map((n) => {
+        const css = getComputedStyle(n), low = n.querySelector("small"), under = low && getComputedStyle(low);
+        return { words: n.textContent, name: n.firstChild?.textContent ?? "", style: [css.fontFamily, css.fontSize, css.fontWeight].join(), small: under ? [under.fontFamily, under.fontSize, under.fontWeight].join() : "", covers: window.__covered(root.toy.world.canvas, n) };
       });
     };
     const over = [];
@@ -341,13 +354,14 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
     await size(w, h); await open(post, scene); await ready(); await page.evaluate(() => document.fonts.ready); await settled();
     const at = `${name} ${w}px`, rest = await run();
     check(`${at}: less motion shows the end and plays nothing`, !rest.playing && rest.time > rest.length - 0.1, rest);
-    const seen = await page.evaluate((clear) => {
-      const root = document.querySelector(".is-checked"), { story } = root, { length, starts } = story.state(), box = (e) => e.getBoundingClientRect(), faults = new Set(), ends = [];
+    await page.evaluate((clear) => {
+      const root = document.querySelector(".is-checked"), { story } = root, box = (e) => e.getBoundingClientRect(), faults = new Set(), ends = [], on = {};
       // A row with `clear` also keeps its labels off the edge, where the canvas fades out.
       const edge = clear ? 8 : -1;
-      const read = (t) => {
-        story.seek(t); const s = box(root.querySelector(".toy")), labels = [...root.querySelectorAll(".toy__notes > *")].filter((e) => e.textContent.trim()).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { words: e.textContent, b: r.getBoundingClientRect() }; });
+      window.__film = { faults, ends, on, read(t) {
+        story.seek(t); const s = box(root.querySelector(".toy")), labels = [...root.querySelectorAll(".toy__notes > *")].filter((e) => e.textContent.trim()).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { words: e.textContent, b: r.getBoundingClientRect(), covers: window.__covered(root.querySelector(".toy canvas"), e) }; });
         for (const p of labels) {
+          if (p.covers >= 0.05) (on[p.words] ??= []).push([+t.toFixed(2), p.covers]);
           if (p.b.left < s.left + edge || p.b.right > s.right - edge || p.b.top < s.top + Math.max(edge, 0) || p.b.bottom > s.bottom - Math.max(edge, 0)) faults.add(`off the picture: ${p.words}`);
           for (const q of labels) if (p !== q && Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 4) faults.add(`${p.words} / ${q.words} at ${t.toFixed(2)}`);
         }
@@ -356,13 +370,18 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
         // A row with `clear` asks its picture what lies over a label or a card, which only the picture knows.
         if (clear) for (const fault of story.covered()) faults.add(`${fault} at ${t.toFixed(2)}`);
         return [root.querySelector("li.is-on").textContent, ...labels.map((p) => p.words)].join(" | ");
-      };
-      for (let t = 0; t < length; t += 0.25) read(t);
-      starts.forEach((_, i) => ends.push(read((starts[i + 1] ?? length) - 0.05)));
+      } };
+    }, !!clear);
+    // One call in the page may take 14 seconds, and a slow machine reads a few moments a second.
+    for (let from = 0; from < rest.length; from += 2) await page.evaluate(([from, to]) => { for (let t = from; t < to; t += 0.25) window.__film.read(t); }, [from, Math.min(from + 2, rest.length)]);
+    for (let i = 0; i < rest.starts.length; i++) await page.evaluate((t) => { window.__film.ends.push(window.__film.read(t)); }, (rest.starts[i + 1] ?? rest.length) - 0.05);
+    const seen = await page.evaluate(() => {
+      const root = document.querySelector(".is-checked"), box = (e) => e.getBoundingClientRect(), { faults, ends, on } = window.__film;
       const stage = box(root.querySelector(".toy")), text = box(root.querySelector(".scene__text"));
-      return { faults: [...faults], ends, height: Math.round(Math.max(stage.bottom, text.bottom) - Math.min(stage.top, text.top)), wide: document.documentElement.scrollWidth - innerWidth, apart: text.left >= stage.right || text.bottom <= stage.top };
-    }, clear);
-    check(`${at}: no label overlaps another or leaves the picture${clear ? ", nothing lies over a label or a card" : ""}`, !seen.faults.length, seen.faults);
+      return { faults: [...faults], ends, on: Object.entries(on).map(([words, at]) => [words, at.length, at[0][0], at.at(-1)[0], Math.max(...at.map((x) => x[1]))]), height: Math.round(Math.max(stage.bottom, text.bottom) - Math.min(stage.top, text.top)), wide: document.documentElement.scrollWidth - innerWidth, apart: text.left >= stage.right || text.bottom <= stage.top };
+    });
+    check(`${at}: no label overlaps another or leaves the picture${clear ? ", no title is pushed out, no card is covered or cut" : ""}`, !seen.faults.length, seen.faults);
+    check(`${at}: no label lies on a model`, !seen.on.length, seen.on);
     check(`${at}: the drawing and its steps fit one screen`, seen.height > 200 && seen.height <= h - 48 && seen.wide <= 0, [seen.height, seen.wide]);
     check(`${at}: the text stands clear of the drawing`, seen.apart);
     check(`${at}: every step shows its own things`, seen.ends.length === steps && story.every((words, i) => words.every((x) => seen.ends[i].includes(x))), seen.ends);

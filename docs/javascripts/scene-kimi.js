@@ -247,8 +247,8 @@ export async function mount(root) {
     names.forEach((key) => world.say(key, ...(said[key] || [""])));
   }
 
-  /* What is wrong at the moment shown: a drawn part under a label or in front of a card, a card the frame cuts, or a
-     word shown as read before it is in the memory. For the check. */
+  /* What is wrong at the moment shown: a drawn part in front of a card, a card the frame cuts, or a word shown as read
+     before it is in the memory. For the check. */
   function covered() {
     const toy = root.querySelector(".toy").getBoundingClientRect();
     const shape = (o) => {
@@ -261,11 +261,6 @@ export async function mount(root) {
     const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
     const shapes = all.filter((o) => o.visible).map(shape), faults = [];
     for (const o of all) if (taken !== null && o.visible && o.userData.word >= taken && o.userData.tone !== WHITE) faults.push(`the word ${o.userData.name} is marked read before it is in`);
-    for (const label of root.querySelectorAll(".toy__notes > *")) {
-      const range = document.createRange(); range.selectNodeContents(label); const r = range.getBoundingClientRect();
-      const b = { left: r.left - toy.left, right: r.right - toy.left, top: r.top - toy.top, bottom: r.bottom - toy.top };
-      for (const s of shapes) if (meet(b, s)) faults.push(`${s.name} under the label ${label.textContent}`);
-    }
     for (const c of shapes.filter((s) => s.card)) if (c.left < -1 || c.right > toy.width + 1 || c.top < -1 || c.bottom > toy.height + 1) faults.push(`the card ${c.name} is cut off`);
     for (const c of shapes.filter((s) => s.card)) for (const s of shapes) if (!s.card && s.near > c.near && meet(c, s)) faults.push(`${s.name} over the card ${c.name}`);
     return faults;

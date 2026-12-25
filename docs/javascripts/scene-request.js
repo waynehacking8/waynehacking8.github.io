@@ -6,7 +6,7 @@ import { stage } from "/javascripts/toys.js";
 const WHITE = "#fffdf5", GOLD = "#f2b452", LINES = [["system", "Be helpful."], ["user", "Why are there tides?"], ["model", "The moon pulls the sea."], ["user", "Say it to a child."]], ANSWER = "The moon tugs the sea.";
 const SECONDS = [6.2, 5.2, 5.4, 4.6, 5, 8, 6, 8.6], OLD = 3, STORE = 8, UNITS = [-4.3, 0, 4.3], W = 3.9;
 const STARTS = SECONDS.map((_, i) => SECONDS.slice(0, i).reduce((a, b) => a + b, 0)), [, KEEP, BACK, PICK, LOAD, READ, WRITE, OTHERS] = STARTS;
-const shelf = (i) => [(i - (STORE - 1) / 2) * 1.32, 0.42, -4.1], home = [1, 6, 3, 4, 0];  // the server that keeps each line, the answer last
+const shelf = (i) => [(i - (STORE - 1) / 2) * 1.32, 0.42, -4.1], home = [1, 6, 3, 0, 2];  // the server that keeps each line, the answer last; the last two go far left, clear of "writes the answer"
 const chat = (i) => [0, 0, 2.75 + i * 0.72], tray = (n, i) => [UNITS[n], 0, 0.75 + i * 0.72];
 const arc = (at, k, high) => [at[0], at[1] + Math.sin(k * Math.PI) * high, at[2]];
 
@@ -82,7 +82,8 @@ export async function mount(root) {
     world.say("store", last ? (t > own ? "DeepSeek 3FS<br><small>in storage servers</small>" : "") : t > KEEP + 1.3 && (t < READ || t > WRITE + 1.2) ? "storage servers" : "", [0, 0.9, -4.8], t > own ? "toy__late" : "");
     world.say("pool", t > pool ? "NVIDIA CMX<br><small>in a shared box</small>" : "", [-7.6, 0, 0.1], "toy__below");
     world.say("mine", t > mine ? "Mooncake<br><small>in the GPU servers themselves</small>" : "", [0, 0, 1.2], "toy__below");
-    const words = t > KEEP + 1.3 && t < PICK + 0.5 ? ["", "GPU servers", ""] : t > PICK + 0.7 && t < LOAD + 0.6 ? ["busy", "free", ""] : step === 6 && t > WRITE + 1.3 ? ["", "", "writes the answer"] : ["", "", ""];
+    // "GPU servers" comes when the notes on their way to the store have passed its place.
+    const words = t > KEEP + 2.5 && t < PICK + 0.5 ? ["", "GPU servers", ""] : t > PICK + 0.7 && t < LOAD + 0.6 ? ["busy", "free", ""] : step === 6 && t > WRITE + 1.3 ? ["", "", "writes the answer"] : ["", "", ""];
     words.forEach((w, i) => world.say(`unit${i}`, w, [UNITS[i], 1, -1.8], w === "free" || w === "writes the answer" ? "toy__late" : ""));
   }
   story(root, world, SECONDS, draw);
