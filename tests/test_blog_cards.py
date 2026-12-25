@@ -54,6 +54,14 @@ class BlogCards(unittest.TestCase):
                 bad.append(f"{slug}: {name} is our own diagram; use a cover from the source")
         self.assertEqual(bad, [], "\n".join(bad))
 
+    def test_filter_buttons_match_the_topics(self):
+        with open(os.path.join(ROOT, "docs/blog/index.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        buttons = re.findall(r'<button type="button" data-tag="([^"]+)">', text)
+        topics = [t for tags in re.findall(r'data-tags="([^"]*)"', text) for t in tags.split(",")]
+        self.assertEqual({t for t in topics if topics.count(t) > 1} - set(buttons), set(), "topics without a button")
+        self.assertEqual(set(buttons) - set(topics), set(), "buttons without a card")
+
     def test_card_image_is_the_social_image(self):
         bad = []
         for slug, src, _ in cards():
