@@ -31,7 +31,7 @@ The example is a prefix of 100,000 tokens, sent to the model DeepSeek-V4-Flash f
 | Pieces of one block | 10 of data and 2 spare ones, called parity | paper |
 | Size of one piece | 44 KiB | 440 / 10 |
 | Storage servers | 300, each with 20 SSDs and two 400 Gbps network cards | paper |
-| Time to receive it on one 400 Gbps card | 7.0 ms | 336 MiB at full line rate |
+| Time to receive it on one 400 Gbps card | 7.7 ms | 369 MiB at full line rate: the client asks for 11 pieces of each block, and 10 hold the data |
 
 V4 also keeps a second kind of state for its most recent tokens. The example leaves it out. The last line is a lower bound: no storage design can deliver this prefix through that card faster.
 
@@ -151,9 +151,9 @@ The dedicated pool served all of DeepSeek's production models on the day shown i
   <figcaption><strong>Figure 1.</strong> One day of the KV cache pool. Above, reads far exceed writes. Below, the gap between the median (P50) and the slowest 1% (P99) of reads stays wide all day.<span class="pb-cap-src">Source: <a href="https://github.com/deepseek-ai/3FS/blob/721c286b1c0ae99b7d2540bf40e2f954514ea707/docs/images/kvcache_bw_latency.png">DeepSeek-AI, 3FS</a>, MIT licence.</span></figcaption>
 </figure>
 
-The median time to load the whole cache of one request was 14.7 ms. The example prefix needs at least 7 ms, so the two are of the same order. More cannot be said, because the requests of that day had many different lengths. In the figure, the slowest 1% take at least 65 to 125 ms, depending on the hour. That range is my reading of the chart. The text gives no number.
+The median time to load the whole cache of one request was 14.7 ms. The example prefix needs at least 7.7 ms, so the two are of the same order. More cannot be said, because the requests of that day had many different lengths. In the figure, the slowest 1% take at least 65 to 125 ms, depending on the hour. That range is my reading of the chart. The text gives no number.
 
-Per server, the average is 21.5 GiB/s and the peak 36.9 GiB/s. Two 400 Gbps cards carry about 93 GiB/s, so the network had room left for reads even at the peak.
+Per server, the average is 21.5 GiB/s and the peak 36.9 GiB/s. Two 400 Gbps cards carry about 93 GiB/s. These are averages over all servers, and the busiest one may have carried more.
 
 ## Open points
 
@@ -186,7 +186,7 @@ The same test works on any shared cache. Find each part that every request passe
 
     1. B and C carry 1.5 times their normal load, and D, E and F stay at 1. An even spread would give 1.2 to each of the five.
     2. Under the original CRAQ, A and B ask C and return version 4, and C returns version 4. Under the rule in the paper, A and B ask the reader to retry, and C returns version 4.
-    3. It is 781 × 112 KiB, about 85 MiB. The client asks for 5 pieces of each block, which makes 3,905 reads. The shortest time is about 1.8 ms.
+    3. The blocks hold 781 × 112 KiB, about 85 MiB. The client asks for 5 pieces of each block, which makes 3,905 reads and about 107 MiB on the wire. The shortest time is about 2.2 ms.
     4. The rate of file creation, because each new file is a transaction, and the latency of small reads and writes that cannot be batched.
 
 ## Citation
