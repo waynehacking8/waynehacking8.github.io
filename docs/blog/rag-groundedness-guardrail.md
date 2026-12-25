@@ -4,7 +4,7 @@ date: "2026-05-31"
 updated: "2026-12-25"
 language: "en"
 image: "https://wayne.is-a.dev/assets/blog/rag-architecture.svg"
-hero: rag
+hero: claim
 tags:
   - RAG
   - Evaluation
@@ -66,6 +66,8 @@ For the checks I used the 200 answers written without the instruction, because t
 | Llama-3.1-8B, reasoning step by step | 47 | 29 |
 | MiniCheck | 35 | 18 |
 | Llama-3.1-8B or MiniCheck | 53 | 31 |
+
+<!-- scene: rag -->
 
 The model that wrote the answers is a poor judge of them and stops only 26. A likely reason is that whatever misled it while writing misleads it again while checking. Llama-3.1-8B, a model of the same size from another maker, stops 39, but 53 wrong answers get past both.
 
