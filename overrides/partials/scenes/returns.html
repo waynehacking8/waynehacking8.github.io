@@ -1,0 +1,20 @@
+{# Opening picture of the post on manager agents (`hero: returns`), drawn by javascripts/scene-returns.js. #}
+<figure class="scene scene--try" data-scene="/javascripts/scene-returns.js">
+  <p class="scene__ask">What does a manager agent save: reading or switching?</p>
+  <p class="try__goal"><b>Try it.</b> At first, most of the saving is reading. Change one setting until most of it is switching.</p>
+  <div class="scene__stage">
+    <div class="scene__try">
+      <span>Seconds per return to a session</span><button type="button" data-set="seconds" value="0">0</button><button type="button" data-set="seconds" value="5">5</button><button type="button" data-set="seconds" value="15">15</button><button type="button" data-set="seconds" value="30">30</button><button type="button" data-set="seconds" value="60">60</button>
+    </div>
+    <div class="scene__try">
+      <span>Tokens read per minute</span><button type="button" data-set="speed" value="200">200</button><button type="button" data-set="speed" value="300">300</button><button type="button" data-set="speed" value="500">500</button>
+    </div>
+    <dl><div><dt>Separate sessions</dt><dd></dd></div><div><dt>With the manager</dt><dd></dd></div><div><dt>Share of switching</dt><dd></dd></div></dl>
+    <p class="try__key"><span><i class="is-load"></i>reading</span><span><i class="is-compute"></i>switching</span></p>
+    <div class="pipeline" role="img" aria-label="Three bars of minutes, split into reading and switching: separate sessions, the manager agent, and the difference between them.">
+      <span>separate</span><div class="pipeline__time"></div><span>manager</span><div class="pipeline__time"></div><span>saved</span><div class="pipeline__time"></div>
+    </div>
+  </div>
+  <div class="try__say" aria-live="polite"><p class="scene__title">Most of the saving is reading</p><p>For 24 tasks, separate sessions take 190 minutes and the manager 153. At 5 seconds per return, switching is 39% of the saving and reading the rest.</p></div>
+  <figcaption>24 tasks, three at a time, all done by MiniMax's M4 model at high effort. A return is one visit back to a session. A program played the user, and nobody was timed. The amounts of text come from Table 9 of the <a href="https://arxiv.org/abs/2612.13801">MiniMax report</a>. The 174 returns are worked out from the same table, and the settings are the report's own.</figcaption>
+</figure>

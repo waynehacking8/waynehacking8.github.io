@@ -7,7 +7,7 @@ peak_from: northeast
 
 Most posts follow one request on its way down. An engineer gives an agent a task, the agent calls a model, and servers run that model on GPUs.
 
-1. **The engineer.** [Running many agents](one-engineer-many-agents.md), [software factories](poteto-software-factory.md), [the engineer at the customer](forward-deployed-engineering.md).
+1. **The engineer.** [Running many agents](one-engineer-many-agents.md), [an agent that manages them](manager-agent-attention.md), [software factories](poteto-software-factory.md), [the engineer at the customer](forward-deployed-engineering.md).
 2. **The harness**, the program around the model. [Three agent runtimes](agent-harness-boundaries.md), [seven layers of rules](poteto-seven-layers.md), [a frame for design questions](agent-harness-design-frame.md).
 3. **Serving**, which answers the model calls. Cache: [agents and SSDs](agentic-kv-cache-on-ssd.md), [3FS](deepseek-3fs.md), [MFlashKV](mflashkv-ssd-sparse-kv.md). Engines: [which ones people talk about](inference-engines-talked-about.md), [what they teach](inference-engine-lessons.md), [TensorRT-LLM and vLLM](notes-trtllm-triton-serving.md). Images: [TEPD](tepd-disaggregation.md).
 4. **The model.** [Kimi K3](kimi-k3-architecture.md), [Inkling](inkling-975b-architecture.md).
@@ -28,6 +28,15 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </div>
 
 <div class="pb-posts">
+<a class="pb-post-card" href="manager-agent-attention/" data-tags="Agents,Architecture">
+<span class="pb-post-image"><img src="/assets/blog/manager-agent-attention/cover-minimax.jpg" alt="MiniMax's picture of Bunny: many lines of work run into one manager, and a single line leads on to the person" width="1800" height="713" loading="eager" decoding="async"><span class="pb-image-credit">MiniMax</span></span>
+<span class="pb-post-body">
+<span class="pb-post-title">What a Manager Agent Saves, and Who Checks the Work</span>
+<span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
+<span class="pb-post-excerpt">One agent that runs the others spares a person reading and switching. It also takes over the first check, and how often it misses a fault is not published.</span>
+<span class="pb-post-date">2026-12-26</span>
+</span>
+</a>
 <a class="pb-post-card" href="learn-cuda-matmul/" data-tags="CUDA">
 <span class="pb-post-image pb-image-contain"><img src="/assets/blog/learn-cuda-matmul/cover-pipeline.png" alt="NVIDIA's figure of a pipelined kernel: loads into shared memory, loads into registers and the math all overlap in time" width="1800" height="626" loading="eager" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">

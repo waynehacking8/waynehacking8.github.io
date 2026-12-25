@@ -9,6 +9,10 @@ const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof
 
 // `states` are what the reader sets, the numbers that follow, and whether the goal is then met. `plain` stands in the text without JavaScript.
 const TRIES = [
+  { post: "manager-agent-attention", hero: "returns", plain: ["190 minutes", "39%"], states: [
+    [{ seconds: 0, speed: 200 }, ["264 min", "229 min", "0%"]], [{ seconds: 5, speed: 200 }, ["278 min", "229 min", "30%"]], [{ seconds: 15, speed: 200 }, ["307 min", "229 min", "56%"], true], [{ seconds: 30, speed: 200 }, ["351 min", "229 min", "72%"], true], [{ seconds: 60, speed: 200 }, ["438 min", "229 min", "83%"], true],
+    [{ seconds: 0, speed: 300 }, ["176 min", "153 min", "0%"]], [{ seconds: 5, speed: 300 }, ["190 min", "153 min", "39%"]], [{ seconds: 15, speed: 300 }, ["219 min", "153 min", "65%"], true], [{ seconds: 30, speed: 300 }, ["263 min", "153 min", "79%"], true], [{ seconds: 60, speed: 300 }, ["350 min", "153 min", "88%"], true],
+    [{ seconds: 0, speed: 500 }, ["105 min", "92 min", "0%"]], [{ seconds: 5, speed: 500 }, ["120 min", "92 min", "51%"], true], [{ seconds: 15, speed: 500 }, ["149 min", "92 min", "76%"], true], [{ seconds: 30, speed: 500 }, ["192 min", "92 min", "86%"], true], [{ seconds: 60, speed: 500 }, ["279 min", "92 min", "93%"], true]] },
   { post: "learn-cuda-matmul", hero: "tilesize", plain: ["8,192", "1,024"], states: [
     [{ tile: 1 }, ["8,192", "2 of 128"]], [{ tile: 4 }, ["2,048", "32 of 128"]], [{ tile: 8 }, ["1,024", "128 of 128"], true], [{ tile: 16 }, ["512", "512 of 128"]]] },
   { post: "learn-cuda-matmul", scene: "segments", plain: ["4 segments", "8 segments"], states: [
