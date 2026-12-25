@@ -1,0 +1,18 @@
+{# Opening picture of the FDE foundations chapter (front matter `hero: audit`), drawn by javascripts/scene-audit.js. #}
+<figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-audit.js">
+  <div class="scene__stage">
+    <div class="toy" role="img" aria-label="A model copies the lines of a shop receipt. A second model says that the math is right. Code adds up every line and finds that the items do not reach the total. A person compares the copy with the receipt and finds two misread prices. Then 100 receipts go through 20 steps, once with a model for every step and once with code for 15 of them. At the end the work is divided among a model, code and a person."></div>
+  </div>
+  <div class="scene__text">
+    <ol aria-live="polite">
+      <li class="is-on"><p class="scene__title">A receipt comes in</p><p>An employee wants the money back. The company has to check that the items and the tax add up to the total.</p></li>
+      <li><p class="scene__title">A model reads the photo</p><p>It copies every line into a table, so that a program can work with it. Two of the prices come out wrong.</p></li>
+      <li><p class="scene__title">A second model checks</p><p>It gets only the copy. It adds the subtotal and the tax, gets the total, and is satisfied. It never adds up the items.</p></li>
+      <li><p class="scene__title">Code adds up every line</p><p>A program does the sum the same way each time. The items and the tax make 52.61, so something is wrong.</p></li>
+      <li><p class="scene__title">A person finds out what</p><p>Code can tell that the numbers disagree, but not why. Next to the receipt it is clear: the model misread two prices, and the receipt is fine.</p></li>
+      <li><p class="scene__title">Small mistakes add up</p><p>Say a longer job has 20 steps, and a model gets each one right 95 times in 100. Every step spoils a few more receipts. Code in 15 of the steps saves most of them.</p></li>
+      <li><p class="scene__title">Give each step to the right one</p><p>This receipt also has to pass rules about travel, a limit of $50 and a handwritten X. A model reads and judges, code applies fixed rules, and a person takes what is unclear. The order never changes, so this is a workflow. In an agent, the model picks the next step.</p></li>
+    </ol>
+  </div>
+  <figcaption>The receipt, the model's copy and the second model's answer are from <a href="https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection">the OpenAI Cookbook</a>. Equal items share a line. The code check, the person and the division of work are my design. The 20 steps are an example that assumes each step fails on its own and code never does. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+</figure>

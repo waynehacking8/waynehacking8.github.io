@@ -1,4 +1,4 @@
-/* The opening picture of the foundations chapter: the receipts as a stack of paper, and one stack after each step of
+/* The picture in section 3.3 of the foundations chapter: the receipts as a stack of paper, and one stack after each step of
    the task, as high as what is left. A step the model does drops sheets; one handed to code does not. Arrivals are
    100 p^k for the k steps left to the model, the table of section 3.3. Up to ten steps stand in one row. More bend
    into two, read from the far one to the near one, between the stack set out and the stack that arrives. */

@@ -3,7 +3,7 @@ description: "Chapter 0 of the FDE book: what a model can do, who should own the
 date: "2026-12-23"
 updated: "2026-12-25"
 language: "en"
-hero: errors
+hero: audit
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
 tags:
   - Agents
@@ -152,6 +152,8 @@ Ten steps that each succeed 99% of the time all succeed about 90% of the time. T
 | --- | --- | --- | --- | --- |
 | 0.99 | 0.990 | 0.951 | 0.904 | 0.818 |
 | 0.95 | 0.950 | 0.774 | 0.599 | 0.358 |
+
+<!-- scene: errors -->
 
 Steps in real systems are not independent, because what a tool returns gives the model a chance to correct itself. So treat the table as an order of magnitude. Two conclusions follow:
 
