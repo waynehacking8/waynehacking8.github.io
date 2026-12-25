@@ -1,6 +1,10 @@
+import html
+import re
 import sys
 import unittest
 from pathlib import Path
+
+import markdown
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "hooks"))
 from patches import _render, build, cv_macros, tally  # noqa: E402
@@ -99,10 +103,15 @@ class BuildTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build(CONFIG, {**FEED, "prs": [pr("me/own-lab", 8, "merged")]})
 
-    def test_unclaimed_titles_are_escaped(self):
-        feed = {**FEED, "prs": FEED["prs"] + [{**pr("a/b", 1, "open"), "title": "Fix <T> in [x]"}]}
-        body, _ = build(CONFIG, feed)
-        self.assertIn("Fix &lt;T&gt; in \\[x\\]", body)
+    def test_raw_titles_stay_text(self):
+        for title in ("Fix <T> in [x]", r"a\](javascript:alert(1)) [b", r"\<img src=x onerror=alert(1)>", "`a` *b* __c__ &lt;"):
+            with self.subTest(title):
+                url = "https://github.com/other/repo/pull/1"
+                body, _ = build(CONFIG, {**FEED, "prs": [{"repo": "other/repo", "url": url, "title": title, "state": "open"}]})
+                page = markdown.markdown(body, extensions=["md_in_html"])
+                link = re.search(r"<li>(.*?)</li>", page, re.S)[1]
+                self.assertEqual(re.findall(r"<[^>]*>", link), [f'<a href="{url}">', "</a>"])
+                self.assertEqual(html.unescape(re.sub(r"<[^>]*>", "", link)), title)
 
     def test_cv_macros_name_projects_and_count_per_repo(self):
         tex = cv_macros(tally(CONFIG, FEED))

@@ -12,9 +12,9 @@ which beats publishing a page with no data.
 
 from __future__ import annotations
 
-import html
 import json
 import logging
+import re
 import urllib.request
 from pathlib import Path
 
@@ -43,6 +43,11 @@ def _bucket(state: str) -> str | None:
 
 def _join(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _plain(title: str) -> str:
+    """A raw GitHub title as text: neither Markdown nor HTML can read a mark in it."""
+    return re.sub(r"[^\w\s]", lambda m: f"&#{ord(m[0])};", " ".join(title.split())).replace("_", "&#95;")
 
 
 def _counts(merged: int, review: int) -> str:
@@ -133,8 +138,7 @@ def _render(config: dict, feed: dict):
 
         shown = [(url, title) for url, title in picks.items() if url in prs and owner[prs[url]["repo"].lower()][0] == i]
         if not shown:
-            # Raw GitHub titles: escape so `<T>` or `[x]` stays text.
-            shown = [(url, html.escape(pr["title"]).replace("[", "\\[").replace("]", "\\]")) for url, pr in mine]
+            shown = [(url, _plain(pr["title"])) for url, pr in mine]
 
         used = {pr["repo"].lower() for _, pr in mine}
         labels = [label for repo, label in project["repos"].items() if label and repo.lower() in used]
