@@ -56,7 +56,7 @@ export async function mount(root) {
 
     kinds.forEach((m) => m.begin()); used.fill(0);
     agents.forEach((a) => { a.visible = false; }); second.visible = false;
-    const set = ROWS[scene], zYou = scene === 0 ? 2.1 : scene === 1 ? 2.3 : 2.75, now = set ? 25 + 95 * ramp(t, STARTS[scene] + 1, scene ? 5 : 6) : 0;
+    const set = ROWS[scene], zYou = scene === 0 ? 2.35 : scene === 1 ? 2.3 : 2.75, now = set ? 25 + 95 * ramp(t, STARTS[scene] + 1, scene ? 5 : 6) : 0;
     if (set) rows(set, now, k, zYou);
     // The ten minutes one by one. What others can do flies to them and is no longer the person's.
     if (scene === 3 || scene === 4) {
@@ -82,10 +82,10 @@ export async function mount(root) {
 
     const say = (key, words, spot, kind) => world.say(key, words, spot, kind), on = (from, to) => t > from && t < to, two = (name, less) => `${name}<br><small>${less}</small>`;
     const low = "toy__below", late = "toy__late", mid = (a, b) => LEFT + (a + b) / 2 * MINUTE;
-    say("agent", on(0.5, FOUR) ? "an agent" : "", [-4.1, 0, -0.15], low); say("you", on(0.5, FOUR) ? "you" : "", [-4.35, 0, 2.6], low);
-    say("alone", on(1.6, FOUR) ? two("30 minutes", "it works alone") : "", [mid(0, 30), 0, -1.4]);
+    say("agent", on(0.5, FOUR) ? "an agent" : "", [-4.1, 0, -0.15], low); say("you", on(0.5, FOUR) ? "you" : "", [-4.35, 0, 2.85], low);
+    say("alone", on(1.6, FOUR) ? two("30 minutes", "it works alone") : "", [mid(10, 30), 0, -1.4]);
     say("with", on(3.2, FOUR) ? two("10 minutes", "it needs you") : "", [mid(30, 40), 0, -0.25], low);
-    say("free", on(6.6, FOUR) ? two("30 minutes free", "you wait for it") : "", [mid(40, 70), 0, 2.55], low);
+    say("free", on(6.6, FOUR) ? two("30 minutes free", "you wait for it") : "", [mid(40, 70), 0, 2.8], low);
     say("many", on(FOUR + 1, EIGHT) ? "4 agents" : on(EIGHT + 1, TEN) ? "8 agents" : on(AGAIN + 1, WRONG) ? "8 agents" : "", [mid(0, 25), 0, scene === 1 ? -3 : -3.65]);
     say("wait", on(EIGHT + 4, TEN) ? two("40 minutes waiting", "for each change") : on(AGAIN + 5, WRONG) ? "nobody waits" : "", [mid(85, 95), 0, -3.65], scene === 2 ? late : "");
     say("busy", on(FOUR + 5, EIGHT) ? two("your row", "no gap left") : on(EIGHT + 5, TEN) ? two("your row", "full, as before") : on(AGAIN + 5, WRONG) ? two("your row", "nearly full") : "", [mid(15, 25), 0, zYou + 0.42], low);
@@ -96,8 +96,8 @@ export async function mount(root) {
     say("second", on(LESS + 1, AGAIN) ? two("a second model", t > LESS + 3.2 ? "approves commands" : "can approve") : "", [-0.95, 0, -4.05]);
     say("shows", on(LESS + 1, AGAIN) ? two("the agent", t > LESS + 5.2 ? "shows its test" : "can test") : "", [2.5, 0, -4.05]);
     say("brief", on(LESS + 5.8, AGAIN) ? two("the brief", "2 minutes") : "", [middles[0], 0, 1.25], low); say("read", on(LESS + 5.8, AGAIN) ? two("the check", "now 2 minutes") : "", [0.86, 0, 1.25], low);
-    say("checked", on(WRONG + 0.9, WRONG + 5.8) ? two("12 changes", "you check them") : on(WRONG + 7.4, 1e3) ? two("9 are done", "a quarter less") : "", [0.38, 0, 1.75], low);
-    say("back", on(WRONG + 7.4, 1e3) ? two("3 come back", "your time, twice") : "", [3.3, 0, 1.75], `${late} ${low}`);
+    say("checked", on(WRONG + 0.9, WRONG + 5.8) ? two("12 changes", "from those agents") : on(WRONG + 7.4, 1e3) ? two("9 are done", "11 an hour, was 14") : "", [0.38, 0, 1.75], low);
+    say("back", on(WRONG + 7.4, 1e3) ? two("3 come back", "checked twice") : "", [3.3, 0, 1.75], `${late} ${low}`);
   }
   let before = 0;
   story(root, world, SECONDS, (t) => { draw(t); const now = performance.now(), dt = Math.min(0.05, (now - before) / 1000); before = now; [...agents, second, you].forEach((o) => o.visible && o.live(dt)); });
