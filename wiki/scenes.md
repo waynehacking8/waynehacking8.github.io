@@ -54,6 +54,8 @@ Look at the captures too: the script checks states, boxes and numbers, not looks
 - Each picture plays its own mechanism. The same motion in every step or post is what Wayne rejected.
 - A new picture needs a row in `SCENES` of the script, with the numbers its post states; `tests/test_wiki.py` asks for the row, and for a picture on every post.
   The row of a picture inside a post also has `scene: "NAME"` right after `post`.
+- A story row with `clear: true` also fails when a part lies over a label or a card, or a card is cut off. The picture finds that itself
+  (`root.story.covered()`, as in `scene-kimi.js`), so a picture without it cannot set the flag.
 - With less motion only the end of a step is drawn, so the end picture has to say something by itself.
 - On a phone all steps lie in one cell, so the longest text sets the height and the picture stays in place.
 - The poteto post is made by `tools/posts/refresh_vault_posts.sh`: `--hero layers` sets the front matter, and

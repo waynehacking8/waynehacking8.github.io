@@ -144,7 +144,7 @@ const tab = (page) => {
     { post: "pp-intro", steps: 4, has: [["4 loads", "Bytes used 128 of 128"], ["5 loads", "Bytes used 128 of 160"], ["8 loads", "Bytes used 128 of 256"], ["32 loads", "Bytes used 128 of 1,024"]], async own() {
       await slide(3); const s = await state(); check("cuda: stride 3 takes 12 loads", s.words.includes("12 loads") && s.on[0] === 2, s.words);
     } },
-    { post: "kimi-k3-architecture", steps: 8, story: [["one box per word", "reads every box"], ["never grows", "forgets"], ["a box per word", "fixed memory", "done"], ["the name is gone"], ["memory", "every box"], ["can be cut", "can't be cut"], ["saved copy", "only these are read"], ["DeepSeek-V2", "Gemma 3", "DeepSeek-V3.2", "Qwen3-Next, Kimi K3"]] },
+    { post: "kimi-k3-architecture", steps: 8, clear: true, story: [["reads 5 boxes"], ["never grows", "forgets fast", "forgets slowly"], ["more each time", "one read each time"], ["the name is gone"], ["memory", "every box"], ["second chat", "boxes can be cut", "memory can't be cut"], ["saved copy", "only these are read"], ["smaller boxes", "recent words", "picked words", "fixed memory"]] },
     { post: "notes-cuda-tensor-core-gemm", steps: 3, has: [["32 times", "65,536", "32,768"], ["8 times", "16,384", "32,768"], ["2 times", "4,096", "16 × 16 × 16", "8 mma in all"]], async own() {
       await slide(1); let s = await state(); check("gemm: the slider sets the tile", s.words.includes("16 times") && s.words.includes("32,768"), s.words);
       await pull("tile", 120, 120); s = await state(); check("gemm: dragging the corner grows the tile", s.words.includes("2 times") && s.on[0] === 2, s.words);
@@ -335,13 +335,13 @@ const moving = async ({ page, until, open, drawn }, { post, scene }) => {
 };
 
 // A story plays by itself (javascripts/story.js): any moment can be asked for, so every quarter second is read.
-const film = async ({ page, size, until, motion, shot, open, settled }, { post, scene, steps, story }) => {
+const film = async ({ page, size, until, motion, shot, open, settled }, { post, scene, steps, story, clear }) => {
   const name = scene ? `${post}-${scene}` : post, ready = () => until(() => document.querySelector(".is-checked").story), run = () => page.evaluate(() => document.querySelector(".is-checked").story.state());
   for (const [w, h] of [[1470, 830], [1024, 700], [390, 664]]) {
     await size(w, h); await open(post, scene); await ready(); await page.evaluate(() => document.fonts.ready); await settled();
     const at = `${name} ${w}px`, rest = await run();
     check(`${at}: less motion shows the end and plays nothing`, !rest.playing && rest.time > rest.length - 0.1, rest);
-    const seen = await page.evaluate(() => {
+    const seen = await page.evaluate((clear) => {
       const root = document.querySelector(".is-checked"), { story } = root, { length, starts } = story.state(), box = (e) => e.getBoundingClientRect(), faults = new Set(), ends = [];
       const read = (t) => {
         story.seek(t); const s = box(root.querySelector(".toy")), labels = [...root.querySelectorAll(".toy__notes > *")].filter((e) => e.textContent.trim()).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return { words: e.textContent, b: r.getBoundingClientRect() }; });
@@ -349,14 +349,16 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
           if (p.b.left < s.left - 1 || p.b.right > s.right + 1 || p.b.top < s.top || p.b.bottom > s.bottom) faults.add(`off the picture: ${p.words}`);
           for (const q of labels) if (p !== q && Math.min(p.b.right, q.b.right) - Math.max(p.b.left, q.b.left) > 2 && Math.min(p.b.bottom, q.b.bottom) - Math.max(p.b.top, q.b.top) > 4) faults.add(`${p.words} / ${q.words} at ${t.toFixed(2)}`);
         }
+        // A row with `clear` asks its picture what lies over a label or a card, which only the picture knows.
+        if (clear) for (const fault of story.covered()) faults.add(`${fault} at ${t.toFixed(2)}`);
         return [root.querySelector("li.is-on").textContent, ...labels.map((p) => p.words)].join(" | ");
       };
       for (let t = 0; t < length; t += 0.25) read(t);
       starts.forEach((_, i) => ends.push(read((starts[i + 1] ?? length) - 0.05)));
       const stage = box(root.querySelector(".toy")), text = box(root.querySelector(".scene__text"));
       return { faults: [...faults], ends, height: Math.round(Math.max(stage.bottom, text.bottom) - Math.min(stage.top, text.top)), wide: document.documentElement.scrollWidth - innerWidth, apart: text.left >= stage.right || text.bottom <= stage.top };
-    });
-    check(`${at}: no label overlaps another or leaves the picture`, !seen.faults.length, seen.faults);
+    }, clear);
+    check(`${at}: no label overlaps another or leaves the picture${clear ? ", nothing lies over a label or a card" : ""}`, !seen.faults.length, seen.faults);
     check(`${at}: the drawing and its steps fit one screen`, seen.height > 200 && seen.height <= h - 48 && seen.wide <= 0, [seen.height, seen.wide]);
     check(`${at}: the text stands clear of the drawing`, seen.apart);
     check(`${at}: every step shows its own things`, seen.ends.length === steps && story.every((words, i) => words.every((x) => seen.ends[i].includes(x))), seen.ends);

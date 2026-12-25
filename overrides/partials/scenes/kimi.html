@@ -1,19 +1,19 @@
 {# Opening picture of the Kimi K3 post (front matter `hero: kimi`), drawn by javascripts/scene-kimi.js. #}
 <figure class="scene scene--toy scene--story" data-scene="/javascripts/scene-kimi.js">
   <div class="scene__stage">
-    <div class="toy" role="img" aria-label="A worker reads six words and keeps a box for each, and for the next word goes through all the boxes. A memory of four columns takes each word in and never grows, and in time loses an early name. A layer that keeps every box finds it. A second request can cut the boxes but not the memory, so a saved copy is used."></div>
+    <div class="toy" role="img" aria-label="A worker goes through a box for every word before each new one, a longer walk each time. It then carries words into a memory that never grows, where in time an early name is lost. A layer with every box finds it again. A second chat can cut boxes but not the memory, so a saved copy moves in."></div>
   </div>
   <div class="scene__text">
     <ol aria-live="polite">
-      <li class="is-on"><p class="scene__title">Most models look back at every word</p><p>They keep a note of each, shown as a box, and read them all to write the next. Longer text, more work.</p></li>
-      <li><p class="scene__title">Kimi K3 mostly keeps a fixed memory</p><p>Each new word fades what is there, then adds itself. Rust is what is left of the name, Miso.</p></li>
-      <li><p class="scene__title">The work per word stops growing</p><p>Both start together. One goes through every box for each word, the other makes one trip.</p></li>
-      <li><p class="scene__title">But a fixed memory drops details</p><p>Everything new pushes the old further down. Ask for the cat's name much later, and it is lost.</p></li>
-      <li><p class="scene__title">So every fourth layer keeps every word</p><p>A model is a stack of layers. In K3, three use the memory and the next looks at everything.</p></li>
-      <li><p class="scene__title">The price shows up on the server</p><p>A new request often starts like the last one. Every word is mixed into the memory, so none can be taken out.</p></li>
-      <li><p class="scene__title">So the server saves copies</p><p>A copy is large, so vLLM, a program that serves models, saves only a few and starts again from one.</p></li>
-      <li><p class="scene__title">How others handle long text</p><p>Each way makes a long past cheaper. MiniMax tried a fixed memory, then went back to every word.</p></li>
+      <li class="is-on"><p class="scene__title">Most models look back at every word</p><p>They keep a note of each, shown as a box, and read all of them to write the next word. So the walk keeps getting longer.</p></li>
+      <li><p class="scene__title">Kimi K3 mostly keeps a fixed memory</p><p>Each new word goes in and fades what is there. Some columns forget fast, some slowly. Rust is what is left of the name, Miso.</p></li>
+      <li><p class="scene__title">The work per word stops growing</p><p>With boxes, each new word means reading more of them. With the memory, it is the same small step every time.</p></li>
+      <li><p class="scene__title">But a fixed memory drops details</p><p>Everything new pushes the old further down. After enough words, the cat's name is lost.</p></li>
+      <li><p class="scene__title">So every fourth layer keeps every word</p><p>A model is a stack of layers, and a question passes down through them. In K3, three use the memory, the next has every box.</p></li>
+      <li><p class="scene__title">The price shows up on the server</p><p>A request is one message to the model, say in a second chat. It often starts like the last one. Boxes can be cut there, a mixed memory cannot.</p></li>
+      <li><p class="scene__title">So the server saves copies</p><p>A copy is large, so vLLM, a program that serves models, saves only a few. It puts one back and reads on from there.</p></li>
+      <li><p class="scene__title">How others handle long text</p><p>Each gets the same question: what was the cat's name? MiniMax tried a fixed memory, then went back to every word.</p></li>
     </ol>
   </div>
-  <figcaption>A word here stands for a token, and the boxes are the KV cache, which K3's full layers store in a shorter form. The memory is one KDA layer's, drawn with four columns and made-up rates, without the look-up that corrects an old entry. The race counts a trip to the memory as one box, and shows how work grows, not real times. Gemma 3 also keeps a few layers that see everything. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
+  <figcaption>Words stand for tokens, boxes for the KV cache. The sentence, the four columns and their rates are made up, and the memory's way to correct an entry is left out. <span class="pb-cap-src">Image source: drawn by me with models from <a href="https://kenney.nl/assets">Kenney</a> (CC0).</span></figcaption>
 </figure>
