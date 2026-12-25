@@ -33,6 +33,7 @@ export const taskSpace = async () => {
     // With a viewport of its own Playwright puts its size back at every screenshot.
     const context = await browser.newContext(phone ? devices["iPhone 13"] : { viewport: null });
     const page = await context.newPage();
+    page.setDefaultTimeout(120000);  // without a graphics card a frame can take seconds, and a click waits for several
     if (phone) return Object.assign(page, { cdp: forWebkit(page) });
     const session = await context.newCDPSession(page);
     await session.send("Page.enable");  // without it addScriptToEvaluateOnNewDocument does nothing

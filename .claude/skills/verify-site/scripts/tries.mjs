@@ -35,10 +35,11 @@ for (const { post, hero, scene = hero, plain, states } of TRIES) {
       if (!root.trial) return { wrong: ["the picture never started"] };
       for (const [change, read, done = false] of states) {
         root.trial.set(change);
+        await document.fonts.ready;  // a weight that is used for the first time loads only now
         const got = [...root.querySelectorAll("dd")].map((d) => d.textContent), met = root.querySelector(".try__goal").classList.contains("is-done");
         if (String(got) !== String(read) || met !== done) wrong.push(`${JSON.stringify(change)}: ${got.join(" | ")}${met ? ", goal met" : ""}`);
         const edge = root.getBoundingClientRect();
-        heights.add(Math.round(edge.height));
+        heights.add(edge.height);
         for (const e of root.querySelectorAll("*")) {
           const b = e.getBoundingClientRect();
           if (b.width && (b.left < edge.left - 1 || b.right > edge.right + 1)) spill.add(`${e.className || e.tagName}`);
@@ -52,7 +53,7 @@ for (const { post, hero, scene = hero, plain, states } of TRIES) {
     const name = `${scene} at ${width}`;
     check(`${name}: every state gives its numbers`, !seen.wrong.length, seen.wrong);
     check(`${name}: nothing leaves the picture`, seen.spill && !seen.spill.length && seen.wide <= 0, [seen.spill, seen.wide]);
-    check(`${name}: the page below stays in place`, seen.heights?.length === 1, seen.heights);
+    check(`${name}: the page below stays in place`, seen.heights && Math.max(...seen.heights) - Math.min(...seen.heights) < 1, seen.heights);
     check(`${name}: fonts of the site`, seen.fonts && !seen.fonts.length, seen.fonts);
     await page.screenshot({ path: `${OUT}/try-${scene}-${width}.png` }).catch(() => {});
     if (width !== 1470) continue;

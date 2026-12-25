@@ -40,7 +40,7 @@ const tab = (page) => {
   });
   const open = async (post, scene) => { await page.goto(`${BASE}/blog/${post}/?nc=${Date.now()}`, { timeout: 90000 }); await flicker(); await mark(scene); };
   const drawn = () => until(() => { const root = document.querySelector(".is-checked.is-live"); return root?.toy || root?.querySelector(".lanes__row"); });
-  const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  const settled = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))).then(() => document.fonts.ready).then(() => {}));  // a weight that is used for the first time loads only when it is drawn
   const next = async () => { await page.evaluate(() => { const all = [...document.querySelectorAll(".is-checked li")]; all[(all.findIndex((li) => li.classList.contains("is-on")) + 1) % all.length].querySelector("button").click(); }); await settled(); };
   const state = () => page.evaluate(() => {
     const root = document.querySelector(".is-checked"), stage = root.querySelector(".toy, .lanes"), box = stage.getBoundingClientRect(), side = root.querySelector(".scene__text").getBoundingClientRect(), rows = [...root.querySelectorAll("li")], read = rows.filter((li) => { const p = li.querySelector("p:last-child"); return p.getClientRects().length && getComputedStyle(p).visibility !== "hidden"; });
@@ -429,25 +429,30 @@ const film = async ({ page, size, until, motion, shot, open, settled }, { post, 
 const tabs = (await Promise.all([task.page("p1"), task.newPage(), task.newPage(), task.newPage()])).map(tab);
 // ego-browser draws only the tab in front, and a picture that waits for a frame would wait for its turn.
 await Promise.all(tabs.map((t) => t.page.cdp("Emulation.setFocusEmulationEnabled", { enabled: true })));
-const [, share, shares] = "__ONLY__".match(/^(\d+)\/(\d+)$/) ?? [];  // 2/3 is the second third of the posts
-const only = share ? tabs[0].SCENES.filter((s, i) => i % shares === share - 1).map((s) => s.post) : "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !tabs[0].SCENES.some((s) => s.post === o));
+const { SCENES: all } = tabs[0], [, share, shares] = "__ONLY__".match(/^(\d+)\/(\d+)$/) ?? [];  // 2/3 is the second third of the pictures
+const only = share ? [] : "__ONLY__".split(",").filter(Boolean), unknown = only.filter((o) => !all.some((s) => s.post === o));
 if (unknown.length) throw new Error(`no picture for ${unknown}`);
-const posts = tabs[0].SCENES.flatMap((s, i) => !only.length || only.includes(s.post) ? [i] : []);
+// A story takes minutes on a slow machine, so the stories go first and every share gets as many of them.
+const posts = all.map((s, i) => i).sort((a, b) => !all[a].story - !all[b].story).filter((i, n) => share ? n % shares === share - 1 : !only.length || only.includes(all[i].post));
+const took = [], mine = posts.map((i) => all[i]);
 await Promise.all(tabs.map(async (t) => {
   for (let i = posts.shift(); i !== undefined; i = posts.shift()) {
+    const row = t.SCENES[i], from = Date.now();
     // Less motion shows the end picture of each step at once, so every step can be read without waiting.
     await t.motion("reduce");
-    if (t.SCENES[i].story) { await film(t, t.SCENES[i]); continue; }
-    await still(t, t.SCENES[i]);
-    if (t.SCENES[i].flat) continue;  // it has no motion
-    // With motion a step plays.
-    await t.motion("");
-    await moving(t, t.SCENES[i]);
+    if (row.story) await film(t, row);
+    else {
+      await still(t, row);
+      // With motion a step plays. A flat picture has none.
+      if (!row.flat) { await t.motion(""); await moving(t, row); }
+    }
+    took.push([Math.round((Date.now() - from) / 1000), [row.post, row.scene].filter(Boolean).join("-")]);
   }
   // A toy goes on drawing, and would slow the tabs that still have posts to check.
   await t.page.goto("about:blank");
 }));
-const { page, mark, SCENES, until, shot, open, drawn, settled, next, state } = tabs[0];
+console.log(`seconds for each picture: ${took.sort((a, b) => b[0] - a[0]).map((x) => x.join(" ")).join(", ")}`);
+const { page, mark, until, shot, open, drawn, settled, next, state } = tabs[0];
 
 const post = "notes-federated-learning-dp", scene = "fedavg";
 await open(post, scene);
@@ -493,7 +498,7 @@ check("soft navigation draws it again", again.marked === 0 && again.drawing > 20
 // Without JavaScript the texts are a plain list.
 await page.cdp("Emulation.setScriptExecutionDisabled", { value: true });
 try {
-  for (const { post, scene, steps } of SCENES) {
+  for (const { post, scene, steps } of mine) {
     await open(post, scene);
     const p = await page.evaluate(() => {
       const root = document.querySelector(".is-checked"), h = (e) => e.getBoundingClientRect().height;

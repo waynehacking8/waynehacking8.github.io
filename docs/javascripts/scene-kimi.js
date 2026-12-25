@@ -15,7 +15,7 @@ const X = (i) => (i - (COUNT - 1) / 2) * 1.46;
 const arc = (from, to, k, high) => from.map((v, j) => v + (to[j] - v) * k + (j === 1 ? Math.sin(k * Math.PI) * high : 0));
 
 /* Where the camera looks in each step: [from above by this angle, at x, y, z, how wide]. */
-const WIDE = [[46, 0, 0, -0.8, 10.2], [32, 0, 0.6, 0.1, 10], [58, 0, 0, -0.4, 9.6], [42, 0, 1.15, 0.35, 8.1], [58, -0.7, 0, -0.2, 11.8], [50, 0, 0, -0.8, 10.6], [46, 0, 0.3, 0.1, 9.8], [50, 0, 0, -0.45, 9.2]];
+const WIDE = [[46, 0, 0, -0.8, 10.4], [32, 0, 0.6, 0.1, 10], [58, 0, 0, -0.4, 9.6], [42, 0, 1.15, 0.35, 8.1], [58, -0.7, 0, -0.2, 11.8], [50, 0, 0, -0.8, 10.6], [46, 0, 0.3, 0.1, 9.8], [50, 0, 0, -0.45, 9.2]];
 const TALL = [[56, 0, 0, 0.2, 10.6], [40, 0, 0.6, 0.1, 10], [64, 0, 0, -0.4, 9.6], [46, 0, 1.15, 0.35, 7.7], [62, -0.8, 0, -0.5, 11.8], [60, 0, 0, -0.7, 10.2], [52, -0.12, 0.3, 0.1, 9.9], [56, 0, 0, -0.45, 9.4]];
 const CAMERA = (views) => views.flatMap((view, i) => (i ? [[STARTS[i] - 0.1, views[i - 1]], [STARTS[i] + 0.9, view]] : [[0, view]]));
 /* The share of a column that is still the name after n words; n may lie between two words. */

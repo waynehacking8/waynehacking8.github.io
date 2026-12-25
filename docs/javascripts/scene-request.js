@@ -13,7 +13,7 @@ const arc = (at, k, high) => [at[0], at[1] + Math.sin(k * Math.PI) * high, at[2]
 /* Where the camera looks: from above by this angle, at this point, and how wide. */
 const ALL = [50, 0, 0, 0.35, 14.6], ANSWERS = [50, 0.35, 0, -0.1, 14.8], CHAT = [50, 0, 0, 1.3, 13.6], PLACES = [48, -1.6, 0, -1.8, 16.2];
 // On a phone three servers side by side leave the lines too small to read, so it looks at two.
-const PAIR = [54, -2.05, 0, -0.5, 10.5], WRITER = [54, 2.3, 0, -0.1, 11.5];
+const PAIR = [54, -2.05, 0, -0.54, 10.7], WRITER = [54, 2.3, 0, -0.1, 11.5];
 const VIEWS = { wide: [[56, -4.3, 0, 0.4, 8], ALL, ALL, ALL, ALL, [64, -2.15, 0, 1.2, 9.8], ANSWERS, PLACES], tall: [[56, -4.3, 0, 0.35, 6], PAIR, CHAT, PAIR, PAIR, [64, -2.15, 0, 1.2, 8.9], WRITER, [48, -2.1, 0, -1.8, 18]] };
 
 export async function mount(root) {

@@ -90,19 +90,29 @@ jobs:
       matrix:
         include:
           - { browser: chromium, features: readers }
-          - { browser: chromium, features: scenes, only: 1/6 }
-          - { browser: chromium, features: scenes, only: 2/6 }
-          - { browser: chromium, features: scenes, only: 3/6 }
-          - { browser: chromium, features: scenes, only: 4/6 }
-          - { browser: chromium, features: scenes, only: 5/6 }
-          - { browser: chromium, features: scenes, only: 6/6 }
+          - { browser: chromium, features: scenes, only: 1/10 }
+          - { browser: chromium, features: scenes, only: 2/10 }
+          - { browser: chromium, features: scenes, only: 3/10 }
+          - { browser: chromium, features: scenes, only: 4/10 }
+          - { browser: chromium, features: scenes, only: 5/10 }
+          - { browser: chromium, features: scenes, only: 6/10 }
+          - { browser: chromium, features: scenes, only: 7/10 }
+          - { browser: chromium, features: scenes, only: 8/10 }
+          - { browser: chromium, features: scenes, only: 9/10 }
+          - { browser: chromium, features: scenes, only: 10/10 }
           - { browser: chromium, features: climb }
           - { browser: chromium, features: film }
           - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures tries readability }
           - { browser: webkit, features: readers }
-          - { browser: webkit, features: scenes, only: 1/3 }
-          - { browser: webkit, features: scenes, only: 2/3 }
-          - { browser: webkit, features: scenes, only: 3/3 }
+          - { browser: webkit, features: scenes, only: 1/9 }
+          - { browser: webkit, features: scenes, only: 2/9 }
+          - { browser: webkit, features: scenes, only: 3/9 }
+          - { browser: webkit, features: scenes, only: 4/9 }
+          - { browser: webkit, features: scenes, only: 5/9 }
+          - { browser: webkit, features: scenes, only: 6/9 }
+          - { browser: webkit, features: scenes, only: 7/9 }
+          - { browser: webkit, features: scenes, only: 8/9 }
+          - { browser: webkit, features: scenes, only: 9/9 }
           - { browser: webkit, features: climb }
           - { browser: webkit, features: film }
           - { browser: webkit, features: article-toc blog-filter page-change english-only figures tries }
