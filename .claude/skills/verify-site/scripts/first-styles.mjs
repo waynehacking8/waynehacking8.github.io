@@ -12,7 +12,8 @@ for (const path of paths) {
     await page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
     if (width === SIZES[0][0]) await page.goto(BASE + path, { timeout: 60000 });
     wrong.push(...(await page.evaluate(async () => {
-      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const drawn = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const frame = async () => { await drawn(); await document.fonts.ready; await drawn(); };  // a sheet switched on by hand asks for its fonts anew
       const links = [...document.querySelectorAll("link[data-late]")];
       if (!links.length) return ["the page carries no rules of its own"];
       await window.pbStyles;
@@ -25,7 +26,9 @@ for (const path of paths) {
       document.querySelectorAll("svg").forEach((svg) => svg.pauseAnimations?.());
       const all = [...document.querySelectorAll("body, body *")].filter((e) => !e.closest("mjx-container, .is-hot"));
       const LOOK = ["display", "position", "color", "backgroundColor", "backgroundImage", "maskImage", "font", "letterSpacing", "opacity", "transform", "border", "boxShadow", "content"];
-      const see = () => all.map((e) => {
+      // A drawing that runs marks and unmarks words between two looks.
+      const hot = new Set(), mark = () => document.querySelectorAll(".is-hot, .is-hot *").forEach((e) => hot.add(e));
+      const see = () => mark() || all.map((e) => {
         const box = e.getBoundingClientRect();
         const looks = [null, "::before", "::after"].map((part) => {
           const style = getComputedStyle(e, part);
@@ -45,6 +48,7 @@ for (const path of paths) {
       const again = see();
       calm.remove();
       return all.flatMap((e, i) => {
+        if (hot.has(e)) return [];
         if (full[i].join() !== again[i].join() || full[i].join() === early[i].join()) return [];
         const a = full[i].join("; ").split("; "), b = early[i].join("; ").split("; "), at = a.findIndex((s, k) => s !== b[k]);
         return [`${innerWidth} px, ${e.localName}.${e.getAttribute("class") || ""}: ${a[at]} against ${b[at]}`];

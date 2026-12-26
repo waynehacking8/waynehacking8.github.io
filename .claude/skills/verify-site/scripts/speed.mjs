@@ -1,7 +1,7 @@
 // A phone on a slow line with nothing cached: what a page sends before it is loaded, who it waits for, and how fast a tap changes the page.
 // Run through drive.sh (it fills __BASE__). Prints one JSON line: { pass, checks: [{ name, ok, detail }] }.
 const BASE = "__BASE__";
-const PICTURES_KB = 400, TAP_MS = 400;
+const PICTURES_KB = 400, ANSWER_MS = 4000, TAP_MS = 2000;  // far apart, so that a slow machine cannot blur which of the two it was
 const page = task.page("p1");
 const checks = [];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,14 +26,14 @@ for (const path of ["/", "/blog/", "/patches/"]) {
 }
 await page.goto(`${BASE}/`, { timeout: 60000 });
 await wait(3000);
-// A second for each answer from here on: only a page that is there already can change faster.
-await page.cdp("Network.emulateNetworkConditions", { offline: false, latency: 1000, downloadThroughput: -1, uploadThroughput: -1 });
+// Every answer is late from here on: only a page that is there already can change sooner.
+await page.cdp("Network.emulateNetworkConditions", { offline: false, latency: ANSWER_MS, downloadThroughput: -1, uploadThroughput: -1 });
 const ms = await page.evaluate(async () => {
   const link = [...document.querySelectorAll(".pb-main a[href]")].find((a) => a.pathname === "/blog/" && a.checkVisibility());
   const from = performance.now();
   link.click();
-  while (location.pathname !== "/blog/" && performance.now() - from < 5000) await new Promise((r) => requestAnimationFrame(r));
+  while (location.pathname !== "/blog/" && performance.now() - from < 9000) await new Promise((r) => requestAnimationFrame(r));
   return Math.round(performance.now() - from);
 });
-checks.push({ name: `a tap changes the page within ${TAP_MS} ms on a line that answers after 1000`, ok: ms <= TAP_MS, detail: `${ms} ms` });
+checks.push({ name: `a tap changes the page within ${TAP_MS} ms on a line that answers after ${ANSWER_MS}`, ok: ms <= TAP_MS, detail: `${ms} ms` });
 console.log(JSON.stringify({ pass: checks.every((c) => c.ok), checks }));

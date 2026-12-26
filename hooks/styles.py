@@ -24,7 +24,10 @@ GROUP = ("@media", "@supports", "@layer", "@container")
 VENDOR = "/assets/javascripts/"  # Material's own script is minified: only its md- names tell a class from a variable
 
 LOADER = """<script>window.pbStyles = new Promise(function (done) {
+  var started = false;
   function start() {
+    if (started) return;
+    started = true;
     var links = [].slice.call(document.querySelectorAll("link[data-late]")), left = links.length;
     links.forEach(function (link) {
       link.onload = link.onerror = function () {
@@ -38,6 +41,7 @@ LOADER = """<script>window.pbStyles = new Promise(function (done) {
     });
   }
   if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+  setTimeout(start, 8000);  // one picture that never comes must not hold the styles back
 });</script>
 """
 

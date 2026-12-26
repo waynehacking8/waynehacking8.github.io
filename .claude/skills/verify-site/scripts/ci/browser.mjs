@@ -26,6 +26,24 @@ const forWebkit = (page) => {
   };
 };
 
+// A page that does not finish loading says which files it still waits for; Playwright's own message names only the address.
+const tellsWaits = (page) => {
+  const goto = page.goto.bind(page);
+  return async (url, options) => {
+    let opened = false;
+    const open = new Set();
+    const on = {
+      framenavigated: (frame) => { opened ||= frame === page.mainFrame(); },
+      request: (r) => open.add(r), requestfinished: (r) => open.delete(r), requestfailed: (r) => open.delete(r),
+    };
+    for (const name in on) page.on(name, on[name]);
+    try { return await goto(url, options); } catch (error) {
+      console.error(`${url} ${opened ? "opened" : "did not open"} and waits for: ${[...open].map((r) => r.url()).join(" ") || "no file"}`);
+      throw error;
+    } finally { for (const name in on) page.off(name, on[name]); }
+  };
+};
+
 export const taskSpace = async () => {
   const browser = phone ? await webkit.launch() : await chromium.launch({ channel: "chromium" });
   const open = async () => {
@@ -34,7 +52,7 @@ export const taskSpace = async () => {
     const context = await browser.newContext(phone ? devices["iPhone 13"] : { viewport: null });
     const page = await context.newPage();
     page.setDefaultTimeout(120000);  // without a graphics card a frame can take seconds, and a click waits for several
-    if (phone) return Object.assign(page, { cdp: forWebkit(page) });
+    if (phone) return Object.assign(page, { cdp: forWebkit(page), goto: tellsWaits(page) });
     const session = await context.newCDPSession(page);
     await session.send("Page.enable");  // without it addScriptToEvaluateOnNewDocument does nothing
     // ego-browser keeps the page's own click(selector, { label }); Playwright ignores the label.

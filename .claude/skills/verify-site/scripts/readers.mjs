@@ -18,7 +18,8 @@ const visit = async (page, { name, width, height, motion = "", noScript = false 
   if (noScript) await page.cdp("Emulation.setScriptExecutionDisabled", { value: true });
   else await page.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `
     window.__wrong = [];
-    addEventListener("error", (e) => __wrong.push(e.target?.src || e.target?.href ? "did not load: " + (e.target.src || e.target.href) : "error: " + e.message), true);
+    // A browser reports this one when a size is handed on a frame later. Nothing is wrong or missing then.
+    addEventListener("error", (e) => /^ResizeObserver loop/.test(e.message) || __wrong.push(e.target?.src || e.target?.href ? "did not load: " + (e.target.src || e.target.href) : "error: " + e.message), true);
     addEventListener("unhandledrejection", (e) => __wrong.push("error: " + (e.reason?.stack || e.reason)));
     const say = console.error; console.error = (...a) => { __wrong.push("console: " + a.join(" ").slice(0, 200)); say.apply(console, a); };
   ` });

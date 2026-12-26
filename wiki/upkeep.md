@@ -35,6 +35,8 @@ checks:
 - A push to main, a pull request, a run by hand on any branch and the hourly run all go through deploy.yml. A commit that is not
   live yet has to pass the checks in Chromium and in WebKit, the engine of Safari; one that is live passed already, so the
   hourly run only brings the upstream counts up to date. Only main is published.
+- WebKit before a push: on any Linux machine with Docker, in a copy of the repo with python3 added to the image of
+  deploy.yml, `BROWSER=webkit check.sh FOLDER FEATURE` (`docker run --ipc=host`, FOLDER is a finished build).
 - `peaks` runs on the Mac only: GitHub's machines have no graphics chip and draw the turning mountain once a second.
   `readability` measures type, which is the same in both engines, so it runs in Chromium only.
   `speed` slows the network down through a Chromium interface that WebKit does not have.
