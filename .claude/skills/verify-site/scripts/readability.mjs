@@ -147,19 +147,31 @@ const audit = async (page, width, left) => {
       for (const img of root.querySelectorAll("img")) {
         const src = img.currentSrc || img.src;
         if (!img.complete || img.naturalWidth === 0) {
-          asked.push(fetch(src, { method: "HEAD" }).then((r) => r.ok, () => false).then((ok) => { if (!ok) add("brokenImage", img.getAttribute("src")); }));
+          const copy = new Image();  // another host answers no HEAD from a script
+          if (new URL(src).origin !== location.origin) copy.src = src;
+          asked.push((copy.src ? copy.decode().then(() => true) : fetch(src, { method: "HEAD" }).then((r) => r.ok)).catch(() => false).then((ok) => { if (!ok) add("brokenImage", img.getAttribute("src")); }));
           continue;
         }
         if (!visible(img) || img.closest(".pb-post-card, .md-sidebar, header") || /\.svg(\?|$)/.test(src)) continue;
         const shown = img.getBoundingClientRect().width;
-        if (img.naturalWidth > 300 && shown / img.naturalWidth < 0.3) add("imageShrunk", `${Math.round(shown)}/${img.naturalWidth}px ${img.getAttribute("src")}`);
+        const full = +img.getAttribute("width") || img.naturalWidth;  // with a srcset, naturalWidth is the width it is shown at
+        if (full > 300 && shown / full < 0.3) add("imageShrunk", `${Math.round(shown)}/${full}px ${img.getAttribute("src")}`);
       }
       await Promise.all(asked);
       // 12b. Cover stretched past its own pixels, on the screens people have: 2x on a desktop, 3x on a phone.
+      // 12c. The copy the browser took is too small for this screen: the sizes in hooks/pictures.py are wrong.
+      for (const img of root.querySelectorAll("img[srcset]")) {
+        if (!visible(img) || !img.complete || !img.naturalWidth) continue;
+        const copy = new Image(); copy.src = img.currentSrc;
+        await copy.decode().catch(() => {});
+        const box = img.getBoundingClientRect(), fit = getComputedStyle(img).objectFit === "contain" ? Math.min : Math.max;
+        const stretch = fit(box.width / copy.naturalWidth, box.height / copy.naturalHeight) * devicePixelRatio;
+        if (stretch > 1.05 && copy.naturalWidth < +img.getAttribute("width")) add("copyTooSmall", `${stretch.toFixed(2)}x of ${img.currentSrc}`);
+      }
       for (const img of document.querySelectorAll('img[src*="/assets/blog/"]')) {
         if (!img.closest("a") || img.closest("figure") || !visible(img) || /\.svg(\?|$)/.test(img.src)) continue;
         const real = new Image();
-        real.src = img.currentSrc || img.src;
+        real.src = img.srcset ? img.src : img.currentSrc || img.src;
         await real.decode().catch(() => {});
         if (!real.naturalWidth) continue;  // reported as brokenImage
         const box = img.getBoundingClientRect(), fit = getComputedStyle(img).objectFit === "contain" ? Math.min : Math.max;

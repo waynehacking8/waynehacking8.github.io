@@ -35,7 +35,7 @@ ROOT = {
     "sitemap.xml.gz": "crawlers",
 }
 # Every folder at the root that holds no page.
-FOLDERS = {"assets", "javascripts", "search", "stylesheets"}
+FOLDERS = {"assets", "javascripts", "stylesheets"}
 ICONS = ("icon", "apple-touch-icon", "manifest")
 PICTURE = (b"\x89PNG", b"\xff\xd8\xff", b"RIFF", b"GIF8", b"<svg", b"<?xml")
 

@@ -102,7 +102,7 @@ jobs:
           - { browser: chromium, features: scenes, only: 10/10 }
           - { browser: chromium, features: climb }
           - { browser: chromium, features: film }
-          - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures tries readability }
+          - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures tries readability speed }
           - { browser: webkit, features: readers }
           - { browser: webkit, features: scenes, only: 1/9 }
           - { browser: webkit, features: scenes, only: 2/9 }

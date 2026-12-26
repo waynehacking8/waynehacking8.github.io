@@ -60,8 +60,6 @@ theme:
     - navigation.sections
     - navigation.top
     - content.code.copy
-    - search.suggest
-    - search.highlight
   palette:
     - scheme: default
       primary: custom
@@ -69,7 +67,6 @@ theme:
 
 # hooks/versions.py puts ?v=<hash of the file> on every script and stylesheet of the site: browsers keep them for 10 minutes
 extra_css:
-  - https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:ital,wght@0,400;0,600;0,700;1,400&display=swap
   - stylesheets/extra.css
 
 extra_javascript:
@@ -117,8 +114,8 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
-plugins:
-  - search
+# No search box on the site, so no index either: Material loads it on every page.
+plugins: []
 
 hooks:
   - hooks/build.py
@@ -127,6 +124,7 @@ hooks:
   - hooks/icons.py
   - hooks/latest.py
   - hooks/patches.py
+  - hooks/pictures.py
   - hooks/scenes.py
   - hooks/sitemap.py
   - hooks/versions.py

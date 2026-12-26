@@ -4,6 +4,7 @@ covers:
   - overrides/404.html
   - overrides/partials/pb-nav.html
   - overrides/partials/footer.html
+  - overrides/partials/integrations/analytics/google.html
   - docs/index.md
   - docs/experiences.md
   - docs/gb10-personal-agent-privacy.md
@@ -13,6 +14,7 @@ covers:
   - docs/assets/fonts/*
   - docs/assets/logos/*
   - docs/assets/profile.jpg
+  - hooks/pictures.py
   - tools/fonts/*
 checks:
   - .claude/skills/verify-site/scripts/readers.mjs
@@ -20,6 +22,8 @@ checks:
   - .claude/skills/verify-site/scripts/page-change.mjs
   - tests/test_css_units.py
   - tests/test_observers.py
+  - tests/test_pictures.py
+  - .claude/skills/verify-site/scripts/speed.mjs
 ---
 
 # What every page shares
@@ -32,6 +36,21 @@ its title, a bar with its [contents](article-toc.md) and a 33rem text column tha
 A link inside the site swaps `.pb-main` without a reload. The router sets the address before it puts the new content in,
 because WebKit asks for a picture the moment it enters the page and resolves a relative `src` or `srcset` against the
 address of that moment. `page-change.mjs` clicks through the pages at both widths and wants every picture to arrive.
+
+## Fast
+
+`check.sh speed` opens the pages as a phone on a slow line with an empty cache and clicks a link, and holds each to a limit.
+
+- A click draws a page that is there already: the router fetches the pages behind the links on screen, one at a time, and
+  a link that is pointed at or touched at once, with its opening picture. Not on a 2G line or with data saving on.
+  Speculation rules would do the same in Chrome only: WebKit switched its prefetch off in April 2026 (bug 312221).
+- A post names one full-size picture. `hooks/pictures.py` makes the WebP copies, and `sizes` there says how wide each place
+  shows a picture: a change of a card or column width in extra.css changes it too. The enlarged view opens the full file.
+- The fonts are our own files (Mulish and Marcellus, the Latin part of Google Fonts' files, SIL OFL: `tools/fonts/OFL-mulish.txt`,
+  `tools/fonts/OFL-marcellus.txt`), and nothing on the way to the first paint comes from another host.
+- No search plugin: its index was 300 KB on every page and the site has no search box.
+- Google's analytics script loads after the page (`overrides/partials/integrations/analytics/google.html`).
+- The two maps of the mountain load after the page, since its drawing is there already.
 
 ## Every kind of reader
 

@@ -154,7 +154,7 @@ def _render(config: dict, feed: dict):
 
         lines = [
             '<section class="pb-split pb-patches" markdown>',
-            f'<div class="pb-project"><img src="{project["logo"]}" alt="" width="64" height="64" />',
+            f'<div class="pb-project"><img src="{project["logo"]}" alt="" width="64" height="64" loading="lazy" />',
             f'<h2><a href="{project["url"]}">{project["name"]}</a></h2>',
             f'<p>{counts}{names}</p>',
         ]

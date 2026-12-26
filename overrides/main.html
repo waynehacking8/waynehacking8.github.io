@@ -7,7 +7,8 @@
 {% endblock %}
 
 {% block extrahead %}
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ config.extra.icon_v }}">
+{% for face in ("mulish", "marcellus") %}<link rel="preload" href="/assets/fonts/{{ face }}.woff2" as="font" type="font/woff2" crossorigin>
+{% endfor %}<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ config.extra.icon_v }}">
 <link rel="manifest" href="/site.webmanifest?v={{ config.extra.icon_v }}">
   {{ super() }}
   {# The site has one theme. Drop a dark choice saved before 2026-11-16 so Material does not re-apply it. #}

@@ -235,8 +235,11 @@ function painter(canvas, terrain, slopes, { height, cut, night, cloud }) {
   };
 }
 
+// The drawing is on the page already, so its maps come after everything the page itself needs.
+const loaded = document.readyState === "complete" ? null : new Promise((done) => addEventListener("load", done, { once: true }));
 let maps;
 const ground = (base) => maps ??= Promise.all(["yushan-terrain.webp", "yushan-slope.webp"].map(async (name) => {
+  await loaded;
   const map = new Image();
   map.src = new URL(name, base).href;
   await map.decode();

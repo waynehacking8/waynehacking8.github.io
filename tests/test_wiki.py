@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / "wiki"
 SKILL = ".claude/skills/verify-site"
 # Left out of deploy.yml on purpose, wiki/upkeep.md says why.
-ELSEWHERE = {("chromium", "peaks"), ("webkit", "peaks"), ("webkit", "readability")}
+ELSEWHERE = {("chromium", "peaks"), ("webkit", "peaks"), ("webkit", "readability"), ("webkit", "speed")}
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 
 

@@ -38,7 +38,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="learn-cuda-matmul/" data-tags="CUDA">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/learn-cuda-matmul/cover-pipeline.png" alt="NVIDIA's figure of a pipelined kernel: loads into shared memory, loads into registers and the math all overlap in time" width="1800" height="626" loading="eager" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/learn-cuda-matmul/cover-pipeline.png" alt="NVIDIA's figure of a pipelined kernel: loads into shared memory, loads into registers and the math all overlap in time" width="1800" height="626" loading="lazy" decoding="async"><span class="pb-image-credit">NVIDIA</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Learn CUDA: Why a Correct Kernel Runs at 8% of the Library</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">CUDA</span></span>
@@ -47,7 +47,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="tepd-disaggregation/" data-tags="Serving,Architecture,Multimodal">
-<span class="pb-post-image"><img src="/assets/blog/tepd-disaggregation/cover-cloudflare.png" alt="Cloudflare's diagram of TEPD: the load balancer asks the tokenizer and the cache index, then sends work to the vision encoder, prefill and decode" width="2160" height="1215" loading="eager" decoding="async"><span class="pb-image-credit">Cloudflare</span></span>
+<span class="pb-post-image"><img src="/assets/blog/tepd-disaggregation/cover-cloudflare.png" alt="Cloudflare's diagram of TEPD: the load balancer asks the tokenizer and the cache index, then sends work to the vision encoder, prefill and decode" width="2160" height="1215" loading="lazy" decoding="async"><span class="pb-image-credit">Cloudflare</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">TEPD: When to Split a Multimodal Request</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-blue">Multimodal</span></span>
@@ -56,7 +56,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="deepseek-3fs/" data-tags="Serving,Distributed">
-<span class="pb-post-image"><img src="/assets/blog/deepseek-3fs/cover-3fs.png" style="object-position: 50% 77%" alt="The architecture figure of DeepSeek's 3FS: clients, metadata service, storage servers and the chain table" width="2100" height="1686" loading="eager" decoding="async"><span class="pb-image-credit">DeepSeek-AI</span></span>
+<span class="pb-post-image"><img src="/assets/blog/deepseek-3fs/cover-3fs.png" style="object-position: 50% 77%" alt="The architecture figure of DeepSeek's 3FS: clients, metadata service, storage servers and the chain table" width="2100" height="1686" loading="lazy" decoding="async"><span class="pb-image-credit">DeepSeek-AI</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">How DeepSeek 3FS Serves a Cached Prompt</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-red">Distributed</span></span>
@@ -65,7 +65,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="one-engineer-many-agents/" data-tags="Agents,Architecture">
-<span class="pb-post-image"><img src="/assets/blog/one-engineer-many-agents/cover-claude-dev.png" alt="Anthropic's diagram: instead of reading every changed line, an engineer asks Claude to explain one part of the code" width="2000" height="1125" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
+<span class="pb-post-image"><img src="/assets/blog/one-engineer-many-agents/cover-claude-dev.png" alt="Anthropic's diagram: instead of reading every changed line, an engineer asks Claude to explain one part of the code" width="2000" height="1125" loading="lazy" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">How Many Agents One Engineer Can Run</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -74,7 +74,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="vllm-b12x-fc2-input-scale/" data-tags="Serving,CUDA">
-<span class="pb-post-image"><img src="/assets/blog/vllm-b12x/cover-vllm.png" alt="The vLLM logo" width="2400" height="1260" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
+<span class="pb-post-image"><img src="/assets/blog/vllm-b12x/cover-vllm.png" alt="The vLLM logo" width="2400" height="1260" loading="lazy" decoding="async"><span class="pb-image-credit">vLLM</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">How a Warmup Check Broke NVFP4 Inference in vLLM</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-green">CUDA</span></span>
@@ -83,7 +83,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="agentic-kv-cache-on-ssd/" data-tags="Serving,Architecture">
-<span class="pb-post-image"><img src="/assets/blog/agentic-kv/cover-vllm.png" alt="vLLM's chart: KV hit rate and throughput with GPU memory only, a DRAM pool and an NVMe pool" width="2400" height="1260" loading="eager" decoding="async"><span class="pb-image-credit">vLLM</span></span>
+<span class="pb-post-image"><img src="/assets/blog/agentic-kv/cover-vllm.png" alt="vLLM's chart: KV hit rate and throughput with GPU memory only, a DRAM pool and an NVMe pool" width="2400" height="1260" loading="lazy" decoding="async"><span class="pb-image-credit">vLLM</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Why agents put the KV cache on SSD, and what every layer must change</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -92,7 +92,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="forward-deployed-engineering/" data-tags="Agents,Evals,Security">
-<span class="pb-post-image"><img src="/assets/blog/forward-deployed-engineering/cover-anthropic.png" alt="Anthropic's illustration for its article on how its engineers turn ideas into AI agents" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
+<span class="pb-post-image"><img src="/assets/blog/forward-deployed-engineering/cover-anthropic.png" alt="Anthropic's illustration for its article on how its engineers turn ideas into AI agents" width="1200" height="630" loading="lazy" decoding="async"><span class="pb-image-credit">Anthropic</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">FDE: A textbook for the forward deployed engineer</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Evals</span><span class="pb-tag pb-tag-red">Security</span></span>
@@ -101,7 +101,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="inference-engines-talked-about/" data-tags="Serving">
-<span class="pb-post-image"><img src="/assets/blog/inference-engines-talked-about/cover-video.jpg" alt="Video cover listing Ninfer, Basalt-Ada, Seppia, Halocline, Strata and Xolotl around the Qwen logo" width="900" height="579" loading="eager" decoding="async"><span class="pb-image-credit">云八云, YouTube</span></span>
+<span class="pb-post-image"><img src="/assets/blog/inference-engines-talked-about/cover-video.jpg" alt="Video cover listing Ninfer, Basalt-Ada, Seppia, Halocline, Strata and Xolotl around the Qwen logo" width="900" height="579" loading="lazy" decoding="async"><span class="pb-image-credit">云八云, YouTube</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">The inference engines people are talking about (December 2026)</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span></span>
@@ -110,7 +110,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="inference-engine-lessons/" data-tags="Serving,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engine-lessons/cover-llamacpp.png" alt="llama.cpp logo" width="1200" height="630" loading="eager" decoding="async"><span class="pb-image-credit">llama.cpp</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/inference-engine-lessons/cover-llamacpp.png" alt="llama.cpp logo" width="1200" height="630" loading="lazy" decoding="async"><span class="pb-image-credit">llama.cpp</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Seven lessons from today's inference engines</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -119,7 +119,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="poteto-software-factory/" data-tags="Agents,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" width="1280" height="720" alt="poteto's slide: don't automate a bad loop, from low trust to high trust to a factory with an automated trigger" loading="eager" decoding="async"><span class="pb-image-credit">Lauren Tan</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/poteto-software-factory/dont-automate-a-bad-loop.png" width="1280" height="720" alt="poteto's slide: don't automate a bad loop, from low trust to high trust to a factory with an automated trigger" loading="lazy" decoding="async"><span class="pb-image-credit">Lauren Tan</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">poteto on software factories: fix the loop before you automate it</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -128,7 +128,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="agent-harness-design-frame/" data-tags="Agents,Security">
-<span class="pb-post-image"><img src="/assets/blog/agent-harness-design-frame/cover-cs329z.png" alt="CS329Z slide: the harness can make a big difference, Terminal-Bench 2 cost and success rate by harness" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Stanford CS329Z</span></span>
+<span class="pb-post-image"><img src="/assets/blog/agent-harness-design-frame/cover-cs329z.png" alt="CS329Z slide: the harness can make a big difference, Terminal-Bench 2 cost and success rate by harness" width="1200" height="675" loading="lazy" decoding="async"><span class="pb-image-credit">Stanford CS329Z</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Agent harness interview prep</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-red">Security</span></span>
@@ -137,7 +137,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="poteto-seven-layers/" data-tags="Agents,Architecture">
-<span class="pb-post-image"><img src="/assets/blog/poteto-seven-layers/cover-talk.jpg" alt="Cover of Lauren Tan's AI Engineer talk" width="1280" height="720" loading="eager" decoding="async"><span class="pb-image-credit">AI Engineer</span></span>
+<span class="pb-post-image"><img src="/assets/blog/poteto-seven-layers/cover-talk.jpg" alt="Cover of Lauren Tan's AI Engineer talk" width="1280" height="720" loading="lazy" decoding="async"><span class="pb-image-credit">AI Engineer</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">poteto's method: pstack and agent-facing text</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-green">Agents</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -146,7 +146,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="mflashkv-ssd-sparse-kv/" data-tags="Serving,Architecture">
-<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv/cover-minimax.png" alt="MiniMax logo" width="630" height="630" loading="eager" decoding="async"><span class="pb-image-credit">MiniMax</span></span>
+<span class="pb-post-image pb-image-contain"><img src="/assets/blog/mflashkv/cover-minimax.png" alt="MiniMax logo" width="630" height="630" loading="lazy" decoding="async"><span class="pb-image-credit">MiniMax</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">MFlashKV: two-layer lookahead and KV on remote SSDs</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-blue">Serving</span><span class="pb-tag pb-tag-purple">Architecture</span></span>
@@ -164,7 +164,7 @@ Beside this path: [grounded answers](rag-groundedness-guardrail.md), [federated 
 </span>
 </a>
 <a class="pb-post-card" href="inkling-975b-architecture/" data-tags="Architecture">
-<span class="pb-post-image"><img src="/assets/blog/inkling-cover.png" alt="Inkling launch artwork" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async"><span class="pb-image-credit">Thinking Machines</span></span>
+<span class="pb-post-image"><img src="/assets/blog/inkling-cover.png" alt="Inkling launch artwork" width="1200" height="630" loading="lazy" decoding="async"><span class="pb-image-credit">Thinking Machines</span></span>
 <span class="pb-post-body">
 <span class="pb-post-title">Inkling 975B: How It Reads a Million Tokens</span>
 <span class="pb-post-tags"><span class="pb-tag pb-tag-purple">Architecture</span><span class="pb-tag pb-tag-green">MoE</span><span class="pb-tag pb-tag-blue">Multimodal</span></span>

@@ -1,0 +1,12 @@
+{#- Material's own partial fetches Google's 150 KB script among the page's pictures; here it comes after the page. -#}
+<script id="__analytics">
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag("js", new Date());
+  gtag("config", "{{ config.extra.analytics.property }}");
+  addEventListener("load", function () {
+    var script = document.createElement("script");
+    script.src = "https://www.googletagmanager.com/gtag/js?id={{ config.extra.analytics.property }}";
+    document.head.append(script);
+  });
+</script>

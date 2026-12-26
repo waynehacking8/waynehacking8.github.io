@@ -7,20 +7,66 @@
      heading. The sidebar's DOM is never touched, so it cannot move. */
   var routerArmed = false;
   var navigationController = null;
-  var pageCache = new Map();
+  var pageCache = new Map();  // address without the hash: the page, or the request for it that is under way
 
-  function getPage(url, signal) {
-    var key = url.href;
-    if (pageCache.has(key)) return Promise.resolve(pageCache.get(key));
-    return fetch(key, { signal: signal, headers: { "X-Requested-With": "fetch" } })
-      .then(function (response) {
-        if (!response.ok) throw new Error("Navigation failed: " + response.status);
-        return response.text();
-      })
-      .then(function (html) {
-        pageCache.set(key, html);
-        return html;
+  function getPage(url, priority) {
+    var key = url.origin + url.pathname + url.search;
+    if (!pageCache.has(key)) {
+      pageCache.set(key, fetch(key, { priority: priority || "high", headers: { "X-Requested-With": "fetch" } })
+        .then(function (response) {
+          if (!response.ok) throw new Error("Navigation failed: " + response.status);
+          return response.text();
+        })
+        .catch(function (error) { pageCache.delete(key); throw error; }));
+    }
+    return pageCache.get(key);
+  }
+
+  /* The page a link of this site leads to, or null when the router leaves the link alone. */
+  function pageOf(link) {
+    if (!link || !link.closest(".pb-main, .pb-foot") || link.target || link.hasAttribute("download")) return null;
+    var url = new URL(link.getAttribute("href"), location.href);
+    if (url.origin !== location.origin || !/\/$/.test(url.pathname)) return null;
+    return url.pathname === location.pathname && url.search === location.search ? null : url;
+  }
+
+  /* Pages are fetched before the click, so a click only has to draw: one the reader points at or touches at once, together
+     with its opening picture; the links on screen one by one, when the page itself has loaded. */
+  function warm(url) {
+    return getPage(url).then(function (html) {
+      var picture = new DOMParser().parseFromString(html, "text/html").querySelector(".pb-main picture");
+      if (!picture) return;
+      var img = picture.querySelector("img"), phone = picture.querySelector("source");
+      var small = phone && matchMedia(phone.media).matches;
+      new Image().src = new URL(small ? phone.getAttribute("srcset") : img.getAttribute("src"), url).href;
+    }).catch(function () {});
+  }
+
+  var waiting = [], fetching = false;
+  function fetchNext() {
+    if (fetching || !waiting.length) return;
+    fetching = true;
+    getPage(waiting.shift(), "low").catch(function () {}).then(function () { fetching = false; fetchNext(); });
+  }
+  function initAhead(signal) {
+    var line = navigator.connection;
+    if (line && (line.saveData || /2g/.test(line.effectiveType))) return;
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        seen.unobserve(entry.target);
+        var url = pageOf(entry.target);
+        if (url) waiting.push(url);
       });
+      fetchNext();
+    });
+    var watch = function () {
+      if (signal.aborted) return;
+      document.querySelectorAll(":is(.pb-main, .pb-foot) a[href]").forEach(function (link) { if (pageOf(link)) seen.observe(link); });
+    };
+    signal.addEventListener("abort", function () { seen.disconnect(); waiting = []; });
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true, signal: signal });
   }
 
   /* A soft navigation swaps only .pb-main, so the MathJax <script> tags in the
@@ -83,7 +129,8 @@
     var controller = new AbortController();
     navigationController = controller;
     document.body.classList.add("pb-is-navigating");
-    return getPage(url, controller.signal).then(function (html) {
+    return getPage(url).then(function (html) {
+      if (controller.signal.aborted) return;
       var doc = new DOMParser().parseFromString(html, "text/html");
       if (!canSwap(doc)) { location.href = url.href; return; }
       var swap = function () {
@@ -109,7 +156,8 @@
         }
       });
     }).catch(function (error) {
-      if (error.name !== "AbortError") location.href = url.href;
+      console.warn(error);
+      if (!controller.signal.aborted) location.href = url.href;
     }).finally(function () {
       if (navigationController === controller) {
         navigationController = null;
@@ -136,16 +184,10 @@
       e.preventDefault();
       navigate(url, true);
     });
-    ["pointerover", "focusin"].forEach(function (eventName) {
+    ["pointerover", "touchstart", "focusin"].forEach(function (eventName) {
       document.addEventListener(eventName, function (e) {
-        var a = e.target.closest && e.target.closest("a[href]");
-        if (a && !a.closest(".pb-main, .pb-foot")) a = null;
-        if (!a) return;
-        var url = new URL(a.href, location.href);
-        if (url.origin === location.origin && url.pathname !== location.pathname &&
-            !pageCache.has(url.href)) {
-          getPage(url).catch(function () {});
-        }
+        var url = pageOf(e.target.closest && e.target.closest("a[href]"));
+        if (url) warm(url);
       }, { passive: true });
     });
     window.addEventListener("popstate", function () {
@@ -344,6 +386,7 @@
     if (leavePage) leavePage.abort();
     leavePage = new AbortController();
     initRouter();
+    initAhead(leavePage.signal);
     initBar();
     initClimb();
     initScene();
@@ -436,7 +479,7 @@
       document.body.appendChild(box);
     }
     var big = box.querySelector("img");
-    big.src = img.currentSrc || img.src;
+    big.src = img.srcset ? img.src : img.currentSrc || img.src;  // the full file, not the copy that fits the column
     big.alt = img.alt || "";
     box.showModal();
   }

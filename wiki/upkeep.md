@@ -37,6 +37,7 @@ checks:
   hourly run only brings the upstream counts up to date. Only main is published.
 - `peaks` runs on the Mac only: GitHub's machines have no graphics chip and draw the turning mountain once a second.
   `readability` measures type, which is the same in both engines, so it runs in Chromium only.
+  `speed` slows the network down through a Chromium interface that WebKit does not have.
 - GitHub's own cron fires a few times a day, so the hourly run comes from a Cloudflare Worker (the dispatcher in the tools
   of the my-pull-requests repo) as `workflow_dispatch`. Its token expires 2027-11-06; the renewal is in that README.
 - `/build.json` says which commit and which run the live site shows (`hooks/build.py`). The deploy reads it back, because
