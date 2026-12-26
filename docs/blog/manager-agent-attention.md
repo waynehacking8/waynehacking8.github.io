@@ -53,7 +53,7 @@ The report compares separate sessions with Bunny on 24 tasks, three or five at a
 - Text typed by the user after the first request counts at 30 tokens a minute.
 - Every return to a session counts as 5 seconds. Bunny has no returns, because the person stays in one conversation. If they open a task session to look inside, the count leaves it out.
 
-These are the rates of the main example. The report also tries 200 and 500 tokens a minute, slower and faster typing, and returns of 0 to 60 seconds. That makes 45 combinations. In all of them Bunny needs fewer minutes than separate sessions with the same model and effort.
+These are the rates of the main example. The report also tries 200 and 500 tokens a minute, slower and faster typing, and returns of 0 to 60 seconds. That makes 45 combinations. In all of them Bunny needs fewer minutes than separate sessions with the same model at high reasoning effort.
 
 | Tasks at a time | Model | Separate sessions | Bunny | Saved |
 | --- | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ These are the rates of the main example. The report also tries 200 and 500 token
 | 3 | M3.1-Flash | 171 min | 60 min | 65% |
 | 5 | M3.1-Flash | 247 min | 78 min | 68% |
 
-These are minutes for all 24 tasks, with both models at high reasoning effort. Each condition ran only once, and single runs swing widely. M4 at medium effort in separate sessions took 128 minutes with three tasks at a time and 306 with five.
+These are minutes for all 24 tasks. The separate sessions ran at high reasoning effort, and the report does not give the level for Bunny. Each condition ran only once, and single runs swing widely. M4 at medium effort in separate sessions took 128 minutes with three tasks at a time and 306 with five.
 
 ## Reading and switching
 
@@ -77,7 +77,7 @@ Whatever the price, Bunny removes returns, so a higher one only makes its saving
 
 ## Less text without a manager
 
-A shorter answer does not need a manager. The report also tests one shared session that receives several tasks at once and does them itself. It is compared with one session per task, all with M4 at medium effort.
+A shorter answer does not need a manager. The report also tests one shared session that receives several tasks at once and does them itself. It is compared with one session per task. Both use M4, the separate sessions at medium effort, and the report does not give the level of the shared one.
 
 | Tasks at a time | Text from the shared session | Text from separate sessions | Passed, shared | Passed, separate |
 | --- | --- | --- | --- | --- |

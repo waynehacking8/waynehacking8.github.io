@@ -5,12 +5,15 @@ not published (`exclude_docs` in mkdocs.yml).
 
 ## Open
 
-1. All 25 opening pictures and the hiker are made again as toys (`wiki/toys.md`). Wayne looks at them himself and may send some
-   back. The weakest: small parts on a phone (cuda, gemm, pentest), and about 20 to 30 frames a second on a busy computer.
-2. Dependabot: two open pull requests and a Pillow alert. Merging needs his word.
+1. 49 pictures, 17 of them stories, are live and wait for Wayne's own look (`wiki/toys.md`, `wiki/pages.md`).
+   The weakest on a phone: small parts (cuda, gemm, pentest, printshop, ready), and stories that begin low on the first
+   screen. Not seen on a real iPhone: the tab icon and the mountain after a page change.
+2. Dependabot: one Pillow alert (ImageMath, 13.0.0 and older). No fixed release yet.
 
 ## Traps
 
+- WebKit reports an undeclared name that Chrome hides when a browser global has it (`when`, `name`, `status`): run a changed
+  picture in both, `BROWSER=webkit` in CI.
 - Other sessions may work in this checkout: stage only your own files, and `git log origin/main..HEAD` holds only commits
   Wayne agreed to before a push.
 - `site/` is built by CI and never committed.
