@@ -16,10 +16,12 @@ for (const path of ["/", "/blog/", "/patches/"]) {
     const sent = performance.getEntriesByType("resource").filter((r) => r.startTime < end);
     return {
       pictures: Math.round(sent.filter((r) => /\.(webp|png|jpe?g|avif)$/.test(new URL(r.name).pathname)).reduce((sum, r) => sum + r.transferSize, 0) / 1024),
+      held: sent.filter((r) => r.renderBlockingStatus === "blocking" && /\.css$/.test(new URL(r.name).pathname)).map((r) => r.name),
       foreign: sent.filter((r) => new URL(r.name).origin !== location.origin).map((r) => r.name),
     };
   });
   checks.push({ name: `${path} sends at most ${PICTURES_KB} KB of pictures before it is loaded`, ok: saw.pictures > 0 && saw.pictures <= PICTURES_KB, detail: `${saw.pictures} KB` });
+  checks.push({ name: `${path} waits for no stylesheet before it shows`, ok: !saw.held.length, detail: saw.held.join(" ") });
   checks.push({ name: `${path} asks no other host for anything before it is loaded`, ok: !saw.foreign.length, detail: saw.foreign.join(" ") });
 }
 await page.goto(`${BASE}/`, { timeout: 60000 });

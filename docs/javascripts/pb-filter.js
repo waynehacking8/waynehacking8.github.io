@@ -9,6 +9,11 @@
   var navigationController = null;
   var pageCache = new Map();  // address without the hash: the page, or the request for it that is under way
 
+  /* A drawing script, once the full styles are there: the page itself holds no rules for what such a script adds. */
+  function drawer(path) {
+    return Promise.all([import(path), window.pbStyles]).then(function (got) { return got[0]; });
+  }
+
   function getPage(url, priority) {
     var key = url.origin + url.pathname + url.search;
     if (!pageCache.has(key)) {
@@ -129,7 +134,9 @@
     var controller = new AbortController();
     navigationController = controller;
     document.body.classList.add("pb-is-navigating");
-    return getPage(url).then(function (html) {
+    // The first page holds only its own style rules until the stylesheets are there.
+    return Promise.all([getPage(url), window.pbStyles]).then(function (got) {
+      var html = got[0];
       if (controller.signal.aborted) return;
       var doc = new DOMParser().parseFromString(html, "text/html");
       if (!canSwap(doc)) { location.href = url.href; return; }
@@ -276,7 +283,7 @@
     var drawings = document.querySelectorAll(":is(.pb-peak, .pb-night, .pb-open) > picture > img");
     if (!drawings.length || matchMedia("(forced-colors: active)").matches) return;
     var signal = leavePage.signal;
-    import("/javascripts/peaks.js").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal); })
+    drawer("/javascripts/peaks.js").then(function (peaks) { if (!signal.aborted) peaks.mount(drawings, signal); })
       .catch(function (error) { console.warn(error); });
   }
 
@@ -291,7 +298,7 @@
     climb.classList.add("is-live");
     fit();
     window.addEventListener("resize", fit, { signal: leavePage.signal });
-    import(climb.dataset.climb).then(function (scene) { return scene.mount(climb); }).catch(function (error) {
+    drawer(climb.dataset.climb).then(function (scene) { return scene.mount(climb); }).catch(function (error) {
       console.warn(error);
       climb.classList.remove("is-live");
       climb.style.marginTop = "";
@@ -305,7 +312,7 @@
         var figure = entry.target;
         if (!entry.isIntersecting) return;
         near.unobserve(figure);
-        import(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
+        drawer(figure.dataset.scene).then(function (scene) { return scene.mount(figure); }).catch(function (error) {
           console.warn(error);
           figure.classList.remove("is-live");
         });

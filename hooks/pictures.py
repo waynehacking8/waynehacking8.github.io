@@ -90,7 +90,8 @@ def on_post_build(config, **_):
         for w in widths:
             copies[copy_name(path, w)] = (file, w)
         if where == "logo":
-            return tag.replace(f'src="{src}"', f'src="{copy_name(src, widths[0])}"')
+            tag = tag.replace(f'src="{src}"', f'src="{copy_name(src, widths[0])}"')
+            return tag if " loading=" in tag else tag.replace("<img", '<img loading="lazy"', 1)
         offers = ", ".join(f"{copy_name(src, w)} {w}w" for w in widths)
         if widths[-1] < width <= WIDTHS[-1]:
             offers += f", {src} {width}w"

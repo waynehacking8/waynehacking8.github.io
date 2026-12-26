@@ -15,6 +15,7 @@ covers:
   - docs/assets/logos/*
   - docs/assets/profile.jpg
   - hooks/pictures.py
+  - hooks/styles.py
   - tools/fonts/*
 checks:
   - .claude/skills/verify-site/scripts/readers.mjs
@@ -23,7 +24,9 @@ checks:
   - tests/test_css_units.py
   - tests/test_observers.py
   - tests/test_pictures.py
+  - tests/test_styles.py
   - .claude/skills/verify-site/scripts/speed.mjs
+  - .claude/skills/verify-site/scripts/first-styles.mjs
 ---
 
 # What every page shares
@@ -46,6 +49,9 @@ address of that moment. `page-change.mjs` clicks through the pages at both width
   Speculation rules would do the same in Chrome only: WebKit switched its prefetch off in April 2026 (bug 312221).
 - A post names one full-size picture. `hooks/pictures.py` makes the WebP copies, and `sizes` there says how wide each place
   shows a picture: a change of a card or column width in extra.css changes it too. The enlarged view opens the full file.
+- A page carries the style rules it needs (`hooks/styles.py`), so its first view waits for no stylesheet; the full ones load
+  after the page and take over at once. A drawing script waits for them (`drawer` in pb-filter.js). `check.sh first-styles`
+  holds that every page looks the same before and after.
 - The fonts are our own files (Mulish and Marcellus, the Latin part of Google Fonts' files, SIL OFL: `tools/fonts/OFL-mulish.txt`,
   `tools/fonts/OFL-marcellus.txt`), and nothing on the way to the first paint comes from another host.
 - No search plugin: its index was 300 KB on every page and the site has no search box.

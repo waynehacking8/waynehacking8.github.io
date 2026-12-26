@@ -102,7 +102,7 @@ jobs:
           - { browser: chromium, features: scenes, only: 10/10 }
           - { browser: chromium, features: climb }
           - { browser: chromium, features: film }
-          - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures tries readability speed }
+          - { browser: chromium, features: outside article-toc blog-filter page-change english-only figures tries readability speed first-styles }
           - { browser: webkit, features: readers }
           - { browser: webkit, features: scenes, only: 1/9 }
           - { browser: webkit, features: scenes, only: 2/9 }
@@ -115,7 +115,7 @@ jobs:
           - { browser: webkit, features: scenes, only: 9/9 }
           - { browser: webkit, features: climb }
           - { browser: webkit, features: film }
-          - { browser: webkit, features: article-toc blog-filter page-change english-only figures tries }
+          - { browser: webkit, features: article-toc blog-filter page-change english-only figures tries first-styles }
     env:
       BROWSER: ${{ matrix.browser }}
       ONLY: ${{ matrix.only }}

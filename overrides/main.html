@@ -217,3 +217,6 @@
 {% endif %}
 </div>
 {% endblock %}
+
+{# The page reads and scrolls without them, so its text and first picture go ahead on the line. #}
+{% block scripts %}{{ super() | replace("<script src=", '<script fetchpriority="low" src=') }}{% endblock %}

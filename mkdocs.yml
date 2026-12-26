@@ -128,5 +128,6 @@ hooks:
   - hooks/scenes.py
   - hooks/sitemap.py
   - hooks/versions.py
+  - hooks/styles.py
 
 copyright: "&copy; 2025 to 2026 Wayne Chiu"
