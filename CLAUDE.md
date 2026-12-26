@@ -19,6 +19,7 @@ What holds each rule:
 | Every page works for computer, phone, less motion, no JavaScript | `check.sh readers` |
 | Tab, home screen, share card, search and crawlers are right on every page | `outside.py`, on the build and on the live site |
 | Every file has a wiki page, every post a picture, every check a page | `tests/test_wiki.py` |
+| A page shows its text before its stylesheets arrive, looks the same after them, and stays light | `check.sh first-styles` and `check.sh speed` |
 | A picture, a bar, a filter does what its page says | the check of its name in `check.sh` |
 | Text of posts: English, no dashes, no stock phrases, sound Markdown | `tests/test_post_*.py`, `tests/test_style_check.py` |
 | No unused picture, script or stylesheet, no tool without its use, no px sizes | `tests/test_assets.py`, `tests/test_wiki.py`, `tests/test_css_units.py` |
