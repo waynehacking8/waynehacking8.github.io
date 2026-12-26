@@ -28,7 +28,8 @@ const forWebkit = (page) => {
 
 // A page that does not finish loading says which files it still waits for; Playwright's own message names only the address.
 // Playwright's WebKit withholds the load event from about 1 page in 500 that has everything (microsoft/playwright#42604). Such a
-// page counts as open when its own late work has run (window.pbStyles) and no file has been on its way for two seconds.
+// page never tells a screenshot that its fonts are there either, so it is loaded again once its own late work has run
+// (window.pbStyles) and no file has been on its way for two seconds.
 const tellsWaits = (page) => {
   const goto = page.goto.bind(page);
   return async (url, options) => {
@@ -41,7 +42,7 @@ const tellsWaits = (page) => {
     for (const name in on) page.on(name, on[name]);
     const end = Date.now() + (options?.timeout ?? 120000);
     try {
-      const answer = await goto(url, { ...options, waitUntil: "domcontentloaded" });
+      let answer = await goto(url, { ...options, waitUntil: "domcontentloaded" });
       for (let quiet = 0; ;) {
         let timer;
         const state = await Promise.race([
@@ -51,7 +52,11 @@ const tellsWaits = (page) => {
         if (state === "loaded") return answer;
         if (state === "late" || Date.now() > end) throw new Error(`${url} did not finish loading in time`);
         quiet = state === "ready" && !open.size ? quiet || Date.now() : 0;
-        if (quiet && Date.now() - quiet > 2000) { console.error(`${url} has everything, and WebKit withheld its load event`); return answer; }
+        if (quiet && Date.now() - quiet > 2000) {
+          console.error(`${url} has everything, and WebKit withheld its load event: loading it again`);
+          answer = await page.reload({ waitUntil: "domcontentloaded", timeout: Math.max(1, end - Date.now()) });
+          quiet = 0;
+        }
         await new Promise((r) => setTimeout(r, 50));
       }
     } catch (error) {
