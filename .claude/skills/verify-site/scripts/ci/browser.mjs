@@ -27,6 +27,8 @@ const forWebkit = (page) => {
 };
 
 // A page that does not finish loading says which files it still waits for; Playwright's own message names only the address.
+// Playwright's WebKit withholds the load event from about 1 page in 500 that has everything (microsoft/playwright#42604). Such a
+// page counts as open when its own late work has run (window.pbStyles) and no file has been on its way for two seconds.
 const tellsWaits = (page) => {
   const goto = page.goto.bind(page);
   return async (url, options) => {
@@ -37,7 +39,22 @@ const tellsWaits = (page) => {
       request: (r) => open.add(r), requestfinished: (r) => open.delete(r), requestfailed: (r) => open.delete(r),
     };
     for (const name in on) page.on(name, on[name]);
-    try { return await goto(url, options); } catch (error) {
+    const end = Date.now() + (options?.timeout ?? 120000);
+    try {
+      const answer = await goto(url, { ...options, waitUntil: "domcontentloaded" });
+      for (let quiet = 0; ;) {
+        let timer;
+        const state = await Promise.race([
+          page.evaluate(async () => document.readyState === "complete" ? "loaded" : Promise.race([window.pbStyles?.then(() => "ready"), new Promise((r) => setTimeout(r, 50))])),
+          new Promise((r) => { timer = setTimeout(r, Math.max(0, end - Date.now()), "late"); }),
+        ]).finally(() => clearTimeout(timer));
+        if (state === "loaded") return answer;
+        if (state === "late" || Date.now() > end) throw new Error(`${url} did not finish loading in time`);
+        quiet = state === "ready" && !open.size ? quiet || Date.now() : 0;
+        if (quiet && Date.now() - quiet > 2000) { console.error(`${url} has everything, and WebKit withheld its load event`); return answer; }
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    } catch (error) {
       console.error(`${url} ${opened ? "opened" : "did not open"} and waits for: ${[...open].map((r) => r.url()).join(" ") || "no file"}`);
       throw error;
     } finally { for (const name in on) page.off(name, on[name]); }

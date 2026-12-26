@@ -22,6 +22,7 @@ checks:
   - .claude/skills/verify-site/scripts/readability.mjs
   - .claude/skills/verify-site/scripts/page-change.mjs
   - tests/test_css_units.py
+  - tests/test_load_event.py
   - tests/test_observers.py
   - tests/test_pictures.py
   - tests/test_styles.py
@@ -55,6 +56,8 @@ address of that moment. `page-change.mjs` clicks through the pages at both width
 - The fonts are our own files (Mulish and Marcellus, the Latin part of Google Fonts' files, SIL OFL: `tools/fonts/OFL-mulish.txt`,
   `tools/fonts/OFL-marcellus.txt`), and nothing on the way to the first paint comes from another host.
 - No search plugin: its index was 300 KB on every page and the site has no search box.
+- What comes after the page waits for `window.pbStyles`, never for the `load` event (`hooks/styles.py`,
+  `tests/test_load_event.py`).
 - Google's analytics script loads after the page (`overrides/partials/integrations/analytics/google.html`).
 - The two maps of the mountain load after the page, since its drawing is there already.
 

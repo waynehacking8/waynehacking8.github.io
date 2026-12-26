@@ -9,9 +9,6 @@ not published (`exclude_docs` in mkdocs.yml).
    The weakest on a phone: small parts (cuda, gemm, pentest, printshop, ready), and stories that begin low on the first
    screen. Not seen on a real iPhone: the tab icon and the mountain after a page change.
 2. Dependabot: one Pillow alert (ImageMath, 13.0.0 and older). No fixed release yet.
-3. Cause unknown: now and then a page opens in WebKit on Linux and never finishes loading, so `page.goto` runs into its
-   timeout (`readers`, `climb`). It is rare and may be older than the late stylesheets. The log of a failed check names
-   the files the page waited for: start there, and run the failed job again only after reading it.
 
 ## Traps
 

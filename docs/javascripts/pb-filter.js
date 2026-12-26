@@ -65,13 +65,11 @@
       });
       fetchNext();
     });
-    var watch = function () {
+    window.pbStyles.then(function () {
       if (signal.aborted) return;
       document.querySelectorAll(":is(.pb-main, .pb-foot) a[href]").forEach(function (link) { if (pageOf(link)) seen.observe(link); });
-    };
+    });
     signal.addEventListener("abort", function () { seen.disconnect(); waiting = []; });
-    if (document.readyState === "complete") watch();
-    else window.addEventListener("load", watch, { once: true, signal: signal });
   }
 
   /* A soft navigation swaps only .pb-main, so the MathJax <script> tags in the

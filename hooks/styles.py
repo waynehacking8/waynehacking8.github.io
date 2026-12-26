@@ -1,6 +1,7 @@
 """Puts the style rules a page needs into the page, so its first picture waits for no other file.
 
-The full stylesheets load after the page has and take over in one step when all of them are there (window.pbStyles says when).
+The full stylesheets load after the page has and take over in one step when all of them are there. window.pbStyles says when:
+whatever else comes after the page waits for it and never for the load event, which one hanging file or a browser can withhold.
 A rule counts as needed when every class, id and element of one of its selectors is in the page or in a script the page
 runs. What stands in :not() and [] is left out of that, so a rule is kept once too often and never missing.
 Has to run after versions.py, which writes the addresses of the stylesheets.
