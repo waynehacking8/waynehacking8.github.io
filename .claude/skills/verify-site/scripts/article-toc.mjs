@@ -78,11 +78,14 @@ async function pill(label, shot) {
     const line = document.createElement("span");
     line.style.display = "block";
     line.textContent = "\u9996\u5148\u6392\u9664\u5176\u4ed6\u53ef\u80fd\u7684\u65b9\u6848";
-    bar.querySelector(".pb-bar__t").append(line);
-    await wait(300);
-    // the taller bar moves the page down a line, which hides the pill until the next scroll up
-    await go(scrollY - 40);
-    await wait(300);
+    // The taller bar moves the page down a line, which hides the pill until the next scroll up. That scroll may pass a
+    // heading, where the bar writes the new name over the added line: add it again.
+    for (let n = 0; n < 5 && !line.isConnected; n++) {
+      bar.querySelector(".pb-bar__t").append(line);
+      await wait(300);
+      await go(scrollY - 40);
+      await wait(300);
+    }
     return { crossed, one, two: look() };
   });
   check(`${label} the bar never crosses the pill`, !s.crossed.length, JSON.stringify(s.crossed.slice(0, 4)));
