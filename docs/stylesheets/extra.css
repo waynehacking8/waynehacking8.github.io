@@ -564,7 +564,10 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .md-typeset .pb-bar ol ol a { color: var(--pb-muted); font-size: 0.68rem; }
 .md-typeset .pb-bar li a:is(:hover, .pb-toc-active) { color: var(--pb-link); text-decoration: none; }
 .md-typeset .pb-main--post :is(h2, h3, h4)[id] { scroll-margin-top: 4rem; }
-.md-main:has(.pb-bar) .md-top { top: 3.2rem !important; }
+/* Back to top stands under the contents bar, however tall that is (a browser's translation adds a line to it), and
+   waits until the bar is at the top: on its way there the bar would cross it. */
+.md-main:has(.pb-bar) .md-top { top: calc(var(--pb-bar-height) + 0.85rem) !important; }
+.md-main:has(.pb-bar:not(.is-stuck)) .md-top { visibility: hidden; }
 
 .md-typeset .pb-bar.is-stuck .pb-bar__back { visibility: visible; opacity: 1; }
 

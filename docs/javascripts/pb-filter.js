@@ -251,6 +251,9 @@
     }
     window.addEventListener("scroll", queue, on);
     window.addEventListener("resize", queue, on);
+    var height = new ResizeObserver(function () { document.documentElement.style.setProperty("--pb-bar-height", bar.offsetHeight + "px"); });
+    height.observe(bar);
+    on.signal.addEventListener("abort", function () { height.disconnect(); });
     document.addEventListener("click", function (e) {
       if (box.open && (!box.contains(e.target) || e.target.closest("a"))) box.open = false;
     }, on);

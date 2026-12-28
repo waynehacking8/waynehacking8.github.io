@@ -19,6 +19,8 @@ out the whole contents list. Reading never writes `#section` anchors into the UR
 - `bar-progress` runs `--read` from 0 to 1 between the top of the text and its end.
 - `bar-contents` shows every heading at once; a link, a click outside or Escape closes it.
 - `bar-no-hash` leaves the URL without `#anchor` while reading (`navigation.tracking` is off).
+- `bar-pill` keeps "Back to top" whole: it stands below the bar at the bar's real height (`--pb-bar-height`), also when a
+  browser's translation adds a line, and shows only while the bar is at the top of the window.
 - `bar-soft-nav` works after a soft navigation from the blog index, and leaves no bar on other pages.
 
 ## How to get to it (user POV)
@@ -31,7 +33,8 @@ out the whole contents list. Reading never writes `#section` anchors into the UR
 
 Run `check.sh article-toc`. It reads the post at
 1470x700, 1470x900, 390x844 and 1280x585 (a Windows laptop at 150% scaling), opens the contents of that post and of the longest one
-(poteto-seven-layers), follows a contents link and goes through the blog index.
+(poteto-seven-layers), follows a contents link and goes through the blog index. At 390, 820, 1470 and 1920 px it scrolls
+up past the bar and measures the pill against it, with one line and with two in the bar.
 `article-toc.json` has `"pass": true`; look at `contents-desktop.png`, `contents-longest.png` and
 `contents-phone.png`.
 

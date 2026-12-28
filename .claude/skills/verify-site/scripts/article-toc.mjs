@@ -50,6 +50,49 @@ async function reading(label) {
   }
 }
 
+// The pill that goes back to the top is over the page: the bar, which is above it, must never cross it.
+async function pill(label, shot) {
+  const s = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const bar = document.querySelector(".pb-bar"), top = document.querySelector(".md-top");
+    const go = async (y) => { scrollTo({ top: y, behavior: "instant" }); await wait(150); };
+    const shown = () => !top.hidden && getComputedStyle(top).visibility === "visible";
+    const look = () => {
+      const p = top.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      return { shown: shown(), bar: Math.round(b.height), gap: Math.round(p.top - b.bottom) };
+    };
+    const stuck = bar.getBoundingClientRect().top + scrollY;
+    await go(stuck + 1500);
+    // up through the place where the bar lets go of the top of the window
+    const crossed = [];
+    for (let y = stuck + 200; y > stuck - 120; y -= 15) {
+      await go(y);
+      const p = top.getBoundingClientRect(), b = bar.getBoundingClientRect();
+      if (shown() && b.top < p.bottom && b.bottom > p.top) crossed.push([Math.round(b.bottom), Math.round(p.top)]);
+    }
+    await go(stuck + 1500);
+    await go(stuck + 1100);
+    await wait(300);
+    const one = look();
+    // a browser's translation adds a line to the name of the section
+    const line = document.createElement("span");
+    line.style.display = "block";
+    line.textContent = "\u9996\u5148\u6392\u9664\u5176\u4ed6\u53ef\u80fd\u7684\u65b9\u6848";
+    bar.querySelector(".pb-bar__t").append(line);
+    await wait(300);
+    // the taller bar moves the page down a line, which hides the pill until the next scroll up
+    await go(scrollY - 40);
+    await wait(300);
+    return { crossed, one, two: look() };
+  });
+  check(`${label} the bar never crosses the pill`, !s.crossed.length, JSON.stringify(s.crossed.slice(0, 4)));
+  check(`${label} the added line makes the bar taller`, s.two.bar > s.one.bar, `${s.one.bar} to ${s.two.bar}px`);
+  for (const [lines, at] of [["one line", s.one], ["two lines", s.two]]) check(`${label} the pill stands under a bar of ${lines}`, at.shown && at.gap >= 8, JSON.stringify(at));
+  // ego's first screenshot after the page has moved can time out; the second one draws
+  const picture = { path: `${OUT}/${shot}.png` };
+  await page.screenshot(picture).catch(() => page.screenshot(picture));
+}
+
 async function contents(label, shot) {
   await page.click(".pb-bar__box > summary", { label: "open the contents" });
   await wait(400);
@@ -89,6 +132,14 @@ await page.evaluate(() => scrollTo({ top: 2000, behavior: "instant" }));
 await wait(500);
 const longest = await contents("longest post", "contents-longest");
 check("longest contents need no scrollbar", longest.hidden <= 1, `${longest.hidden}px hidden`);
+
+for (const [label, width, height] of [["phone", 390, 844], ["tablet", 820, 1180], ["desktop", 1470, 830], ["wide", 1920, 1000]]) {
+  await size(width, height);
+  for (const path of ["/blog/fde/1-prioritize/", LONGEST]) {
+    await open(path);
+    await pill(`${label} ${path.split("/").filter(Boolean).pop()}`, `pill-${label}-${path.split("/").filter(Boolean).pop()}`);
+  }
+}
 
 // Soft navigation: open the post from its blog index card; pb-filter.js swaps .pb-main in place.
 await size(1470, 700);
