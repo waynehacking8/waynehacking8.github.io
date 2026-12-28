@@ -174,7 +174,7 @@ The first two favor productization. The third counts against it.
 
 The numbers in public cases do not agree.
 
-Ted Mabrey writes in [Sorry, that isn't an FDE](https://tedmabrey.substack.com/p/sorry-that-isnt-an-fde): "Many core products required 10-20 different custom implementations before they could be synthesized into a common load-bearing technology." The same passage says other core products were "created whole cloth by creative geniuses".
+Ted Mabrey, who runs Palantir's commercial business, writes in [Sorry, that isn't an FDE](https://tedmabrey.substack.com/p/sorry-that-isnt-an-fde): "Many core products required 10-20 different custom implementations before they could be synthesized into a common load-bearing technology." The same passage says other core products were "created whole cloth by creative geniuses".
 
 Decagon's Rekhi recalls in a [talk](https://ai.engineer/talks/7wu2hsRfvV0-forward-deployed-engineering-is-done-at-decagon) that the team decided to build a self-serve path at about the 25th custom integration.
 
@@ -372,4 +372,4 @@ demand   fit  expected_users  P(users>=break_even)  expected_net_days
 | [Anthropic, Frontier Academy](https://claude.com/programs/frontier-academy) | Training design |
 | [Amazon, AWS invests $1 billion in forward deployed AI engineers](https://www.aboutamazon.com/news/aws/aws-1-billion-forward-deployed-ai-engineers) | Building customer capability |
 
-Further reading: [chapter 2](2-discover-design.md) covers platforms and permission boundaries. [Chapter 5](5-sustain.md) covers handover and the step-down in review.
+Further reading: [chapter 2](2-discover-design.md) covers platforms and permission boundaries. [Chapter 5](5-sustain.md) covers handover and the step-down in review. [Chapter 6](6-field-practice.md) covers the work on site that field reports come from.

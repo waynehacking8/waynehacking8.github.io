@@ -1,7 +1,7 @@
 ---
 description: "A textbook for the forward deployed engineer, organized by the five phases of Anthropic's FDE method and worked through one case: a model-based system that audits expense receipts. Foundations, prioritization, design, evals, go-live, operation and handover."
 date: "2026-12-15"
-updated: "2026-12-25"
+updated: "2026-12-28"
 language: "en"
 hero: climb
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -12,7 +12,7 @@ tags:
 ---
 # FDE: A textbook for the forward deployed engineer
 
-A forward deployed engineer (FDE) is a software engineer who alternates between customer teams and their own company's core product teams ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)). This book follows the customer side, where the job runs from choosing a problem to handing the running system to the team that owns it.
+A forward deployed engineer (FDE) is a software engineer who alternates between customer teams and their own company's core product teams ([Orosz, 2025](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers)). The role began at Palantir, whose engineers [describe its focus](https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87) as "one customer, many capabilities". This book follows the customer side, where the job runs from choosing a problem to handing the running system to the team that owns it.
 
 An agent that works in a demo can still stall before a customer runs it. The method that Anthropic's FDEs use says where the time goes: "In our experience, the build itself is rarely the long pole. Environment setup, system access, expert availability, scope definition, and sign-off are." ([Sticha, 2026](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)) The long pole is the slowest part. This book follows the whole path on one case, where a working prototype is still far from approval to launch.
 
@@ -77,6 +77,7 @@ Read the chapters in order for a first pass. Each one has a lab in standard-libr
 | [3. Build, evaluate, prove in production](fde/3-build-evaluate.md) | Build, evaluate and prove (06 to 10) | build evals, read their uncertainty, prove the system on live traffic |
 | [4. Go live](fde/4-go-live.md) | Go live (11) | run a go or no-go decision with sign-offs |
 | [5. Sustain](fde/5-sustain.md) | Sustain (12 and 13) | roll out, monitor, change models and hand over |
+| [6. Field practice](fde/6-field-practice.md) | not part of the method | find the real problem on site, get access, report back and leave |
 | [Appendix](fde/appendix.md) | not part of the method | turn field work into product and teach others |
 
 Three marks separate sources from my own work, here and in every chapter:
@@ -85,7 +86,7 @@ Three marks separate sources from my own work, here and in every chapter:
 - **(inference)**: a conclusion I drew from the data.
 - **(assumption)**: a condition I added so the case can be worked.
 
-API parameters, prices, model names and regulation dates reflect what I read on 2026-12-23. The pages on other methods and tools were read on 2026-12-25. Check them again before you use them.
+API parameters, prices, model names and regulation dates reflect what I read on 2026-12-23. The pages on other methods and tools were read on 2026-12-25, and the sources of chapter 6 on 2026-12-28. Check them again before you use them.
 
 ## The method behind the chapters
 
@@ -93,6 +94,7 @@ The structure follows [How Anthropic's engineers turn ideas into AI agents](http
 
 | Who | How they cut the job |
 | --- | --- |
+| [Palantir](https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87) | By role: a Delta serves one customer with many capabilities, a Dev builds one capability for many customers |
 | [OpenAI's FDE team](https://openai.com/index/forward-deployed-engineering-means/) | By principles: start with the outcome, make success repeatable, close intelligence gaps as they appear |
 | [AWS](https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/generative-ai-lifecycle.html) | A generative AI lifecycle from scoping to continuous improvement, with model selection and model customization as phases of their own |
 | [Microsoft](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/) | Agent adoption from the organization's side: readiness, architecture and governance, operational standards |

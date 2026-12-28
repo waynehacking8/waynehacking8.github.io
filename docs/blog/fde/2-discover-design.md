@@ -281,7 +281,7 @@ The scope could later grow to asking employees for missing items, checking calen
 
 ### [Mid] Example: building a generic engine that nobody needs
 
-**Symptom.** In [his article](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed), Ganesh reports that he spent two weeks on a configurable data deduplication engine. It had fuzzy matching, confidence scores and a review interface. The customer never used it again.
+**Symptom.** In [his article](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed), Vinoo Ganesh, who ran a field program for engineers at Palantir, reports that he spent two weeks on a configurable data deduplication engine. It had fuzzy matching, confidence scores and a review interface. The customer never used it again.
 
 **Cause.** The customer needed SQL that would run once, to clean up one batch of imported data.
 

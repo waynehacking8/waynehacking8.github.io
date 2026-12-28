@@ -262,6 +262,28 @@ def rollout(f):
     f.line("c", "r", s="alarm", **RISK); f.line("r", "p", s="switch", **RISK); f.run("a", "e", dur=9)
 
 
+def field(f):
+    n = {"a": ("model", "Watch the work", "beside a real user"), "b": ("model", "Get access", "with a limit on the wait"), "c": ("model", "Build", "in days, on real data"),
+         "d": ("model", "Hand over", "the owner does it alone"), "r": ("out", "Field report", "what recurs, and its cost"), "p": ("out", "Product team", "turns it into a feature")}
+    f.title("Field lessons return to the product")
+    f.key([("model", "at the customer"), ("out", "back to the product")])
+    if f.phone:
+        f.lanes(n, [(k, 1) for k in "abcdrp"], [], tx=136)
+        ax, top, low = 64, f.at["a"][1], f.at["p"][1]
+        ring = [(ax, top), (ax, low), (24, low), (24, top)]
+        f.band(ring, "clay", r=20, closed=True, w=26); f.line(*ring, closed=True, r=20, arrow=False)
+        for a, b in ("ab", "bc", "cd", "dr", "rp"):
+            f.chevron(f.at[a], f.at[b])
+        f.chevron((24, low), (24, top)); f.run(*ring, closed=True, r=20, dur=10, n=2)
+        return
+    ring = [(60, 140), (720, 140), (720, 340), (60, 340)]
+    f.band(ring, "clay", closed=True, r=100); f.line(*ring, closed=True, r=100, arrow=False); f.run(*ring, closed=True, r=100, dur=12, n=2)
+    f.put(n, ("a", 60, 240, "right"), ("b", 270, 140, "below"), ("c", 530, 140, "below"), ("d", 720, 240, "left"), ("r", 530, 340, "above"), ("p", 250, 340, "above"))
+    for x1, x2, y in ((160, 260, 140), (290, 520, 140), (550, 640, 140), (640, 545, 340), (520, 260, 340), (240, 160, 340)):
+        f.chevron((x1, y), (x2, y))
+    f.text(200, 374, "next customer", color=INK, anchor="middle")
+
+
 def ops(f):
     n = {"a": ("model", "Live agent", "decides on receipts"), "b": ("out", "Sampled review", "reviewers grade live output"), "c": ("code", "Golden dataset", "keeps each error"),
          "g": ("code", "Regression evals", "run on every change"), "h": ("key", "Staged release", "small share first"), "s": ("out", "Change", "of model, prompt or SOP")}
@@ -327,7 +349,7 @@ def breakeven(f):
 
 FIGURES = {"foundations_modes": modes, "foundations_loop": loop, "prioritize_routes": routes, "prioritize_steps": steps, "design_workflow": workflow,
            "design_platform": platform, "build_pipeline": pipeline, "build_breakeven": breakeven, "build_shadow": shadow, "golive_gate": gate,
-           "golive_trust": trust, "sustain_rollout": rollout, "sustain_loop": ops, "appendix_ladder": ladder}
+           "golive_trust": trust, "sustain_rollout": rollout, "field_loop": field, "sustain_loop": ops, "appendix_ladder": ladder}
 
 if __name__ == "__main__":
     for name, draw in FIGURES.items():

@@ -9,6 +9,13 @@ const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof
 
 // `states` are what the reader sets, the numbers that follow, and whether the goal is then met. `plain` stands in the text without JavaScript.
 const TRIES = [
+  { post: "fde/6-field-practice", hero: "pilot", plain: ["11 of 12 weeks", "7 weeks earlier"], states: [
+    [{ wait: 11, length: 12 }, ["1 week", "92%", "week 4"]],
+    [{ wait: 5, length: 12 }, ["7 weeks", "42%", "week 4"]],
+    [{ wait: 4, length: 12 }, ["8 weeks", "33%", "week 4"], true],
+    [{ wait: 12, length: 8 }, ["0 weeks", "100%", "week 3"]],
+    [{ wait: 0, length: 8 }, ["8 weeks", "0%", "week 3"], true],
+  ] },
   { post: "manager-agent-attention", hero: "returns", plain: ["190 minutes", "39%"], states: [
     [{ seconds: 0, speed: 200 }, ["264 min", "229 min", "0%"]], [{ seconds: 5, speed: 200 }, ["278 min", "229 min", "30%"]], [{ seconds: 15, speed: 200 }, ["307 min", "229 min", "56%"], true], [{ seconds: 30, speed: 200 }, ["351 min", "229 min", "72%"], true], [{ seconds: 60, speed: 200 }, ["438 min", "229 min", "83%"], true],
     [{ seconds: 0, speed: 300 }, ["176 min", "153 min", "0%"]], [{ seconds: 5, speed: 300 }, ["190 min", "153 min", "39%"]], [{ seconds: 15, speed: 300 }, ["219 min", "153 min", "65%"], true], [{ seconds: 30, speed: 300 }, ["263 min", "153 min", "79%"], true], [{ seconds: 60, speed: 300 }, ["350 min", "153 min", "88%"], true],
