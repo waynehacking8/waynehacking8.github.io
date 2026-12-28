@@ -65,7 +65,7 @@ address of that moment. `page-change.mjs` clicks through the pages at both width
 
 `check.sh readers` opens every page of the sitemap and the 404 page as a computer, a phone, a phone with less motion and
 a computer without JavaScript. It knows no feature by name, so a new page or feature is covered the day it is added.
-It fails on a script error, a file that did not load, a missing title or nav, content cut off at the right edge, a formula
+It fails on a script error, a file that did not load or that a script asked for in vain, a missing title or nav, content cut off at the right edge, a formula
 wider than its column, a scene that did not start and a button too small for a finger.
 
 `.md-container` clips, so content that is too wide is cut off and the page never scrolls sideways: a check on

@@ -11,6 +11,15 @@ const READERS = [
   { name: "computer, no JavaScript", width: 1470, height: 830, noScript: true },
 ].filter(({ width }) => !task.phone || width < 600);
 const checks = [];
+// A file that a script asks for and does not get raises no error on the page. The build names the live address in its links,
+// so what it asks for there is looked up in the build.
+const own = [new URL(BASE).host, new URL(sitemap.match(/<loc>([^<]+)/)[1]).host], answers = new Map();
+const missing = async (urls) => {
+  const paths = [...new Set(urls.map((u) => new URL(u)).filter((u) => own.includes(u.host)).map((u) => u.pathname))];
+  for (const p of paths) if (!answers.has(p)) answers.set(p, fetch(BASE + p, { method: "HEAD" }).then((r) => r.status));
+  const status = await Promise.all(paths.map((p) => answers.get(p)));
+  return paths.filter((_, i) => status[i] >= 400).map((p) => `asks for a file that is not there: ${p}`);
+};
 
 const visit = async (page, { name, width, height, motion = "", noScript = false }, left) => {
   await page.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
@@ -25,7 +34,7 @@ const visit = async (page, { name, width, height, motion = "", noScript = false 
   ` });
   for (let path; (path = left.shift());) {
     await page.goto(`${BASE}${path}?nc=${Date.now()}`, { timeout: 90000 });
-    const wrong = await page.evaluate(async ({ noScript, phone }) => {
+    const { out: wrong, asked } = await page.evaluate(async ({ noScript, phone }) => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = [];
       // What waits for the reader to scroll down or to open a box is asked for now.
       if (!noScript) {
@@ -61,8 +70,9 @@ const visit = async (page, { name, width, height, motion = "", noScript = false 
         const { width, height } = b.getBoundingClientRect();
         if (shown(b) && Math.max(width, height) < 24) out.push(`too small for a finger (WCAG 2.5.8): ${b.textContent.trim() || b.getAttribute("aria-label")} ${Math.round(width)}x${Math.round(height)}`);
       }
-      return out.concat(window.__wrong || []);
+      return { out: out.concat(window.__wrong || []), asked: performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.startsWith("http")) };
     }, { noScript, phone: width < 600 });
+    wrong.push(...await missing(asked));
     checks.push({ name: `${name}: ${path}`, ok: !wrong.length, detail: [...new Set(wrong)].join("; ") });
   }
 };

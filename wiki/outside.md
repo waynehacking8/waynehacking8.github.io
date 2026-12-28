@@ -43,6 +43,8 @@ models. Nobody sees these while looking at a page, so `outside.py` asks for each
   the page, the address that llmstxt.org proposes), the list of posts in `/llms.txt` and the Atom feed `/feed.xml`. A post needs
   only its title, `description` and `date`. They serve coding agents and feed readers. Google says that Search
   does not use llms.txt or Markdown copies.
+- The link to the Markdown copy is written `rel="alternate "`, with a space at the end. Without it Material's script takes the copy
+  for a translation and asks for a `sitemap.xml` under each post, which is not there. `check.sh readers` holds it.
 - After a deploy `tools/indexnow.py` tells Bing and the other engines of IndexNow which addresses changed. It compares the hashes
   of the page texts in `/build.json` before and after, so an hourly build or a change of code sends nothing. The log of the
   deploy job has the addresses and the answer. Google takes no part in IndexNow.
