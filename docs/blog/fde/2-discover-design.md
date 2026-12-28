@@ -1,7 +1,7 @@
 ---
 description: "FDE book chapter 2: run discovery, measure the baseline, write the Agent Requirement Document, redesign the workflow, set the permission boundary and agree on testable acceptance criteria."
 date: "2026-12-23"
-updated: "2026-12-25"
+updated: "2026-12-28"
 language: "en"
 hero: path
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -100,7 +100,7 @@ The following steps are the practice I put together from the method (my design).
 5. At the end of each session, list the contradictions for the DRI to settle.
 6. After the meeting, write the record back into the ARD. The gaps become the agenda for the next session.
 
-Step 2 is about watching the operation, because interviewees describe the process as they remember it and skip actions too familiar to count as steps.
+Step 2 is about watching the operation, because interviewees describe the process as they remember it and skip actions too familiar to count as steps. Vinoo Ganesh, who ran a field program for engineers at Palantir, [found an analyst](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed) who spent 45 minutes every morning combining exports from three systems in Excel. She had not asked for help, because it did not occur to her that the task could be automated.
 
 For question wording, you can borrow from the [Microsoft ISE playbook](https://microsoft.github.io/code-with-engineering-playbook/ml-and-ai-projects/envisioning-and-problem-formulation/). One of its questions is "How would you solve the problem manually?".
 
@@ -108,15 +108,37 @@ The same list also asks "What would be the minimum performance needed to reach t
 
 ### [Junior] Example: a requirement you only see by watching
 
-**Symptom.** In a talk, Vinoo Ganesh of Kepler gave an example. A data quality engineer opposed replacing CSV with Parquet, and the standoff lasted about a year. The source is the [AI Engineer page about the talk](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler).
+**Symptom.** A customer planned to move its data files from CSV to Parquet, a compressed format for tables. One data quality engineer held the change up for almost a year, and her reasons kept changing. Ganesh tells the case in [a talk](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler) and [an interview](https://latent.space/p/forward-deployed-engineer-best-practices/).
 
-**Cause.** Only by watching her work on site did the team find the reason. She downloaded the CSV from S3 to a Windows computer and double-clicked it to spot-check it. Parquet had no viewer that opened on a double click. Changing the format would have removed her check.
+**Cause.** An FDE sat beside her and saw a check that nobody had written down. In [Ganesh's words](https://latent.space/p/forward-deployed-engineer-best-practices/): "She was pulling CSVs down from S3 onto a Windows laptop, double-clicking them open, and eyeballing the rows. That was the data quality check." Parquet had no such viewer at the time, so the change would have taken away her only tool.
 
-**Fix.** The team built a Parquet viewer that same evening. The migration was approved within two days.
+**Fix.** The team built a small Parquet viewer that evening. She approved the migration within two days, and the pipeline went from about 17 hours to two.
 
-The example shows that an interviewee's objection often protects a step that no document records.
+An objection without a stable reason may protect a step that no document records (inference). Ask to see the work before you argue.
 
-### 2.3 The current workflow of the case
+### 2.3 The decision behind the request
+
+A request often names a solution. Ganesh describes a customer who asked for a dashboard with 14 metrics in a 47-page specification, an estimated three months of work. The FDE asked what the executive did on a Monday, and the need turned out to be knowing which trucks were late. A [Slack alert](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler) took four hours.
+
+His three questions find the decision that a request serves:
+
+1. What are you trying to achieve?
+2. What will you do once you have the result?
+3. How do you do it today?
+
+The work that follows is what a Palantir engineer calls ["technical decomp"](https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87), short for decomposition. The engineer breaks a business problem down until it reaches the code that has to be written. Sections 5 and 6 do that for the receipt case.
+
+### 2.4 Words, rules and a map
+
+Three records keep what the sessions find.
+
+**Words.** Ganesh's [instruction](https://latent.space/p/forward-deployed-engineer-best-practices/) is to "collect nouns and verbs", the things the business handles and what people do to them. One company may call the same party a customer in sales, a client in operations and a billing entity in finance. In the receipt case "audit" is such a word. To an accountant it may mean opening the receipt again, and to a manager a formal review (assumption). The false positive rate of [chapter 3](3-build-evaluate.md) has a meaning only after both agree.
+
+**Rules.** For each system, write down whether its rules live in code, in a document or in one person's head. An [account of the team at Tessera Labs](https://x.com/ghanemzadeh/status/2135398913808973925), which moves companies between enterprise systems, advises interviewing the third group first.
+
+**Map.** Tessera's FDEs return within about two weeks with a map of which system feeds which. The same account gives the reason: "A map shown in week two gets corrected by the people who know the systems. A map shown in month four has already been built on."
+
+### 2.5 The current workflow of the case
 
 The [Cookbook](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) gives a two-step process. Employees upload photos of receipts. The accounting team reviews each one and decides to approve or audit it. The accountants judge by merchant, location, amount, items and handwritten notes. The policy has four rules. The [Cookbook](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) words them as follows.
 
@@ -281,7 +303,7 @@ The scope could later grow to asking employees for missing items, checking calen
 
 ### [Mid] Example: building a generic engine that nobody needs
 
-**Symptom.** In [his article](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed), Vinoo Ganesh, who ran a field program for engineers at Palantir, reports that he spent two weeks on a configurable data deduplication engine. It had fuzzy matching, confidence scores and a review interface. The customer never used it again.
+**Symptom.** In [his article](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed), Ganesh reports that he spent two weeks on a configurable data deduplication engine. It had fuzzy matching, confidence scores and a review interface. The customer never used it again.
 
 **Cause.** The customer needed SQL that would run once, to clean up one batch of imported data.
 
@@ -471,6 +493,7 @@ The lesson for this chapter: the gap only shows if the threshold is written down
 ## Summary
 
 - The limiting resource of discovery is SME time. Save it by watching real cases, using gap-driven agendas and having a single decider.
+- Ask for the decision behind a request before accepting the solution it names.
 - Attach the sampling error to the baseline, and look at workload capacity separately from cost.
 - Start the ARD on day one, with an owner and a deadline for every empty field.
 - Change the workflow before you design the architecture. Label each step as rule, extraction or judgment. If a fixed workflow works, do not build an agent.
@@ -503,6 +526,11 @@ The lesson for this chapter: the gap only shows if the threshold is written down
 
 ??? success "Answer"
     Reviews then cost $120,000, which leaves 157,000 a year for errors. Flagging 1 in 12 good receipts already costs about 158,000.
+
+6. A manager asks for a report with 20 columns. What do you ask first, and which answer would let you build something smaller?
+
+??? success "Answer"
+    Ask what the goal is, what happens after the report arrives, and how it is done today. If the manager acts on one value, an alert on that value may be enough.
 
 ## Lab 2: pre-launch check of the design package
 
@@ -670,8 +698,10 @@ rate < 0.1%:  2995 cases, or  59,900 random receipts if the case is 5% of traffi
 | [EchoLeak](https://arxiv.org/abs/2509.10540) (abstract) | Zero-click injection case |
 | [Defeating Prompt Injections by Design](https://arxiv.org/abs/2503.18813) (abstract) | CaMeL |
 | Alistair Mavin, [EARS](https://alistairmavin.com/ears/) | Requirement sentence pattern |
-| AI Engineer, [page on the Kepler talk on Forward Deployed Engineering](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler) | Parquet case |
-| Vinoo Ganesh, [The definitive guide to Forward Deployed Engineering](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed) | Over-engineering case |
+| Vinoo Ganesh, [talk](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler) (summary page) and [interview](https://latent.space/p/forward-deployed-engineer-best-practices/) | Parquet case, dashboard case, nouns and verbs |
+| Vinoo Ganesh, [The definitive guide to Forward Deployed Engineering](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed) | Over-engineering case, the analyst's exports |
+| Palantir, [Dev versus Delta](https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87), 2019 | Decomposition |
+| [Ghanemzadeh on Tessera Labs](https://x.com/ghanemzadeh/status/2135398913808973925) (account of an interview) | Where rules live, system map |
 | OpenAI, [What forward deployed engineering means](https://openai.com/index/forward-deployed-engineering-means/) | Voice support eval case |
 
 Further reading: [1. Prioritize](1-prioritize.md), [3. Build, evaluate, prove in production](3-build-evaluate.md), [4. Go live](4-go-live.md), [5. Sustain](5-sustain.md).

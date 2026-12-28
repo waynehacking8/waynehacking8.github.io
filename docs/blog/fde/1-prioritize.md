@@ -1,7 +1,7 @@
 ---
 description: "Step 01 of Anthropic's FDE method: rule out simpler solutions, check whether a use case is agent-shaped and ready to build, and price it before any prototype. Worked through a receipt audit case with a runnable lab."
 date: "2026-12-23"
-updated: "2026-12-25"
+updated: "2026-12-28"
 language: "en"
 hero: bill
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -341,6 +341,32 @@ In the Cookbook, this case starts with receipt images and very little labelled d
 
 When a case is agent-shaped but nobody can tell whether the data suffices, list it under Delay with a time-boxed spike, a small validation experiment (my design). Microsoft ISE's guide to [feasibility studies](https://microsoft.github.io/code-with-engineering-playbook/ml-and-ai-projects/feasibility-studies/) allows 4 to 16 weeks for a fuller study.
 
+### 7.1 Time lost to data access
+
+A pilot, a trial project of fixed length, loses a week of building for each week of waiting. Nabeel Qureshi, a former Palantir FDE, [reports the extreme case](https://nabeelqu.substack.com/p/reflections-on-palantir): "you'd have a company buying an 8-12 week pilot, and we'd spend all 8-12 weeks just getting data access, and the final week scrambling to have something to demo."
+
+Faster coding does not shorten this part (inference). Clint Johnson runs a coding agent that connects new clients to his company's platform. One client's site took about a day from credentials to a working scaffold, and [most of that day went to credentials and access](https://www.clint-johnson.com/articles/ai-forward-deployed-engineer-agent).
+
+So set a limit before the pilot starts, and name the person who receives the escalation. The limit in this book is a third of the contract (my design). In a 12-week pilot that is the end of week 4, which still leaves eight weeks to build.
+
+<!-- scene: pilot -->
+
+### 7.2 Questions from the data's owner
+
+The person who holds back access often has a reason. Qureshi writes that some of the resistance was a real security concern, and that [security controls in Palantir's own data platform](https://nabeelqu.substack.com/p/reflections-on-palantir) made the discussions easier. Send the answers to these five questions along with the request (my design):
+
+| Question | Answer for the receipt case (assumption) |
+| --- | --- |
+| Which data, and is it read or written? | Read receipt images and fields. Write only the audit decision |
+| Who can see it? | The audit team and two named engineers |
+| What is recorded? | Every read, with the user and the time |
+| Where does it go? | It stays in the customer's account |
+| When does access end? | On the date of handover |
+
+### 7.3 The contract and the site
+
+Shilpa Balaji, a former Palantir FDE, [warns](https://review.firstround.com/so-you-want-to-hire-a-forward-deployed-engineer.md): "What you discover onsite is going to be so different from what was sold in the contract". Before the first visit, rewrite each promise in the contract as a sentence that somebody can check, and ask who takes over when you leave (my design). A promise that nobody can check, or a system without a future owner, goes on the list of gaps.
+
 ### [Mid] Example: no customer-side team
 
 **Symptom.** In the [same talk](https://ai.engineer/talks/APqXGyCoGW4-forward-deployed-engineering-at-cursor), Brunet screens with the question "Who will be the working team?". She says that an FDE working alone in the customer's office signals a problem.
@@ -390,6 +416,8 @@ Signals to stop or send a case back (my design):
 2. Nobody willing to be the DRI.
 3. A value ceiling below the running cost.
 4. A customer unable to provide any example data.
+5. Nobody willing to use the system every week.
+6. Access past a third of the contract, with nobody left to escalate to.
 
 ## Chapter summary
 
@@ -398,7 +426,7 @@ Signals to stop or send a case back (my design):
 3. Agent-shaped has five technical and five commercial questions, and each needs evidence.
 4. The value ceiling and the break-even error rates can be computed before any prototype exists.
 5. The receipt audit has a ceiling of USD 280,000 a year. The revised version saves USD 118,667, all from processing cost.
-6. Ready to build means each item is in place or has a firm date. Send access requests and reviews on day one.
+6. Ready to build means each item is in place or has a firm date. Send access requests and reviews on day one, and set a limit on the wait.
 
 ## Exercises
 
@@ -407,6 +435,7 @@ Signals to stop or send a case back (my design):
 3. The customer says the number of accountants will not fall, and there is no other measurable gain. What happens to the business case?
 4. A use case scores 4.5 on both halves, but data access has no date. What is its route, and what do you deliver?
 5. Why is a saving measured on 20 samples still not enough to support an ROI claim?
+6. A pilot lasts 9 weeks and access arrives at the end of week 5. How many weeks are left to build, and when was the escalation due under the rule in section 7.1?
 
 ??? success "Answers"
     1. Use plain code (Redirect).
@@ -426,6 +455,9 @@ Signals to stop or send a case back (my design):
 
     5. The sample is too small, so the error rate intervals are wide.
         The probability that the revised version is really cheaper than today is only about 30% to 54%.
+
+    6. Four weeks are left.
+        A third of 9 weeks is 3, so the escalation was due at the end of week 3, two weeks before access arrived.
 
 ## Lab 1: route a backlog and price the receipt case
 
@@ -585,6 +617,9 @@ Jeffreys prior  54%
 | Sambasivan and others, [Data Cascades](https://research.google/pubs/everyone-wants-to-do-the-model-work-not-the-data-work-data-cascades-in-high-stakes-ai/), CHI 2021 (abstract page only) | Prevalence of data problems |
 | Microsoft ISE, [Feasibility Studies](https://microsoft.github.io/code-with-engineering-playbook/ml-and-ai-projects/feasibility-studies/) | Time-boxed feasibility studies |
 | Pauline Brunet, [Forward Deployed Engineering at Cursor](https://ai.engineer/talks/APqXGyCoGW4-forward-deployed-engineering-at-cursor) (text summary of the talk page) | Working team, baseline example |
+| Nabeel Qureshi, [Reflections on Palantir](https://nabeelqu.substack.com/p/reflections-on-palantir) | Data access in a pilot |
+| Clint Johnson, [AI forward deployed engineer agent](https://www.clint-johnson.com/articles/ai-forward-deployed-engineer-agent) | Share of a day spent on access |
+| First Round Review, [So you want to hire a forward deployed engineer](https://review.firstround.com/so-you-want-to-hire-a-forward-deployed-engineer.md) | Contract and site |
 | Ars Technica, [Air Canada report](https://arstechnica.com/tech-policy/2024/02/air-canada-must-honor-refund-policy-invented-by-airlines-chatbot/), 2024-02-16 (I did not read the ruling itself) | Error tolerance example |
 
 Further reading: [2. Discover and design](2-discover-design.md), [3. Build, evaluate, prove in production](3-build-evaluate.md), [4. Go live](4-go-live.md).

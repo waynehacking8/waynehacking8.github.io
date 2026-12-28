@@ -1,7 +1,7 @@
 ---
 description: "Stage five of an FDE engagement: roll the agent out, reduce human review on evidence, define rollback triggers, hand over ownership, monitor, handle incidents, upgrade models and retire. Includes sample-size calculations and a runnable lab."
 date: "2026-12-23"
-updated: "2026-12-25"
+updated: "2026-12-28"
 language: "en"
 hero: watched
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -57,6 +57,7 @@ After launch the owner has two duties: measure the agent, and keep the agent and
 | drift | The distribution of inputs or outputs moves away from the baseline over time |
 | postmortem | A written record of an incident's impact, actions, causes and follow-ups |
 | automation bias | The human tendency to rely too much on automated systems |
+| critical path | The chain of tasks that stops when one person is missing |
 
 The numbers come from [the running case](../forward-deployed-engineering.md#the-running-case): about 2,739 receipts a day, of which 5% need audit.
 
@@ -302,6 +303,8 @@ The experiments of [Dietvorst, Simmons and Massey (2015)](https://doi.org/10.103
 
 For the receipt case, the review screen should let a reviewer change the decision directly. Offering only accept or return is too little (inference).
 
+The customer's engineers may see an outsider as a threat. Put their names on the first result, so that they have a reason to own it later (inference).
+
 An assistive tool affects people of different experience differently. [Brynjolfsson, Li and Raymond](https://arxiv.org/abs/2304.11771) studied 5,172 customer support agents. With a generative AI assistant, issues resolved per hour rose 15% on average. Less experienced agents improved in both speed and quality. The most experienced gained a little speed and lost a little quality.
 
 The study concerns customer support. It suggests separating training and outcome measurement by user group. That is also why the method asks for a message per group (inference).
@@ -327,13 +330,13 @@ Cohere's [engineering post](https://cohere.com/blog/forward-deployed-engineers-c
 
 ### 6.2 Handing over temporary fixes
 
-In [a talk](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler), Vinoo Ganesh of Kepler gives an example. A temporary Groovy script written to preserve data had spread 12 months later to several deployments inside a customer of nearly 100,000 people. He advises three questions when you set support boundaries:
+Vinoo Ganesh, who ran a field program for engineers at Palantir, gives [an example](https://latent.space/p/forward-deployed-engineer-best-practices/). He wrote a small Groovy script in an afternoon, to cover a customer's data retention job for a few days. A year later it ran across a customer of nearly 100,000 people. In all it stayed in production for [eighteen months](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed). In [a talk](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler) he advises three questions when you set support boundaries:
 
 1. Could it cause a 2 a.m. call six months from now?
 2. Does the immediate mitigation add maintenance cost that accumulates?
 3. Who takes over when the engineer leaves?
 
-So the handover checklist should list every temporary fix, with its removal condition and its owner (my design).
+His rule is to build every fix as if it will run for those eighteen months. So give each temporary fix four things before it runs (my design): a repository, an owner, a way to notice that it failed, and a condition for removing it. The handover checklist lists every fix with those four.
 
 ### 6.3 Keeping the SOP in sync
 
@@ -342,6 +345,36 @@ The method requires the agent's instructions to change when the procedure change
 Sandipan Bhaumik gives a field case in an AI Engineer [talk](https://www.ai.engineer/talks/ObTPqBGsEbA-production-ai-playbook-deploying-agents). In week 6 after launch, a policy update never reached the knowledge base, and accuracy fell from 87% to 81%. The dashboard flagged the drop within four hours. The team recovered within two days and added three test cases.
 
 To prevent this kind of problem, give the rule text a single source (my design). Store the audit rules as a versioned file. Generate both the prompt and the SOP document from it. A change to the file triggers the regression evals.
+
+### 6.4 Leaving the critical path
+
+The deliverables of §6.1 show that the customer can run the system. Leaving also needs the daily tasks to move. The lead FDE of Tessera Labs, a company that moves customers between enterprise systems, defines success as [leaving the customer's critical path](https://x.com/ghanemzadeh/status/2135398913808973925) as fast as he can. The writer of that account turns it into an exercise: "list what you did for your customer this week. Next to each task, write the name of the person on their side who will do it next month."
+
+A name alone is weak evidence. A task counts as handed over when three things hold (my design):
+
+1. It has a named owner at the customer.
+2. The owner has done it once alone.
+3. Somebody has used the result in the last 30 days.
+
+For five tasks of the receipt case, part 6 of the lab applies the rule (assumption):
+
+| Task | Owner | Done alone | Last used | What is missing |
+| --- | --- | --- | --- | --- |
+| Review the daily sample | audit lead | yes | 1 day ago | nothing |
+| Update the travel rule | audit lead | no | 12 days ago | one run alone |
+| Read the drift alert | platform team | yes | 3 days ago | nothing |
+| Restore the previous version | none | no | 20 days ago | an owner, and one run alone |
+| Send the weekly cost report | finance | yes | 45 days ago | a reader |
+
+Two of the five are handed over, so the FDE cannot leave yet. The cost report has an owner who can produce it, and nobody reads it. Ask whether to stop it before you train anyone.
+
+Either of two signs is a reason to go to your manager (my design). The customer expects you to operate the system for good, or a reported security or legal problem gets no action.
+
+### 6.5 Installed and used
+
+NHS England listed 137 NHS trusts as benefiting from a data platform that Palantir supplies. Medact, a group that campaigns against the contract, asked the trusts. [Twenty-nine answered](https://www.theregister.com/public-sector/2026/11/03/nhs-counts-palantir-benefits-at-trusts-that-say-theyre-not-using-it/5307222) that they were not using it. NHS England maintains that 137 trusts have reported benefits.
+
+Whichever count is right, the dispute shows what a handover has to settle. Agree on what counts as use, and measure it from the system's own records (my design).
 
 ## 7. [Mid] Monitoring (step 13)
 
@@ -486,6 +519,19 @@ The method requires changes to prompts, tools or models to go through the compan
 
 Grant's talk argues that any change to the prompt, base model or source APIs needs full revalidation before production use resumes. That is stricter than the table. Regulated customers should take the stricter of the two as their rules require. MAS §5.24 says alerts and significant changes may also trigger revalidation.
 
+### 9.4 Sites without a network connection
+
+At an air-gapped site, one with no network connection to the outside, a fix cannot ship the same day. Each update is a planned delivery. The documentation of Apollo, Palantir's deployment product, shows what to check. Updates travel as a [bundle](https://www.palantir.com/docs/apollo/export-import/overview). Some [settings are not exported](https://www.palantir.com/docs/apollo/export-import/guidelines-for-export-and-import) with it and must be made at the destination. A bundle can also be [checked for vulnerabilities](https://www.palantir.com/docs/apollo/export-import/bundle-security) before it leaves.
+
+Settle four points before you travel (my design):
+
+1. What the package contains.
+2. What is missing from it and must be set up on site.
+3. Where the scan report is.
+4. How to return to the previous version.
+
+I found almost no first-hand account of FDE work at such sites, so this section rests on product documentation.
+
 ## 10. [Senior] Retirement (step 13)
 
 The fifth stage ends when the system is retired, and retirement needs a plan. NIST AI RMF GOVERN 1.7 requires procedures for safely decommissioning AI systems. MAS §5.26 also covers retirement.
@@ -508,6 +554,7 @@ Write the retirement conditions at launch, for example two quarters in a row wit
 4. The alert simulation uses assumed rates of 8% and 14%. Shadow mode must measure the real baseline.
 5. Every added alert adds on-call load. Delete alerts that have no recipient.
 6. The regulatory citations cover only NIST and MAS. Check other jurisdictions and industries separately.
+7. The rules of §6.2 and §6.4 for scripts and handed-over tasks are my design and have not been tested on a project. I read the Tessera exercise in a written account of an interview.
 
 ## Where this leaves the case
 
@@ -519,21 +566,24 @@ The system widens its share of receipts only as evidence comes in, and the perso
 2. When does the 2.16% ceiling of the sampling rule fail?
 3. The flag rate stays at 12.9%. Can you conclude that missed audits have not worsened?
 4. When does the canary share affect the damage before detection?
+5. A script runs every night, its owner has left, and users depend on its output. Which conditions of §6.4 does it meet?
 
 ??? success "Answers"
     1. 149. A system that misses 2% still catches 148 in a row slightly more than 5% of the time, and 149 in a row slightly less.
     2. When reviewers cannot catch every error, or when errors are not independent. In the simulation, reviewers who catch 70% let 4.67% through at a 14% error rate, above the 2.16% ceiling.
     3. No. An FN rate rising from 0 to 6% changes the flag rate by only 0.3 percentage points. Changes in FP and FN can also cancel out.
     4. When the review results needed for the verdict are delayed. With immediate review, the extra errors before detection stay at about 10, which is 6 extra errors per 100 times the 167 cases reviewed.
+    5. Only recent use. It needs a named owner, and that owner has to run it once alone.
 
-## Lab 5: computing review reduction, alerts and canaries
+## Lab 5: computing review reduction, alerts, canaries and the handover
 
 ### Required steps
 
 1. Save the full `lab05.py` below and run it with `python3 -I lab05.py`. It needs only the Python standard library.
 2. Check that the output matches the Expected output below.
 3. Change `P1` from 0.14 to 0.11. Observe how detection days and canary sample size change, and explain the direction.
-4. Rewrite the constants for your own project. Write a one-page rollout plan: review gates, a rollback condition table, alert rules and manual fallback capacity.
+4. In `REGISTER`, set the owner of "Restore the previous version" to "platform team" and its second value to `True`. Observe whether you can leave.
+5. Rewrite the constants and the register for your own project. Write a one-page rollout plan: review gates, a rollback condition table, alert rules and manual fallback capacity.
 
 ??? note "Full lab05.py"
 
@@ -550,6 +600,16 @@ The system widens its share of receipts only as evidence comes in, and the perso
     DAILY = 1_000_000 // 365          # receipts per day
     POS = 0.05                        # share of receipts that need an audit
     P0, P1 = 0.08, 0.14               # assumed reviewer disagreement: normal, degraded
+    MAX_IDLE_DAYS = 30                # a result nobody used for longer counts as unused
+
+    # task: (owner at the customer, has the owner done it alone, days since somebody used the result)
+    REGISTER = {
+        "Review the daily sample": ("audit lead", True, 1),
+        "Update the travel rule": ("audit lead", False, 12),
+        "Read the drift alert": ("platform team", True, 3),
+        "Restore the previous version": (None, False, 20),
+        "Send the weekly cost report": ("finance", True, 45),
+    }
 
 
     def pmf(k, n, p):
@@ -683,12 +743,25 @@ The system widens its share of receipts only as evidence comes in, and the perso
             print(f"caught {k:>2} of {n:>3}: {mid - half:.0%} to {mid + half:.0%}")
 
 
+    def handover():
+        print("\n-- 6. Handover register --")
+        done = 0
+        for task, (owner, alone, idle) in REGISTER.items():
+            gaps = [text for text, holds in (("no owner", owner is None), ("not done alone", not alone),
+                                             (f"unused for {idle} days", idle > MAX_IDLE_DAYS)) if holds]
+            done += not gaps
+            print(f"{task:<30} {', '.join(gaps) or 'handed over'}")
+        print(f"{done} of {len(REGISTER)} tasks handed over: "
+              f"{'you can leave' if done == len(REGISTER) else 'you are still on the critical path'}")
+
+
     if __name__ == "__main__":
         gate()
         csp1()
         alarms()
         canary()
         planted()
+        handover()
     ```
 
 ### Expected output (from a real run)
@@ -739,6 +812,14 @@ share  days_to_fill  extra_errors_lag0  extra_errors_lag3days
 caught 16 of  20: 58% to 92%
 caught 40 of  50: 67% to 89%
 caught 80 of 100: 71% to 87%
+
+-- 6. Handover register --
+Review the daily sample        handed over
+Update the travel rule         not done alone
+Read the drift alert           handed over
+Restore the previous version   no owner, not done alone
+Send the weekly cost report    unused for 45 days
+2 of 5 tasks handed over: you are still on the critical path
 ```
 
 ### How to check
@@ -746,6 +827,7 @@ caught 80 of 100: 71% to 87%
 1. The 99 in part 1 is the first count at which 0.97, multiplied by itself that many times, drops below 0.05.
 2. In part 2, simulation and formula should differ by less than 1 percentage point.
 3. The random seeds are fixed, so a rerun should give identical digits.
+4. After the change to the register, three tasks are handed over and two stay open, so you still cannot leave.
 
 ## Tools
 
@@ -784,5 +866,9 @@ caught 80 of 100: 71% to 87%
 | [Chen et al., How is ChatGPT's behavior changing over time?](https://arxiv.org/abs/2307.09009) | Behavior drift |
 | AI Engineer talks ([Grant](https://ai.engineer/talks/-a2oTS9J67U-agent-works-does-anyone-trust-it), [Bhaumik](https://www.ai.engineer/talks/ObTPqBGsEbA-production-ai-playbook-deploying-agents), [Ganesh](https://ai.engineer/talks/1OMHGsUZiqA-forward-deployed-engineering-is-done-kepler)) | Practitioner experience |
 | [Cohere, Forward deployed engineers and capability building](https://cohere.com/blog/forward-deployed-engineers-capability-building) | Handover |
+| Ganesh, [guide](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed) and [interview](https://latent.space/p/forward-deployed-engineer-best-practices/) | Life of a temporary script |
+| [Ghanemzadeh on Tessera Labs](https://x.com/ghanemzadeh/status/2135398913808973925) | Leaving the critical path |
+| [The Register on the NHS platform](https://www.theregister.com/public-sector/2026/11/03/nhs-counts-palantir-benefits-at-trusts-that-say-theyre-not-using-it/5307222) | Installed and used |
+| [Palantir documentation, Apollo](https://www.palantir.com/docs/apollo/export-import/overview) | Updates without a network |
 
-Further reading in this book: [3. Build, evaluate, prove in production](3-build-evaluate.md) explains eval sets and shadow mode. [4. Go live](4-go-live.md) explains gates and sign-off. [6. Field practice](6-field-practice.md) covers access, leaving and work on site. [Appendix. Product feedback and mentoring](appendix.md) discusses how field experience can reach beyond one customer.
+Further reading in this book: [3. Build, evaluate, prove in production](3-build-evaluate.md) explains eval sets and shadow mode. [4. Go live](4-go-live.md) explains gates and sign-off. [Appendix. Product feedback and mentoring](appendix.md) discusses how field experience can reach beyond one customer.

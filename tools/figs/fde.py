@@ -262,10 +262,11 @@ def rollout(f):
     f.line("c", "r", s="alarm", **RISK); f.line("r", "p", s="switch", **RISK); f.run("a", "e", dur=9)
 
 
-def field(f):
-    n = {"a": ("model", "Watch the work", "beside a real user"), "b": ("model", "Get access", "with a limit on the wait"), "c": ("model", "Build", "in days, on real data"),
-         "d": ("model", "Hand over", "the owner does it alone"), "r": ("out", "Field report", "what recurs, and its cost"), "p": ("out", "Product team", "turns it into a feature")}
-    f.title("Field lessons return to the product")
+def book(f):
+    n = {"a": ("model", "1. Prioritize", "one problem, ready to build"), "b": ("model", "2. Discover and design", "watch the work first"),
+         "c": ("model", "3. Build and evaluate", "evidence with its error"), "d": ("model", "4. Go live", "GO, HOLD or NO-GO"),
+         "r": ("model", "5. Sustain", "run it, then hand it over"), "p": ("out", "Appendix. Product team", "keeps what recurs")}
+    f.title("Five phases and the way back", "Five phases and the way back")
     f.key([("model", "at the customer"), ("out", "back to the product")])
     if f.phone:
         f.lanes(n, [(k, 1) for k in "abcdrp"], [], tx=136)
@@ -278,10 +279,10 @@ def field(f):
         return
     ring = [(60, 140), (720, 140), (720, 340), (60, 340)]
     f.band(ring, "clay", closed=True, r=100); f.line(*ring, closed=True, r=100, arrow=False); f.run(*ring, closed=True, r=100, dur=12, n=2)
-    f.put(n, ("a", 60, 240, "right"), ("b", 270, 140, "below"), ("c", 530, 140, "below"), ("d", 720, 240, "left"), ("r", 530, 340, "above"), ("p", 250, 340, "above"))
-    for x1, x2, y in ((160, 260, 140), (290, 520, 140), (550, 640, 140), (640, 545, 340), (520, 260, 340), (240, 160, 340)):
+    f.put(n, ("a", 60, 240, "right"), ("b", 260, 140, "below"), ("c", 530, 140, "below"), ("d", 720, 240, "left"), ("r", 530, 340, "above"), ("p", 250, 340, "above"))
+    for x1, x2, y in ((160, 250, 140), (280, 520, 140), (550, 640, 140), (640, 545, 340), (520, 260, 340), (240, 160, 340)):
         f.chevron((x1, y), (x2, y))
-    f.text(200, 374, "next customer", color=INK, anchor="middle")
+    f.text(155, 374, "next customer", color=INK, anchor="middle")
 
 
 def ops(f):
@@ -349,7 +350,7 @@ def breakeven(f):
 
 FIGURES = {"foundations_modes": modes, "foundations_loop": loop, "prioritize_routes": routes, "prioritize_steps": steps, "design_workflow": workflow,
            "design_platform": platform, "build_pipeline": pipeline, "build_breakeven": breakeven, "build_shadow": shadow, "golive_gate": gate,
-           "golive_trust": trust, "sustain_rollout": rollout, "field_loop": field, "sustain_loop": ops, "appendix_ladder": ladder}
+           "golive_trust": trust, "sustain_rollout": rollout, "book_map": book, "sustain_loop": ops, "appendix_ladder": ladder}
 
 if __name__ == "__main__":
     for name, draw in FIGURES.items():

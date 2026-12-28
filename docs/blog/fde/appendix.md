@@ -1,7 +1,7 @@
 ---
 description: "How a forward deployed engineer turns one engagement into team assets and product features, and teaches others to run a deployment: records, playbooks, a break-even model, work with product teams, and mentoring."
 date: "2026-12-23"
-updated: "2026-12-25"
+updated: "2026-12-28"
 language: "en"
 hero: paved
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -133,6 +133,8 @@ Mark a playbook that nobody has used for over a year as needing verification. Ou
 
 ### 4.1 Three approaches
 
+An engineer on site can build something for this customer alone or something that every customer gets. A Palantir FDE [often has to decide](https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87) "whether to invest time building a feature your customer needs into the core platform, or to create something custom that we can deliver faster". The same post says that larger requests must be checked against the product team's roadmap.
+
 Bob McGrew, an early Palantir executive, says he led its product and engineering teams. In [an interview](https://rosetta.to/u/ycombinator/the-fde-playbook-for-ai-startups-with-bob-mcgrew) he compares an FDE's field fix to a gravel road toward the goal. The product team's job is to generalize it into a paved road that can serve the next five to ten customers. He also points out that the paved road often looks different from the gravel road, because it must cover other customers' situations.
 
 | Approach | Cost | Fits when |
@@ -192,6 +194,15 @@ This example comes from OpenAI's [What forward deployed engineering means](https
 
 The condition in this example is that the platform itself had just become stronger. It is therefore worth checking regularly whether the platform can now replace old custom parts (inference).
 
+### 4.4 Without Palantir's conditions
+
+Palantir's way of working rests on a shared platform and on money for pilots that fail. Barry McCardel, almost five years at Palantir, [describes](https://www.barry.ooo/posts/fde-culture) pilots that mostly failed, with margins that were in many cases "literally negative infinity". Change what you copy when one of the two is missing:
+
+| Condition | What breaks | What to do instead (my design) |
+| --- | --- | --- |
+| No shared platform | Every customer gets a separate system that nobody can maintain | Limit field work to configuration and small scripts. Send changes to the product back as requests |
+| No money for failed pilots | Free pilots cost more than a small team can carry | Keep the visits and the field reports. Decline most custom work |
+
 ## 5. [Senior] Working with product teams
 
 ### 5.1 Division of work
@@ -205,6 +216,8 @@ The principle in [PostHog's handbook](https://posthog.com/handbook/forward-deplo
 
 The product team decides what to do and when.
 
+Evidence is specific enough when a product engineer can act on it. Jarvis gives [an example](https://newsletter.eng-leadership.com/p/inside-openais-forward-deployed-engineer): the model struggles with a certain type of COBOL-to-Java task, and more training data of that type is needed.
+
 ### 5.2 Content of a proposal
 
 One page is enough for a productization proposal (my design):
@@ -215,11 +228,25 @@ One page is enough for a productization proposal (my design):
 4. The break-even customer count, with estimates of the demand and fit shares.
 5. The cost of not doing it, and the owner of the workaround.
 
+The fifth item matters most when an FDE cannot order the other team to act (inference). Vinoo Ganesh [compares two ways](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed) of asking a product team for a bug fix. A plain request for priority did not work. The request that worked began: "This customer represents $4M in annual revenue and their renewal is in six weeks." He added the risk of waiting and offered a call with the customer. The fix arrived in two days.
+
 ### 5.3 Feeding back results
+
+Palantir lists ["sharing technical expertise from the field"](https://blog.palantir.com/a-day-in-the-life-of-a-palantir-forward-deployed-software-engineer-45ef2de257b1) among the key responsibilities of its FDEs, and says that some of its most valuable product additions began there. Ganesh [says what is left without it](https://latent.space/p/forward-deployed-engineer-best-practices/): "An FDE function that solves last miles without ever sending that signal home is a services/consulting team with a better title."
 
 The [OpenAI article](https://openai.com/index/forward-deployed-engineering-means/)'s goal for every case is a better starting point for the next customer: "if we raise the floor to the point our customers don't need FDEs to solve this class of problem the next time, we have done our job well".
 
 A measurable indicator for this is the engineer-days spent on the next deployment of the same class of problem (my design). If the days do not fall, the assets exist but nobody uses them, or they do not fit.
+
+### 5.4 Where practitioners disagree
+
+| Question | One side | The other side |
+| --- | --- | --- |
+| Is custom work research or a cost of serving customers (cost of goods sold, COGS)? | McCardel: ["it's really R&D, not COGS"](https://www.barry.ooo/posts/fde-culture) | Marc Andrusko of a16z: most imitators risk becoming [expensive services businesses](https://a16z.com/the-palantirization-of-everything/) |
+| Does a startup need FDEs? | Jake Stauch of Serval: with them, [small defects get looked at](https://review.firstround.com/so-you-want-to-hire-a-forward-deployed-engineer.md) | Jesse Zhang of Decagon: useful at the start for learning what to build, but without $20 million contracts it [should not become a crutch](https://x.com/thejessezhang/status/2083932465580917140) |
+| Does field work reach the product? | Chad Wahlquist of Palantir: turning customer pain into product [is the point of the model](https://x.com/chadwahl/status/1937994139280551978) | Gergely Orosz, who writes about software engineering: ["In practice, most FDEs do not seem to contribute back to platforms."](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers) |
+
+The first question depends on the third. The spending buys research only if the product keeps what was learned (inference), and the indicator of §5.3 shows whether it does.
 
 ## 6. [Mid] Mentoring
 
@@ -278,7 +305,8 @@ Amazon's [article announcing its FDE investment](https://www.aboutamazon.com/new
 
 - A field fix is promoted to a record, a playbook and a product feature according to how much it is reused.
 - Four things together decide the investment in a feature: build and maintenance cost, cost per custom implementation, demand share and fit share.
-- The FDE gives the product team evidence, and the product team holds the decision.
+- Copying Palantir's model without a shared platform or its budget calls for less custom work.
+- The FDE gives the product team evidence with the cost of not acting, and the product team holds the decision.
 - Mentoring centers on making the judgment process visible and removing support step by step on evidence.
 
 ## Exercises
@@ -371,5 +399,10 @@ demand   fit  expected_users  P(users>=break_even)  expected_net_days
 | [Collins et al., Cognitive Apprenticeship](https://www.aft.org/ae/winter1991/collins_brown_holum) | Teaching method |
 | [Anthropic, Frontier Academy](https://claude.com/programs/frontier-academy) | Training design |
 | [Amazon, AWS invests $1 billion in forward deployed AI engineers](https://www.aboutamazon.com/news/aws/aws-1-billion-forward-deployed-ai-engineers) | Building customer capability |
+| Palantir Blog, [Dev versus Delta](https://blog.palantir.com/dev-versus-delta-demystifying-engineering-roles-at-palantir-ad44c2a6e87) (2019) and [A day in the life](https://blog.palantir.com/a-day-in-the-life-of-a-palantir-forward-deployed-software-engineer-45ef2de257b1) (2020) | Custom or product, return path |
+| [McCardel, FDE culture](https://www.barry.ooo/posts/fde-culture) | Conditions and cost of the model |
+| Ganesh, [guide](https://nextplayso.substack.com/p/the-definitive-guide-to-forward-deployed) and [interview](https://latent.space/p/forward-deployed-engineer-best-practices/) | Asking a product team, services test |
+| [Interview with Colin Jarvis of OpenAI](https://newsletter.eng-leadership.com/p/inside-openais-forward-deployed-engineer) | A specific report |
+| Orosz, [Forward deployed engineers](https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers), and Andrusko, [The Palantirization of everything](https://a16z.com/the-palantirization-of-everything/) | Criticism |
 
-Further reading: [chapter 2](2-discover-design.md) covers platforms and permission boundaries. [Chapter 5](5-sustain.md) covers handover and the step-down in review. [Chapter 6](6-field-practice.md) covers the work on site that field reports come from.
+Further reading: [chapter 2](2-discover-design.md) covers platforms and permission boundaries. [Chapter 5](5-sustain.md) covers handover and the step-down in review.

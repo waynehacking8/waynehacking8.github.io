@@ -1,7 +1,7 @@
 ---
 description: "Build, evaluate and prove an agent in production: cost model, golden dataset, graders, judge calibration, intervals, hillclimbing, identity and permissions, and shadow mode, worked through a receipt audit case with a runnable lab."
 date: "2026-12-23"
-updated: "2026-12-25"
+updated: "2026-12-28"
 language: "en"
 hero: chance
 image: "https://wayne.is-a.dev/assets/blog/forward-deployed-engineering/cover-anthropic.png"
@@ -89,6 +89,11 @@ The method notes that "SMEs give feedback on a prototype much faster than on a w
 An SME may approve a spec, then spot the gap only when the system rejects a reimbursable snow brush.
 After the experts respond to the demo, the team builds the first working version on the chosen runtime.
 
+This step can take days (inference).
+Shilpa Balaji, a former Palantir FDE, describes [prototyping what you hear one day and showing something the next](https://review.firstround.com/so-you-want-to-hire-a-forward-deployed-engineer.md).
+A former Palantir Deployment Strategist remembers [a live prototype on the second day](https://x.com/earnings_watch/status/2045925363759436233), after a first full day of mapping workflows with the client.
+The speed has a price. Nabeel Qureshi, another former Palantir FDE, says that FDE code usually means ["technical debt and hacky workarounds"](https://nabeelqu.substack.com/p/reflections-on-palantir), so [chapter 5](5-sustain.md#62-handing-over-temporary-fixes) keeps a list of what has to be removed.
+
 ### 3.2 Separate what code can decide first
 
 Phase 1 of the [method](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) recommends judging step by step and writing code where rules suffice: "Where deterministic rules are enough, we recommend writing code".
@@ -149,6 +154,18 @@ The [Cookbook](https://developers.openai.com/cookbook/examples/partners/eval_dri
 This saves typing time and risks anchoring, because experts tend to accept an answer that is already filled in.
 So have experts also label a sample of cases without seeing the draft, and compare the disagreement rates of the two methods (my design).
 If the disagreement rate is clearly higher, the drafting workflow must be stopped.
+
+### 3.6 [Mid] Limits for a coding agent
+
+A coding agent can write much of the first version.
+Clint Johnson, who runs such an agent to connect new clients to his company's platform, [reports](https://www.clint-johnson.com/articles/ai-forward-deployed-engineer-agent) that the riskiest output of his integration agent was "a confident default standing in for a decision nobody made".
+No test fails on such a default, because the code does what it says.
+In the receipt case, an agent could fill in what happens to a receipt in a foreign currency (assumption).
+List every business rule in generated code, and have a named person confirm each one (my design).
+
+An agent that works inside the customer's systems needs limits on its access as well (inference).
+Palantir's [AI FDE](https://www.palantir.com/docs/foundry/ai-fde/overview/) operates its data platform Foundry through conversation.
+It works within the user's existing permissions, and by default it proposes changes on a branch for review.
 
 ## 4. [Junior] Step 07, part one: cost model and eval set
 
@@ -1306,6 +1323,10 @@ shadow 10000 receipts: interval below zero in  99% of runs,  976 disagreements t
 | [Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) | Sub-framework for step 07 |
 | [OpenAI Cookbook, Eval Driven System Design](https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection) | Case, constants, graders, error counts |
 | [AI Engineer session page on the enterprise tech stack and agents](https://ai.engineer/talks/why-your-enterprise-tech-stack-isn-t-ready-for-ai-agents-and-what-to-build-instead) | Event log |
+| [First Round Review, So you want to hire a forward deployed engineer](https://review.firstround.com/so-you-want-to-hire-a-forward-deployed-engineer.md) and [a former Deployment Strategist](https://x.com/earnings_watch/status/2045925363759436233) | Pace of a prototype |
+| [Qureshi, Reflections on Palantir](https://nabeelqu.substack.com/p/reflections-on-palantir) | Price of speed |
+| [Johnson, AI forward deployed engineer agent](https://www.clint-johnson.com/articles/ai-forward-deployed-engineer-agent) | Defaults in generated code |
+| [Palantir documentation, AI FDE](https://www.palantir.com/docs/foundry/ai-fde/overview/) | Limits of an agent on site |
 | [Lee et al., How to Correctly Report LLM-as-a-Judge Evaluations](https://arxiv.org/abs/2511.21140) | Correction formula and interval |
 | [Angelopoulos et al., Prediction-Powered Inference](https://arxiv.org/abs/2301.09633) | General method for continuous scores |
 | [Miller, Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) | Pairing and clustering |

@@ -9,7 +9,7 @@ const check = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: typeof
 
 // `states` are what the reader sets, the numbers that follow, and whether the goal is then met. `plain` stands in the text without JavaScript.
 const TRIES = [
-  { post: "fde/6-field-practice", hero: "pilot", plain: ["11 of 12 weeks", "7 weeks earlier"], states: [
+  { post: "fde/1-prioritize", scene: "pilot", plain: ["11 of 12 weeks", "7 weeks earlier"], states: [
     [{ wait: 11, length: 12 }, ["1 week", "92%", "week 4"]],
     [{ wait: 5, length: 12 }, ["7 weeks", "42%", "week 4"]],
     [{ wait: 4, length: 12 }, ["8 weeks", "33%", "week 4"], true],
