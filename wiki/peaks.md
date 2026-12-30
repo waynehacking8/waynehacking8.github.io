@@ -6,6 +6,7 @@ covers:
   - tools/figs/yushan/*
 checks:
   - .claude/skills/verify-site/scripts/peaks.mjs
+  - .claude/skills/verify-site/scripts/mountain-size.mjs
 ---
 
 # Turning drawings of Yushan
@@ -17,6 +18,9 @@ real ground in WebGL 2 over the `<img>`, from `yushan-terrain.webp` and `yushan-
 
 Each check in `scripts/peaks.mjs` names the standard it holds and where peaks.js sets it. To change a behaviour, find out
 what the reference does, then change the check and the setting together.
+
+One rule in extra.css sets the size for every page: 84% of the window, 62rem at most. `check.sh mountain-size` holds it from
+1024 to 3840 px. A drawing that fills the window grows without end on a wide screen, and its summit is cut off.
 
 ## Reading the state
 

@@ -631,7 +631,9 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-main--page { padding-bottom: 5rem; }
 .pb-sr { position: absolute; width: 0.05rem; height: 0.05rem; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pb-open { position: relative; height: clamp(22rem, 37.8vw + 2.8rem, 30.7rem); margin: -3.6rem calc(50% - 50vw) 1.5rem; padding: 9.5rem var(--frame) 0; overflow: hidden; }
-.md-typeset .pb-open :is(img, canvas) { position: absolute; top: 2.6rem; right: 0; width: min(84vw, 62rem); height: auto; margin: 0; }
+/* one size for the mountain on every page, however wide the window is */
+:is(.pb-open, .pb-peak, .pb-night) { --mountain: min(84vw, 62rem); }
+.md-typeset :is(.pb-open, .pb-peak, .pb-night) :is(img, canvas) { position: absolute; top: 2.6rem; right: 0; width: var(--mountain); height: auto; margin: 0; }
 .pb-open > :is(h1, p) { position: relative; max-width: min(21rem, 42vw); }
 .md-typeset .pb-page-title { margin: 0; font-size: clamp(1.7rem, 1rem + 2.8vw, 2.7rem); line-height: 1.1; letter-spacing: 0.13em; text-transform: uppercase; }
 .md-typeset .pb-open__lead { margin: 1.1rem 0 0; color: var(--pb-muted); font-size: 1.05rem; line-height: 1.5; }
@@ -655,8 +657,8 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* organisations in running text: a link with its logo */
 
 /* Home: one picture to a screen and a few words beside it */
-.pb-main :is(.pb-peak, .pb-night) { position: relative; margin-inline: calc(50% - 50vw); overflow: hidden; }
-.md-typeset :is(.pb-peak, .pb-night) :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; object-fit: cover; object-position: 100% 100%; }
+.pb-main :is(.pb-peak, .pb-night) { position: relative; height: max(30rem, var(--mountain) * 1080 / 2000 + 2.6rem); margin-inline: calc(50% - 50vw); overflow: hidden; }
+.md-typeset :is(.pb-peak, .pb-night) :is(img, canvas) { top: auto; bottom: 0; }
 :is(.pb-peak, .pb-night, .pb-open) > picture { pointer-events: none; }  /* scenery: no click to enlarge */
 /* A sideways drag turns the mountain, up and down still scrolls the page. */
 :is(.pb-peak, .pb-night, .pb-open) > canvas { cursor: grab; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -667,7 +669,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 .pb-turn::before { content: ""; display: block; width: 0.7rem; height: 0.8rem; margin: auto; background: currentColor; clip-path: polygon(0 0, 32% 0, 32% 100%, 68% 100%, 68% 0, 100% 0, 100% 100%, 0 100%); }
 .pb-turn[data-state="paused"]::before { clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
 :is(.pb-peak, .pb-night) > div { position: absolute; left: var(--frame); top: 9.5rem; width: 23rem; }
-.pb-peak { height: 39rem; margin-top: -3.6rem; }
+.pb-peak { margin-top: -3.6rem; }
 .md-typeset .pb-peak .pb-peak__name { margin: 0; font: 400 2.7rem/1.1 var(--pb-head-font); letter-spacing: 0.13em; text-transform: uppercase; white-space: nowrap; }
 .md-typeset :is(.pb-peak__links, .pb-more) { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; }
 .md-typeset .pb-peak .pb-peak__links { margin-top: 1.4rem; font-size: 0.8rem; }
@@ -695,7 +697,7 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
   .pb-latest li:first-child { grid-area: auto / 1 / auto / -1; }
 }
 
-.pb-night { height: 36rem; background: var(--pb-deep); color: var(--pb-deep-muted); }
+.pb-night { background: var(--pb-deep); color: var(--pb-deep-muted); }
 .pb-night > div { width: 19rem; }
 .md-content .md-typeset .pb-night h2, .md-typeset .pb-night a { color: var(--pb-deep-ink); }
 .md-typeset .pb-night .pb-more { margin-top: 1.4rem; font-size: 0.8rem; }
@@ -777,18 +779,16 @@ body.pb-is-navigating .pb-nav-tabs { opacity: 0.72; }
 /* Windows contrast themes repaint the page but not the paper of the drawings */
 @media (forced-colors: active) { :is(.pb-peak, .pb-night, .pb-open) > :is(picture, canvas) { display: none; } }
 @media (max-width: 65em) {
-  :is(.pb-peak, .pb-night) { height: 30rem; }
-  .md-typeset :is(.pb-peak, .pb-night) :is(img, canvas) { inset: auto 0 0 auto; width: 84vw; height: auto; }
   .pb-night > div { top: 6rem; width: 15rem; }
 }
 @media (max-width: 40em) {
   .pb-main--page { padding-bottom: 3rem; }
   .pb-open { height: auto; margin-top: 0; margin-bottom: 0.5rem; padding: 1.8rem var(--frame) 16.4rem; }
   .pb-open > :is(h1, p) { max-width: none; }
-  .md-typeset .pb-open :is(img, canvas) { top: auto; bottom: 0; width: 100%; height: 16.5rem; object-fit: cover; object-position: 50% 0; }
-  .pb-peak { height: 34rem; margin-top: 0; }
-  .pb-night { height: 34rem; }
-  .md-typeset :is(.pb-peak, .pb-night) :is(img, canvas) { width: 100%; height: 66%; object-position: 50% 0; }
+  .md-typeset :is(.pb-open, .pb-peak, .pb-night) :is(img, canvas) { top: auto; bottom: 0; width: 100%; height: 16.5rem; object-fit: cover; object-position: 50% 0; }
+  .pb-main :is(.pb-peak, .pb-night) { height: 34rem; }
+  .pb-peak { margin-top: 0; }
+  .md-typeset :is(.pb-peak, .pb-night) :is(img, canvas) { height: 66%; }
   :is(.pb-peak, .pb-night) > div { top: 1.8rem; right: var(--frame); width: auto; }
   .pb-night > div { top: 2.8rem; width: auto; }
   .md-typeset .pb-peak .pb-peak__name { font-size: 2.05rem; letter-spacing: 0.09em; }
